@@ -40,7 +40,7 @@ export const LenisSelectedWorks: React.FC<LenisSelectedWorksProps> = ({
         return (
           <article
             key={project.slug}
-            className="group relative flex flex-col h-full rounded-2xl border border-bronze/22 hover:border-brass bg-ivory overflow-hidden hover:-translate-y-1 transition-[border-color,transform,box-shadow] duration-300 shadow-[0_12px_32px_rgba(33,24,20,0.08)] hover:shadow-[0_20px_44px_rgba(33,24,20,0.14)]"
+            className="group relative flex flex-col h-full rounded-2xl border border-bronze/22 hover:border-brass bg-linear-to-b from-[#FAF5EC] to-ivory overflow-hidden hover:-translate-y-0.5 transition-[border-color,transform,box-shadow] duration-300 shadow-[inset_0_1px_0_rgba(223,200,166,0.32),0_12px_32px_rgba(33,24,20,0.08)] hover:shadow-[inset_0_1px_0_rgba(223,200,166,0.52),0_20px_44px_rgba(33,24,20,0.14)]"
           >
             <span
               aria-hidden="true"
@@ -70,7 +70,7 @@ export const LenisSelectedWorks: React.FC<LenisSelectedWorksProps> = ({
                       style={{
                         objectPosition: project.previewObjectPosition ?? 'center',
                       }}
-                      className={`w-full h-full transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.04] motion-reduce:transform-none ${
+                      className={`w-full h-full transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.025] motion-reduce:transform-none ${
                         project.previewImageFit === 'contain'
                           ? 'object-contain p-5'
                           : 'object-cover'
@@ -131,10 +131,13 @@ export const LenisSelectedWorks: React.FC<LenisSelectedWorksProps> = ({
                   target="_blank"
                   rel="noopener noreferrer"
                   data-cursor-label="LIVE APP"
-                  className="inline-flex items-center gap-1.5 min-h-[44px] py-2 font-mono text-[11px] tracking-[0.14em] uppercase font-medium text-cognac hover:text-obsidian transition-colors shrink-0"
+                  className="group/live inline-flex items-center gap-1.5 min-h-[44px] py-2 font-mono text-[11px] tracking-[0.14em] uppercase font-medium text-cognac hover:text-obsidian decoration-cognac/55 hover:underline underline-offset-4 transition-colors shrink-0"
                 >
                   <span>{project.liveUrlLabel ?? 'Live App'}</span>
-                  <ExternalLink className="size-3.5 shrink-0" aria-hidden="true" />
+                  <ExternalLink
+                    className="size-3.5 shrink-0 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/live:translate-x-0.5 group-hover/live:-translate-y-0.5 motion-reduce:transform-none"
+                    aria-hidden="true"
+                  />
                 </a>
               ) : (
                 <Link
@@ -154,11 +157,11 @@ export const LenisSelectedWorks: React.FC<LenisSelectedWorksProps> = ({
                 onMouseEnter={() => prefetchRoute(targetSlug)}
                 onFocus={() => prefetchRoute(targetSlug)}
                 onTouchStart={() => prefetchRoute(targetSlug)}
-                className="inline-flex items-center gap-1.5 min-h-[44px] py-2 font-mono text-[11px] tracking-[0.16em] uppercase font-medium text-obsidian hover:text-cognac transition-colors shrink-0"
+                className="group/study inline-flex items-center gap-1.5 min-h-[44px] py-2 font-mono text-[11px] tracking-[0.16em] uppercase font-medium text-obsidian group-hover:text-cognac decoration-cognac/55 hover:underline underline-offset-4 transition-colors shrink-0"
               >
                 <span>Case Study</span>
                 <ArrowUpRight
-                  className="size-3.5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                  className="size-3.5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover/study:translate-x-1 group-hover/study:-translate-y-1 motion-reduce:transform-none"
                   aria-hidden="true"
                 />
               </Link>

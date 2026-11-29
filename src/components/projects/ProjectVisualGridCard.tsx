@@ -71,10 +71,10 @@ export const ProjectVisualGridCard: React.FC<ProjectVisualGridCardProps> = ({
   return (
     <article
       onMouseMove={handleMouseMove}
-      className={`group relative flex flex-col h-full rounded-2xl bg-obsidian border transition-colors duration-300 overflow-hidden shadow-[0_18px_48px_rgba(0,0,0,0.36)] ${
+      className={`group relative flex flex-col h-full rounded-2xl bg-linear-to-b from-[#2A1E17] to-obsidian border transition-[border-color,box-shadow] duration-300 overflow-hidden shadow-[inset_0_1px_0_rgba(223,200,166,0.16),0_18px_48px_rgba(0,0,0,0.36)] hover:shadow-[inset_0_1px_0_rgba(223,200,166,0.28),0_22px_54px_rgba(0,0,0,0.44)] ${
         isSelected
-          ? 'border-champagne/70'
-          : 'border-champagne/18 hover:border-champagne/48'
+          ? 'border-champagne/75'
+          : 'border-champagne/18 hover:border-champagne/52'
       }`}
     >
       {canHoverFine && !prefersReducedMotion && (
@@ -111,7 +111,7 @@ export const ProjectVisualGridCard: React.FC<ProjectVisualGridCardProps> = ({
                   style={{
                     objectPosition: project.previewObjectPosition ?? 'center',
                   }}
-                  className={`w-full h-full transition-transform duration-700 ease-out group-hover:scale-[1.03] motion-reduce:transform-none ${
+                  className={`w-full h-full transition-transform duration-700 ease-out group-hover:scale-[1.025] motion-reduce:transform-none ${
                     project.previewImageFit === 'contain'
                       ? 'object-contain p-6'
                       : 'object-cover'
@@ -186,21 +186,24 @@ export const ProjectVisualGridCard: React.FC<ProjectVisualGridCardProps> = ({
       </div>
 
       {/* Balanced 1-Row Footer (Never Truncates Role Titles) */}
-      <div className="relative z-10 mt-auto mx-5 sm:mx-6 mb-4 pt-3.5 border-t border-champagne/12 flex items-center justify-between gap-4">
+      <div className="relative z-10 mt-auto mx-5 sm:mx-6 mb-4 pt-3.5 border-t border-champagne/14 flex items-center justify-between gap-4">
         {project.liveUrl ? (
           <a
             href={project.liveUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 min-h-[44px] py-2 font-mono text-[11px] tracking-[0.15em] uppercase text-champagne hover:text-ivory transition-colors shrink-0"
+            className="group/live inline-flex items-center gap-1.5 min-h-[44px] py-2 font-mono text-[11px] tracking-[0.15em] uppercase text-champagne hover:text-ivory decoration-champagne/55 hover:underline underline-offset-4 transition-colors shrink-0"
           >
             <span>{project.liveUrlLabel ?? 'Live App'}</span>
-            <ExternalLink className="size-3.5 shrink-0" aria-hidden="true" />
+            <ExternalLink
+              className="size-3.5 shrink-0 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/live:translate-x-0.5 group-hover/live:-translate-y-0.5 motion-reduce:transform-none"
+              aria-hidden="true"
+            />
           </a>
         ) : (
           <Link
             to={`/projects/${project.slug}`}
-            className="inline-flex items-center min-h-[44px] py-2 font-mono text-[11px] tracking-[0.15em] uppercase text-taupe hover:text-ivory transition-colors shrink-0"
+            className="inline-flex items-center min-h-[44px] py-2 font-mono text-[11px] tracking-[0.15em] uppercase text-taupe hover:text-champagne transition-colors shrink-0"
           >
             {staticScopeLabel}
           </Link>
@@ -209,11 +212,11 @@ export const ProjectVisualGridCard: React.FC<ProjectVisualGridCardProps> = ({
         <button
           type="button"
           onClick={() => onOpenPreview(project)}
-          className="inline-flex items-center gap-1.5 min-h-[44px] py-2 font-mono text-[11px] tracking-[0.15em] uppercase text-champagne hover:text-ivory transition-colors cursor-pointer shrink-0"
+          className="group/preview inline-flex items-center gap-1.5 min-h-[44px] py-2 font-mono text-[11px] tracking-[0.15em] uppercase text-champagne hover:text-ivory decoration-champagne/55 hover:underline underline-offset-4 transition-colors cursor-pointer shrink-0"
         >
           <KineticLabel>Preview</KineticLabel>
           <ArrowUpRight
-            className="size-3.5 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 motion-reduce:transform-none"
+            className="size-3.5 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover/preview:translate-x-1 group-hover/preview:-translate-y-1 motion-reduce:transform-none"
             aria-hidden="true"
           />
         </button>

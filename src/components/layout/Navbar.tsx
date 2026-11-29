@@ -188,10 +188,10 @@ const NavbarComponent: React.FC<NavbarProps> = ({ onOpenCommandPalette }) => {
   const navY = useMotionValue(0);
   const menuX = useMotionValue(0);
   const menuY = useMotionValue(0);
-  const navDarkSheen = useMotionTemplate`radial-gradient(170px circle at ${navX}px ${navY}px, rgba(223,200,166,0.12) 0%, rgba(185,141,97,0.05) 44%, transparent 72%)`;
-  const navLightSheen = useMotionTemplate`radial-gradient(170px circle at ${navX}px ${navY}px, rgba(185,141,97,0.12) 0%, rgba(138,109,75,0.05) 44%, transparent 72%)`;
-  const menuDarkSheen = useMotionTemplate`radial-gradient(95px circle at ${menuX}px ${menuY}px, rgba(223,200,166,0.12) 0%, rgba(185,141,97,0.05) 46%, transparent 74%)`;
-  const menuLightSheen = useMotionTemplate`radial-gradient(95px circle at ${menuX}px ${menuY}px, rgba(185,141,97,0.12) 0%, rgba(138,109,75,0.05) 46%, transparent 74%)`;
+  const navDarkSheen = useMotionTemplate`radial-gradient(170px circle at ${navX}px ${navY}px, rgba(223,200,166,0.20) 0%, rgba(185,141,97,0.08) 44%, transparent 72%)`;
+  const navLightSheen = useMotionTemplate`radial-gradient(170px circle at ${navX}px ${navY}px, rgba(185,141,97,0.18) 0%, rgba(138,109,75,0.07) 44%, transparent 72%)`;
+  const menuDarkSheen = useMotionTemplate`radial-gradient(95px circle at ${menuX}px ${menuY}px, rgba(223,200,166,0.20) 0%, rgba(185,141,97,0.08) 46%, transparent 74%)`;
+  const menuLightSheen = useMotionTemplate`radial-gradient(95px circle at ${menuX}px ${menuY}px, rgba(185,141,97,0.18) 0%, rgba(138,109,75,0.07) 46%, transparent 74%)`;
 
   const menuOpen = menuOpenPath === location.pathname;
   const openMenu = () => {

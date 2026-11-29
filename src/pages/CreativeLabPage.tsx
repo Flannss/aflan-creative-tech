@@ -1494,7 +1494,7 @@ export const CreativeLabPage: React.FC = () => {
                 <span>{mod.label}</span>
                 <span
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-x-0 bottom-0 h-[1.5px] bg-champagne origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:hidden"
+                  className="pointer-events-none absolute inset-x-0 bottom-0 h-[2px] bg-champagne shadow-[0_0_10px_rgba(223,200,166,0.45)] origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:hidden"
                 />
               </a>
             ))}

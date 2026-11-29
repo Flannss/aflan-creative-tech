@@ -233,7 +233,7 @@ export const SplashIntro: React.FC<SplashIntroProps> = ({ onEnter }) => {
           <div
             style={{
               background:
-                'radial-gradient(ellipse 66% 48% at 32% 40%, rgba(185,141,97,0.52) 0%, rgba(185,141,97,0.22) 44%, transparent 72%)',
+                'radial-gradient(ellipse 68% 50% at 30% 38%, rgba(185,141,97,0.64) 0%, rgba(185,141,97,0.28) 46%, transparent 74%)',
             }}
             className="absolute -inset-12 aflan-aurora-a will-change-transform"
           />
@@ -241,7 +241,7 @@ export const SplashIntro: React.FC<SplashIntroProps> = ({ onEnter }) => {
           <div
             style={{
               background:
-                'radial-gradient(ellipse 62% 46% at 68% 58%, rgba(223,200,166,0.4) 0%, rgba(185,141,97,0.18) 45%, transparent 72%)',
+                'radial-gradient(ellipse 64% 48% at 70% 60%, rgba(223,200,166,0.52) 0%, rgba(185,141,97,0.24) 46%, transparent 74%)',
             }}
             className="absolute -inset-12 aflan-aurora-b will-change-transform"
           />
@@ -249,7 +249,7 @@ export const SplashIntro: React.FC<SplashIntroProps> = ({ onEnter }) => {
           <div
             style={{
               background:
-                'linear-gradient(118deg, transparent 18%, rgba(223,200,166,0.14) 46%, rgba(185,141,97,0.18) 54%, transparent 82%)',
+                'linear-gradient(118deg, transparent 16%, rgba(223,200,166,0.20) 45%, rgba(185,141,97,0.24) 55%, transparent 84%)',
             }}
             className="absolute inset-0"
           />

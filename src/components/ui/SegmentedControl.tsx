@@ -139,8 +139,10 @@ export function SegmentedControl<T extends string>({
                     layoutId={layoutId}
                     aria-hidden="true"
                     transition={prefersReducedMotion ? { duration: 0 } : SPRING_NAV_PILL}
-                    className={`pointer-events-none absolute inset-x-0 bottom-0 z-0 h-[1.5px] ${
-                      isLight ? 'bg-[#211814]' : 'bg-[#DFC8A6]'
+                    className={`pointer-events-none absolute inset-x-0 bottom-0 z-0 h-[2px] ${
+                      isLight
+                        ? 'bg-[#211814]'
+                        : 'bg-[#DFC8A6] shadow-[0_0_10px_rgba(223,200,166,0.45)]'
                     }`}
                   />
                 )}
