@@ -558,7 +558,7 @@ export const ContactPage: React.FC = () => {
 
           {/* KOLOM KANAN: FORM PESAN LANGSUNG KE INBOX */}
           <Reveal variant="up" delay={0.1} className="lg:col-span-7 min-w-0">
-            <div className="w-full max-w-full min-w-0 overflow-hidden bg-ivory text-espresso border border-champagne/25 p-6 sm:p-8 md:p-10 lg:p-12 shadow-2xl">
+            <div className="w-full max-w-full min-w-0 overflow-hidden rounded-2xl bg-ivory text-espresso border border-bronze/20 p-6 sm:p-8 md:p-10 lg:p-12 shadow-2xl">
               <div className="pb-6 mb-8 border-b border-espresso/15 space-y-2">
                 <p className="text-[10px] md:text-xs font-mono uppercase tracking-[0.25em] whitespace-nowrap font-medium text-cognac">
                   DIRECT INBOX DISPATCH
@@ -610,7 +610,7 @@ export const ContactPage: React.FC = () => {
                       aria-invalid={Boolean(errors.name)}
                       aria-describedby={errors.name ? 'contact-name-error' : undefined}
                       placeholder="Nama lengkap Anda"
-                      className={`w-full px-4 py-3 bg-offwhite border text-espresso text-sm md:text-base placeholder:text-espresso/45 focus:border-bronze focus:ring-2 focus:ring-champagne/60 focus:outline-hidden transition-all ${
+                      className={`w-full px-4 py-3 rounded-xl bg-offwhite border text-espresso text-sm md:text-base placeholder:text-espresso/45 focus:border-bronze focus:ring-2 focus:ring-champagne/60 focus:outline-hidden transition-all ${
                         errors.name ? 'border-mocha' : 'border-espresso/20'
                       }`}
                     />
@@ -648,7 +648,7 @@ export const ContactPage: React.FC = () => {
                       aria-invalid={Boolean(errors.email)}
                       aria-describedby={errors.email ? 'contact-email-error' : undefined}
                       placeholder="nama@domain.com"
-                      className={`w-full px-4 py-3 bg-offwhite border text-espresso text-sm md:text-base placeholder:text-espresso/45 focus:border-bronze focus:ring-2 focus:ring-champagne/60 focus:outline-hidden transition-all ${
+                      className={`w-full px-4 py-3 rounded-xl bg-offwhite border text-espresso text-sm md:text-base placeholder:text-espresso/45 focus:border-bronze focus:ring-2 focus:ring-champagne/60 focus:outline-hidden transition-all ${
                         errors.email ? 'border-mocha' : 'border-espresso/20'
                       }`}
                     />
@@ -713,7 +713,7 @@ export const ContactPage: React.FC = () => {
                     aria-invalid={Boolean(errors.subject)}
                     aria-describedby={errors.subject ? 'contact-subject-error' : undefined}
                     placeholder="Tulis subjek atau pilih preset di atas"
-                    className={`w-full px-4 py-3 bg-offwhite border text-espresso text-sm md:text-base placeholder:text-espresso/45 focus:border-bronze focus:ring-2 focus:ring-champagne/60 focus:outline-hidden transition-all ${
+                    className={`w-full px-4 py-3 rounded-xl bg-offwhite border text-espresso text-sm md:text-base placeholder:text-espresso/45 focus:border-bronze focus:ring-2 focus:ring-champagne/60 focus:outline-hidden transition-all ${
                       errors.subject ? 'border-mocha' : 'border-espresso/20'
                     }`}
                   />
@@ -754,7 +754,7 @@ export const ContactPage: React.FC = () => {
                       errors.message ? 'contact-message-error' : undefined
                     }
                     placeholder="Ceritakan kebutuhan proyek, ruang lingkup kolaborasi, atau pertanyaan Anda..."
-                    className={`w-full px-4 py-3 bg-offwhite border text-espresso text-sm md:text-base placeholder:text-espresso/45 focus:border-bronze focus:ring-2 focus:ring-champagne/60 focus:outline-hidden resize-y transition-all ${
+                    className={`w-full px-4 py-3 rounded-xl bg-offwhite border text-espresso text-sm md:text-base placeholder:text-espresso/45 focus:border-bronze focus:ring-2 focus:ring-champagne/60 focus:outline-hidden resize-y transition-all ${
                       errors.message ? 'border-mocha' : 'border-espresso/20'
                     }`}
                   />
@@ -873,7 +873,7 @@ export const ContactPage: React.FC = () => {
                     transition={{ duration: 0.4, ease: EASE_LUXURY }}
                     role="status"
                     aria-live="polite"
-                    className="mt-8 w-full max-w-full min-w-0 overflow-hidden p-5 sm:p-6 bg-espresso text-ivory border border-champagne/35 space-y-2.5"
+                    className="mt-8 w-full max-w-full min-w-0 overflow-hidden rounded-2xl p-5 sm:p-6 bg-espresso text-ivory border border-champagne/25 space-y-2.5"
                   >
                     <div className="flex items-center gap-2.5 text-[10px] md:text-xs font-mono uppercase tracking-[0.15em] text-champagne">
                       <Check className="size-4 shrink-0" aria-hidden="true" />
@@ -893,7 +893,7 @@ export const ContactPage: React.FC = () => {
                     exit={{ opacity: 0, y: -8 }}
                     transition={{ duration: 0.4, ease: EASE_LUXURY }}
                     role="alert"
-                    className="mt-8 w-full max-w-full min-w-0 overflow-hidden p-5 sm:p-6 bg-espresso text-ivory border border-champagne/35 space-y-4"
+                    className="mt-8 w-full max-w-full min-w-0 overflow-hidden rounded-2xl p-5 sm:p-6 bg-espresso text-ivory border border-champagne/25 space-y-4"
                   >
                     <div className="flex items-start sm:items-center gap-2.5 text-[10px] md:text-xs font-mono uppercase tracking-[0.15em] text-champagne">
                       <AlertCircle className="size-4 shrink-0 mt-0.5 sm:mt-0" aria-hidden="true" />

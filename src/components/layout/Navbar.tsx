@@ -188,10 +188,10 @@ const NavbarComponent: React.FC<NavbarProps> = ({ onOpenCommandPalette }) => {
   const navY = useMotionValue(0);
   const menuX = useMotionValue(0);
   const menuY = useMotionValue(0);
-  const navDarkSheen = useMotionTemplate`radial-gradient(170px circle at ${navX}px ${navY}px, rgba(255,250,242,0.24) 0%, rgba(223,200,166,0.12) 44%, transparent 72%)`;
-  const navLightSheen = useMotionTemplate`radial-gradient(170px circle at ${navX}px ${navY}px, rgba(255,255,255,0.68) 0%, rgba(223,200,166,0.20) 44%, transparent 72%)`;
-  const menuDarkSheen = useMotionTemplate`radial-gradient(95px circle at ${menuX}px ${menuY}px, rgba(255,250,242,0.24) 0%, rgba(223,200,166,0.12) 46%, transparent 74%)`;
-  const menuLightSheen = useMotionTemplate`radial-gradient(95px circle at ${menuX}px ${menuY}px, rgba(255,255,255,0.68) 0%, rgba(223,200,166,0.20) 46%, transparent 74%)`;
+  const navDarkSheen = useMotionTemplate`radial-gradient(170px circle at ${navX}px ${navY}px, rgba(223,200,166,0.12) 0%, rgba(185,141,97,0.05) 44%, transparent 72%)`;
+  const navLightSheen = useMotionTemplate`radial-gradient(170px circle at ${navX}px ${navY}px, rgba(185,141,97,0.12) 0%, rgba(138,109,75,0.05) 44%, transparent 72%)`;
+  const menuDarkSheen = useMotionTemplate`radial-gradient(95px circle at ${menuX}px ${menuY}px, rgba(223,200,166,0.12) 0%, rgba(185,141,97,0.05) 46%, transparent 74%)`;
+  const menuLightSheen = useMotionTemplate`radial-gradient(95px circle at ${menuX}px ${menuY}px, rgba(185,141,97,0.12) 0%, rgba(138,109,75,0.05) 46%, transparent 74%)`;
 
   const menuOpen = menuOpenPath === location.pathname;
   const openMenu = () => {
@@ -294,10 +294,10 @@ const NavbarComponent: React.FC<NavbarProps> = ({ onOpenCommandPalette }) => {
         className={`fixed top-0 inset-x-0 z-50 transition-all duration-500 ${
           isLightHeaderRoute
             ? scrolled
-              ? 'bg-ivory/[0.78] border-b border-espresso/12 py-3 shadow-[0_10px_30px_rgba(33,24,20,0.07)]'
-              : 'bg-ivory/[0.70] border-b border-espresso/8 py-4 sm:py-5'
+              ? 'bg-[#F3ECE1]/[0.84] border-b border-espresso/12 py-3 shadow-[0_10px_28px_rgba(33,24,20,0.07)]'
+              : 'bg-[#F3ECE1]/[0.72] border-b border-espresso/8 py-4 sm:py-5'
             : scrolled
-              ? 'bg-[#231915]/[0.74] border-b border-champagne/18 py-3 shadow-[0_12px_36px_rgba(20,14,11,0.30)]'
+              ? 'bg-[#211814]/[0.82] border-b border-champagne/14 py-3 shadow-[0_12px_32px_rgba(10,7,5,0.32)]'
               : 'bg-[#211814]/[0.58] border-b border-champagne/10 py-4 sm:py-5'
         }`}
       >
@@ -332,12 +332,6 @@ const NavbarComponent: React.FC<NavbarProps> = ({ onOpenCommandPalette }) => {
               isLightHeaderRoute ? 'glass-liquid-lens-light' : 'glass-liquid-lens'
             }`}
           >
-            {!prefersReducedMotion && (
-              <span
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-y-0 left-0 z-0 w-24 rounded-full bg-linear-to-r from-transparent via-ivory/25 to-transparent aflan-lens-glint"
-              />
-            )}
             {enableSheenFx && (
               <motion.span
                 aria-hidden="true"
@@ -372,7 +366,7 @@ const NavbarComponent: React.FC<NavbarProps> = ({ onOpenCommandPalette }) => {
                       return `group/nav relative z-10 isolate px-2.5 2xl:px-3.5 py-1.5 rounded-full font-mono text-[10px] 2xl:text-[11px] tracking-[0.14em] uppercase whitespace-nowrap transition-colors duration-300 ${
                         active
                           ? 'text-[#F6F1E9] font-medium'
-                          : 'text-[#3E2D20] hover:text-[#211814]'
+                          : 'text-[#4A3728] hover:text-[#211814]'
                       }`;
                     }
                     return `group/nav relative z-10 isolate px-2.5 2xl:px-3.5 py-1.5 rounded-full font-mono text-[10px] 2xl:text-[11px] tracking-[0.14em] uppercase whitespace-nowrap transition-colors duration-300 ${
@@ -394,7 +388,7 @@ const NavbarComponent: React.FC<NavbarProps> = ({ onOpenCommandPalette }) => {
                               prefersReducedMotion ? { duration: 0 } : SPRING_NAV_PILL
                             }
                             className={`pointer-events-none absolute inset-0 z-0 rounded-full ${
-                              isLightHeaderRoute ? 'bg-[#211814]/8' : 'bg-[#DFC8A6]/14'
+                              isLightHeaderRoute ? 'bg-[#211814]/8' : 'bg-[#DFC8A6]/12'
                             }`}
                           />
                         )}
@@ -407,8 +401,8 @@ const NavbarComponent: React.FC<NavbarProps> = ({ onOpenCommandPalette }) => {
                             }
                             className={`pointer-events-none absolute inset-0 z-0 rounded-full ${
                               isLightHeaderRoute
-                                ? 'bg-[#211814] shadow-[inset_0_1px_0_rgba(223,200,166,0.28),0_4px_14px_rgba(33,24,20,0.22)]'
-                                : 'bg-[#DFC8A6] shadow-[inset_0_1px_0_rgba(255,255,255,0.45),0_4px_14px_rgba(12,8,6,0.28)]'
+                                ? 'bg-[#211814] shadow-[inset_0_1px_0_rgba(223,200,166,0.22),0_4px_12px_rgba(33,24,20,0.18)]'
+                                : 'bg-[#DFC8A6] shadow-[inset_0_1px_0_rgba(246,241,233,0.30),0_4px_12px_rgba(10,7,5,0.24)]'
                             }`}
                           >
                             <span
@@ -511,16 +505,10 @@ const NavbarComponent: React.FC<NavbarProps> = ({ onOpenCommandPalette }) => {
               data-cursor={menuOpen ? 'CLOSE' : 'MENU'}
               className={`group group/menu relative isolate overflow-hidden inline-flex items-center gap-2.5 min-h-[44px] px-4.5 sm:px-5 py-2 rounded-full shrink-0 transition-all duration-300 cursor-pointer ${
                 isLightHeaderRoute
-                  ? 'glass-liquid-lens-light text-[#211814] font-medium hover:text-[#3E2D20]'
+                  ? 'glass-liquid-lens-light text-[#211814] font-medium hover:text-[#4A3728]'
                   : 'glass-liquid-lens text-[#F6F1E9] hover:text-champagne'
               }`}
             >
-              {!prefersReducedMotion && (
-                <span
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-y-0 left-0 z-0 w-16 rounded-full bg-linear-to-r from-transparent via-ivory/28 to-transparent aflan-lens-glint"
-                />
-              )}
               {enableSheenFx && (
                 <motion.span
                   aria-hidden="true"
@@ -725,8 +713,8 @@ const NavbarComponent: React.FC<NavbarProps> = ({ onOpenCommandPalette }) => {
                 </nav>
 
                 {/* Live Editorial Context Panel (Tablet & Desktop >= 768px) */}
-                <aside className="hidden md:flex md:col-span-5 min-w-0 flex-col pl-4 lg:pl-8 border-l border-brass/20">
-                  <div className="relative overflow-hidden border border-brass/25 bg-umber p-6 lg:p-7 shadow-[0_20px_50px_rgba(0,0,0,0.45)]">
+                <aside className="hidden md:flex md:col-span-5 min-w-0 flex-col pl-4 lg:pl-8 border-l border-champagne/18">
+                  <div className="relative overflow-hidden rounded-2xl border border-champagne/18 bg-umber p-6 lg:p-7 shadow-[0_20px_50px_rgba(0,0,0,0.45)]">
                     <motion.div
                       key={activePreviewRoute.path}
                       initial={
@@ -743,7 +731,7 @@ const NavbarComponent: React.FC<NavbarProps> = ({ onOpenCommandPalette }) => {
                         <MonogramMark size={24} className="text-brass/85 shrink-0" />
                       </div>
 
-                      <div className="relative flex items-center justify-between gap-4 py-4 px-5 bg-obsidian/90 border border-brass/20">
+                      <div className="relative flex items-center justify-between gap-4 py-4 px-5 rounded-xl bg-obsidian/90 border border-champagne/15">
                         <div className="min-w-0">
                           <p className="font-serif text-3xl lg:text-4xl font-light text-ivory leading-[1.22] pb-0.5">
                             {activePreviewRoute.label}
@@ -768,7 +756,7 @@ const NavbarComponent: React.FC<NavbarProps> = ({ onOpenCommandPalette }) => {
                         {activeRouteContext.highlights.map((chip) => (
                           <span
                             key={chip}
-                            className="px-2.5 py-1 border border-champagne/30 bg-obsidian/70 font-mono text-[9px] tracking-[0.16em] uppercase text-champagne"
+                            className="px-3 py-1 rounded-full border border-champagne/22 bg-obsidian/70 font-mono text-[9px] tracking-[0.16em] uppercase text-champagne"
                           >
                             {chip}
                           </span>

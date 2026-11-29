@@ -230,7 +230,7 @@ const ProjectCaseStudyContent: React.FC<ProjectCaseStudyContentProps> = ({
 
           {project.verificationNotice && (
             <Reveal variant="up" delay={0.14} className="mt-10 lg:mt-12">
-              <div className="flex items-start gap-3 p-5 bg-umber/90 border border-brass/30 text-[15px] sm:text-base lg:text-sm text-champagne">
+              <div className="flex items-start gap-3 p-5 rounded-2xl bg-umber/90 border border-champagne/18 text-[15px] sm:text-base lg:text-sm text-champagne">
                 <AlertCircle className="size-5 shrink-0 mt-0.5" aria-hidden="true" />
                 <div>
                   <p className="font-mono text-[10px] tracking-[0.22em] uppercase text-champagne mb-1">
@@ -248,7 +248,7 @@ const ProjectCaseStudyContent: React.FC<ProjectCaseStudyContentProps> = ({
 
       <section className="bg-ivory text-espresso py-14 sm:py-16 md:py-20 lg:py-24 px-5 sm:px-7 md:px-10 lg:px-12">
         <div className="max-w-[1440px] mx-auto space-y-12 sm:space-y-16">
-          <figure className="border border-espresso/20 bg-obsidian overflow-hidden shadow-2xl">
+          <figure className="rounded-2xl border border-bronze/22 bg-obsidian overflow-hidden shadow-2xl">
             <ApertureFrame>
               {project.previewImage ? (
                 <ParallaxFrame
@@ -333,7 +333,7 @@ const ProjectCaseStudyContent: React.FC<ProjectCaseStudyContentProps> = ({
                     {project.stack.map((tech) => (
                       <span
                         key={tech}
-                        className="px-3 py-1 bg-ivory border border-espresso/20 text-[10px] md:text-xs font-mono uppercase tracking-[0.15em] font-medium text-espresso"
+                        className="px-3 py-1 rounded-lg bg-ivory border border-bronze/20 text-[10px] md:text-xs font-mono uppercase tracking-[0.15em] font-medium text-espresso"
                       >
                         {tech}
                       </span>

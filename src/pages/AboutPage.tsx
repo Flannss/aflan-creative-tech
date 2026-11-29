@@ -159,8 +159,8 @@ export const AboutPage: React.FC = () => {
 
           <div className="grid grid-cols-1 md:grid-cols-12 gap-10 lg:gap-14 mt-12 sm:mt-16 lg:mt-20 items-start">
             <Reveal variant="clip" className="md:col-span-5">
-              <figure className="group relative bg-obsidian p-4 sm:p-5 border border-espresso/20 shadow-2xl">
-                <ParallaxFrame className="aspect-3/4 bg-obsidian" offset={18}>
+              <figure className="group relative bg-obsidian p-4 sm:p-5 rounded-2xl border border-espresso/15 shadow-2xl">
+                <ParallaxFrame className="aspect-3/4 rounded-xl overflow-hidden bg-obsidian" offset={18}>
                   <img
                     src={personalData.portraitPath}
                     alt="Studi potret editorial Aflan Mu'afa Dzulfiqar"
@@ -200,7 +200,7 @@ export const AboutPage: React.FC = () => {
               </Reveal>
 
               <Reveal variant="up" delay={0.14} className="space-y-4">
-                <div className="bg-obsidian hover:bg-umber text-ivory p-6 sm:p-7 border border-brass/25 transition-colors duration-300 space-y-3.5">
+                <div className="bg-obsidian hover:bg-umber text-ivory p-6 sm:p-7 rounded-2xl border border-champagne/18 transition-colors duration-300 space-y-3.5">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="inline-flex items-center gap-2 font-mono text-[10px] tracking-[0.24em] uppercase text-champagne">
                       <Briefcase className="size-3.5" aria-hidden="true" />
@@ -221,7 +221,7 @@ export const AboutPage: React.FC = () => {
                   </p>
                 </div>
 
-                <div className="bg-offwhite hover:bg-ivory text-espresso p-6 sm:p-7 border border-espresso/15 transition-colors duration-300 space-y-3">
+                <div className="bg-offwhite hover:bg-ivory text-espresso p-6 sm:p-7 rounded-2xl border border-bronze/20 transition-colors duration-300 space-y-3">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="inline-flex items-center gap-2 font-mono text-[10px] tracking-[0.22em] uppercase text-bronze font-medium">
                       <Briefcase className="size-3.5" aria-hidden="true" />
@@ -251,7 +251,7 @@ export const AboutPage: React.FC = () => {
                   {personalData.traits.map((trait, index) => (
                     <StaggerItem
                       key={trait}
-                      className="group relative overflow-hidden flex items-center justify-between p-4 sm:px-5 sm:py-4 bg-offwhite hover:bg-ivory border border-espresso/15 hover:border-bronze/60 transition-colors duration-300"
+                      className="group relative overflow-hidden rounded-xl flex items-center justify-between p-4 sm:px-5 sm:py-4 bg-offwhite hover:bg-ivory border border-bronze/18 hover:border-bronze/55 transition-colors duration-300"
                     >
                       <span
                         aria-hidden="true"
@@ -378,7 +378,7 @@ export const AboutPage: React.FC = () => {
           </Reveal>
 
           <Reveal variant="up" delay={0.12} className="lg:col-span-5 space-y-6">
-            <aside className="bg-obsidian text-ivory border border-espresso/20 p-6 sm:p-8 lg:p-10 space-y-7 sm:space-y-8 shadow-xl">
+            <aside className="bg-obsidian text-ivory rounded-2xl border border-champagne/18 p-6 sm:p-8 lg:p-10 space-y-7 sm:space-y-8 shadow-xl">
               <div className="flex items-center justify-between border-b border-champagne/15 pb-5">
                 <span className="font-mono text-[10px] tracking-[0.26em] uppercase text-champagne">
                   SOROTAN TERVERIFIKASI · 2026

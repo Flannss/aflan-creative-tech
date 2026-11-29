@@ -209,7 +209,7 @@ const DynamicSpotlightStage: React.FC = () => {
         data-cursor="SENTER"
         role="region"
         aria-label="Kanvas Dynamic Spotlight. Arahkan kursor atau geser jari untuk menyinari lapisan tipografi di baliknya."
-        className="relative min-h-[340px] sm:min-h-[410px] border border-champagne/30 bg-obsidian overflow-hidden select-none touch-none cursor-crosshair"
+        className="relative min-h-[340px] sm:min-h-[410px] rounded-2xl border border-champagne/18 bg-obsidian overflow-hidden select-none touch-none cursor-crosshair"
       >
         {/* Base Dimmed Layer */}
         <div className="absolute inset-0 p-6 sm:p-10 lg:p-12 flex flex-col justify-between opacity-20 pointer-events-none">
@@ -299,7 +299,7 @@ const DynamicSpotlightStage: React.FC = () => {
       </div>
 
       {/* Spotlight Control Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-4 bg-obsidian/70 border border-champagne/20 p-4 sm:p-5">
+      <div className="flex flex-wrap items-center justify-between gap-4 bg-obsidian/70 rounded-2xl border border-champagne/16 p-4 sm:p-5">
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
@@ -430,7 +430,7 @@ const MagneticCursorPlayground: React.FC = () => {
             return (
               <div
                 key={node.id}
-                className="relative bg-offwhite border border-espresso/15 p-5 flex items-center justify-center min-h-[145px]"
+                className="relative bg-offwhite rounded-2xl border border-bronze/18 p-5 flex items-center justify-center min-h-[145px]"
               >
                 <motion.button
                   type="button"
@@ -443,7 +443,7 @@ const MagneticCursorPlayground: React.FC = () => {
                   whileTap={{ scale: 0.96 }}
                   transition={{ type: 'spring', stiffness: 240, damping: 16, mass: 0.7 }}
                   data-cursor="MAGNET"
-                  className="w-full p-4 bg-espresso text-ivory border border-champagne/30 hover:border-champagne active:border-champagne shadow-lg text-left transition-colors"
+                  className="w-full p-4 bg-espresso text-ivory rounded-xl border border-champagne/22 hover:border-champagne/60 active:border-champagne shadow-lg text-left transition-colors"
                 >
                   <div className="flex items-center justify-between font-mono text-[10px] tracking-[0.22em] uppercase text-champagne mb-2">
                     <span>{node.code}</span>
@@ -470,7 +470,7 @@ const MagneticCursorPlayground: React.FC = () => {
           onPointerLeave={() => resetNode('amdz-core')}
           onPointerUp={() => resetNode('amdz-core')}
           onClick={() => triggerTouchPulse('amdz-core')}
-          className="md:col-span-5 min-h-[300px] bg-espresso text-ivory border border-espresso p-7 sm:p-8 flex flex-col items-center justify-between text-center touch-none cursor-pointer"
+          className="md:col-span-5 min-h-[300px] bg-espresso text-ivory rounded-2xl border border-champagne/18 p-7 sm:p-8 flex flex-col items-center justify-between text-center touch-none cursor-pointer"
         >
           <div className="w-full flex items-center justify-between font-mono text-[10px] tracking-[0.22em] uppercase text-champagne">
             <span>SEGEL MAGNETIK · AMDZ</span>
@@ -508,7 +508,7 @@ const MagneticCursorPlayground: React.FC = () => {
       </div>
 
       {/* Magnetic Physics Controls */}
-      <div className="flex flex-wrap items-center justify-between gap-4 bg-offwhite border border-espresso/15 p-4 sm:p-5">
+      <div className="flex flex-wrap items-center justify-between gap-4 bg-offwhite rounded-2xl border border-bronze/18 p-4 sm:p-5">
         <p className="font-sans text-sm md:text-base text-espresso/80">
           Gerakkan kursor mendekati kartu atau geser jari pada segel untuk merasakan tarikan pegas magnetik secara langsung.
         </p>
@@ -732,7 +732,7 @@ const ChiaroscuroCanvas: React.FC = () => {
 
   return (
     <div className="space-y-4">
-      <div className="relative border border-champagne/25 bg-obsidian overflow-hidden">
+      <div className="relative rounded-2xl border border-champagne/18 bg-obsidian overflow-hidden">
         <canvas
           ref={canvasRef}
           onPointerDown={handlePointerMove}
@@ -1575,7 +1575,7 @@ export const CreativeLabPage: React.FC = () => {
           </Reveal>
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-stretch">
-            <div className="lg:col-span-8 min-h-[240px] sm:min-h-[320px] bg-obsidian border border-champagne/25 p-6 sm:p-8 flex items-center justify-center text-center overflow-hidden relative">
+            <div className="lg:col-span-8 min-h-[240px] sm:min-h-[320px] bg-obsidian rounded-2xl border border-champagne/18 p-6 sm:p-8 flex items-center justify-center text-center overflow-hidden relative">
               <div
                 aria-hidden="true"
                 className="pointer-events-none absolute inset-0 opacity-15"
@@ -1598,7 +1598,7 @@ export const CreativeLabPage: React.FC = () => {
               </p>
             </div>
 
-            <div className="lg:col-span-4 bg-obsidian/70 border border-champagne/20 p-6 space-y-5">
+            <div className="lg:col-span-4 bg-obsidian/70 rounded-2xl border border-champagne/16 p-6 space-y-5">
               <div>
                 <label
                   htmlFor="lab-specimen-input"
@@ -1612,7 +1612,7 @@ export const CreativeLabPage: React.FC = () => {
                   maxLength={36}
                   value={specimenText}
                   onChange={(e) => setSpecimenText(e.target.value)}
-                  className="w-full px-3.5 py-2.5 bg-espresso border border-champagne/30 text-ivory text-base sm:text-sm focus:border-champagne focus:outline-hidden"
+                  className="w-full px-3.5 py-2.5 bg-espresso rounded-xl border border-champagne/25 text-ivory text-base sm:text-sm focus:border-champagne focus:outline-hidden"
                 />
               </div>
 
@@ -1660,10 +1660,10 @@ export const CreativeLabPage: React.FC = () => {
                   type="button"
                   onClick={() => setItalicMode((prev) => !prev)}
                   aria-pressed={italicMode}
-                  className={`py-2.5 px-3 border font-mono text-[10px] tracking-[0.18em] uppercase transition-colors ${
+                  className={`py-2.5 px-3 rounded-xl border font-mono text-[10px] tracking-[0.18em] uppercase transition-colors ${
                     italicMode
                       ? 'bg-champagne text-obsidian border-champagne font-medium'
-                      : 'border-champagne/30 text-ivory hover:border-champagne'
+                      : 'border-champagne/25 text-ivory hover:border-champagne/60'
                   }`}
                 >
                   Italic: {italicMode ? 'Aktif' : 'Mati'}
@@ -1672,10 +1672,10 @@ export const CreativeLabPage: React.FC = () => {
                   type="button"
                   onClick={() => setOutlineMode((prev) => !prev)}
                   aria-pressed={outlineMode}
-                  className={`py-2.5 px-3 border font-mono text-[10px] tracking-[0.18em] uppercase transition-colors ${
+                  className={`py-2.5 px-3 rounded-xl border font-mono text-[10px] tracking-[0.18em] uppercase transition-colors ${
                     outlineMode
                       ? 'bg-champagne text-obsidian border-champagne font-medium'
-                      : 'border-champagne/30 text-ivory hover:border-champagne'
+                      : 'border-champagne/25 text-ivory hover:border-champagne/60'
                   }`}
                 >
                   Gaya: {outlineMode ? 'Outline' : 'Solid'}
@@ -1746,7 +1746,7 @@ export const CreativeLabPage: React.FC = () => {
             roleMode="group"
           />
 
-          <div className="bg-offwhite border border-espresso/15 p-5 sm:p-6 space-y-5">
+          <div className="bg-offwhite rounded-2xl border border-bronze/18 p-5 sm:p-6 space-y-5">
             <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] text-mocha">
               <span>{selectedPreset.css}</span>
               <span className="tabular-nums">DURASI: {selectedPreset.duration}s</span>
@@ -1754,7 +1754,7 @@ export const CreativeLabPage: React.FC = () => {
 
             <div
               ref={trackRef}
-              className="relative h-14 bg-ivory border border-espresso/15 overflow-hidden flex items-center px-3"
+              className="relative h-14 bg-ivory rounded-xl border border-bronze/18 overflow-hidden flex items-center px-3"
             >
               <motion.div
                 key={`${selectedPreset.id}-${runCount}`}
@@ -1764,7 +1764,7 @@ export const CreativeLabPage: React.FC = () => {
                   duration: prefersReducedMotion ? 0 : selectedPreset.duration,
                   ease: selectedPreset.bezier,
                 }}
-                className="px-4 py-2 bg-espresso text-champagne font-mono text-[10px] tracking-[0.22em] uppercase shrink-0"
+                className="px-4 py-2 rounded-full bg-espresso text-champagne font-mono text-[10px] tracking-[0.22em] uppercase shrink-0"
               >
                 AMDZ
               </motion.div>
@@ -1802,7 +1802,7 @@ export const CreativeLabPage: React.FC = () => {
           </Reveal>
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-stretch">
-            <div className="lg:col-span-5 space-y-6 bg-obsidian/70 border border-champagne/20 p-5 sm:p-6">
+            <div className="lg:col-span-5 space-y-6 bg-obsidian/70 rounded-2xl border border-champagne/18 p-5 sm:p-6">
               <div>
                 <p className="font-mono text-[10px] tracking-[0.22em] uppercase text-champagne mb-3">
                   WARNA LATAR ({bgHex})
@@ -1813,14 +1813,14 @@ export const CreativeLabPage: React.FC = () => {
                       key={`bg-${sw.hex}`}
                       type="button"
                       onClick={() => setBgHex(sw.hex)}
-                      className={`min-h-[44px] p-2 text-left border transition-all ${
+                      className={`min-h-[44px] p-2 text-left rounded-xl border transition-all ${
                         bgHex === sw.hex
                           ? 'border-champagne ring-1 ring-champagne'
-                          : 'border-champagne/15 hover:border-champagne/50'
+                          : 'border-champagne/15 hover:border-champagne/40'
                       }`}
                     >
                       <span
-                        className="block w-full h-5 border border-champagne/20 mb-1.5"
+                        className="block w-full h-5 rounded-md border border-champagne/18 mb-1.5"
                         style={{ backgroundColor: sw.hex }}
                       />
                       <span className="block font-mono text-[10px] text-ivory truncate">
@@ -1841,14 +1841,14 @@ export const CreativeLabPage: React.FC = () => {
                       key={`fg-${sw.hex}`}
                       type="button"
                       onClick={() => setFgHex(sw.hex)}
-                      className={`min-h-[44px] p-2 text-left border transition-all ${
+                      className={`min-h-[44px] p-2 text-left rounded-xl border transition-all ${
                         fgHex === sw.hex
                           ? 'border-champagne ring-1 ring-champagne'
-                          : 'border-champagne/15 hover:border-champagne/50'
+                          : 'border-champagne/15 hover:border-champagne/40'
                       }`}
                     >
                       <span
-                        className="block w-full h-5 border border-champagne/20 mb-1.5"
+                        className="block w-full h-5 rounded-md border border-champagne/18 mb-1.5"
                         style={{ backgroundColor: sw.hex }}
                       />
                       <span className="block font-mono text-[10px] text-ivory truncate">
@@ -1861,7 +1861,7 @@ export const CreativeLabPage: React.FC = () => {
             </div>
 
             <div
-              className="lg:col-span-7 p-6 sm:p-10 lg:p-12 border border-champagne/25 flex flex-col justify-between transition-colors duration-300 min-h-[300px] lg:min-h-[320px]"
+              className="lg:col-span-7 p-6 sm:p-10 lg:p-12 rounded-2xl border border-champagne/18 flex flex-col justify-between transition-colors duration-300 min-h-[300px] lg:min-h-[320px]"
               style={{ backgroundColor: bgHex, color: fgHex }}
             >
               <div className="flex flex-wrap items-center justify-between gap-3 border-b border-current/20 pb-4 font-mono text-[11px] tracking-[0.2em] uppercase">

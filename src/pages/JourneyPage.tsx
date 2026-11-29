@@ -247,10 +247,10 @@ export const JourneyPage: React.FC = () => {
                     key={item.id}
                     type="button"
                     onClick={() => scrollToMilestone(item.id)}
-                    className={`w-full text-left px-4 py-3 border transition-colors duration-200 flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 sm:gap-3 cursor-pointer ${
+                    className={`w-full text-left px-4 py-3 rounded-xl border transition-colors duration-200 flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 sm:gap-3 cursor-pointer ${
                       isSelected
                         ? 'bg-espresso text-ivory border-espresso'
-                        : 'bg-offwhite text-espresso border-espresso/15 hover:border-mocha'
+                        : 'bg-offwhite text-espresso border-bronze/18 hover:border-bronze/50'
                     }`}
                   >
                     <div className="min-w-0">
@@ -267,7 +267,7 @@ export const JourneyPage: React.FC = () => {
                     </div>
                     <span
                       className={`shrink-0 font-mono text-[10px] tracking-[0.14em] uppercase ${
-                        isSelected ? 'text-taupe' : 'text-espresso/55'
+                        isSelected ? 'text-champagne/80' : 'text-bronze/85'
                       }`}
                     >
                       {item.periodLabel}
@@ -345,7 +345,7 @@ export const JourneyPage: React.FC = () => {
                   offsetStepPx={14}
                   className="mb-6 md:mb-10 last:mb-0"
                 >
-                  <article className="bg-obsidian text-ivory border border-champagne/25 p-6 sm:p-9 lg:p-10 shadow-[0_24px_70px_rgba(23,22,21,0.35)]">
+                  <article className="bg-obsidian text-ivory rounded-2xl border border-champagne/18 p-6 sm:p-9 lg:p-10 shadow-[0_24px_70px_rgba(23,22,21,0.35)]">
                   <div className="flex flex-wrap items-center justify-between gap-4 pb-5 border-b border-champagne/15">
                     <div className="flex items-center gap-3.5">
                       <span className="font-serif italic text-3xl sm:text-4xl text-champagne leading-none tabular-nums">

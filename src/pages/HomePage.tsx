@@ -202,7 +202,7 @@ export const HomePage: React.FC<HomePageProps> = ({ introReady = true }) => {
                     onMouseEnter={() => prefetchRoute('/projects')}
                     onFocus={() => prefetchRoute('/projects')}
                     onTouchStart={() => prefetchRoute('/projects')}
-                    className="group inline-flex items-center gap-2.5 min-h-[48px] px-7 py-3.5 rounded-full bg-linear-to-r from-[#DFC8A6] to-[#B98D61] text-[#211814] font-mono text-xs tracking-[0.16em] uppercase font-medium hover:brightness-110 active:scale-[0.97] transition-all duration-300 shadow-[0_12px_32px_rgba(33,24,20,0.38)]"
+                    className="group inline-flex items-center gap-2.5 min-h-[48px] px-7 py-3.5 rounded-full bg-linear-to-r from-[#DFC8A6] to-[#B98D61] text-[#211814] font-mono text-xs tracking-[0.16em] uppercase font-medium hover:opacity-95 hover:shadow-[0_16px_36px_rgba(33,24,20,0.44)] active:scale-[0.98] transition-all duration-300 shadow-[0_12px_32px_rgba(33,24,20,0.36)]"
                   >
                     <KineticLabel>Explore Works</KineticLabel>
                     <ArrowUpRight

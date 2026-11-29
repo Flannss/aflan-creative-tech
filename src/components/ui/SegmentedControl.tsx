@@ -186,28 +186,28 @@ export function SegmentedControl<T extends string>({
               type="button"
               onClick={() => onChange(option.value)}
               {...tabProps}
-              className={`relative z-10 isolate snap-start shrink-0 inline-flex items-center gap-1.5 rounded-full font-mono uppercase whitespace-nowrap transition-colors duration-200 cursor-pointer focus-visible:outline-2 focus-visible:outline-champagne ${padClass} ${
-                isLight
-                  ? active
-                    ? 'text-[#F6F1E9] font-medium'
-                    : 'text-[#3E2D20] hover:text-[#211814]'
-                  : active
-                    ? 'text-[#211814] font-medium'
-                    : 'text-[#F6F1E9]/90 hover:text-[#DFC8A6]'
-              }`}
-            >
-              {active && (
-                <motion.span
-                  layoutId={layoutId}
-                  aria-hidden="true"
-                  transition={prefersReducedMotion ? { duration: 0 } : SPRING_NAV_PILL}
-                  className={`pointer-events-none absolute inset-0 z-0 rounded-full ${
-                    isLight
-                      ? 'bg-[#211814] shadow-[inset_0_1px_0_rgba(223,200,166,0.28),0_4px_14px_rgba(33,24,20,0.22)]'
-                      : 'bg-[#DFC8A6] shadow-[inset_0_1px_0_rgba(255,255,255,0.45),0_4px_14px_rgba(12,8,6,0.26)]'
-                  }`}
-                />
-              )}
+                className={`relative z-10 isolate snap-start shrink-0 inline-flex items-center gap-1.5 rounded-full font-mono uppercase whitespace-nowrap transition-colors duration-200 cursor-pointer focus-visible:outline-2 focus-visible:outline-champagne ${padClass} ${
+                  isLight
+                    ? active
+                      ? 'text-[#F6F1E9] font-medium'
+                      : 'text-[#4A3728] hover:text-[#211814]'
+                    : active
+                      ? 'text-[#211814] font-medium'
+                      : 'text-[#F6F1E9]/88 hover:text-[#DFC8A6]'
+                }`}
+              >
+                {active && (
+                  <motion.span
+                    layoutId={layoutId}
+                    aria-hidden="true"
+                    transition={prefersReducedMotion ? { duration: 0 } : SPRING_NAV_PILL}
+                    className={`pointer-events-none absolute inset-0 z-0 rounded-full ${
+                      isLight
+                        ? 'bg-[#211814] shadow-[inset_0_1px_0_rgba(223,200,166,0.22),0_4px_12px_rgba(33,24,20,0.18)]'
+                        : 'bg-[#DFC8A6] shadow-[inset_0_1px_0_rgba(246,241,233,0.30),0_4px_12px_rgba(10,7,5,0.24)]'
+                    }`}
+                  />
+                )}
               <span className="relative z-10 whitespace-nowrap">{option.label}</span>
               {option.badge !== undefined && (
                 <span

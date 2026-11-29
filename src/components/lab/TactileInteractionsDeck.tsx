@@ -148,7 +148,7 @@ export const TactileInteractionsDeck: React.FC = () => {
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 lg:gap-6">
       {/* 01 · TOGGLE SWITCH */}
-      <div className="bg-obsidian/85 border border-champagne/20 p-5 sm:p-6 flex flex-col justify-between gap-5">
+      <div className="bg-obsidian/85 rounded-2xl border border-champagne/16 p-5 sm:p-6 flex flex-col justify-between gap-5">
         <div className="space-y-2">
           <div className="flex items-center justify-between gap-2 font-mono text-[10px] tracking-[0.2em] uppercase">
             <span className="text-champagne">01 · TOGGLE SWITCH</span>
@@ -200,7 +200,7 @@ export const TactileInteractionsDeck: React.FC = () => {
       </div>
 
       {/* 02 · CHECKBOX STRIKE */}
-      <div className="bg-obsidian/85 border border-champagne/20 p-5 sm:p-6 flex flex-col justify-between gap-5">
+      <div className="bg-obsidian/85 rounded-2xl border border-champagne/16 p-5 sm:p-6 flex flex-col justify-between gap-5">
         <div className="space-y-2">
           <div className="flex items-center justify-between gap-2 font-mono text-[10px] tracking-[0.2em] uppercase">
             <span className="text-champagne">02 · CHECKBOX STRIKE</span>
@@ -223,7 +223,7 @@ export const TactileInteractionsDeck: React.FC = () => {
                 role="checkbox"
                 aria-checked={checked}
                 onClick={() => toggleChecklistItem(item.id)}
-                className="w-full min-h-[44px] px-3 py-2 bg-espresso/60 border border-champagne/15 hover:border-champagne/45 flex items-center gap-3 text-left transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-champagne"
+                className="w-full min-h-[44px] px-3 py-2 bg-espresso/60 rounded-xl border border-champagne/14 hover:border-champagne/40 flex items-center gap-3 text-left transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-champagne"
               >
                 <span
                   aria-hidden="true"
@@ -259,7 +259,7 @@ export const TactileInteractionsDeck: React.FC = () => {
       </div>
 
       {/* 03 · NUMBER STEPPER */}
-      <div className="bg-obsidian/85 border border-champagne/20 p-5 sm:p-6 flex flex-col justify-between gap-5">
+      <div className="bg-obsidian/85 rounded-2xl border border-champagne/16 p-5 sm:p-6 flex flex-col justify-between gap-5">
         <div className="space-y-2">
           <div className="flex items-center justify-between gap-2 font-mono text-[10px] tracking-[0.2em] uppercase">
             <span className="text-champagne">03 · NUMBER STEPPER</span>
@@ -317,7 +317,7 @@ export const TactileInteractionsDeck: React.FC = () => {
       </div>
 
       {/* 04 · ACCORDION EXPAND */}
-      <div className="bg-obsidian/85 border border-champagne/20 p-5 sm:p-6 flex flex-col justify-between gap-4">
+      <div className="bg-obsidian/85 rounded-2xl border border-champagne/16 p-5 sm:p-6 flex flex-col justify-between gap-4">
         <div className="space-y-1">
           <div className="flex items-center justify-between gap-2 font-mono text-[10px] tracking-[0.2em] uppercase">
             <span className="text-champagne">04 · ACCORDION EXPAND</span>
@@ -336,7 +336,7 @@ export const TactileInteractionsDeck: React.FC = () => {
       </div>
 
       {/* 05 · COPY LINK MORPH */}
-      <div className="bg-obsidian/85 border border-champagne/20 p-5 sm:p-6 flex flex-col justify-between gap-5">
+      <div className="bg-obsidian/85 rounded-2xl border border-champagne/16 p-5 sm:p-6 flex flex-col justify-between gap-5">
         <div className="space-y-2">
           <div className="flex items-center justify-between gap-2 font-mono text-[10px] tracking-[0.2em] uppercase">
             <span className="text-champagne">05 · COPY LINK MORPH</span>
@@ -351,7 +351,7 @@ export const TactileInteractionsDeck: React.FC = () => {
         </div>
 
         <div className="pt-4 border-t border-champagne/15 space-y-3">
-          <div className="px-3 py-2 bg-espresso/70 border border-champagne/15 font-mono text-[10px] tracking-[0.12em] text-champagne/90 truncate">
+          <div className="px-3 py-2 bg-espresso/70 rounded-lg border border-champagne/15 font-mono text-[10px] tracking-[0.12em] text-champagne/90 truncate">
             https://aflandossier.vercel.app/lab#lab-micro
           </div>
           <CopyLinkButton
@@ -367,7 +367,7 @@ export const TactileInteractionsDeck: React.FC = () => {
       </div>
 
       {/* 06 · EDITORIAL APPRECIATION BURST */}
-      <div className="bg-obsidian/85 border border-champagne/20 p-5 sm:p-6 flex flex-col justify-between gap-5">
+      <div className="bg-obsidian/85 rounded-2xl border border-champagne/16 p-5 sm:p-6 flex flex-col justify-between gap-5">
         <div className="space-y-2">
           <div className="flex items-center justify-between gap-2 font-mono text-[10px] tracking-[0.2em] uppercase">
             <span className="text-champagne">06 · APPRECIATION BURST</span>

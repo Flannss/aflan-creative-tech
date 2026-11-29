@@ -145,7 +145,7 @@ export const SkillsPage: React.FC = () => {
             delay={0.18}
             className="mt-10 lg:mt-12 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5 border-y border-brass/20 py-6"
           >
-            <div className="flex items-baseline justify-between gap-4 px-5 py-4 bg-obsidian/90 border border-brass/25">
+            <div className="flex items-baseline justify-between gap-4 px-5 py-4 rounded-xl bg-obsidian/90 border border-champagne/16">
               <div>
                 <p className="font-serif text-lg sm:text-xl font-semibold text-ivory leading-none">
                   Hands-on Experience
@@ -157,7 +157,7 @@ export const SkillsPage: React.FC = () => {
               <span className="shrink-0 size-2.5 rounded-full bg-champagne" aria-hidden="true" />
             </div>
 
-            <div className="flex items-baseline justify-between gap-4 px-5 py-4 bg-espresso/75 border border-brass/20">
+            <div className="flex items-baseline justify-between gap-4 px-5 py-4 rounded-xl bg-espresso/75 border border-champagne/14">
               <div>
                 <p className="font-serif text-lg sm:text-xl font-normal text-ivory/85 leading-none">
                   Working Knowledge
@@ -169,7 +169,7 @@ export const SkillsPage: React.FC = () => {
               <span className="shrink-0 size-2.5 rounded-full bg-taupe" aria-hidden="true" />
             </div>
 
-            <div className="md:col-span-2 lg:col-span-1 flex items-baseline justify-between gap-4 px-5 py-4 bg-obsidian/55 border border-dashed border-brass/30">
+            <div className="md:col-span-2 lg:col-span-1 flex items-baseline justify-between gap-4 px-5 py-4 rounded-xl bg-obsidian/55 border border-dashed border-champagne/24">
               <div>
                 <p className="font-serif italic text-lg sm:text-xl font-light editorial-outline-strong leading-none">
                   Currently Learning
@@ -341,7 +341,7 @@ export const SkillsPage: React.FC = () => {
 
                           <div className="lg:col-span-3">
                             <span
-                              className={`inline-block font-mono text-[10px] tracking-[0.16em] uppercase px-2.5 py-1 border ${style.badgeClass}`}
+                              className={`inline-block font-mono text-[10px] tracking-[0.16em] uppercase px-2.5 py-1 rounded-md border ${style.badgeClass}`}
                             >
                               {item.tier}
                             </span>
@@ -422,7 +422,7 @@ export const SkillsPage: React.FC = () => {
               ].map((node, nodeIdx) => (
                 <StaggerItem
                   key={node.num}
-                  className={`group relative overflow-hidden p-6 bg-obsidian hover:bg-umber border border-brass/20 hover:border-brass/50 flex flex-col justify-between min-h-[195px] lg:min-h-[215px] transition-colors duration-300 ${nodeIdx === 2 ? 'md:col-span-2 lg:col-span-1' : ''
+                  className={`group relative overflow-hidden rounded-2xl p-6 bg-obsidian hover:bg-umber border border-champagne/16 hover:border-champagne/35 flex flex-col justify-between min-h-[195px] lg:min-h-[215px] transition-colors duration-300 ${nodeIdx === 2 ? 'md:col-span-2 lg:col-span-1' : ''
                     }`}
                 >
                   <span

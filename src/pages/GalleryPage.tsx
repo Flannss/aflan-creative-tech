@@ -548,7 +548,7 @@ export const GalleryPage: React.FC = () => {
                 const isDetailOpen = revealedCardId === item.id;
                 return (
                   <StaggerItem key={item.id} className="break-inside-avoid">
-                    <article className="group bg-umber/85 border border-brass/20 hover:border-brass/55 active:border-brass transition-all duration-500 flex flex-col justify-between overflow-hidden shadow-[0_24px_70px_rgba(0,0,0,0.55)]">
+                    <article className="group bg-umber/85 rounded-2xl border border-champagne/18 hover:border-champagne/40 active:border-champagne transition-all duration-500 flex flex-col justify-between overflow-hidden shadow-[0_24px_70px_rgba(0,0,0,0.45)]">
                       <div className={`relative ${item.aspectClass} w-full overflow-hidden bg-obsidian`}>
                         <button
                           type="button"
@@ -690,9 +690,9 @@ export const GalleryPage: React.FC = () => {
                           onClick={() => openLightbox(item.id)}
                           data-cursor-label="VIEW"
                           aria-label={`Buka ${item.title} pada lightbox layar penuh`}
-                          className="group relative block w-full text-left border border-champagne/20 bg-espresso/60 p-3 sm:p-5 shadow-[0_32px_90px_rgba(0,0,0,0.65)] active:scale-[0.99] transition-transform focus-visible:outline-2 focus-visible:outline-champagne"
+                          className="group relative block w-full text-left rounded-2xl border border-champagne/18 bg-espresso/60 p-3 sm:p-5 shadow-[0_32px_90px_rgba(0,0,0,0.55)] active:scale-[0.99] transition-transform focus-visible:outline-2 focus-visible:outline-champagne"
                         >
-                          <div className={`relative ${item.aspectClass} overflow-hidden`}>
+                          <div className={`relative ${item.aspectClass} rounded-xl overflow-hidden`}>
                             <ApertureFrame className="w-full h-full">
                               <PlateVisual
                                 item={item}
