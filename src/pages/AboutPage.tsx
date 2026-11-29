@@ -416,10 +416,13 @@ export const AboutPage: React.FC = () => {
                     href={satuRuangUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 max-w-full min-w-0 pt-1 font-mono text-[10px] tracking-[0.18em] uppercase text-champagne hover:text-ivory transition-colors"
+                    className="group inline-flex items-center gap-1.5 min-h-[44px] max-w-full min-w-0 pt-1 font-mono text-[10px] tracking-[0.18em] uppercase text-champagne hover:text-ivory transition-colors"
                   >
                     <span className="truncate">saturuangcreative.framer.website</span>
-                    <ExternalLink className="size-3 shrink-0" aria-hidden="true" />
+                    <ExternalLink
+                      className="size-3 shrink-0 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 motion-reduce:transform-none"
+                      aria-hidden="true"
+                    />
                   </a>
                 </div>
               </div>
@@ -428,7 +431,7 @@ export const AboutPage: React.FC = () => {
             <div className="flex flex-wrap gap-3 pt-2">
               <Link
                 to="/journey"
-                className="group inline-flex items-center gap-2 min-h-[44px] px-5 py-3 rounded-full bg-espresso text-ivory font-mono text-xs tracking-[0.18em] uppercase hover:bg-mocha active:scale-[0.97] transition-all"
+                className="group inline-flex items-center gap-2 min-h-[44px] px-5 py-3 rounded-full bg-espresso text-ivory font-mono text-xs tracking-[0.18em] uppercase hover:bg-mocha active:scale-[0.985] transition-all"
               >
                 <KineticLabel>Jelajahi Perjalanan</KineticLabel>
                 <ArrowRight
@@ -438,7 +441,7 @@ export const AboutPage: React.FC = () => {
               </Link>
               <Link
                 to="/achievements"
-                className="group inline-flex items-center gap-2 min-h-[44px] px-5 py-3 rounded-full border border-espresso/30 text-espresso font-mono text-xs tracking-[0.18em] uppercase hover:border-espresso hover:bg-ivory active:scale-[0.97] transition-all"
+                className="group inline-flex items-center gap-2 min-h-[44px] px-5 py-3 rounded-full border border-espresso/30 text-espresso font-mono text-xs tracking-[0.18em] uppercase hover:border-espresso hover:bg-ivory active:scale-[0.985] transition-all"
               >
                 <KineticLabel>Pencapaian &amp; Sertifikasi</KineticLabel>
                 <ArrowUpRight
@@ -453,11 +456,14 @@ export const AboutPage: React.FC = () => {
                 href={contactData.githubHref}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 hover:text-mocha transition-colors"
+                className="group inline-flex items-center gap-1.5 min-h-[44px] hover:text-mocha transition-colors"
               >
                 <Github className="size-3.5" aria-hidden="true" />
-                GitHub ({contactData.githubHandle})
-                <ArrowUpRight className="size-3.5" aria-hidden="true" />
+                <span>GitHub ({contactData.githubHandle})</span>
+                <ArrowUpRight
+                  className="size-3.5 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 motion-reduce:transform-none"
+                  aria-hidden="true"
+                />
               </a>
             </div>
           </Reveal>

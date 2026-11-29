@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { AnimatePresence, motion, useReducedMotion, type MotionValue } from 'framer-motion';
 import type { ProjectEntry } from '@/data/projects';
 import { TypographicDossierPlate } from '@/components/projects/TypographicDossierPlate';
+import { SmoothImage } from '@/components/ui/SmoothImage';
 import { EASE_LUXURY } from '@/utils/motion';
 
 interface FloatingProjectPreviewProps {
@@ -47,30 +48,40 @@ export const FloatingProjectPreview: React.FC<FloatingProjectPreviewProps> = ({
             }
             className="glass-atelier-sheet overflow-hidden rounded-xl"
           >
-            {project.previewImage ? (
-              <div
-                className="relative aspect-video overflow-hidden"
-                style={{ backgroundColor: project.previewBg ?? '#33241C' }}
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.div
+                key={project.slug}
+                initial={prefersReducedMotion ? false : { opacity: 0.35 }}
+                animate={{ opacity: 1 }}
+                exit={prefersReducedMotion ? undefined : { opacity: 0.35 }}
+                transition={{ duration: prefersReducedMotion ? 0 : 0.18, ease: EASE_LUXURY }}
               >
-                <img
-                  src={project.previewImage}
-                  alt=""
-                  decoding="async"
-                  style={{ objectPosition: project.previewObjectPosition ?? 'center' }}
-                  className={`w-full h-full ${
-                    project.previewImageFit === 'contain'
-                      ? 'object-contain p-5'
-                      : 'object-cover'
-                  }`}
-                />
-              </div>
-            ) : (
-              <TypographicDossierPlate
-                project={project}
-                compact
-                className="aspect-video border-0"
-              />
-            )}
+                {project.previewImage ? (
+                  <div
+                    className="relative aspect-video overflow-hidden"
+                    style={{ backgroundColor: project.previewBg ?? '#33241C' }}
+                  >
+                    <SmoothImage
+                      src={project.previewImage}
+                      alt=""
+                      decoding="async"
+                      style={{ objectPosition: project.previewObjectPosition ?? 'center' }}
+                      className={`w-full h-full ${
+                        project.previewImageFit === 'contain'
+                          ? 'object-contain p-5'
+                          : 'object-cover'
+                      }`}
+                    />
+                  </div>
+                ) : (
+                  <TypographicDossierPlate
+                    project={project}
+                    compact
+                    className="aspect-video border-0"
+                  />
+                )}
+              </motion.div>
+            </AnimatePresence>
             <div className="px-4 py-3 bg-obsidian border-t border-champagne/15 flex items-center justify-between gap-3">
               <span className="font-mono text-[10px] tracking-[0.18em] uppercase text-champagne truncate">
                 {project.platform}

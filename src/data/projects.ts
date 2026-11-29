@@ -25,6 +25,7 @@ export interface ProjectEntry {
   summary: string;
   overview: string[];
   stack: string[];
+  architectureFocus?: ReadonlyArray<{ label: string; detail: string }>;
   outcomes: string[];
   previewImage?: string;
   previewImageFit?: 'cover' | 'contain';
@@ -81,6 +82,23 @@ export const projectsData: ProjectEntry[] = [
       'Video BT.709 & Audio Pipeline',
       'Vercel',
     ],
+    architectureFocus: [
+      {
+        label: 'Pemrosesan Browser Lokal',
+        detail:
+          'Seluruh konversi dan peningkatan kualitas gambar maupun video dijalankan lokal di perangkat dengan akselerasi perangkat keras browser tanpa unggahan ke server maupun watermark.',
+      },
+      {
+        label: 'Dual Mode Foto & Video',
+        detail:
+          'Mode Foto mendukung preset RealPhoto 2K hingga 8K untuk hingga 9 berkas (JPG, PNG, WebP, AVIF) dengan 9 alat perbaikan piksel dan 12 filter warna, sementara mode Video menargetkan 1080p HD BT.709 dan Vlog HD 8,5 Mbps untuk hingga 5 berkas (MP4, MOV, WebM, MKV).',
+      },
+      {
+        label: 'Alur Komparasi Interaktif',
+        detail:
+          'Antarmuka Before/After memungkinkan pemeriksaan langsung hasil kompresi, pemangkasan trim, penyesuaian audio, color grading, serta subtitle sebelum unduhan final.',
+      },
+    ],
     outcomes: [
       'Mode Foto RealPhoto 2K hingga 8K dengan 9 alat perbaikan piksel, 12 filter warna, pratinjau Before/After, dan batch hingga 9 berkas (JPG, PNG, WebP, AVIF).',
       'Mode Video 1080p HD BT.709 dan Vlog HD 8,5 Mbps untuk sumber 4K 60fps berdurasi 30+ menit dengan 4 model penajaman, color grading, trim, audio, subtitle, hingga 5 berkas (MP4, MOV, WebM, MKV).',
@@ -118,6 +136,18 @@ export const projectsData: ProjectEntry[] = [
       'Salah satu proyek utamanya adalah platform web "RuangHijau Nusantara", situs edukasi lingkungan berisi kalkulator dampak interaktif yang disusun ringkas agar mudah dipahami pembaca.',
     ],
     stack: ['UI/UX Architecture', 'Responsive Web Design', 'Frontend Implementation', 'Framer', 'Component-Based UI'],
+    architectureFocus: [
+      {
+        label: 'Jembatan UI/UX ke Frontend',
+        detail:
+          'Menyusun struktur informasi, tata letak responsif desktop hingga ponsel, serta implementasi kode frontend agar rancangan visual studio tetap ringan dan konsisten.',
+      },
+      {
+        label: 'Proyek Utama RuangHijau Nusantara',
+        detail:
+          'Membangun platform edukasi lingkungan beserta kalkulator dampak interaktif yang dirancang ringkas agar mudah dipahami dan diuji oleh pengunjung.',
+      },
+    ],
     outcomes: [
       'Merilis profil resmi dan halaman karya studio secara live di saturuangcreative.framer.website.',
       'Membangun platform web "RuangHijau Nusantara" berisi materi edukasi lingkungan dan kalkulator dampak interaktif.',
@@ -153,6 +183,23 @@ export const projectsData: ProjectEntry[] = [
       'Di sisi backend, SOMASII memakai Firebase Authentication untuk akses akun, Cloud Firestore untuk CRUD pelaporan secara real-time, dan Firebase Storage untuk foto barang. Koordinasi pelapor dan pemilik terhubung langsung ke WhatsApp disertai verifikasi klaim oleh admin agar serah terima barang tepat sasaran.',
     ],
     stack: ['Flutter', 'Dart', 'Firebase Authentication', 'Cloud Firestore', 'Firebase Storage', 'WhatsApp Integration'],
+    architectureFocus: [
+      {
+        label: 'Klien Mobile Flutter & Dart',
+        detail:
+          'Alur pencatatan serta pencarian barang hilang dan temuan disusun ringkas untuk penggunaan harian di lingkungan kampus.',
+      },
+      {
+        label: 'Real-Time Backend Firebase',
+        detail:
+          'Memadukan Firebase Authentication untuk akses akun, Cloud Firestore untuk CRUD pelaporan real-time, serta Firebase Storage untuk dokumentasi foto barang.',
+      },
+      {
+        label: 'Kontak Langsung & Verifikasi Admin',
+        detail:
+          'Koordinasi pelapor dan pemilik terhubung langsung via WhatsApp dengan verifikasi klaim kepemilikan oleh admin sebelum serah terima.',
+      },
+    ],
     outcomes: [
       'Real-time CRUD pelaporan barang hilang & temuan terintegrasi langsung dengan Cloud Firestore dan Firebase Storage.',
       'Integrasi kontak langsung via WhatsApp untuk mempercepat koordinasi antara pelapor dan pemilik barang.',
@@ -186,6 +233,23 @@ export const projectsData: ProjectEntry[] = [
       'Saya memeriksa langkah pembuatan template, mencatat celah bug maupun skenario tepi, membandingkan fitur dengan System Requirements, lalu menulis catatan perbaikan untuk tim developer inti.',
     ],
     stack: ['Laravel', 'PHP', 'Tailwind CSS', 'Alpine.js', 'Functional Testing', 'Workflow Analysis'],
+    architectureFocus: [
+      {
+        label: 'Pengujian Fungsional Sistem Internal',
+        detail:
+          'Mengevaluasi modul generator template halaman berbasis Laravel, PHP, Tailwind CSS, dan Alpine.js secara sistematis terhadap System Requirements.',
+      },
+      {
+        label: 'Audit Workflow & Rekomendasi Refinement',
+        detail:
+          'Memetakan langkah pembuatan halaman, mendokumentasikan celah bug beserta skenario tepi, dan menyusun rekomendasi perbaikan yang mudah direproduksi tim inti.',
+      },
+      {
+        label: 'Kepatuhan NDA & Pelat Tipografis',
+        detail:
+          'Menjaga kerahasiaan sistem internal dengan penyajian murni arsitektur tipografis dan atribusi peran QA yang transparan.',
+      },
+    ],
     outcomes: [
       'Menyusun laporan Functional Testing dan identifikasi bug yang mudah direproduksi pada alur generator.',
       'Menghasilkan analisis workflow serta rekomendasi refinement berbasis bukti pengujian aktual.',
@@ -220,6 +284,18 @@ export const projectsData: ProjectEntry[] = [
       'Seluruh konten disimpan di modul data TypeScript terpisah, terhubung ke form pesan langsung ke inbox email, Creative Lab interaktif, serta pengecekan responsif.',
     ],
     stack: ['React.js', 'TypeScript', 'Tailwind CSS', 'Framer Motion', 'Vite', 'HTML & CSS'],
+    architectureFocus: [
+      {
+        label: 'Arsitektur 9 Rute Terpusat',
+        detail:
+          'Data profil, proyek, keahlian, linimasa, galeri, dan pencapaian dipisahkan ke modul TypeScript terstruktur agar mudah diaudit tanpa duplikasi.',
+      },
+      {
+        label: 'Koreografi Motion & Creative Lab',
+        detail:
+          'Transisi rute berbasis Framer Motion, gulir Lenis 60fps, serta sembilan modul interaktif di Creative Lab yang menghormati prefers-reduced-motion.',
+      },
+    ],
     outcomes: [
       'Sembilan rute aktif terhubung ke data TypeScript terpusat dengan perpindahan halaman tanpa reload.',
       'Catatan keahlian dan pengalaman ditulis apa adanya, mencakup pengujian QA, PKL SMK, dan pemakaian ekosistem AI.',

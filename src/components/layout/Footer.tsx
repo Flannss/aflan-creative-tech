@@ -137,11 +137,14 @@ const FooterComponent: React.FC<FooterProps> = ({ onOpenCommandPalette }) => {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={`GitHub ${contactData.githubHandle}`}
-                className="inline-flex items-center gap-2 min-h-[44px] sm:min-h-[38px] px-3.5 py-2 rounded-full border border-champagne/20 bg-espresso/50 text-[10px] md:text-xs font-mono uppercase tracking-[0.15em] whitespace-nowrap text-ivory/90 hover:border-champagne hover:text-champagne active:scale-[0.97] transition-all"
+                className="group inline-flex items-center gap-2 min-h-[44px] sm:min-h-[38px] px-3.5 py-2 rounded-full border border-champagne/20 bg-espresso/50 text-[10px] md:text-xs font-mono uppercase tracking-[0.15em] whitespace-nowrap text-ivory/90 hover:border-champagne hover:text-champagne active:scale-[0.985] transition-all"
               >
                 <Github className="size-3.5" aria-hidden="true" />
                 <span>GitHub · {contactData.githubHandle}</span>
-                <ArrowUpRight className="size-3" aria-hidden="true" />
+                <ArrowUpRight
+                  className="size-3 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 motion-reduce:transform-none"
+                  aria-hidden="true"
+                />
               </a>
               {onOpenCommandPalette && (
                 <button

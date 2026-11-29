@@ -8,6 +8,7 @@ import { FloatingProjectPreview } from '@/components/projects/FloatingProjectPre
 import { ProjectPreviewModal } from '@/components/projects/ProjectPreviewModal';
 import { TypographicDossierPlate } from '@/components/projects/TypographicDossierPlate';
 import { BookmarkButton } from '@/components/ui/BookmarkButton';
+import { SmoothImage } from '@/components/ui/SmoothImage';
 import { useCanHoverFine, useMediaQuery } from '@/hooks/useMediaQuery';
 
 interface ProjectPreviewListProps {
@@ -53,8 +54,8 @@ export const ProjectPreviewList: React.FC<ProjectPreviewListProps> = ({ projects
 
   const rawX = useMotionValue(0);
   const rawY = useMotionValue(0);
-  const smoothX = useSpring(rawX, { stiffness: 260, damping: 28, mass: 0.5 });
-  const smoothY = useSpring(rawY, { stiffness: 260, damping: 28, mass: 0.5 });
+  const smoothX = useSpring(rawX, { stiffness: 320, damping: 30, mass: 0.45 });
+  const smoothY = useSpring(rawY, { stiffness: 320, damping: 30, mass: 0.45 });
   const hasActivePreviewRef = useRef(false);
 
   const isPreviewVisible =
@@ -231,7 +232,7 @@ export const ProjectPreviewList: React.FC<ProjectPreviewListProps> = ({ projects
                           className="relative w-full h-full overflow-hidden"
                           style={{ backgroundColor: project.previewBg ?? '#33241C' }}
                         >
-                          <img
+                          <SmoothImage
                             src={project.previewImage}
                             alt={project.previewCaption}
                             loading="lazy"

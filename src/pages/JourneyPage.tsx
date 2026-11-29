@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { useReducedMotion } from 'framer-motion';
+import { motion, useReducedMotion, useScroll, useSpring } from 'framer-motion';
 import { ArrowLeft, ArrowRight, CheckCircle2, MapPin } from 'lucide-react';
 import {
   journeyCategories,
@@ -32,6 +32,16 @@ export const JourneyPage: React.FC = () => {
   const prefersReducedMotion = useReducedMotion();
   const isTabletOrDesktop = useMediaQuery('(min-width: 768px)');
   const { scrollTo } = useSmoothScroll();
+
+  const { scrollYProgress: deckProgress } = useScroll({
+    target: stackRef,
+    offset: ['start 25%', 'end 80%'],
+  });
+  const smoothDeckProgress = useSpring(deckProgress, {
+    stiffness: 180,
+    damping: 30,
+    restDelta: 0.001,
+  });
 
   const filteredMilestones = useMemo(() => {
     if (selectedCategory === 'Semua') return journeyMilestones;
@@ -230,12 +240,23 @@ export const JourneyPage: React.FC = () => {
                 )}
               </h2>
               {activeMilestone && (
-                <p className="font-sans text-sm text-espresso/80 leading-relaxed">
-                  Fase aktif:{' '}
-                  <span className="font-medium text-espresso">
-                    {activeMilestone.chapter} · {activeMilestone.periodLabel}
-                  </span>
-                </p>
+                <div className="space-y-3 pt-1">
+                  <p className="font-sans text-sm text-espresso/80 leading-relaxed">
+                    Fase aktif:{' '}
+                    <span className="font-medium text-espresso">
+                      {activeMilestone.chapter} · {activeMilestone.periodLabel}
+                    </span>
+                  </p>
+                  <div
+                    aria-hidden="true"
+                    className="h-[2px] w-full bg-bronze/20 overflow-hidden rounded-full"
+                  >
+                    <motion.div
+                      style={{ scaleX: prefersReducedMotion ? 1 : smoothDeckProgress }}
+                      className="h-full w-full origin-left bg-cognac will-change-transform"
+                    />
+                  </div>
+                </div>
               )}
             </div>
 

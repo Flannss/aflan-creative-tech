@@ -387,16 +387,19 @@ export const SkillsPage: React.FC = () => {
               <Link
                 to="/projects"
                 data-cursor="PROYEK"
-                className="inline-flex items-center gap-2 min-h-[44px] px-6 py-3 rounded-full bg-champagne text-obsidian font-mono text-xs tracking-[0.18em] uppercase font-medium hover:bg-ivory transition-colors"
+                className="group inline-flex items-center gap-2 min-h-[44px] px-6 py-3 rounded-full bg-champagne text-obsidian font-mono text-xs tracking-[0.18em] uppercase font-medium hover:bg-ivory active:scale-[0.985] transition-all"
               >
-                Lihat Proyek &amp; Evaluasi QA
-                <ArrowUpRight className="size-4" aria-hidden="true" />
+                <span>Lihat Proyek &amp; Evaluasi QA</span>
+                <ArrowUpRight
+                  className="size-4 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 motion-reduce:transform-none"
+                  aria-hidden="true"
+                />
               </Link>
               <Link
                 to="/lab"
-                className="inline-flex items-center gap-2 min-h-[44px] px-6 py-3 rounded-full border border-champagne/35 text-ivory font-mono text-xs tracking-[0.18em] uppercase hover:border-champagne transition-colors"
+                className="inline-flex items-center gap-2 min-h-[44px] px-6 py-3 rounded-full border border-champagne/35 text-ivory font-mono text-xs tracking-[0.18em] uppercase hover:border-champagne hover:text-champagne active:scale-[0.985] transition-all"
               >
-                Buka Creative Lab
+                <span>Buka Creative Lab</span>
               </Link>
             </div>
           </Reveal>

@@ -22,6 +22,7 @@ import { ApertureFrame } from '@/components/motion/ApertureFrame';
 import { HairlineRule, Reveal, StaggerGroup, StaggerItem } from '@/components/motion/Reveal';
 import { TextReveal } from '@/components/motion/TextReveal';
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
+import { SmoothImage } from '@/components/ui/SmoothImage';
 import { useSmoothScroll } from '@/hooks/useSmoothScroll';
 import { EASE_LUXURY, SPRING_TACTILE } from '@/utils/motion';
 
@@ -88,7 +89,7 @@ const PlateVisual: React.FC<PlateVisualProps> = ({
   if (inLightbox && item.kind === 'photo' && item.src) {
     return (
       <div className="relative inline-flex items-center justify-center max-w-full max-h-full overflow-hidden rounded-lg">
-        <img
+        <SmoothImage
           src={item.src}
           alt={item.title}
           loading="eager"
@@ -117,7 +118,7 @@ const PlateVisual: React.FC<PlateVisualProps> = ({
       }`}
     >
       {item.kind === 'photo' && item.src && (
-        <img
+        <SmoothImage
           src={item.src}
           alt={item.title}
           loading="lazy"

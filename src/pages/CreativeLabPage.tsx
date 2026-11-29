@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import {
+  ArrowLeftRight,
   Check,
   Compass,
   Copy,
@@ -336,18 +337,34 @@ const DynamicSpotlightStage: React.FC = () => {
           ))}
         </div>
 
-        <label className="flex items-center gap-3 font-mono text-[11px] tracking-[0.18em] uppercase text-champagne">
-          <span>Radius Senter: {radius}px</span>
-          <input
-            type="range"
-            min={95}
-            max={290}
-            step={5}
-            value={radius}
-            onChange={(e) => setRadius(Number(e.target.value))}
-            className="accent-champagne w-28 sm:w-36"
-          />
-        </label>
+        <div className="flex flex-wrap items-center gap-3 sm:gap-4">
+          <label className="flex items-center gap-3 font-mono text-[11px] tracking-[0.18em] uppercase text-champagne">
+            <span>Radius Senter: {radius}px</span>
+            <input
+              type="range"
+              min={95}
+              max={290}
+              step={5}
+              value={radius}
+              onChange={(e) => setRadius(Number(e.target.value))}
+              className="accent-champagne w-28 sm:w-36"
+            />
+          </label>
+          <button
+            type="button"
+            onClick={() => {
+              setAutoSweep(false);
+              setLensMode('amber');
+              setRadius(175);
+              setCoords({ x: 50, y: 50 });
+            }}
+            aria-label="Reset pengaturan spotlight ke default"
+            className="inline-flex items-center gap-1.5 min-h-[44px] sm:min-h-[36px] px-3.5 py-1.5 rounded-full border border-champagne/25 text-taupe font-mono text-[10px] tracking-[0.16em] uppercase hover:text-ivory hover:border-champagne/60 active:scale-[0.98] transition-all cursor-pointer"
+          >
+            <RotateCcw className="size-3" aria-hidden="true" />
+            <span>Reset</span>
+          </button>
+        </div>
       </div>
     </div>
   );
@@ -513,18 +530,33 @@ const MagneticCursorPlayground: React.FC = () => {
           Gerakkan kursor mendekati kartu atau geser jari pada segel untuk merasakan tarikan pegas magnetik secara langsung.
         </p>
 
-        <label className="flex items-center gap-3 font-mono text-[11px] tracking-[0.18em] uppercase text-mocha">
-          <span>Gaya Tarik: {Math.round(pullStrength * 100)}%</span>
-          <input
-            type="range"
-            min={0.18}
-            max={0.65}
-            step={0.03}
-            value={pullStrength}
-            onChange={(e) => setPullStrength(Number(e.target.value))}
-            className="accent-espresso w-28 sm:w-36"
-          />
-        </label>
+        <div className="flex flex-wrap items-center gap-3 sm:gap-4">
+          <label className="flex items-center gap-3 font-mono text-[11px] tracking-[0.18em] uppercase text-mocha">
+            <span>Gaya Tarik: {Math.round(pullStrength * 100)}%</span>
+            <input
+              type="range"
+              min={0.18}
+              max={0.65}
+              step={0.03}
+              value={pullStrength}
+              onChange={(e) => setPullStrength(Number(e.target.value))}
+              className="accent-espresso w-28 sm:w-36"
+            />
+          </label>
+          <button
+            type="button"
+            onClick={() => {
+              setPullStrength(0.38);
+              setOffsets({});
+              setActiveNodeId('SIAP');
+            }}
+            aria-label="Reset gaya tarik magnetik ke default"
+            className="inline-flex items-center gap-1.5 min-h-[44px] sm:min-h-[36px] px-3.5 py-1.5 rounded-full border border-espresso/20 text-mocha font-mono text-[10px] tracking-[0.16em] uppercase hover:text-espresso hover:border-espresso/45 active:scale-[0.98] transition-all cursor-pointer"
+          >
+            <RotateCcw className="size-3" aria-hidden="true" />
+            <span>Reset</span>
+          </button>
+        </div>
       </div>
     </div>
   );
@@ -1386,6 +1418,35 @@ const DesignTokenSpecimen: React.FC = () => {
 
 export const CreativeLabPage: React.FC = () => {
   const prefersReducedMotion = useReducedMotion();
+  const { showToast } = useToast();
+  const [copiedLabKey, setCopiedLabKey] = useState<string | null>(null);
+  const copyResetRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (copyResetRef.current !== null) {
+        window.clearTimeout(copyResetRef.current);
+      }
+    };
+  }, []);
+
+  const handleCopyLabToken = async (
+    key: string,
+    cssToken: string,
+    toastTitle: string,
+  ) => {
+    try {
+      await navigator.clipboard.writeText(cssToken);
+      setCopiedLabKey(key);
+      showToast(toastTitle, cssToken);
+      if (copyResetRef.current !== null) {
+        window.clearTimeout(copyResetRef.current);
+      }
+      copyResetRef.current = window.setTimeout(() => setCopiedLabKey(null), 2400);
+    } catch {
+      showToast('Salin Manual', cssToken);
+    }
+  };
 
   const [specimenText, setSpecimenText] = useState('AFLAN · AMDZ');
   const [tracking, setTracking] = useState(0.08);
@@ -1660,7 +1721,7 @@ export const CreativeLabPage: React.FC = () => {
                   type="button"
                   onClick={() => setItalicMode((prev) => !prev)}
                   aria-pressed={italicMode}
-                  className={`py-2.5 px-3 rounded-xl border font-mono text-[10px] tracking-[0.18em] uppercase transition-colors ${
+                  className={`min-h-[44px] py-2.5 px-3 rounded-xl border font-mono text-[10px] tracking-[0.18em] uppercase active:scale-[0.98] transition-all cursor-pointer ${
                     italicMode
                       ? 'bg-champagne text-obsidian border-champagne font-medium'
                       : 'border-champagne/25 text-ivory hover:border-champagne/60'
@@ -1672,13 +1733,51 @@ export const CreativeLabPage: React.FC = () => {
                   type="button"
                   onClick={() => setOutlineMode((prev) => !prev)}
                   aria-pressed={outlineMode}
-                  className={`py-2.5 px-3 rounded-xl border font-mono text-[10px] tracking-[0.18em] uppercase transition-colors ${
+                  className={`min-h-[44px] py-2.5 px-3 rounded-xl border font-mono text-[10px] tracking-[0.18em] uppercase active:scale-[0.98] transition-all cursor-pointer ${
                     outlineMode
                       ? 'bg-champagne text-obsidian border-champagne font-medium'
                       : 'border-champagne/25 text-ivory hover:border-champagne/60'
                   }`}
                 >
                   Gaya: {outlineMode ? 'Outline' : 'Solid'}
+                </button>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2.5 pt-2 border-t border-champagne/15">
+                <button
+                  type="button"
+                  onClick={() =>
+                    void handleCopyLabToken(
+                      'lab-typo',
+                      `font-size: ${fontSize}px; letter-spacing: ${tracking.toFixed(2)}em; font-style: ${italicMode ? 'italic' : 'normal'};`,
+                      'Token Tipografi Tersalin',
+                    )
+                  }
+                  className="flex-1 min-w-0 inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-xl border border-champagne/30 bg-espresso/80 text-champagne font-mono text-[10px] tracking-[0.16em] uppercase hover:border-champagne hover:text-ivory active:scale-[0.98] transition-all cursor-pointer"
+                >
+                  {copiedLabKey === 'lab-typo' ? (
+                    <Check className="size-3.5 shrink-0" aria-hidden="true" />
+                  ) : (
+                    <Copy className="size-3.5 shrink-0" aria-hidden="true" />
+                  )}
+                  <span className="truncate">
+                    {copiedLabKey === 'lab-typo' ? 'Tersalin' : 'Salin Token CSS'}
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSpecimenText('AFLAN · AMDZ');
+                    setFontSize(54);
+                    setTracking(0.08);
+                    setItalicMode(true);
+                    setOutlineMode(false);
+                  }}
+                  aria-label="Reset kompositor tipografi ke default"
+                  className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-xl border border-champagne/20 text-taupe font-mono text-[10px] tracking-[0.16em] uppercase hover:text-ivory hover:border-champagne/55 active:scale-[0.98] transition-all cursor-pointer"
+                >
+                  <RotateCcw className="size-3.5 shrink-0" aria-hidden="true" />
+                  <span>Reset</span>
                 </button>
               </div>
             </div>
@@ -1748,7 +1847,25 @@ export const CreativeLabPage: React.FC = () => {
 
           <div className="bg-offwhite rounded-2xl border border-bronze/18 p-5 sm:p-6 space-y-5">
             <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] text-mocha">
-              <span>{selectedPreset.css}</span>
+              <button
+                type="button"
+                onClick={() =>
+                  void handleCopyLabToken(
+                    'lab-easing',
+                    `transition-timing-function: ${selectedPreset.css}; transition-duration: ${selectedPreset.duration}s;`,
+                    'Nilai Kurva Easing Tersalin',
+                  )
+                }
+                aria-label={`Salin CSS kurva easing ${selectedPreset.label}`}
+                className="inline-flex items-center gap-1.5 min-h-[44px] sm:min-h-[34px] px-3 py-1 rounded-full border border-bronze/25 bg-ivory text-espresso hover:border-cognac hover:text-cognac active:scale-[0.985] transition-all cursor-pointer"
+              >
+                {copiedLabKey === 'lab-easing' ? (
+                  <Check className="size-3.5 text-cognac shrink-0" aria-hidden="true" />
+                ) : (
+                  <Copy className="size-3.5 text-bronze shrink-0" aria-hidden="true" />
+                )}
+                <span className="truncate">{selectedPreset.css}</span>
+              </button>
               <span className="tabular-nums">DURASI: {selectedPreset.duration}s</span>
             </div>
 
@@ -1774,13 +1891,34 @@ export const CreativeLabPage: React.FC = () => {
               <p className="font-sans text-sm md:text-base text-espresso/80">
                 {selectedPreset.note}
               </p>
-              <button
-                type="button"
-                onClick={() => setRunCount((c) => c + 1)}
-                className="self-start sm:self-auto shrink-0 px-4 py-2.5 lg:py-2 rounded-full bg-mocha text-ivory font-mono text-[10px] tracking-[0.18em] uppercase hover:bg-espresso transition-colors cursor-pointer"
-              >
-                Putar Ulang
-              </button>
+              <div className="flex flex-wrap items-center gap-2.5 self-start sm:self-auto shrink-0">
+                <button
+                  type="button"
+                  onClick={() =>
+                    void handleCopyLabToken(
+                      'lab-easing-btn',
+                      selectedPreset.css,
+                      'Nilai Kurva Tersalin',
+                    )
+                  }
+                  className="inline-flex items-center gap-1.5 min-h-[44px] sm:min-h-[38px] px-4 py-2 rounded-full border border-espresso/20 text-espresso font-mono text-[10px] tracking-[0.16em] uppercase hover:border-espresso active:scale-[0.985] transition-all cursor-pointer"
+                >
+                  {copiedLabKey === 'lab-easing-btn' ? (
+                    <Check className="size-3.5 shrink-0" aria-hidden="true" />
+                  ) : (
+                    <Copy className="size-3.5 shrink-0" aria-hidden="true" />
+                  )}
+                  <span>{copiedLabKey === 'lab-easing-btn' ? 'Tersalin' : 'Salin Kurva'}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setRunCount((c) => c + 1)}
+                  className="inline-flex items-center gap-1.5 min-h-[44px] sm:min-h-[38px] px-4 py-2 rounded-full bg-mocha text-ivory font-mono text-[10px] tracking-[0.18em] uppercase hover:bg-espresso active:scale-[0.985] transition-all cursor-pointer"
+                >
+                  <RotateCcw className="size-3 shrink-0" aria-hidden="true" />
+                  <span>Putar Ulang</span>
+                </button>
+              </div>
             </div>
           </div>
         </div>
@@ -1879,9 +2017,54 @@ export const CreativeLabPage: React.FC = () => {
                 </p>
               </div>
 
-              <div className="pt-4 border-t border-current/20 flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] tracking-[0.18em] uppercase">
-                <span>STATUS WCAG</span>
-                <span className="font-semibold">{contrastGrade}</span>
+              <div className="pt-4 border-t border-current/20 space-y-3 font-mono text-[11px] tracking-[0.18em] uppercase">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span>STATUS WCAG</span>
+                  <span className="font-semibold">{contrastGrade}</span>
+                </div>
+                <div className="flex flex-wrap items-center gap-2.5 pt-1">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setBgHex(fgHex);
+                      setFgHex(bgHex);
+                    }}
+                    className="inline-flex items-center gap-1.5 min-h-[44px] sm:min-h-[36px] px-3.5 py-1.5 rounded-full border border-current/30 text-[10px] tracking-[0.16em] uppercase hover:border-current active:scale-[0.98] transition-all cursor-pointer"
+                  >
+                    <ArrowLeftRight className="size-3 shrink-0" aria-hidden="true" />
+                    <span>Tukar Warna</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      void handleCopyLabToken(
+                        'lab-contrast',
+                        `--surface-bg: ${bgHex}; --ink-fg: ${fgHex}; /* WCAG ${contrastRatio.toFixed(2)}:1 */`,
+                        'Token Kontras Tersalin',
+                      )
+                    }
+                    className="inline-flex items-center gap-1.5 min-h-[44px] sm:min-h-[36px] px-3.5 py-1.5 rounded-full border border-current/30 text-[10px] tracking-[0.16em] uppercase hover:border-current active:scale-[0.98] transition-all cursor-pointer"
+                  >
+                    {copiedLabKey === 'lab-contrast' ? (
+                      <Check className="size-3 shrink-0" aria-hidden="true" />
+                    ) : (
+                      <Copy className="size-3 shrink-0" aria-hidden="true" />
+                    )}
+                    <span>{copiedLabKey === 'lab-contrast' ? 'Tersalin' : 'Salin Token CSS'}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setBgHex('#33241C');
+                      setFgHex('#F6F1E9');
+                    }}
+                    aria-label="Reset kombinasi kontras ke default"
+                    className="inline-flex items-center gap-1.5 min-h-[44px] sm:min-h-[36px] px-3.5 py-1.5 rounded-full border border-current/25 text-[10px] tracking-[0.16em] uppercase opacity-80 hover:opacity-100 hover:border-current active:scale-[0.98] transition-all cursor-pointer"
+                  >
+                    <RotateCcw className="size-3 shrink-0" aria-hidden="true" />
+                    <span>Reset</span>
+                  </button>
+                </div>
               </div>
             </div>
           </div>

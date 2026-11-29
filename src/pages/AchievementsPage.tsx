@@ -204,10 +204,13 @@ export const AchievementsPage: React.FC = () => {
                             href={entry.certificateUrl}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex items-center gap-2 min-h-[44px] px-4 py-2.5 rounded-full border border-champagne/35 text-champagne hover:border-champagne hover:text-ivory font-mono text-[11px] tracking-[0.16em] uppercase transition-colors"
+                            className="group inline-flex items-center gap-2 min-h-[44px] px-4 py-2.5 rounded-full border border-champagne/35 text-champagne hover:border-champagne hover:text-ivory active:scale-[0.985] font-mono text-[11px] tracking-[0.16em] uppercase transition-all"
                           >
                             <span>Unduh / Buka PDF</span>
-                            <ExternalLink className="size-3.5 shrink-0" aria-hidden="true" />
+                            <ExternalLink
+                              className="size-3.5 shrink-0 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 motion-reduce:transform-none"
+                              aria-hidden="true"
+                            />
                           </a>
                         </div>
                       )}
@@ -246,7 +249,7 @@ export const AchievementsPage: React.FC = () => {
                   </div>
 
                   <div className="space-y-3">
-                    <span className="inline-block text-[10px] md:text-xs font-mono uppercase tracking-[0.15em] whitespace-nowrap px-3 py-1 border border-champagne/30 text-champagne">
+                    <span className="inline-block rounded-full text-[10px] md:text-xs font-mono uppercase tracking-[0.15em] whitespace-nowrap px-3.5 py-1 border border-champagne/30 text-champagne">
                       {activeEntry.status}
                     </span>
                     <h3 className="font-serif text-2xl sm:text-3xl font-light tracking-tight leading-tight text-ivory/95">
@@ -267,7 +270,7 @@ export const AchievementsPage: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => setPreviewCertEntry(activeEntry)}
-                        className="inline-flex items-center gap-2 min-h-[44px] px-5 py-2.5 rounded-full bg-champagne text-obsidian font-mono text-[11px] tracking-[0.16em] uppercase font-medium hover:bg-ivory active:scale-[0.97] transition-all cursor-pointer"
+                        className="inline-flex items-center gap-2 min-h-[44px] px-5 py-2.5 rounded-full bg-champagne text-obsidian font-mono text-[11px] tracking-[0.16em] uppercase font-medium hover:bg-ivory active:scale-[0.985] transition-all cursor-pointer"
                       >
                         <FileText className="size-3.5 shrink-0" aria-hidden="true" />
                         <span>Lihat Sertifikat</span>
@@ -276,10 +279,13 @@ export const AchievementsPage: React.FC = () => {
                         href={activeEntry.certificateUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-2 min-h-[44px] px-5 py-2.5 rounded-full border border-champagne/35 text-champagne hover:border-champagne hover:text-ivory font-mono text-[11px] tracking-[0.16em] uppercase transition-colors"
+                        className="group inline-flex items-center gap-2 min-h-[44px] px-5 py-2.5 rounded-full border border-champagne/35 text-champagne hover:border-champagne hover:text-ivory active:scale-[0.985] font-mono text-[11px] tracking-[0.16em] uppercase transition-all"
                       >
                         <span>Unduh / Buka PDF</span>
-                        <ExternalLink className="size-3.5 shrink-0" aria-hidden="true" />
+                        <ExternalLink
+                          className="size-3.5 shrink-0 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 motion-reduce:transform-none"
+                          aria-hidden="true"
+                        />
                       </a>
                     </div>
                   )}

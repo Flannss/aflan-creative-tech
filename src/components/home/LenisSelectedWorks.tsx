@@ -4,6 +4,7 @@ import { ArrowUpRight, ExternalLink } from 'lucide-react';
 import type { ProjectEntry } from '@/data/projects';
 import { ApertureFrame } from '@/components/motion/ApertureFrame';
 import { TypographicDossierPlate } from '@/components/projects/TypographicDossierPlate';
+import { SmoothImage } from '@/components/ui/SmoothImage';
 import { prefetchRoute } from '@/utils/routePrefetch';
 
 interface LenisSelectedWorksProps {
@@ -62,7 +63,7 @@ export const LenisSelectedWorks: React.FC<LenisSelectedWorksProps> = ({
                     className="relative w-full h-full"
                     style={{ backgroundColor: project.previewBg ?? '#33241C' }}
                   >
-                    <img
+                    <SmoothImage
                       src={project.previewImage}
                       alt={project.previewCaption}
                       loading="lazy"

@@ -5,6 +5,8 @@ import { ScrollProgress } from '@/components/motion/ScrollProgress';
 import { CustomCursor } from '@/components/motion/CustomCursor';
 import { BackToTop } from '@/components/ui/BackToTop';
 import { CommandPalette } from '@/components/ui/CommandPalette';
+import { CertificatePreviewModal } from '@/components/achievements/CertificatePreviewModal';
+import { achievementsData } from '@/data/achievements';
 import { useDocumentMeta } from '@/hooks/useDocumentMeta';
 
 interface LayoutProps {
@@ -14,6 +16,9 @@ interface LayoutProps {
 
 export const Layout: React.FC<LayoutProps> = ({ children, splashActive = false }) => {
   const [commandOpen, setCommandOpen] = useState(false);
+  const [certPreviewOpen, setCertPreviewOpen] = useState(false);
+  const ciscoCertEntry =
+    achievementsData.find((item) => item.id === 'cisco-ccna-intro-networks') ?? null;
 
   useDocumentMeta();
 
@@ -51,7 +56,12 @@ export const Layout: React.FC<LayoutProps> = ({ children, splashActive = false }
       <CommandPalette
         open={commandOpen}
         onOpenChange={setCommandOpen}
+        onOpenCertificate={() => setCertPreviewOpen(true)}
         disabled={splashActive}
+      />
+      <CertificatePreviewModal
+        entry={certPreviewOpen ? ciscoCertEntry : null}
+        onClose={() => setCertPreviewOpen(false)}
       />
     </div>
   );

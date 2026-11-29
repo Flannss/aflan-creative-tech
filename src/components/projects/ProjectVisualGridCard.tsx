@@ -12,6 +12,7 @@ import { ApertureFrame } from '@/components/motion/ApertureFrame';
 import { KineticLabel } from '@/components/motion/KineticLabel';
 import { TypographicDossierPlate } from '@/components/projects/TypographicDossierPlate';
 import { BookmarkButton } from '@/components/ui/BookmarkButton';
+import { SmoothImage } from '@/components/ui/SmoothImage';
 import { useCanHoverFine } from '@/hooks/useMediaQuery';
 
 interface ProjectVisualGridCardProps {
@@ -103,7 +104,7 @@ export const ProjectVisualGridCard: React.FC<ProjectVisualGridCardProps> = ({
                 className="relative w-full h-full"
                 style={{ backgroundColor: project.previewBg ?? '#33241C' }}
               >
-                <img
+                <SmoothImage
                   src={project.previewImage}
                   alt={project.previewCaption}
                   loading="lazy"

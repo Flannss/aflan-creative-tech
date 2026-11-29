@@ -1,6 +1,13 @@
-import React, { useRef } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Link, useParams } from 'react-router-dom';
-import { motion, useReducedMotion, useScroll, useSpring } from 'framer-motion';
+import {
+  AnimatePresence,
+  motion,
+  useReducedMotion,
+  useScroll,
+  useSpring,
+} from 'framer-motion';
 import {
   AlertCircle,
   ArrowLeft,
@@ -8,6 +15,9 @@ import {
   ArrowUpRight,
   CheckCircle2,
   ExternalLink,
+  Maximize2,
+  ShieldCheck,
+  X,
 } from 'lucide-react';
 import {
   getProjectBySlug,
@@ -27,17 +37,36 @@ import {
   EditorialAccordion,
   type EditorialAccordionItem,
 } from '@/components/ui/EditorialAccordion';
+import { SmoothImage } from '@/components/ui/SmoothImage';
+import { useSmoothScroll } from '@/hooks/useSmoothScroll';
+import { EASE_LUXURY } from '@/utils/motion';
 import { prefetchRoute } from '@/utils/routePrefetch';
 
 interface ProjectCaseStudyContentProps {
   project: ProjectEntry;
 }
 
+const CASE_STUDY_SECTIONS = [
+  { id: 'overview', num: '01', label: 'Overview' },
+  { id: 'architecture', num: '02', label: 'Architecture & Approach' },
+  { id: 'highlights', num: '03', label: 'Key Highlights' },
+  { id: 'outcomes', num: '04', label: 'Outcome & Status' },
+] as const;
+
+type CaseStudySectionId = (typeof CASE_STUDY_SECTIONS)[number]['id'];
+
 const ProjectCaseStudyContent: React.FC<ProjectCaseStudyContentProps> = ({
   project,
 }) => {
   const articleRef = useRef<HTMLDivElement | null>(null);
+  const closeLightboxRef = useRef<HTMLButtonElement | null>(null);
+  const previousFocusRef = useRef<HTMLElement | null>(null);
+
+  const [activeSectionId, setActiveSectionId] = useState<CaseStudySectionId>('overview');
+  const [visualLightboxOpen, setVisualLightboxOpen] = useState(false);
+
   const prefersReducedMotion = useReducedMotion();
+  const { pauseScroll, resumeScroll, scrollTo } = useSmoothScroll();
 
   const { scrollYProgress } = useScroll({
     target: articleRef,
@@ -59,80 +88,179 @@ const ProjectCaseStudyContent: React.FC<ProjectCaseStudyContentProps> = ({
       ? `${window.location.origin}/projects/${project.slug}`
       : `${personalData.siteUrl}/projects/${project.slug}`;
 
-  const technicalNotesItems: EditorialAccordionItem[] = [
-    {
-      id: 'scope-attribution',
-      eyebrow: '01 · TRANSPARANSI PERAN',
-      title: 'Ruang Lingkup & Atribusi Kontribusi',
-      content: (
-        <>
-          <p>{project.contributionScope}</p>
-          {project.verificationNotice && (
-            <p className="text-cognac font-medium">{project.verificationNotice}</p>
-          )}
-        </>
-      ),
-    },
-    {
-      id: 'stack-methodology',
-      eyebrow: '02 · ARSITEKTUR & ALAT',
-      title: 'Platform, Stack & Metodologi Kerja',
-      content: (
-        <>
-          <p>
-            <span className="font-medium text-espresso">Platform:</span>{' '}
-            {project.platform} ({project.yearLabel}).
-          </p>
-          <p>
-            <span className="font-medium text-espresso">Komponen Stack:</span>{' '}
-            {project.stack.join(' · ')}.
-          </p>
-          {project.notableWork && (
+  const architectureItems = useMemo(
+    () =>
+      project.architectureFocus ?? [
+        {
+          label: 'Kontribusi & Pendekatan Implementasi',
+          detail: project.contributionScope,
+        },
+        {
+          label: 'Platform & Komponen Teknis',
+          detail: `${project.platform} dengan stack utama ${project.stack.join(' · ')}.`,
+        },
+      ],
+    [project],
+  );
+
+  const technicalNotesItems: EditorialAccordionItem[] = useMemo(
+    () => [
+      {
+        id: 'scope-attribution',
+        eyebrow: '01 · TRANSPARANSI PERAN',
+        title: 'Ruang Lingkup & Atribusi Kontribusi',
+        content: (
+          <>
+            <p>{project.contributionScope}</p>
+            {project.verificationNotice && (
+              <p className="text-cognac font-medium">{project.verificationNotice}</p>
+            )}
+          </>
+        ),
+      },
+      {
+        id: 'stack-methodology',
+        eyebrow: '02 · ARSITEKTUR & ALAT',
+        title: 'Platform, Stack & Metodologi Kerja',
+        content: (
+          <>
             <p>
-              <span className="font-medium text-espresso">Sorotan Implementasi:</span>{' '}
-              {project.notableWork}
+              <span className="font-medium text-espresso">Platform:</span>{' '}
+              {project.platform} ({project.yearLabel}).
             </p>
-          )}
-        </>
-      ),
+            <p>
+              <span className="font-medium text-espresso">Komponen Stack:</span>{' '}
+              {project.stack.join(' · ')}.
+            </p>
+            {project.notableWork && (
+              <p>
+                <span className="font-medium text-espresso">Sorotan Implementasi:</span>{' '}
+                {project.notableWork}
+              </p>
+            )}
+          </>
+        ),
+      },
+      {
+        id: 'case-study-discussion',
+        eyebrow: '03 · EVALUASI & KOLABORASI',
+        title: 'Diskusi Teknis & Tinjauan Case Study',
+        content: (
+          <>
+            <p>
+              Ingin meninjau alur arsitektur, detail QA, atau relevansi studi kasus ini untuk
+              kebutuhan tim Anda? Silakan salin tautan case study ini atau mulai korespondensi
+              langsung bersama Aflan.
+            </p>
+            <Link
+              to="/contact"
+              className="inline-flex items-center gap-1.5 min-h-[44px] font-mono text-[11px] uppercase tracking-[0.16em] text-cognac hover:text-espresso border-b border-bronze pb-0.5 transition-colors"
+            >
+              <span>Buka Halaman Contact</span>
+              <ArrowUpRight className="size-3.5" aria-hidden="true" />
+            </Link>
+          </>
+        ),
+      },
+    ],
+    [project],
+  );
+
+  useEffect(() => {
+    if (typeof IntersectionObserver === 'undefined') return;
+
+    const elements = CASE_STUDY_SECTIONS.map((sec) =>
+      document.getElementById(sec.id),
+    ).filter((el): el is HTMLElement => Boolean(el));
+
+    if (elements.length === 0) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+
+        if (visible.length > 0) {
+          const nextId = visible[0].target.id as CaseStudySectionId;
+          setActiveSectionId((prev) => (prev === nextId ? prev : nextId));
+        }
+      },
+      {
+        rootMargin: '-22% 0px -58% 0px',
+        threshold: [0.05, 0.25],
+      },
+    );
+
+    elements.forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
+  }, [project.slug]);
+
+  const scrollToSection = useCallback(
+    (sectionId: CaseStudySectionId) => {
+      setActiveSectionId(sectionId);
+      const targetEl = document.getElementById(sectionId);
+      if (!targetEl) return;
+
+      const targetTop = targetEl.getBoundingClientRect().top + window.scrollY - 104;
+      scrollTo(Math.max(0, targetTop), {
+        duration: 0.75,
+        immediate: Boolean(prefersReducedMotion),
+      });
     },
-    {
-      id: 'case-study-discussion',
-      eyebrow: '03 · EVALUASI & KOLABORASI',
-      title: 'Diskusi Teknis & Tinjauan Case Study',
-      content: (
-        <>
-          <p>
-            Ingin meninjau alur arsitektur, detail QA, atau relevansi studi kasus ini untuk
-            kebutuhan tim Anda? Silakan salin tautan case study ini atau mulai korespondensi
-            langsung bersama Aflan.
-          </p>
-          <Link
-            to="/contact"
-            className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.16em] text-cognac hover:text-espresso border-b border-bronze pb-0.5 transition-colors"
-          >
-            <span>Buka Halaman Contact</span>
-            <ArrowUpRight className="size-3.5" aria-hidden="true" />
-          </Link>
-        </>
-      ),
-    },
-  ];
+    [prefersReducedMotion, scrollTo],
+  );
+
+  const openLightbox = useCallback(() => {
+    setVisualLightboxOpen(true);
+  }, []);
+
+  const closeLightbox = useCallback(() => {
+    setVisualLightboxOpen(false);
+  }, []);
+
+  useEffect(() => {
+    if (!visualLightboxOpen) return;
+
+    previousFocusRef.current =
+      document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    pauseScroll();
+
+    const rafId = window.requestAnimationFrame(() => {
+      closeLightboxRef.current?.focus();
+    });
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        closeLightbox();
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      resumeScroll();
+      window.removeEventListener('keydown', handleKeyDown);
+      if (previousFocusRef.current && previousFocusRef.current.isConnected) {
+        previousFocusRef.current.focus();
+      }
+    };
+  }, [closeLightbox, pauseScroll, resumeScroll, visualLightboxOpen]);
 
   return (
     <div ref={articleRef} className="w-full overflow-x-clip">
-      {!prefersReducedMotion && (
-        <div
-          aria-hidden="true"
-          className="pointer-events-none fixed top-0 inset-x-0 z-[58] h-[2px] bg-champagne/15"
-        >
-          <motion.div
-            style={{ scaleX: smoothProgress }}
-            className="h-full w-full origin-left bg-champagne will-change-transform"
-          />
-        </div>
-      )}
-      <section className="relative bg-obsidian text-ivory pt-24 sm:pt-28 md:pt-32 pb-14 sm:pb-18 md:pb-20 px-5 sm:px-7 md:px-10 lg:px-12 border-b border-brass/20">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed top-0 inset-x-0 z-[58] h-[2px] bg-champagne/15"
+      >
+        <motion.div
+          style={{ scaleX: prefersReducedMotion ? scrollYProgress : smoothProgress }}
+          className="h-full w-full origin-left bg-champagne shadow-[0_0_10px_rgba(223,200,166,0.45)] will-change-transform"
+        />
+      </div>
+
+      <section className="relative bg-obsidian text-ivory pt-24 sm:pt-28 md:pt-32 pb-14 sm:pb-18 md:pb-20 px-5 sm:px-7 md:px-10 lg:px-12 border-b border-champagne/16">
         <div className="max-w-[1440px] mx-auto">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <Link
@@ -156,8 +284,8 @@ const ProjectCaseStudyContent: React.FC<ProjectCaseStudyContentProps> = ({
           <HairlineRule tone="champagne" immediate className="mt-5" />
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 pt-10 lg:pt-12 items-end">
-            <div className="lg:col-span-8 space-y-5">
-              <span className="inline-block text-[10px] md:text-xs font-mono uppercase tracking-[0.15em] font-medium px-3 py-1 border border-champagne/30 text-champagne">
+            <div className="lg:col-span-7 space-y-5">
+              <span className="inline-block rounded-full text-[10px] md:text-xs font-mono uppercase tracking-[0.15em] font-medium px-3.5 py-1 border border-champagne/30 text-champagne">
                 {project.verificationState}
               </span>
               <TextReveal
@@ -171,13 +299,13 @@ const ProjectCaseStudyContent: React.FC<ProjectCaseStudyContentProps> = ({
               </p>
             </div>
 
-            <Reveal variant="up" delay={0.1} className="lg:col-span-4 min-w-0 lg:text-right space-y-4">
+            <Reveal variant="up" delay={0.1} className="lg:col-span-5 min-w-0 lg:text-right space-y-4">
               <p className="text-[10px] md:text-xs font-mono uppercase tracking-[0.15em] font-medium text-taupe">
                 LINIMASA / STATUS
               </p>
               <p className="font-serif text-xl text-champagne/90">{project.yearLabel}</p>
 
-              <div className="pt-1 flex flex-wrap lg:justify-end gap-3">
+              <div className="pt-1 flex flex-wrap lg:justify-end items-center gap-2.5 sm:gap-3">
                 <BookmarkButton
                   slug={project.slug}
                   projectTitle={project.title}
@@ -186,45 +314,47 @@ const ProjectCaseStudyContent: React.FC<ProjectCaseStudyContentProps> = ({
                 />
                 <CopyLinkButton
                   url={caseStudyUrl}
-                  label="Copy Link"
+                  label="Salin Tautan"
+                  copiedLabel="Tautan Tersalin"
+                  toastTitle="Tautan Studi Kasus Tersalin"
                   surface="dark"
                   size="md"
                 />
-              </div>
-
-              {project.liveUrl && (
-                <div className="pt-1 flex lg:justify-end">
+                {project.liveUrl && (
                   <a
                     href={project.liveUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="group inline-flex items-center justify-center gap-2 max-w-full min-w-0 min-h-[44px] overflow-hidden px-4 xl:px-5 py-2.5 rounded-full bg-champagne text-obsidian font-mono text-[11px] xl:text-xs tracking-[0.12em] xl:tracking-[0.16em] uppercase font-medium hover:bg-ivory active:scale-[0.97] transition-all"
+                    className="group inline-flex items-center justify-center gap-2 max-w-full min-w-0 min-h-[44px] overflow-hidden px-4 xl:px-5 py-2.5 rounded-full bg-champagne text-obsidian font-mono text-[11px] xl:text-xs tracking-[0.12em] xl:tracking-[0.16em] uppercase font-medium hover:bg-ivory active:scale-[0.985] transition-all"
                   >
                     <KineticLabel className="truncate text-ellipsis">
-                      {project.liveUrlLabel ?? 'Kunjungi Situs Live'}
+                      {project.liveUrlLabel ?? 'Live App'}
                     </KineticLabel>
                     <ExternalLink
-                      className="size-3.5 shrink-0 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 motion-reduce:transform-none"
+                      className="size-3.5 shrink-0 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 motion-reduce:transform-none"
                       aria-hidden="true"
                     />
                   </a>
-                </div>
-              )}
-
-              {project.liveRoute && (
-                <div className="pt-1 flex lg:justify-end">
+                )}
+                {project.liveRoute && (
                   <Link
                     to={project.liveRoute}
-                    className="group inline-flex items-center gap-2 min-h-[44px] px-5 py-2.5 rounded-full bg-champagne text-obsidian font-mono text-xs tracking-[0.18em] uppercase font-medium hover:bg-ivory active:scale-[0.97] transition-all"
+                    className="group inline-flex items-center gap-2 min-h-[44px] px-5 py-2.5 rounded-full bg-champagne text-obsidian font-mono text-xs tracking-[0.18em] uppercase font-medium hover:bg-ivory active:scale-[0.985] transition-all"
                   >
                     <KineticLabel>Buka Creative Lab</KineticLabel>
                     <ArrowUpRight
-                      className="size-4 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 motion-reduce:transform-none"
+                      className="size-4 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 motion-reduce:transform-none"
                       aria-hidden="true"
                     />
                   </Link>
-                </div>
-              )}
+                )}
+                {!project.liveUrl && !project.liveRoute && (
+                  <span className="inline-flex items-center gap-1.5 min-h-[44px] px-4 py-2 rounded-full border border-champagne/25 bg-espresso/60 font-mono text-[10px] tracking-[0.16em] uppercase text-champagne/90">
+                    <ShieldCheck className="size-3.5 shrink-0" aria-hidden="true" />
+                    <span>{project.verificationState.includes('NDA') ? 'Internal NDA' : 'Academic Archive'}</span>
+                  </span>
+                )}
+              </div>
             </Reveal>
           </div>
 
@@ -248,44 +378,104 @@ const ProjectCaseStudyContent: React.FC<ProjectCaseStudyContentProps> = ({
 
       <section className="bg-ivory text-espresso py-14 sm:py-16 md:py-20 lg:py-24 px-5 sm:px-7 md:px-10 lg:px-12">
         <div className="max-w-[1440px] mx-auto space-y-12 sm:space-y-16">
-          <figure className="rounded-2xl border border-bronze/22 bg-obsidian overflow-hidden shadow-2xl">
-            <ApertureFrame>
-              {project.previewImage ? (
-                <ParallaxFrame
-                  className="aspect-video max-h-[600px] w-full flex items-center justify-center"
-                  offset={10}
-                >
-                  <div
-                    className="w-full h-full flex items-center justify-center"
-                    style={{ backgroundColor: project.previewBg ?? '#33241C' }}
+          <figure className="group rounded-2xl border border-bronze/22 bg-obsidian overflow-hidden shadow-2xl">
+            <button
+              type="button"
+              onClick={openLightbox}
+              data-cursor="ZOOM"
+              aria-label={`Perbesar pratinjau visual ${project.title}`}
+              className="relative block w-full text-left cursor-zoom-in focus-visible:outline-2 focus-visible:outline-champagne"
+            >
+              <ApertureFrame>
+                {project.previewImage ? (
+                  <ParallaxFrame
+                    className="aspect-video max-h-[600px] w-full flex items-center justify-center"
+                    offset={10}
                   >
-                    <img
-                      src={project.previewImage}
-                      alt={project.previewCaption}
-                      decoding="async"
-                      style={{ objectPosition: project.previewObjectPosition ?? 'center' }}
-                      className={`w-full h-full ${project.previewImageFit === 'contain'
-                        ? 'object-contain p-8 sm:p-16'
-                        : 'object-cover'
+                    <div
+                      className="w-full h-full flex items-center justify-center"
+                      style={{ backgroundColor: project.previewBg ?? '#33241C' }}
+                    >
+                      <SmoothImage
+                        src={project.previewImage}
+                        alt={project.previewCaption}
+                        decoding="async"
+                        style={{ objectPosition: project.previewObjectPosition ?? 'center' }}
+                        className={`w-full h-full transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.015] motion-reduce:transform-none ${
+                          project.previewImageFit === 'contain'
+                            ? 'object-contain p-8 sm:p-16'
+                            : 'object-cover'
                         }`}
-                    />
-                  </div>
-                </ParallaxFrame>
-              ) : (
-                <TypographicDossierPlate
-                  project={project}
-                  className="min-h-[300px] sm:min-h-[440px] border-0"
-                />
-              )}
-            </ApertureFrame>
-            <figcaption className="px-5 sm:px-6 py-4 bg-obsidian text-champagne/85 font-mono text-[11px] tracking-[0.18em] uppercase border-t border-champagne/15 flex flex-wrap justify-between gap-2">
-              <span>{project.previewCaption}</span>
-              <span>ARSIP AMDZ</span>
+                      />
+                    </div>
+                  </ParallaxFrame>
+                ) : (
+                  <TypographicDossierPlate
+                    project={project}
+                    className="min-h-[300px] sm:min-h-[440px] border-0"
+                  />
+                )}
+              </ApertureFrame>
+
+              <span
+                aria-hidden="true"
+                className="pointer-events-none hidden sm:inline-flex items-center gap-1.5 absolute bottom-4 right-4 z-20 px-3 py-1.5 rounded-full bg-obsidian/80 border border-champagne/25 font-mono text-[10px] tracking-[0.16em] uppercase text-champagne opacity-0 group-hover:opacity-100 transition-opacity duration-300"
+              >
+                <Maximize2 className="size-3" />
+                <span>Inspect Full View</span>
+              </span>
+            </button>
+            <figcaption className="px-5 sm:px-6 py-3.5 bg-obsidian text-champagne/85 font-mono text-[11px] tracking-[0.18em] uppercase border-t border-champagne/15 flex flex-wrap items-center justify-between gap-3">
+              <span className="min-w-0">{project.previewCaption}</span>
+              <button
+                type="button"
+                onClick={openLightbox}
+                className="inline-flex items-center gap-1.5 min-h-[44px] sm:min-h-[36px] text-[10px] tracking-[0.18em] uppercase text-champagne hover:text-ivory transition-colors cursor-pointer shrink-0"
+              >
+                <Maximize2 className="size-3.5" aria-hidden="true" />
+                <span>Perbesar Visual</span>
+              </button>
             </figcaption>
           </figure>
 
           <div className="grid grid-cols-1 md:grid-cols-12 gap-10 lg:gap-14 items-start">
-            <Reveal variant="up" className="md:col-span-5 lg:col-span-4 space-y-6">
+            <aside className="md:col-span-5 lg:col-span-4 lg:sticky lg:top-24 space-y-6">
+              {/* Minimal Desktop Quick-Outline Rail */}
+              <nav
+                aria-label="Navigasi bagian studi kasus"
+                className="hidden lg:block pb-2 space-y-2.5"
+              >
+                <p className="font-mono text-[10px] tracking-[0.24em] uppercase text-mocha">
+                  QUICK OUTLINE
+                </p>
+                <ul className="border-l border-bronze/25 space-y-1">
+                  {CASE_STUDY_SECTIONS.map((section) => {
+                    const isActive = activeSectionId === section.id;
+                    return (
+                      <li key={section.id}>
+                        <button
+                          type="button"
+                          onClick={() => scrollToSection(section.id)}
+                          aria-current={isActive ? 'location' : undefined}
+                          className={`group w-full text-left pl-4 py-2 -ml-px border-l-2 font-mono text-[11px] tracking-[0.16em] uppercase transition-colors flex items-center justify-between gap-3 cursor-pointer ${
+                            isActive
+                              ? 'border-cognac text-espresso font-medium'
+                              : 'border-transparent text-mocha/80 hover:text-espresso hover:border-bronze/50'
+                          }`}
+                        >
+                          <span className="inline-flex items-center gap-2.5">
+                            <span className="tabular-nums text-[10px] text-bronze">
+                              {section.num}
+                            </span>
+                            <span>{section.label}</span>
+                          </span>
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </nav>
+
               <div className="glass-prism-card-light rounded-2xl p-6 sm:p-7 space-y-6">
                 <div className="relative z-10">
                   <p className="text-[10px] md:text-xs font-mono uppercase tracking-[0.15em] font-medium text-mocha">
@@ -347,35 +537,72 @@ const ProjectCaseStudyContent: React.FC<ProjectCaseStudyContentProps> = ({
                       href={project.liveUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="group inline-flex items-center gap-2 font-mono text-[11px] tracking-[0.18em] uppercase text-espresso border-b border-espresso pb-1 hover:text-mocha hover:border-mocha transition-colors"
+                      className="group inline-flex items-center gap-2 min-h-[44px] font-mono text-[11px] tracking-[0.18em] uppercase text-espresso border-b border-espresso pb-1 hover:text-mocha hover:border-mocha transition-colors"
                     >
                       <KineticLabel>Buka Tautan Live</KineticLabel>
                       <ExternalLink
-                        className="size-3.5 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 motion-reduce:transform-none"
+                        className="size-3.5 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 motion-reduce:transform-none"
                         aria-hidden="true"
                       />
                     </a>
                   </div>
                 )}
               </div>
-            </Reveal>
+            </aside>
 
-            <Reveal variant="up" delay={0.1} className="md:col-span-7 lg:col-span-8 space-y-12">
-              <div className="space-y-5">
+            <Reveal variant="up" delay={0.08} className="md:col-span-7 lg:col-span-8 space-y-12 sm:space-y-14">
+              <section id="overview" className="scroll-mt-28 space-y-5">
                 <p className="font-mono text-[11px] tracking-[0.26em] uppercase text-mocha">
-                  PROJECT OVERVIEW
+                  01 · OVERVIEW
                 </p>
-                <div className="space-y-4 font-sans text-sm md:text-base leading-relaxed text-espresso/80">
+                <div className="space-y-4 font-sans text-sm md:text-base leading-relaxed text-espresso/85">
                   {project.overview.map((p, idx) => (
                     <p key={`${project.slug}-overview-${idx}`}>{p}</p>
                   ))}
                 </div>
-              </div>
+              </section>
 
-              <div className="pt-8 border-t border-espresso/15 space-y-5">
+              <section id="architecture" className="scroll-mt-28 pt-8 border-t border-espresso/15 space-y-5">
                 <p className="font-mono text-[11px] tracking-[0.26em] uppercase text-mocha">
-                  VERIFIED OUTCOMES
+                  02 · ARCHITECTURE &amp; APPROACH
                 </p>
+                <div className="space-y-3.5">
+                  {architectureItems.map((arch, idx) => (
+                    <div
+                      key={`${project.slug}-arch-${arch.label}`}
+                      className="rounded-2xl bg-offwhite border border-bronze/18 p-5 sm:p-6 space-y-1.5"
+                    >
+                      <p className="font-mono text-[10px] tracking-[0.2em] uppercase text-cognac tabular-nums">
+                        {String(idx + 1).padStart(2, '0')} · {arch.label}
+                      </p>
+                      <p className="font-sans text-sm md:text-[15px] text-espresso/85 leading-relaxed">
+                        {arch.detail}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              </section>
+
+              <section id="highlights" className="scroll-mt-28 pt-8 border-t border-espresso/15 space-y-5">
+                <p className="font-mono text-[11px] tracking-[0.26em] uppercase text-mocha">
+                  03 · KEY HIGHLIGHTS &amp; TECHNICAL NOTES
+                </p>
+                <EditorialAccordion
+                  items={technicalNotesItems}
+                  surface="light"
+                  defaultOpenIds={['scope-attribution']}
+                />
+              </section>
+
+              <section id="outcomes" className="scroll-mt-28 pt-8 border-t border-espresso/15 space-y-5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p className="font-mono text-[11px] tracking-[0.26em] uppercase text-mocha">
+                    04 · OUTCOME &amp; STATUS
+                  </p>
+                  <span className="font-mono text-[10px] tracking-[0.16em] uppercase text-cognac">
+                    {project.verificationState} · {project.yearLabel}
+                  </span>
+                </div>
                 <ul className="space-y-4">
                   {project.outcomes.map((outcome) => (
                     <li
@@ -390,18 +617,7 @@ const ProjectCaseStudyContent: React.FC<ProjectCaseStudyContentProps> = ({
                     </li>
                   ))}
                 </ul>
-              </div>
-
-              <div className="pt-8 border-t border-espresso/15 space-y-5">
-                <p className="font-mono text-[11px] tracking-[0.26em] uppercase text-mocha">
-                  TECHNICAL NOTES &amp; VERIFICATION
-                </p>
-                <EditorialAccordion
-                  items={technicalNotesItems}
-                  surface="light"
-                  defaultOpenIds={['scope-attribution']}
-                />
-              </div>
+              </section>
             </Reveal>
           </div>
         </div>
@@ -418,7 +634,7 @@ const ProjectCaseStudyContent: React.FC<ProjectCaseStudyContentProps> = ({
             onMouseEnter={() => prefetchRoute(`/projects/${prevProject.slug}`)}
             onFocus={() => prefetchRoute(`/projects/${prevProject.slug}`)}
             onTouchStart={() => prefetchRoute(`/projects/${prevProject.slug}`)}
-            className="glass-prism-card relative group rounded-2xl p-6 sm:p-8 md:p-9 lg:p-11 hover:border-champagne/55 transition-colors duration-500 flex flex-col justify-between gap-5 min-w-0 overflow-hidden"
+            className="glass-prism-card relative group rounded-2xl p-6 sm:p-8 md:p-9 lg:p-11 hover:border-champagne/55 active:scale-[0.99] transition-all duration-500 flex flex-col justify-between gap-5 min-w-0 overflow-hidden"
           >
             <span
               aria-hidden="true"
@@ -447,7 +663,7 @@ const ProjectCaseStudyContent: React.FC<ProjectCaseStudyContentProps> = ({
             onMouseEnter={() => prefetchRoute(`/projects/${nextProject.slug}`)}
             onFocus={() => prefetchRoute(`/projects/${nextProject.slug}`)}
             onTouchStart={() => prefetchRoute(`/projects/${nextProject.slug}`)}
-            className="glass-prism-card relative group rounded-2xl p-6 sm:p-8 md:p-9 lg:p-11 hover:border-champagne/55 transition-colors duration-500 flex flex-col justify-between gap-5 md:items-end md:text-right min-w-0 overflow-hidden"
+            className="glass-prism-card relative group rounded-2xl p-6 sm:p-8 md:p-9 lg:p-11 hover:border-champagne/55 active:scale-[0.99] transition-all duration-500 flex flex-col justify-between gap-5 md:items-end md:text-right min-w-0 overflow-hidden"
           >
             <span
               aria-hidden="true"
@@ -471,6 +687,97 @@ const ProjectCaseStudyContent: React.FC<ProjectCaseStudyContentProps> = ({
           </Link>
         </div>
       </nav>
+
+      {/* Interactive Visual Inspection Lightbox Portal */}
+      {typeof document !== 'undefined' &&
+        createPortal(
+          <AnimatePresence>
+            {visualLightboxOpen && (
+              <motion.div
+                key={`visual-lightbox-${project.slug}`}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: prefersReducedMotion ? 0.14 : 0.24, ease: EASE_LUXURY }}
+                onClick={closeLightbox}
+                className="fixed inset-0 z-[98] flex items-center justify-center p-3 sm:p-6 md:p-10 bg-[#1B1310]/[0.90] overflow-hidden overscroll-none"
+              >
+                <motion.div
+                  role="dialog"
+                  aria-modal="true"
+                  aria-label={`Inspeksi Visual: ${project.title}`}
+                  initial={
+                    prefersReducedMotion
+                      ? { opacity: 0 }
+                      : { opacity: 0, y: 14, scale: 0.98 }
+                  }
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={
+                    prefersReducedMotion
+                      ? { opacity: 0 }
+                      : { opacity: 0, y: 10, scale: 0.985, transition: { duration: 0.18, ease: EASE_LUXURY } }
+                  }
+                  transition={{ duration: prefersReducedMotion ? 0.14 : 0.34, ease: EASE_LUXURY }}
+                  onClick={(e) => e.stopPropagation()}
+                  className="glass-atelier-sheet w-full max-w-5xl max-h-[90dvh] rounded-2xl text-ivory overflow-hidden flex flex-col will-change-[transform,opacity]"
+                >
+                  <div className="glass-inner-rim border-x-0 border-t-0 shrink-0 flex items-center justify-between gap-3 px-4 sm:px-6 py-3.5 border-b border-champagne/18">
+                    <div className="relative z-10 min-w-0 flex-1 space-y-0.5">
+                      <p className="font-mono text-[10px] tracking-[0.18em] uppercase text-champagne truncate tabular-nums">
+                        INSPEKSI VISUAL · ENTRI {project.index}
+                      </p>
+                      <h2 className="font-serif text-lg sm:text-xl font-light text-ivory truncate">
+                        {project.title}
+                      </h2>
+                    </div>
+
+                    <button
+                      ref={closeLightboxRef}
+                      type="button"
+                      onClick={closeLightbox}
+                      aria-label="Tutup inspeksi visual"
+                      className="relative z-10 shrink-0 size-11 rounded-full border border-champagne/28 bg-espresso/75 flex items-center justify-center text-champagne hover:bg-champagne hover:text-obsidian transition-colors cursor-pointer"
+                    >
+                      <X className="size-4" aria-hidden="true" />
+                    </button>
+                  </div>
+
+                  <div
+                    data-lenis-prevent
+                    className="flex-1 min-h-0 overflow-auto p-4 sm:p-6 flex items-center justify-center bg-[#1B1310]"
+                    style={
+                      project.previewImage
+                        ? { backgroundColor: project.previewBg ?? '#211814' }
+                        : undefined
+                    }
+                  >
+                    {project.previewImage ? (
+                      <SmoothImage
+                        src={project.previewImage}
+                        alt={project.previewCaption}
+                        decoding="async"
+                        className="max-w-full max-h-[68dvh] w-auto h-auto object-contain rounded-lg"
+                      />
+                    ) : (
+                      <div className="w-full max-w-3xl">
+                        <TypographicDossierPlate
+                          project={project}
+                          className="min-h-[300px] sm:min-h-[420px] rounded-xl border border-champagne/20"
+                        />
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="shrink-0 px-4 sm:px-6 py-3 border-t border-champagne/15 bg-obsidian/75 flex flex-wrap items-center justify-between gap-3 font-mono text-[10px] tracking-[0.16em] uppercase text-taupe">
+                    <span className="min-w-0 truncate">{project.previewCaption}</span>
+                    <span className="text-champagne/80 shrink-0">ESC ATAU KLIK LUAR UNTUK TUTUP</span>
+                  </div>
+                </motion.div>
+              </motion.div>
+            )}
+          </AnimatePresence>,
+          document.body,
+        )}
     </div>
   );
 };
@@ -490,7 +797,7 @@ export const ProjectDetailPage: React.FC = () => {
         </h1>
         <Link
           to="/projects"
-          className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-champagne text-obsidian font-mono text-xs tracking-[0.18em] uppercase font-medium hover:bg-ivory transition-colors"
+          className="inline-flex items-center gap-2 min-h-[44px] px-6 py-3 rounded-full bg-champagne text-obsidian font-mono text-xs tracking-[0.18em] uppercase font-medium hover:bg-ivory transition-colors"
         >
           <ArrowLeft className="size-4" aria-hidden="true" />
           Kembali ke Arsip Proyek

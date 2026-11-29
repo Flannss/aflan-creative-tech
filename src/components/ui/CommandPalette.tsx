@@ -36,6 +36,7 @@ interface CommandItem {
 interface CommandPaletteProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  onOpenCertificate?: () => void;
   disabled?: boolean;
 }
 
@@ -60,12 +61,13 @@ const ROUTE_ENGLISH_ALIASES: Record<string, string> = {
 export const CommandPalette: React.FC<CommandPaletteProps> = ({
   open,
   onOpenChange,
+  onOpenCertificate,
   disabled = false,
 }) => {
   const navigate = useNavigate();
   const location = useLocation();
   const { showToast } = useToast();
-  const { pauseScroll, resumeScroll } = useSmoothScroll();
+  const { pauseScroll, resumeScroll, scrollTo } = useSmoothScroll();
   const prefersReducedMotion = useReducedMotion();
 
   const [query, setQuery] = useState('');
@@ -149,7 +151,29 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
       },
     }));
 
+    const activeShareUrl =
+      typeof window !== 'undefined' && window.location.href
+        ? window.location.href
+        : `${personalData.siteUrl}${location.pathname}`;
+
     const quickActionItems: CommandItem[] = [
+      {
+        id: 'action-open-ccna-pdf',
+        group: 'QUICK ACTIONS',
+        title: 'Preview CCNA Cisco Certificate (PDF)',
+        subtitle: 'Cisco Networking Academy · cisco-ccna-aflan.pdf',
+        badge: 'PDF',
+        keywords:
+          'ccna cisco sertifikat certificate pdf jaringan networking academy honors preview',
+        onSelect: () => {
+          closePalette(true);
+          if (onOpenCertificate) {
+            onOpenCertificate();
+          } else {
+            navigate('/achievements');
+          }
+        },
+      },
       {
         id: 'action-copy-email',
         group: 'QUICK ACTIONS',
@@ -169,13 +193,28 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
       {
         id: 'action-copy-url',
         group: 'QUICK ACTIONS',
-        title: 'Copy Portfolio URL',
-        subtitle: personalData.siteUrl,
+        title: 'Copy Active Dossier URL',
+        subtitle: activeShareUrl,
         badge: 'COPY',
-        keywords: `url link share bagikan salin copy domain ${personalData.siteDomain}`,
+        keywords: `url link share bagikan salin tautan dossier copy domain ${personalData.siteDomain}`,
         onSelect: () => {
           closePalette(false);
-          void copyToClipboard(personalData.siteUrl, 'URL Portofolio Tersalin');
+          void copyToClipboard(activeShareUrl, 'Tautan Dossier Tersalin');
+        },
+      },
+      {
+        id: 'action-back-to-top',
+        group: 'QUICK ACTIONS',
+        title: 'Back to Top of Page',
+        subtitle: 'Gulir mulus ke puncak halaman aktif',
+        badge: 'TOP',
+        keywords: 'top scroll kembali atas puncak gulir',
+        onSelect: () => {
+          closePalette(false);
+          scrollTo(0, {
+            duration: 0.85,
+            immediate: Boolean(prefersReducedMotion),
+          });
         },
       },
       {
@@ -194,7 +233,15 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
     ];
 
     return [...pageItems, ...projectItems, ...quickActionItems];
-  }, [closePalette, copyToClipboard, location.pathname, navigate]);
+  }, [
+    closePalette,
+    copyToClipboard,
+    location.pathname,
+    navigate,
+    onOpenCertificate,
+    prefersReducedMotion,
+    scrollTo,
+  ]);
 
   const filteredItems = useMemo(() => {
     const tokens = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
@@ -556,8 +603,10 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
 
             {/* Footer Keybind Legend */}
             <div className="border-t border-champagne/15 px-4 sm:px-5 py-2.5 bg-obsidian/50 flex flex-wrap items-center justify-between gap-2 text-[10px] font-mono uppercase tracking-[0.15em] text-taupe shrink-0">
-              <span>↑↓ Navigate · ↵ Open · Esc Close</span>
-              <span className="text-champagne/75">AFLAN DOSSIER · ⌘K</span>
+              <span>↑↓ Navigate · ↵ Select · Esc Close</span>
+              <span className="text-champagne/80 tabular-nums">
+                {filteredItems.length} {filteredItems.length === 1 ? 'ITEM' : 'ITEMS'} · ⌘K
+              </span>
             </div>
           </motion.div>
         </motion.div>
