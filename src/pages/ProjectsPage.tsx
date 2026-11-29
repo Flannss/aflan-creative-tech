@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Bookmark, ShieldCheck } from 'lucide-react';
+import { Bookmark, LayoutGrid, List, ShieldCheck } from 'lucide-react';
 import {
   projectCategories,
   projectsData,
@@ -17,6 +17,12 @@ import { useMediaQuery } from '@/hooks/useMediaQuery';
 
 type FilterValue = 'All' | ProjectCategory | 'Saved';
 type ViewMode = 'index' | 'grid';
+
+const COMPACT_CATEGORY_LABELS: Record<ProjectCategory, string> = {
+  'Web Development': 'Web',
+  'Mobile Application': 'Mobile',
+  'QA & Evaluation': 'QA',
+};
 
 export const ProjectsPage: React.FC = () => {
   const [selectedCategory, setSelectedCategory] = useState<FilterValue>('All');
@@ -38,10 +44,13 @@ export const ProjectsPage: React.FC = () => {
 
   const categoryOptions = useMemo(
     () => [
-      ...projectCategories.map((cat) => ({
-        value: cat as FilterValue,
-        label: cat === 'All' ? 'Semua' : cat,
-      })),
+      { value: 'All' as FilterValue, label: 'Semua' },
+      ...projectCategories
+        .filter((cat): cat is ProjectCategory => cat !== 'All')
+        .map((cat) => ({
+          value: cat as FilterValue,
+          label: COMPACT_CATEGORY_LABELS[cat],
+        })),
       {
         value: 'Saved' as FilterValue,
         label: 'Saved',
@@ -51,18 +60,47 @@ export const ProjectsPage: React.FC = () => {
     [bookmarkedCount],
   );
 
-  const viewOptions = useMemo(
-    () =>
-      [
-        { value: 'index', label: 'Editorial Index' },
-        { value: 'grid', label: 'Visual Grid' },
-      ] as const,
-    [],
+  const renderViewSwitcher = () => (
+    <div
+      role="group"
+      aria-label="Mode tampilan arsip proyek"
+      className="inline-flex items-center gap-4 shrink-0"
+    >
+      <button
+        type="button"
+        onClick={() => setUserViewMode('index')}
+        aria-pressed={viewMode === 'index'}
+        className={`relative inline-flex items-center gap-1.5 min-h-[44px] py-2 font-mono text-[11px] tracking-[0.14em] uppercase whitespace-nowrap transition-colors cursor-pointer ${
+          viewMode === 'index'
+            ? 'text-ivory font-medium'
+            : 'text-taupe/75 hover:text-ivory'
+        }`}
+      >
+        <List className="size-3.5" aria-hidden="true" />
+        <span>Index</span>
+      </button>
+
+      <span aria-hidden="true" className="w-px h-3.5 bg-champagne/20" />
+
+      <button
+        type="button"
+        onClick={() => setUserViewMode('grid')}
+        aria-pressed={viewMode === 'grid'}
+        className={`relative inline-flex items-center gap-1.5 min-h-[44px] py-2 font-mono text-[11px] tracking-[0.14em] uppercase whitespace-nowrap transition-colors cursor-pointer ${
+          viewMode === 'grid'
+            ? 'text-ivory font-medium'
+            : 'text-taupe/75 hover:text-ivory'
+        }`}
+      >
+        <LayoutGrid className="size-3.5" aria-hidden="true" />
+        <span>Grid</span>
+      </button>
+    </div>
   );
 
   return (
     <div className="w-full overflow-x-clip">
-      <section className="relative bg-obsidian text-ivory pt-24 sm:pt-28 md:pt-32 pb-14 sm:pb-18 md:pb-20 px-5 sm:px-7 md:px-10 lg:px-12 border-b border-brass/20">
+      <section className="relative bg-obsidian text-ivory pt-24 sm:pt-28 md:pt-32 pb-12 sm:pb-16 md:pb-18 px-5 sm:px-7 md:px-10 lg:px-12 border-b border-brass/20">
         <div className="relative z-10 max-w-[1440px] mx-auto">
           <Reveal
             variant="up"
@@ -96,20 +134,25 @@ export const ProjectsPage: React.FC = () => {
               <p className="font-sans text-sm md:text-base text-ivory/80 leading-relaxed">
                 Daftar studi kasus dari Kompresor Media, SatuRuangCreative, SOMASII, ASIS Builder (NDA), dan AFLAN DOSSIER lengkap dengan peran masing-masing.
               </p>
-              <div className="flex items-start gap-3 p-4 sm:p-5 rounded-xl bg-umber/90 border border-brass/30 text-sm lg:text-xs text-champagne leading-relaxed">
+              <p className="flex items-start gap-2.5 pt-3 border-t border-champagne/15 text-xs sm:text-sm text-champagne/90 leading-relaxed">
                 <ShieldCheck className="size-4 text-brass shrink-0 mt-0.5" aria-hidden="true" />
                 <span>
                   ASIS Builder disajikan secara tipografis sesuai NDA; SOMASII merupakan Academic Final Project kampus.
                 </span>
-              </div>
+              </p>
             </Reveal>
           </div>
 
-          <div className="mt-8 sm:mt-10 lg:mt-12 p-4 sm:p-5 rounded-2xl border border-champagne/22 bg-umber/78 shadow-[inset_0_1px_0_rgba(255,249,240,0.14)] flex flex-col lg:flex-row lg:items-center justify-between gap-4 lg:gap-6 min-w-0">
-            <div className="min-w-0 flex-1 space-y-2 lg:space-y-0">
-              <span className="block lg:hidden font-mono text-[10px] tracking-[0.2em] uppercase text-taupe">
-                KATEGORI &amp; SHORTLIST
+          {/* Quiet Editorial Filter Bar & Compact View Switcher (0 box-in-box, 0 clipping) */}
+          <div className="mt-8 sm:mt-10 lg:mt-12 space-y-1 min-w-0">
+            <div className="flex md:hidden items-center justify-between gap-4">
+              <span className="font-mono text-[10px] tracking-[0.2em] uppercase text-taupe">
+                FILTER KARYA
               </span>
+              {renderViewSwitcher()}
+            </div>
+
+            <div className="flex items-stretch justify-between gap-4 min-w-0">
               <SegmentedControl
                 options={categoryOptions}
                 value={selectedCategory}
@@ -117,31 +160,18 @@ export const ProjectsPage: React.FC = () => {
                 layoutId="projects-category-pill"
                 ariaLabel="Filter proyek berdasarkan kategori"
                 surface="dark"
-                className="lg:w-auto"
+                className="flex-1"
               />
-            </div>
 
-            <div className="pt-3.5 border-t border-champagne/12 lg:pt-0 lg:border-t-0 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 lg:justify-end min-w-0 shrink-0">
-              <span className="lg:hidden font-mono text-[10px] tracking-[0.2em] uppercase text-taupe shrink-0">
-                TAMPILAN ARSIP
-              </span>
-              <SegmentedControl
-                options={viewOptions}
-                value={viewMode}
-                onChange={setUserViewMode}
-                layoutId="projects-view-pill"
-                ariaLabel="Mode tampilan arsip proyek"
-                surface="dark"
-                roleMode="group"
-                size="sm"
-                className="w-full sm:w-auto"
-              />
+              <div className="hidden md:flex items-center gap-4 pl-4 border-l border-b border-[#DFC8A6]/15 shrink-0">
+                {renderViewSwitcher()}
+              </div>
             </div>
           </div>
         </div>
       </section>
 
-      <section className="bg-umber text-ivory py-14 sm:py-16 md:py-20 lg:py-24 px-5 sm:px-7 md:px-10 lg:px-12 min-h-[55vh]">
+      <section className="bg-umber text-ivory py-12 sm:py-16 md:py-20 px-5 sm:px-7 md:px-10 lg:px-12 min-h-[55vh]">
         <div className="max-w-[1440px] mx-auto">
           {filteredProjects.length === 0 ? (
             <div className="max-w-xl mx-auto my-8 p-8 sm:p-10 rounded-2xl bg-obsidian/70 border border-champagne/20 text-center space-y-5">

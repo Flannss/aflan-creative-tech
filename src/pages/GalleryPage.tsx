@@ -430,8 +430,8 @@ export const GalleryPage: React.FC = () => {
             </Reveal>
           </div>
 
-          <div className="mt-8 lg:mt-12 pt-6 border-t border-espresso/10 space-y-5 min-w-0">
-            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 min-w-0">
+          <div className="mt-8 lg:mt-12 space-y-4 min-w-0">
+            <div className="flex flex-col md:flex-row md:items-stretch justify-between gap-3 md:gap-4 min-w-0">
               <SegmentedControl
                 options={categoryOptions}
                 value={selectedCategory}
@@ -439,58 +439,94 @@ export const GalleryPage: React.FC = () => {
                 layoutId="gallery-category-pill"
                 ariaLabel="Filter kategori galeri"
                 surface="light"
-                className="lg:w-auto"
+                className="flex-1"
               />
 
-              <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 min-w-0">
+              <div className="flex flex-wrap items-center gap-4 pb-1 md:pb-0 md:pl-4 md:border-l md:border-b md:border-[#8E6B4B]/20 shrink-0">
                 <button
                   type="button"
                   onClick={() => setFilmGrainEnabled((prev) => !prev)}
                   aria-pressed={filmGrainEnabled}
                   data-cursor="GRAIN"
-                  className={`self-start sm:self-auto shrink-0 inline-flex items-center gap-2 min-h-[44px] sm:min-h-[40px] px-4 py-2 rounded-full font-mono text-[11px] tracking-[0.16em] uppercase border active:scale-[0.97] transition-all cursor-pointer ${
+                  className={`inline-flex items-center gap-1.5 min-h-[44px] sm:min-h-[36px] py-1.5 font-mono text-[10px] sm:text-[11px] tracking-[0.14em] uppercase transition-colors cursor-pointer ${
                     filmGrainEnabled
-                      ? 'bg-mocha text-ivory border-mocha shadow-sm'
-                      : 'bg-ivory text-espresso/80 border-espresso/25 hover:border-espresso'
+                      ? 'text-espresso font-medium'
+                      : 'text-bronze/80 hover:text-espresso'
                   }`}
                 >
-                  <Sparkles className="size-3.5" aria-hidden="true" />
-                  <span>Grain 35mm: {filmGrainEnabled ? 'Aktif' : 'Mati'}</span>
+                  <Sparkles className="size-3.5 text-mocha" aria-hidden="true" />
+                  <span>Grain 35mm: {filmGrainEnabled ? 'On' : 'Off'}</span>
                 </button>
 
-                <SegmentedControl
-                  options={layoutOptions}
-                  value={layoutMode}
-                  onChange={setLayoutMode}
-                  layoutId="gallery-layout-pill"
-                  ariaLabel="Pilihan tata letak galeri"
-                  surface="light"
-                  roleMode="group"
-                  size="sm"
-                  className="sm:w-auto"
-                />
+                <span aria-hidden="true" className="w-px h-3.5 bg-espresso/20" />
+
+                <div
+                  role="group"
+                  aria-label="Pilihan tata letak galeri"
+                  className="inline-flex items-center gap-3.5"
+                >
+                  {layoutOptions.map((opt) => {
+                    const active = layoutMode === opt.value;
+                    return (
+                      <button
+                        key={opt.value}
+                        type="button"
+                        onClick={() => setLayoutMode(opt.value)}
+                        aria-pressed={active}
+                        className={`min-h-[44px] sm:min-h-[36px] py-1.5 font-mono text-[10px] sm:text-[11px] tracking-[0.14em] uppercase transition-colors cursor-pointer ${
+                          active
+                            ? 'text-espresso font-medium underline decoration-espresso underline-offset-4'
+                            : 'text-bronze/80 hover:text-espresso'
+                        }`}
+                      >
+                        {opt.label}
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
             </div>
 
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-4 border-t border-espresso/10 min-w-0">
-              <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-5 min-w-0">
-                <span className="font-mono text-[10px] tracking-[0.22em] uppercase text-mocha shrink-0">
-                  TONAL:
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 min-w-0">
+              <div className="flex items-center gap-4 overflow-x-auto scrollbar-hide min-w-0">
+                <span className="font-mono text-[10px] tracking-[0.2em] uppercase text-mocha shrink-0">
+                  Tonal:
                 </span>
-                <SegmentedControl
-                  options={tonalOptions}
-                  value={tonalMode}
-                  onChange={setTonalMode}
-                  layoutId="gallery-tonal-pill"
-                  ariaLabel="Pilihan tonal visual"
-                  surface="light"
-                  roleMode="group"
-                  size="sm"
-                  className="sm:w-auto"
-                />
+                <div
+                  role="group"
+                  aria-label="Pilihan tonal visual"
+                  className="inline-flex flex-nowrap items-center gap-4 whitespace-nowrap"
+                >
+                  {tonalOptions.map((opt) => {
+                    const active = tonalMode === opt.value;
+                    return (
+                      <button
+                        key={opt.value}
+                        type="button"
+                        onClick={() => setTonalMode(opt.value)}
+                        aria-pressed={active}
+                        className={`shrink-0 inline-flex items-center gap-1.5 min-h-[44px] sm:min-h-[36px] py-1 font-mono text-[10px] sm:text-[11px] tracking-[0.14em] uppercase transition-colors cursor-pointer ${
+                          active
+                            ? 'text-espresso font-medium'
+                            : 'text-bronze/80 hover:text-espresso'
+                        }`}
+                      >
+                        <span
+                          aria-hidden="true"
+                          className={`size-1.5 rounded-full transition-colors ${
+                            active
+                              ? 'bg-espresso'
+                              : 'bg-transparent border border-espresso/30'
+                          }`}
+                        />
+                        <span>{opt.label}</span>
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
 
-              <p className="font-mono text-[10px] tracking-[0.16em] uppercase text-bronze">
+              <p className="font-mono text-[10px] tracking-[0.14em] uppercase text-bronze">
                 {TONAL_FILTERS[tonalMode].note}
               </p>
             </div>
@@ -530,37 +566,32 @@ export const GalleryPage: React.FC = () => {
                           </ApertureFrame>
                         </button>
 
-                        <div className="absolute top-3.5 left-3.5 right-3.5 z-30 flex items-center justify-between gap-2 pointer-events-none">
-                          <span className="glass-liquid-badge px-3 py-1 rounded-full font-mono text-[10px] tracking-[0.18em] uppercase text-champagne">
-                            {item.badge}
-                          </span>
-                          <div className="flex items-center gap-1.5 pointer-events-auto">
-                            <button
-                              type="button"
-                              onClick={() =>
-                                setRevealedCardId((prev) =>
-                                  prev === item.id ? null : item.id,
-                                )
-                              }
-                              aria-pressed={isDetailOpen}
-                              aria-label={`Tampilkan detail teknis ${item.title}`}
-                              className={`size-11 sm:size-9 rounded-full border flex items-center justify-center active:scale-95 transition-colors cursor-pointer ${
-                                isDetailOpen
-                                  ? 'bg-champagne text-obsidian border-champagne'
-                                  : 'glass-liquid-badge text-champagne hover:border-champagne hover:text-ivory'
-                              }`}
-                            >
-                              <Info className="size-4 sm:size-3.5 relative z-10" aria-hidden="true" />
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => openLightbox(item.id)}
-                              aria-label={`Perbesar ${item.title}`}
-                              className="glass-liquid-badge size-11 sm:size-9 rounded-full flex items-center justify-center text-champagne hover:border-champagne hover:text-ivory active:scale-95 transition-colors cursor-pointer"
-                            >
-                              <Maximize2 className="size-4 sm:size-3.5 relative z-10" aria-hidden="true" />
-                            </button>
-                          </div>
+                        <div className="absolute top-3.5 right-3.5 z-30 flex items-center gap-1.5 pointer-events-auto">
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setRevealedCardId((prev) =>
+                                prev === item.id ? null : item.id,
+                              )
+                            }
+                            aria-pressed={isDetailOpen}
+                            aria-label={`Tampilkan detail teknis ${item.title}`}
+                            className={`size-11 sm:size-9 rounded-full border flex items-center justify-center active:scale-95 transition-colors cursor-pointer ${
+                              isDetailOpen
+                                ? 'bg-champagne text-obsidian border-champagne'
+                                : 'glass-liquid-badge text-champagne hover:border-champagne hover:text-ivory'
+                            }`}
+                          >
+                            <Info className="size-4 sm:size-3.5 relative z-10" aria-hidden="true" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => openLightbox(item.id)}
+                            aria-label={`Perbesar ${item.title}`}
+                            className="glass-liquid-badge size-11 sm:size-9 rounded-full flex items-center justify-center text-champagne hover:border-champagne hover:text-ivory active:scale-95 transition-colors cursor-pointer"
+                          >
+                            <Maximize2 className="size-4 sm:size-3.5 relative z-10" aria-hidden="true" />
+                          </button>
                         </div>
 
                         <div

@@ -14,6 +14,14 @@ import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { useSmoothScroll } from '@/hooks/useSmoothScroll';
 
+const COMPACT_JOURNEY_LABELS: Record<'Semua' | JourneyCategory, string> = {
+  Semua: 'Semua',
+  'Pengalaman Profesional': 'Profesional',
+  'Proyek & Studio': 'Proyek & Studio',
+  Pendidikan: 'Pendidikan',
+  'Latar Belakang': 'Latar Belakang',
+};
+
 export const JourneyPage: React.FC = () => {
   const [selectedCategory, setSelectedCategory] = useState<'Semua' | JourneyCategory>('Semua');
   const [activeId, setActiveId] = useState<string>(journeyMilestones[0].id);
@@ -41,7 +49,7 @@ export const JourneyPage: React.FC = () => {
     () =>
       journeyCategories.map((cat) => ({
         value: cat,
-        label: cat,
+        label: COMPACT_JOURNEY_LABELS[cat],
         badge:
           cat === 'Semua'
             ? journeyMilestones.length

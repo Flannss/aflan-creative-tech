@@ -13,6 +13,14 @@ import { TextReveal } from '@/components/motion/TextReveal';
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { EASE_LUXURY } from '@/utils/motion';
 
+const COMPACT_ACHIEVEMENT_LABELS: Record<'Semua' | AchievementCategory, string> = {
+  Semua: 'Semua',
+  Sertifikasi: 'Sertifikasi',
+  'Publikasi Ilmiah': 'Publikasi',
+  'Pengalaman Profesional': 'Profesional',
+  Akademik: 'Akademik',
+};
+
 export const AchievementsPage: React.FC = () => {
   const prefersReducedMotion = useReducedMotion();
   const [selectedCategory, setSelectedCategory] = useState<'Semua' | AchievementCategory>(
@@ -25,7 +33,7 @@ export const AchievementsPage: React.FC = () => {
     () =>
       achievementCategories.map((cat) => ({
         value: cat,
-        label: cat,
+        label: COMPACT_ACHIEVEMENT_LABELS[cat],
         badge:
           cat === 'Semua'
             ? achievementsData.length
@@ -108,7 +116,7 @@ export const AchievementsPage: React.FC = () => {
         className="bg-ivory text-espresso py-14 sm:py-16 md:py-20 lg:py-24 px-5 sm:px-7 md:px-10 lg:px-12"
       >
         <div className="max-w-[1440px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
-          <div className="lg:col-span-7 grid grid-cols-1 md:grid-cols-2 lg:block gap-0 md:gap-5 lg:gap-0 divide-y md:divide-y-0 lg:divide-y divide-espresso/15 border-y md:border-y-0 lg:border-y border-espresso/15">
+          <div className="lg:col-span-7 grid grid-cols-1 md:grid-cols-2 lg:flex lg:flex-col gap-3.5 md:gap-4">
             <h2 id="achievements-list-heading" className="sr-only">
               Daftar Kredensial, Publikasi &amp; Pengalaman Terverifikasi
             </h2>
@@ -122,17 +130,17 @@ export const AchievementsPage: React.FC = () => {
               return (
                 <div
                   key={entry.id}
-                  className={`transition-colors duration-300 ${
+                  className={`rounded-2xl transition-colors duration-300 ${
                     isOrphanOnTablet ? 'md:col-span-2' : ''
                   } ${
                     isHighlightGlass
                       ? isSelected
-                        ? 'glass-atelier-sheet rounded-2xl text-ivory my-2'
-                        : 'glass-prism-card-light rounded-2xl text-espresso my-2'
-                      : `md:border md:border-espresso/15 lg:border-0 ${
+                        ? 'glass-atelier-sheet text-ivory'
+                        : 'glass-prism-card-light text-espresso'
+                      : `border ${
                           isSelected
-                            ? 'bg-obsidian text-ivory md:border-brass/35'
-                            : 'hover:bg-offwhite text-espresso md:bg-offwhite/70 lg:bg-transparent'
+                            ? 'bg-obsidian text-ivory border-brass/35'
+                            : 'bg-offwhite/70 hover:bg-offwhite text-espresso border-espresso/12'
                         }`
                   }`}
                 >

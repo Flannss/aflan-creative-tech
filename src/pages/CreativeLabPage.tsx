@@ -933,6 +933,7 @@ const MotionEasingWorkbench: React.FC = () => {
             }}
             layoutId="workbench-duration-pill"
             ariaLabel="Pilih durasi perbandingan kurva easing"
+            variant="pill"
             surface="dark"
             size="sm"
             roleMode="group"
@@ -1439,7 +1440,7 @@ export const CreativeLabPage: React.FC = () => {
               <Sparkles className="size-3.5" aria-hidden="true" />
               CREATIVE LAB
             </span>
-            <span className="inline-flex items-center px-3 py-1 rounded-full bg-umber border border-brass/30 text-[10px] md:text-xs font-mono uppercase tracking-[0.15em] whitespace-nowrap text-champagne">
+            <span className="text-[10px] md:text-xs font-mono uppercase tracking-[0.15em] whitespace-nowrap text-taupe">
               INTERACTIVE UI WORKBENCH
             </span>
           </Reveal>
@@ -1466,28 +1467,38 @@ export const CreativeLabPage: React.FC = () => {
             </Reveal>
           </div>
 
-          {/* Quick-Jump Module Index Bar */}
-          <div className="mt-10 pt-6 border-t border-champagne/15 flex flex-nowrap sm:flex-wrap overflow-x-auto sm:overflow-visible scrollbar-hide snap-x snap-mandatory gap-2.5 pb-5 -mb-4 px-2 -mx-2 sm:pb-0 sm:mb-0 sm:px-0 sm:mx-0">
+          {/* Calm 1-Row Editorial Quick-Jump Index Strip */}
+          <nav
+            aria-label="Navigasi cepat modul Creative Lab"
+            className="mt-10 border-y border-champagne/15 flex flex-nowrap items-center lg:justify-between overflow-x-auto scrollbar-hide snap-x snap-mandatory gap-5 sm:gap-6 px-0.5 pr-4 lg:pr-0.5"
+          >
             {[
-              { href: '#lab-spotlight', label: '01 · Dynamic Spotlight' },
-              { href: '#lab-magnetic', label: '02 · Magnetic Cursor UI' },
-              { href: '#lab-typography', label: '03 · Tipografi Live' },
-              { href: '#lab-chiaroscuro', label: '04 · Chiaroscuro Canvas' },
-              { href: '#lab-easing', label: '05 · Koreografi Motion' },
-              { href: '#lab-contrast', label: '06 · Matriks Kontras' },
-              { href: '#lab-workbench', label: '07 · Motion Workbench' },
-              { href: '#lab-tokens', label: '08 · Token Specimen' },
-              { href: '#lab-micro', label: '09 · Tactile Micro-Interactions' },
+              { href: '#lab-spotlight', num: '01', label: 'Spotlight' },
+              { href: '#lab-magnetic', num: '02', label: 'Magnetic' },
+              { href: '#lab-typography', num: '03', label: 'Tipografi' },
+              { href: '#lab-chiaroscuro', num: '04', label: 'Chiaroscuro' },
+              { href: '#lab-easing', num: '05', label: 'Motion' },
+              { href: '#lab-contrast', num: '06', label: 'Kontras' },
+              { href: '#lab-workbench', num: '07', label: 'Workbench' },
+              { href: '#lab-tokens', num: '08', label: 'Token' },
+              { href: '#lab-micro', num: '09', label: 'Micro-UI' },
             ].map((mod) => (
               <a
                 key={mod.href}
                 href={mod.href}
-                className="glass-liquid-lens shrink-0 snap-start inline-flex items-center min-h-[44px] sm:min-h-[38px] px-4 py-2 rounded-full font-mono text-[10px] tracking-[0.18em] uppercase text-champagne hover:text-ivory tabular-nums whitespace-nowrap transition-colors"
+                className="group relative shrink-0 snap-start inline-flex items-baseline gap-1.5 min-h-[44px] py-3 font-mono text-[10px] sm:text-[11px] tracking-[0.14em] uppercase text-taupe/85 hover:text-ivory whitespace-nowrap transition-colors"
               >
-                <span className="relative z-10">{mod.label}</span>
+                <span className="text-champagne/75 group-hover:text-champagne tabular-nums">
+                  {mod.num}
+                </span>
+                <span>{mod.label}</span>
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-x-0 bottom-0 h-[1.5px] bg-champagne origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:hidden"
+                />
               </a>
             ))}
-          </div>
+          </nav>
         </div>
       </section>
 
@@ -1730,6 +1741,7 @@ export const CreativeLabPage: React.FC = () => {
             }}
             layoutId="lab-easing-pill"
             ariaLabel="Pilih kurva easing animasi"
+            variant="pill"
             surface="light"
             roleMode="group"
           />

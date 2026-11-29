@@ -12,6 +12,8 @@ interface BookmarkButtonProps {
   surface?: 'dark' | 'light';
   /** Set true when mounted inside a glass overlay container so no nested backdrop-filter is stacked. */
   noBlur?: boolean;
+  /** Set true for an unobtrusive borderless bookmark toggle inside quiet metadata headers. */
+  subtle?: boolean;
   className?: string;
 }
 
@@ -26,6 +28,7 @@ export const BookmarkButton: React.FC<BookmarkButtonProps> = ({
   variant = 'icon',
   surface = 'dark',
   noBlur = false,
+  subtle = false,
   className = '',
 }) => {
   const { isBookmarked, toggleBookmark } = useBookmarkedProjects();
@@ -45,14 +48,22 @@ export const BookmarkButton: React.FC<BookmarkButtonProps> = ({
 
   const stateClass =
     surface === 'dark'
-      ? saved
-        ? 'border-champagne bg-champagne text-obsidian shadow-[0_8px_24px_rgba(223,200,166,0.22)]'
-        : noBlur
-          ? 'glass-inner-rim text-champagne/90 hover:border-champagne hover:text-ivory'
-          : 'glass-liquid-badge text-champagne/90 hover:border-champagne hover:text-ivory'
-      : saved
-        ? 'border-espresso bg-espresso text-champagne shadow-xs'
-        : 'border-espresso/25 bg-offwhite text-espresso hover:border-bronze hover:text-cognac';
+      ? subtle
+        ? saved
+          ? 'border-champagne/40 bg-champagne/15 text-champagne'
+          : 'border-transparent bg-transparent text-taupe/80 hover:text-champagne hover:bg-espresso/50'
+        : saved
+          ? 'border-champagne bg-champagne text-obsidian shadow-[0_8px_24px_rgba(223,200,166,0.22)]'
+          : noBlur
+            ? 'glass-inner-rim text-champagne/90 hover:border-champagne hover:text-ivory'
+            : 'glass-liquid-badge text-champagne/90 hover:border-champagne hover:text-ivory'
+      : subtle
+        ? saved
+          ? 'border-bronze/35 bg-bronze/15 text-cognac'
+          : 'border-transparent bg-transparent text-espresso/60 hover:text-espresso hover:bg-offwhite/80'
+        : saved
+          ? 'border-espresso bg-espresso text-champagne shadow-xs'
+          : 'border-espresso/25 bg-offwhite text-espresso hover:border-bronze hover:text-cognac';
 
   if (variant === 'pill') {
     return (

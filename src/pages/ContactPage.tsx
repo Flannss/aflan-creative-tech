@@ -674,7 +674,7 @@ export const ContactPage: React.FC = () => {
                   >
                     SUBJEK / TOPIK *
                   </label>
-                  <div className="w-full max-w-full min-w-0 flex flex-nowrap overflow-x-auto scrollbar-hide snap-x snap-mandatory gap-2.5 pb-1">
+                  <div className="w-full max-w-full min-w-0 flex flex-nowrap overflow-x-auto scrollbar-hide snap-x snap-mandatory gap-2.5 px-1 -mx-1 py-1">
                     {SUBJECT_PRESETS.map((preset) => {
                       const active = values.subject === preset;
                       return (

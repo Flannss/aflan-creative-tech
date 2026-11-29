@@ -153,6 +153,7 @@ export const ProjectPreviewList: React.FC<ProjectPreviewListProps> = ({ projects
                 projectTitle={project.title}
                 variant="icon"
                 surface="dark"
+                subtle
                 className="absolute top-6 right-3 sm:right-5 md:top-8 md:right-8 lg:top-1/2 lg:-translate-y-1/2 lg:right-5 z-20"
               />
               <Link
@@ -171,7 +172,7 @@ export const ProjectPreviewList: React.FC<ProjectPreviewListProps> = ({ projects
                   className="hidden lg:block pointer-events-none absolute inset-x-5 bottom-0 h-px bg-champagne/65 origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:hidden"
                 />
                 <div className="grid grid-cols-1 md:flex md:flex-col md:flex-1 lg:grid lg:grid-cols-12 gap-5 lg:gap-8 items-center md:items-stretch lg:items-center">
-                  <div className="lg:col-span-2 flex flex-wrap items-center lg:flex-col lg:items-start justify-between gap-2.5 pr-14 md:pr-0">
+                  <div className="lg:col-span-2 md:order-first lg:order-none flex flex-wrap items-center lg:flex-col lg:items-start justify-between gap-2.5 pr-12 lg:pr-0">
                     <span className="font-mono text-xs tracking-[0.26em] text-champagne">
                       {project.index}
                     </span>
@@ -180,30 +181,33 @@ export const ProjectPreviewList: React.FC<ProjectPreviewListProps> = ({ projects
                     </span>
                   </div>
 
-                  <div className="lg:col-span-6 space-y-3">
-                    <div className="flex flex-wrap items-center gap-2.5">
-                      <span className="font-mono text-[10px] tracking-[0.2em] uppercase px-2.5 py-0.5 border border-champagne/25 text-champagne/90">
-                        {project.category}
+                  <div className="lg:col-span-6 space-y-2.5">
+                    <div className="flex flex-wrap items-center gap-2 font-mono text-[10px] tracking-[0.16em] uppercase">
+                      <span className="text-champagne">{project.category}</span>
+                      <span aria-hidden="true" className="text-champagne/30">
+                        ·
                       </span>
-                      <span className="font-mono text-[10px] tracking-[0.14em] uppercase text-taupe">
-                        {project.verificationState}
-                      </span>
+                      <span className="text-taupe">{project.verificationState}</span>
                     </div>
                     <h3 className="font-serif text-2xl sm:text-3xl md:text-[1.9rem] lg:text-[2.65rem] leading-[1.08] lg:leading-[1.06] font-light text-ivory group-hover:text-champagne group-hover:translate-x-1.5 transition-all duration-500">
                       {project.title}
                     </h3>
-                    <p className="font-sans text-sm md:text-base text-ivory/80 max-w-2xl leading-relaxed">
+                    <p className="font-sans text-sm md:text-base text-ivory/80 max-w-2xl leading-relaxed line-clamp-2">
                       {project.subtitle}
                     </p>
                   </div>
 
                   <div className="lg:col-span-4 md:mt-auto md:pt-4 md:border-t md:border-champagne/15 lg:mt-0 lg:pt-0 lg:border-t-0 flex items-center justify-between lg:justify-end gap-4 sm:gap-5">
                     <div className="lg:text-right min-w-0">
-                      <span className="block font-mono text-[10px] tracking-[0.2em] uppercase text-taupe">
-                        Ruang Lingkup
+                      <span className="block font-mono text-[10px] tracking-[0.16em] uppercase text-taupe">
+                        {project.liveUrl
+                          ? project.liveUrlLabel ?? 'Live App'
+                          : project.verificationState.includes('NDA')
+                            ? 'Spesifikasi NDA'
+                            : 'Studi Kasus'}
                       </span>
-                      <span className="block font-sans text-sm text-ivory/85 mt-1 max-w-[26ch]">
-                        {project.role}
+                      <span className="block font-sans text-sm text-ivory/85 mt-1 leading-snug">
+                        {project.stack.slice(0, 3).join(' · ')}
                       </span>
                     </div>
                     <span className="shrink-0 size-11 rounded-full border border-champagne/30 flex items-center justify-center text-champagne group-hover:bg-champagne group-hover:text-obsidian transition-all duration-300">
@@ -217,7 +221,7 @@ export const ProjectPreviewList: React.FC<ProjectPreviewListProps> = ({ projects
                   {/* Mobile / Tablet Inline Visual Preview */}
                   <div
                     data-project-preview
-                    className={`md:order-first lg:hidden mt-2 md:mt-0 overflow-hidden transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                    className={`md:order-2 lg:order-none lg:hidden mt-2 md:mt-0 overflow-hidden transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                       isSelected ? 'scale-[1.03]' : ''
                     }`}
                   >

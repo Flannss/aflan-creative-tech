@@ -11,12 +11,10 @@ interface LenisSelectedWorksProps {
 }
 
 /**
- * Compact Curated Works Grid:
- * - Responsive 1-col (Mobile 375px) and balanced 2x2 grid (Tablet 768px & Desktop 1440px).
- * - Compact 16:10 thumbnails on Soft Warm Ivory (`#F6F1E9`) cards tailored for luminous Almond Cream bands.
- * - Preserves warm tonal glaze on `Kompresor Media` and `SOMASII` at rest (clearing cleanly on hover)
- *   and architectural typographic wireframe plate on NDA-protected `ASIS Builder`.
- * - Separates external `Live App` link cleanly as a sibling element outside `<Link>` for valid semantics.
+ * Uncluttered Curated Works 2x2 Grid for HomePage:
+ * - Unobstructed 16:10 thumbnails on Soft Warm Ivory (`#F6F1E9`) cards inside Almond Cream bands.
+ * - Clean single metadata row (index · category + quiet status dot) without overlay badges.
+ * - Crisp 2-line title, 1-line summary, and uniform 1-row footer (`Live App` or concise scope + `Case Study`).
  */
 export const LenisSelectedWorks: React.FC<LenisSelectedWorksProps> = ({
   projects,
@@ -28,18 +26,21 @@ export const LenisSelectedWorks: React.FC<LenisSelectedWorksProps> = ({
         const hasWarmGlaze =
           project.slug === 'kompresor-media' ||
           project.slug === 'somasii-lost-and-found';
-        const statusChip = project.liveUrl
-          ? 'LIVE APP'
-          : project.verificationState.includes('NDA')
-            ? 'NDA SPEC'
-            : project.verificationState.includes('Academic')
-              ? 'ACADEMIC'
-              : 'LIVE WORK';
+        const isNda = project.verificationState.includes('NDA');
+        const isAcademic = project.verificationState.includes('Academic');
+        const compactStatus = project.liveUrl
+          ? 'Live'
+          : isNda
+            ? 'NDA'
+            : isAcademic
+              ? 'Academic'
+              : 'Live';
+        const staticScopeLabel = isNda ? 'Spesifikasi NDA' : 'Studi Kasus';
 
         return (
           <article
             key={project.slug}
-            className="group relative flex flex-col h-full rounded-2xl border border-bronze/25 hover:border-brass bg-ivory overflow-hidden hover:-translate-y-1 transition-[border-color,transform,box-shadow] duration-300 shadow-[0_12px_32px_rgba(33,24,20,0.08)] hover:shadow-[0_20px_44px_rgba(33,24,20,0.14)]"
+            className="group relative flex flex-col h-full rounded-2xl border border-bronze/22 hover:border-brass bg-ivory overflow-hidden hover:-translate-y-1 transition-[border-color,transform,box-shadow] duration-300 shadow-[0_12px_32px_rgba(33,24,20,0.08)] hover:shadow-[0_20px_44px_rgba(33,24,20,0.14)]"
           >
             <span
               aria-hidden="true"
@@ -55,10 +56,7 @@ export const LenisSelectedWorks: React.FC<LenisSelectedWorksProps> = ({
               aria-label={`Buka studi kasus ${project.title}`}
               className="flex-1 flex flex-col min-w-0 focus-visible:outline-2 focus-visible:outline-cognac"
             >
-              <ApertureFrame className="aspect-[16/10] border-b border-bronze/20 relative">
-                <span className="glass-liquid-badge pointer-events-none absolute top-3 left-3 z-20 px-2.5 py-1 rounded-full font-mono text-[9px] tracking-[0.16em] uppercase text-ivory">
-                  {statusChip}
-                </span>
+              <ApertureFrame className="aspect-[16/10] border-b border-bronze/18 relative">
                 {project.previewImage ? (
                   <div
                     className="relative w-full h-full"
@@ -95,61 +93,75 @@ export const LenisSelectedWorks: React.FC<LenisSelectedWorksProps> = ({
               </ApertureFrame>
 
               <div className="p-5 sm:p-6 flex-1 flex flex-col justify-between gap-3">
-                <div className="space-y-2">
-                  <div className="flex items-center justify-between gap-2 font-mono text-[10px] tracking-[0.18em] uppercase">
+                <div className="space-y-2.5">
+                  <div className="flex items-center justify-between gap-2 font-mono text-[10px] tracking-[0.16em] uppercase">
                     <span className="text-cognac font-medium truncate tabular-nums">
                       {project.index} · {project.category}
                     </span>
-                    <span className="text-bronze shrink-0 tabular-nums">
-                      {project.yearLabel}
+                    <span className="inline-flex items-center gap-1.5 text-bronze shrink-0">
+                      <span
+                        aria-hidden="true"
+                        className={`size-1.5 rounded-full ${
+                          project.liveUrl ? 'bg-cognac' : 'bg-bronze/70'
+                        }`}
+                      />
+                      <span>{compactStatus}</span>
                     </span>
                   </div>
 
-                  <h3 className="font-serif text-xl sm:text-[1.4rem] font-light text-obsidian group-hover:text-cognac transition-colors leading-snug line-clamp-2">
+                  <h3 className="font-serif text-xl sm:text-[1.45rem] font-light text-obsidian group-hover:text-cognac transition-colors leading-snug line-clamp-2">
                     {project.title}
                   </h3>
 
-                  <p className="font-sans text-xs sm:text-sm text-obsidian/75 line-clamp-1">
-                    {project.role}
+                  <p className="font-sans text-xs sm:text-sm text-obsidian/75 line-clamp-2 leading-relaxed">
+                    {project.summary}
                   </p>
                 </div>
+
+                <p className="font-mono text-[10px] tracking-[0.14em] uppercase text-bronze/90 truncate pt-0.5">
+                  {project.stack.slice(0, 3).join(' · ')}
+                </p>
               </div>
             </Link>
 
-            <div className="px-5 sm:px-6 pb-5 pt-3.5 border-t border-bronze/18 flex flex-wrap items-center justify-between gap-3">
-              <span className="font-mono text-[10px] tracking-[0.16em] uppercase text-cognac/80 truncate min-w-0 flex-1">
-                {project.platform}
-              </span>
-
-              <div className="flex items-center gap-2 shrink-0">
-                {project.liveUrl && (
-                  <a
-                    href={project.liveUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    data-cursor-label="LIVE APP"
-                    className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-full border border-bronze/35 text-cognac hover:bg-obsidian hover:text-ivory hover:border-obsidian font-mono text-[10px] tracking-[0.14em] uppercase font-medium transition-colors"
-                  >
-                    <span>{project.liveUrlLabel ?? 'Live App'}</span>
-                    <ExternalLink className="size-3 shrink-0" aria-hidden="true" />
-                  </a>
-                )}
-
+            <div className="px-5 sm:px-6 pb-4 pt-3.5 border-t border-bronze/15 flex items-center justify-between gap-4">
+              {project.liveUrl ? (
+                <a
+                  href={project.liveUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  data-cursor-label="LIVE APP"
+                  className="inline-flex items-center gap-1.5 min-h-[44px] py-2 font-mono text-[11px] tracking-[0.14em] uppercase font-medium text-cognac hover:text-obsidian transition-colors shrink-0"
+                >
+                  <span>{project.liveUrlLabel ?? 'Live App'}</span>
+                  <ExternalLink className="size-3.5 shrink-0" aria-hidden="true" />
+                </a>
+              ) : (
                 <Link
                   to={targetSlug}
-                  data-cursor-label="CASE STUDY"
                   onMouseEnter={() => prefetchRoute(targetSlug)}
                   onFocus={() => prefetchRoute(targetSlug)}
                   onTouchStart={() => prefetchRoute(targetSlug)}
-                  className="inline-flex items-center gap-1.5 min-h-[44px] px-2 font-mono text-[11px] tracking-[0.16em] uppercase font-medium text-obsidian hover:text-cognac transition-colors shrink-0"
+                  className="inline-flex items-center min-h-[44px] py-2 font-mono text-[11px] tracking-[0.14em] uppercase text-bronze hover:text-obsidian transition-colors shrink-0"
                 >
-                  <span>Case Study</span>
-                  <ArrowUpRight
-                    className="size-3.5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                    aria-hidden="true"
-                  />
+                  {staticScopeLabel}
                 </Link>
-              </div>
+              )}
+
+              <Link
+                to={targetSlug}
+                data-cursor-label="CASE STUDY"
+                onMouseEnter={() => prefetchRoute(targetSlug)}
+                onFocus={() => prefetchRoute(targetSlug)}
+                onTouchStart={() => prefetchRoute(targetSlug)}
+                className="inline-flex items-center gap-1.5 min-h-[44px] py-2 font-mono text-[11px] tracking-[0.16em] uppercase font-medium text-obsidian hover:text-cognac transition-colors shrink-0"
+              >
+                <span>Case Study</span>
+                <ArrowUpRight
+                  className="size-3.5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                  aria-hidden="true"
+                />
+              </Link>
             </div>
           </article>
         );

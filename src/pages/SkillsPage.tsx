@@ -56,6 +56,21 @@ function getTierTypographyClasses(tier: SkillTier, isLight: boolean): {
   };
 }
 
+const COMPACT_DOMAIN_LABELS: Record<string, string> = {
+  'web-development': '01 Web',
+  'mobile-development': '02 Mobile',
+  'ui-ux-design': '03 UI/UX',
+  'software-testing-qa': '04 QA',
+  'ai-agent-orchestration': '05 AI & Agents',
+};
+
+const COMPACT_TIER_LABELS: Record<'All' | SkillTier, string> = {
+  All: 'Semua',
+  'Hands-on Experience': 'Hands-On',
+  'Working Knowledge': 'Working',
+  'Currently Learning': 'Learning',
+};
+
 export const SkillsPage: React.FC = () => {
   const [selectedDomain, setSelectedDomain] = useState<string>('all');
   const [selectedTier, setSelectedTier] = useState<'All' | SkillTier>('All');
@@ -64,21 +79,12 @@ export const SkillsPage: React.FC = () => {
 
   const domainOptions = useMemo(
     () => [
-      { value: 'all', label: `Semua ${totalDomainsLabel} Domain` },
+      { value: 'all', label: 'Semua' },
       ...skillDomains.map((domain) => ({
         value: domain.id,
-        label: `${domain.index} · ${domain.title}`,
+        label: COMPACT_DOMAIN_LABELS[domain.id] ?? `${domain.index} ${domain.title}`,
       })),
     ],
-    [totalDomainsLabel],
-  );
-
-  const tierOptions = useMemo(
-    () =>
-      skillTiers.map((tier) => ({
-        value: tier,
-        label: tier === 'All' ? 'Semua Level' : tier,
-      })),
     [],
   );
 
@@ -189,16 +195,41 @@ export const SkillsPage: React.FC = () => {
               surface="dark"
             />
 
-            <SegmentedControl
-              options={tierOptions}
-              value={selectedTier}
-              onChange={setSelectedTier}
-              layoutId="skills-tier-pill"
-              ariaLabel="Filter berdasarkan tingkat pengalaman"
-              surface="dark"
-              roleMode="group"
-              size="sm"
-            />
+            <div className="flex items-center gap-4 overflow-x-auto scrollbar-hide snap-x snap-mandatory pt-1 min-w-0">
+              <span className="font-mono text-[10px] tracking-[0.18em] uppercase text-taupe shrink-0">
+                Level:
+              </span>
+              <div
+                role="group"
+                aria-label="Filter berdasarkan tingkat pengalaman"
+                className="inline-flex flex-nowrap items-center gap-4 sm:gap-5 pr-4 whitespace-nowrap"
+              >
+                {skillTiers.map((tier) => {
+                  const active = selectedTier === tier;
+                  return (
+                    <button
+                      key={tier}
+                      type="button"
+                      onClick={() => setSelectedTier(tier)}
+                      aria-pressed={active}
+                      className={`snap-start shrink-0 inline-flex items-center gap-1.5 min-h-[44px] sm:min-h-[36px] py-1.5 font-mono text-[10px] sm:text-[11px] tracking-[0.14em] uppercase whitespace-nowrap transition-colors cursor-pointer ${
+                        active
+                          ? 'text-champagne font-medium'
+                          : 'text-taupe/75 hover:text-ivory'
+                      }`}
+                    >
+                      <span
+                        aria-hidden="true"
+                        className={`size-1.5 rounded-full transition-colors ${
+                          active ? 'bg-champagne' : 'bg-transparent border border-taupe/35'
+                        }`}
+                      />
+                      <span>{COMPACT_TIER_LABELS[tier]}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
           </div>
         </div>
       </section>
