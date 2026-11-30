@@ -38,6 +38,7 @@ interface CommandPaletteProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onOpenCertificate?: () => void;
+  onOpenPublication?: () => void;
   disabled?: boolean;
 }
 
@@ -63,6 +64,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
   open,
   onOpenChange,
   onOpenCertificate,
+  onOpenPublication,
   disabled = false,
 }) => {
   const navigate = useNavigate();
@@ -174,6 +176,24 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
         },
       },
       {
+        id: 'action-open-jpmba-pdf',
+        group: 'QUICK ACTIONS',
+        title: 'Buka Jurnal JPMBA (PDF)',
+        subtitle:
+          'Pelatihan Dasar Pemrograman Python · Vol. 3 No. 11 (2026)',
+        badge: 'PDF',
+        keywords:
+          'jpmba jurnal publikasi ilmiah python smp muhammadiyah purwokerto garuda amikom artikel pdf',
+        onSelect: () => {
+          closePalette(true);
+          if (onOpenPublication) {
+            onOpenPublication();
+          } else {
+            navigate('/achievements');
+          }
+        },
+      },
+      {
         id: 'action-copy-email',
         group: 'QUICK ACTIONS',
         title: 'Copy Official Email',
@@ -238,6 +258,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
     location.pathname,
     navigate,
     onOpenCertificate,
+    onOpenPublication,
     prefersReducedMotion,
     scrollTo,
   ]);

@@ -91,7 +91,7 @@ export const personalData = {
       title: 'Atribusi Fakta Terbuka',
       summary: 'Setiap proyek dijelaskan sesuai ruang lingkup kerja nyata.',
       detail:
-        'Saya mencantumkan peran apa adanya, termasuk batasan NDA pada ASIS Builder, status Academic Final Project pada SOMASII, sertifikasi CCNA Cisco (Jul 2026), dan publikasi JPMBA Garuda (Okt 2026).',
+        'Saya mencantumkan peran apa adanya, termasuk batasan NDA pada ASIS Builder, status Academic Final Project pada SOMASII, sertifikasi CCNA Cisco (Jul 2026), serta publikasi JPMBA Vol. 3 No. 11 (2026) tentang pelatihan dasar Python untuk siswa SMP Muhammadiyah 1 Purwokerto.',
     },
   ] satisfies PhilosophyPillar[],
   marqueeTerms: [
@@ -159,7 +159,7 @@ export const navigationRoutes: NavRoute[] = [
     label: 'Honors',
     shortLabel: 'HONORS',
     path: '/achievements',
-    subtitle: 'CCNA (Jul 2026) & JPMBA (Okt 2026)',
+    subtitle: 'CCNA (2026) & JPMBA Vol. 3 No. 11',
   },
   {
     index: '09',

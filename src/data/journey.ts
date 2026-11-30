@@ -79,12 +79,12 @@ export const journeyMilestones: JourneyMilestone[] = [
     title: 'S1 Teknologi Informasi (TI24A) · Universitas Amikom Purwokerto',
     location: 'Purwokerto, Indonesia',
     summary:
-      'Menempuh pendidikan sarjana S1 Teknologi Informasi (TI24A) di Universitas Amikom Purwokerto sekaligus merilis aplikasi web Kompresor Media · BY AMDZ, meraih sertifikasi CCNA Cisco (Jul 2026), dan menerbitkan artikel Jurnal JPMBA terindeks Garuda (Okt 2026).',
+      'Menempuh pendidikan sarjana S1 Teknologi Informasi (TI24A) di Universitas Amikom Purwokerto sekaligus merilis aplikasi web Kompresor Media · BY AMDZ, meraih sertifikasi CCNA Cisco (Jul 2026), dan menerbitkan artikel "Pelatihan Dasar Pemrograman Bahasa Python untuk Siswa SMP Muhammadiyah 1 Purwokerto" di JPMBA Vol. 3 No. 11 (2026).',
     highlights: [
       'Program Studi: S1 Teknologi Informasi (TI24A), Universitas Amikom Purwokerto',
       'Merilis studio web browser-lokal Kompresor Media · BY AMDZ (kompresor-media.vercel.app)',
       'Sertifikasi CCNA: Introduction to Networks · Cisco Networking Academy (Jul 2026)',
-      'Publikasi Jurnal Pengabdian Masyarakat Bangsa (JPMBA) · Terindeks Garuda (Okt 2026)',
+      'Publikasi JPMBA Vol. 3 No. 11 (2026, hal. 6496–6500 · Garuda): "Pelatihan Dasar Pemrograman Bahasa Python untuk Siswa SMP Muhammadiyah 1 Purwokerto"',
     ],
   },
   {

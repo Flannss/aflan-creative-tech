@@ -12,7 +12,7 @@ import {
 import { AnimatePresence, MotionConfig } from 'framer-motion';
 import { Layout } from '@/components/layout/Layout';
 import { ErrorBoundary } from '@/components/layout/ErrorBoundary';
-import { SplashIntro } from '@/components/layout/SplashIntro';
+import { SplashIntro, type SplashExitKind } from '@/components/layout/SplashIntro';
 import { ToastProvider } from '@/components/ui/ToastProvider';
 import { SmoothScrollProvider } from '@/components/motion/SmoothScrollProvider';
 import {
@@ -243,6 +243,20 @@ const AppShell: React.FC = () => {
       return false;
     }
   });
+  const [splashExitKind, setSplashExitKind] = useState<SplashExitKind>('auto');
+  const [introReady, setIntroReady] = useState<boolean>(() => !showSplash);
+
+  useEffect(() => {
+    if (showSplash || introReady) return;
+    const reduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const handOffDelay = reduced ? 40 : splashExitKind === 'skip' ? 140 : 500;
+    const timerId = window.setTimeout(() => {
+      setIntroReady(true);
+    }, handOffDelay);
+    return () => window.clearTimeout(timerId);
+  }, [introReady, showSplash, splashExitKind]);
 
   useEffect(() => {
     if (showSplash) return;
@@ -250,7 +264,7 @@ const AppShell: React.FC = () => {
   }, [showSplash]);
 
   const handleEnterPortfolio = useCallback(
-    (targetPath?: string) => {
+    (exitKind: SplashExitKind, targetPath?: string) => {
       try {
         window.sessionStorage.setItem(INTRO_SEEN_KEY, '1');
       } catch {
@@ -260,6 +274,7 @@ const AppShell: React.FC = () => {
         prefetchRoute(targetPath);
         navigate(targetPath);
       }
+      setSplashExitKind(exitKind);
       setShowSplash(false);
     },
     [location.pathname, navigate],
@@ -267,7 +282,7 @@ const AppShell: React.FC = () => {
 
   return (
     <>
-      <AnimatePresence mode="wait">
+      <AnimatePresence custom={splashExitKind} mode="wait">
         {showSplash && (
           <SplashIntro
             key="aflan-splash-intro"
@@ -278,7 +293,7 @@ const AppShell: React.FC = () => {
 
       <Layout splashActive={showSplash}>
         <ErrorBoundary>
-          <AppRoutes introReady={!showSplash} />
+          <AppRoutes introReady={introReady} />
         </ErrorBoundary>
       </Layout>
     </>

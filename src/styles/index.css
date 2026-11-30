@@ -471,15 +471,15 @@
   -webkit-mask-image: linear-gradient(
     to right,
     transparent,
-    black 8%,
-    black 92%,
+    black 10%,
+    black 90%,
     transparent
   );
   mask-image: linear-gradient(
     to right,
     transparent,
-    black 8%,
-    black 92%,
+    black 10%,
+    black 90%,
     transparent
   );
 }
@@ -694,12 +694,30 @@
   animation: aflan-marquee-rev 42s linear infinite;
 }
 
+@keyframes aflan-warmth-breathe {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.78;
+  }
+  50% {
+    transform: scale(1.06);
+    opacity: 1;
+  }
+}
+
+.aflan-studio-warmth {
+  animation: aflan-warmth-breathe 11s ease-in-out infinite;
+}
+
+.aflan-marquee-paused .aflan-marquee-track,
 .aflan-marquee-paused .aflan-marquee-left,
 .aflan-marquee-paused .aflan-marquee-right {
   animation-play-state: paused !important;
 }
 
 @media (hover: hover) and (pointer: fine) {
+  .aflan-marquee-group:hover .aflan-marquee-track,
   .aflan-marquee-group:hover .aflan-marquee-left,
   .aflan-marquee-group:hover .aflan-marquee-right {
     animation-play-state: paused;
@@ -723,6 +741,7 @@
   .aflan-ring-ccw,
   .aflan-breath-halo,
   .aflan-portrait-sheen,
+  .aflan-studio-warmth,
   .aflan-aurora-a,
   .aflan-aurora-b,
   .aflan-enter-shimmer {

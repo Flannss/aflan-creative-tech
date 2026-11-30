@@ -1,7 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { ExternalLink, FileText, X } from 'lucide-react';
+import { Download, ExternalLink, FileText, Globe, X } from 'lucide-react';
 import type { AchievementEntry } from '@/data/achievements';
 import { useSmoothScroll } from '@/hooks/useSmoothScroll';
 import { EASE_LUXURY } from '@/utils/motion';
@@ -12,9 +12,9 @@ interface CertificatePreviewModalProps {
 }
 
 /**
- * Responsive Warm-Glass PDF Certificate Preview Modal.
- * Features Figma Glass container, Liquid Glass header chrome, atomic Lenis scroll pause,
- * Escape/backdrop dismissal, and a clean mobile fallback bar for direct PDF open/download.
+ * Responsive Warm-Glass PDF Document Preview Modal (Certificates & Scientific Publications).
+ * Features `.glass-atelier-sheet`, zero-blur header rim, atomic Lenis scroll pause,
+ * Escape/backdrop dismissal, external journal/download actions, and clean mobile PDF fallback.
  */
 export const CertificatePreviewModal: React.FC<CertificatePreviewModalProps> = ({
   entry,
@@ -58,6 +58,11 @@ export const CertificatePreviewModal: React.FC<CertificatePreviewModalProps> = (
     return null;
   }
 
+  const isPublication = entry?.category === 'Publikasi Ilmiah';
+  const documentTypeLabel = isPublication
+    ? 'Pratinjau Publikasi Ilmiah'
+    : 'Pratinjau Sertifikat';
+
   return createPortal(
     <AnimatePresence>
       {entry?.certificateUrl && (
@@ -74,7 +79,7 @@ export const CertificatePreviewModal: React.FC<CertificatePreviewModalProps> = (
             key={entry.id}
             role="dialog"
             aria-modal="true"
-            aria-label={`Pratinjau Sertifikat: ${entry.title}`}
+            aria-label={`${documentTypeLabel}: ${entry.title}`}
             initial={
               prefersReducedMotion
                 ? { opacity: 0 }
@@ -102,19 +107,20 @@ export const CertificatePreviewModal: React.FC<CertificatePreviewModalProps> = (
             <div className="glass-inner-rim border-x-0 border-t-0 shrink-0 flex flex-wrap items-center justify-between gap-3 px-4 sm:px-6 py-3.5 border-b border-champagne/20">
               <div className="relative z-10 min-w-0 flex-1 space-y-0.5">
                 <p className="font-mono text-[10px] sm:text-xs uppercase tracking-[0.16em] text-champagne truncate tabular-nums">
-                  {entry.code} · {entry.issuer}
+                  {entry.code} · {entry.issuer} · {entry.dateLabel}
                 </p>
-                <h2 className="font-serif text-lg sm:text-xl font-light text-ivory truncate">
+                <h2 className="font-serif text-base sm:text-xl font-light text-ivory leading-snug line-clamp-2 sm:truncate">
                   {entry.title}
                 </h2>
               </div>
 
-              <div className="relative z-10 flex items-center gap-2 shrink-0">
+              <div className="relative z-10 flex flex-wrap items-center gap-2 shrink-0">
                 <a
                   href={entry.certificateUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 sm:px-4 py-2 rounded-full bg-champagne text-obsidian font-mono text-[10px] sm:text-[11px] tracking-[0.16em] uppercase font-medium hover:bg-ivory transition-colors"
+                  data-cursor="open"
+                  className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 sm:px-4 py-2 rounded-full bg-champagne text-obsidian font-mono text-[10px] sm:text-[11px] tracking-[0.15em] uppercase font-medium hover:bg-ivory transition-colors"
                 >
                   <span>Unduh / Buka PDF</span>
                   <ExternalLink className="size-3.5 shrink-0" aria-hidden="true" />
@@ -123,7 +129,7 @@ export const CertificatePreviewModal: React.FC<CertificatePreviewModalProps> = (
                   ref={closeButtonRef}
                   type="button"
                   onClick={onClose}
-                  aria-label="Tutup pratinjau sertifikat"
+                  aria-label="Tutup pratinjau dokumen PDF"
                   className="size-11 rounded-full border border-champagne/28 bg-espresso/75 flex items-center justify-center text-champagne hover:bg-champagne hover:text-obsidian transition-colors cursor-pointer"
                 >
                   <X className="size-4" aria-hidden="true" />
@@ -136,28 +142,57 @@ export const CertificatePreviewModal: React.FC<CertificatePreviewModalProps> = (
               <iframe
                 src={`${entry.certificateUrl}#view=FitH`}
                 title={`Dokumen PDF ${entry.title}`}
-                className="w-full h-[56dvh] sm:h-[66dvh] border-0 bg-[#1B1310]"
+                className="w-full h-[50dvh] sm:h-[62dvh] border-0 bg-[#1B1310]"
               />
             </div>
 
-            {/* Mobile & Fallback Direct Action Footer */}
-            <div className="shrink-0 flex flex-wrap items-center justify-between gap-3 px-4 sm:px-6 py-3.5 border-t border-champagne/18 bg-obsidian/70">
-              <div className="inline-flex items-center gap-2 min-w-0">
-                <FileText className="size-4 text-champagne shrink-0" aria-hidden="true" />
-                <span className="font-mono text-[10px] sm:text-[11px] tracking-[0.12em] text-ivory/80 truncate">
-                  {entry.certificateFileName ?? 'cisco-ccna-aflan.pdf'}
-                </span>
+            {/* Mobile Fallback Notice & Direct Action Footer */}
+            <div className="shrink-0 flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-4 sm:px-6 py-3.5 border-t border-champagne/18 bg-obsidian/70">
+              <div className="min-w-0 space-y-0.5">
+                <div className="inline-flex items-center gap-2 max-w-full">
+                  <FileText className="size-4 text-champagne shrink-0" aria-hidden="true" />
+                  <span className="font-mono text-[10px] sm:text-[11px] tracking-[0.12em] text-ivory/85 truncate">
+                    {entry.certificateFileName ?? 'dokumen-aflan.pdf'}
+                  </span>
+                </div>
+                <p className="font-sans text-[11px] text-taupe sm:hidden">
+                  Jika browser mobile tidak menampilkan pratinjau inline, gunakan tombol Unduh atau Buka PDF.
+                </p>
               </div>
 
-              <a
-                href={entry.certificateUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 min-h-[44px] px-4 py-2 rounded-full border border-champagne/30 text-champagne hover:border-champagne hover:text-ivory font-mono text-[10px] tracking-[0.16em] uppercase transition-colors shrink-0"
-              >
-                <span>Buka PDF di Tab Baru</span>
-                <ExternalLink className="size-3.5 shrink-0" aria-hidden="true" />
-              </a>
+              <div className="flex flex-wrap items-center gap-2 shrink-0">
+                {entry.externalUrl && (
+                  <a
+                    href={entry.externalUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    data-cursor="open"
+                    className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-full border border-champagne/30 text-ivory hover:border-champagne hover:text-champagne font-mono text-[10px] tracking-[0.14em] uppercase transition-colors shrink-0"
+                  >
+                    <Globe className="size-3.5 shrink-0" aria-hidden="true" />
+                    <span>{entry.externalLabel ?? 'Tautan Resmi'}</span>
+                    <ExternalLink className="size-3 shrink-0" aria-hidden="true" />
+                  </a>
+                )}
+                <a
+                  href={entry.certificateUrl}
+                  download={entry.certificateFileName}
+                  className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-full border border-champagne/30 text-champagne hover:border-champagne hover:text-ivory font-mono text-[10px] tracking-[0.14em] uppercase transition-colors shrink-0"
+                >
+                  <Download className="size-3.5 shrink-0" aria-hidden="true" />
+                  <span>Unduh PDF</span>
+                </a>
+                <a
+                  href={entry.certificateUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  data-cursor="open"
+                  className="hidden sm:inline-flex items-center gap-1.5 min-h-[44px] px-4 py-2 rounded-full border border-champagne/30 text-champagne hover:border-champagne hover:text-ivory font-mono text-[10px] tracking-[0.14em] uppercase transition-colors shrink-0"
+                >
+                  <span>Buka di Tab Baru</span>
+                  <ExternalLink className="size-3.5 shrink-0" aria-hidden="true" />
+                </a>
+              </div>
             </div>
           </motion.div>
         </motion.div>

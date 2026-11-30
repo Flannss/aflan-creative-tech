@@ -1,10 +1,12 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
+import { motion, useReducedMotion } from 'framer-motion';
 import { ArrowUpRight, ExternalLink } from 'lucide-react';
 import type { ProjectEntry } from '@/data/projects';
 import { ApertureFrame } from '@/components/motion/ApertureFrame';
 import { TypographicDossierPlate } from '@/components/projects/TypographicDossierPlate';
 import { SmoothImage } from '@/components/ui/SmoothImage';
+import { EASE_LUXURY } from '@/utils/motion';
 import { prefetchRoute } from '@/utils/routePrefetch';
 
 interface LenisSelectedWorksProps {
@@ -14,15 +16,17 @@ interface LenisSelectedWorksProps {
 /**
  * Uncluttered Curated Works 2x2 Grid for HomePage:
  * - Unobstructed 16:10 thumbnails on Soft Warm Ivory (`#F6F1E9`) cards inside Almond Cream bands.
+ * - Architectural stagger unveil (`viewport={{ once: true, amount: 0.2 }}`) paired with `.aflan-spotlight-grid`.
  * - Clean single metadata row (index · category + quiet status dot) without overlay badges.
- * - Crisp 2-line title, 1-line summary, and uniform 1-row footer (`Live App` or concise scope + `Case Study`).
  */
 export const LenisSelectedWorks: React.FC<LenisSelectedWorksProps> = ({
   projects,
 }) => {
+  const prefersReducedMotion = useReducedMotion();
+
   return (
     <div className="aflan-spotlight-grid grid grid-cols-1 sm:grid-cols-2 gap-5 md:gap-6">
-      {projects.map((project) => {
+      {projects.map((project, idx) => {
         const targetSlug = `/projects/${project.slug}`;
         const hasWarmGlaze =
           project.slug === 'kompresor-media' ||
@@ -38,11 +42,8 @@ export const LenisSelectedWorks: React.FC<LenisSelectedWorksProps> = ({
               : 'Live';
         const staticScopeLabel = isNda ? 'Spesifikasi NDA' : 'Studi Kasus';
 
-        return (
-          <article
-            key={project.slug}
-            className="group relative flex flex-col h-full rounded-2xl border border-bronze/22 hover:border-brass bg-linear-to-b from-[#FAF5EC] to-ivory overflow-hidden hover:-translate-y-0.5 transition-[border-color,transform,box-shadow,opacity] duration-300 shadow-[inset_0_1px_0_rgba(223,200,166,0.32),0_12px_32px_rgba(33,24,20,0.08)] hover:shadow-[inset_0_1px_0_rgba(223,200,166,0.52),0_20px_44px_rgba(33,24,20,0.14)]"
-          >
+        const cardBody = (
+          <article className="group relative flex flex-col h-full rounded-2xl border border-bronze/22 hover:border-brass bg-linear-to-b from-[#FAF5EC] to-ivory overflow-hidden hover:-translate-y-0.5 transition-[border-color,transform,box-shadow,opacity] duration-300 shadow-[inset_0_1px_0_rgba(223,200,166,0.32),0_12px_32px_rgba(33,24,20,0.08)] hover:shadow-[inset_0_1px_0_rgba(223,200,166,0.52),0_20px_44px_rgba(33,24,20,0.14)]">
             <span
               aria-hidden="true"
               className="pointer-events-none absolute top-0 inset-x-0 z-30 h-[2px] bg-linear-to-r from-brass via-champagne to-bronze origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:hidden"
@@ -169,6 +170,31 @@ export const LenisSelectedWorks: React.FC<LenisSelectedWorksProps> = ({
               </Link>
             </div>
           </article>
+        );
+
+        if (prefersReducedMotion) {
+          return (
+            <div key={project.slug} className="h-full transition-opacity duration-300">
+              {cardBody}
+            </div>
+          );
+        }
+
+        return (
+          <motion.div
+            key={project.slug}
+            initial={{ opacity: 0, y: 20, scale: 0.985 }}
+            whileInView={{ opacity: 1, y: 0, scale: 1 }}
+            viewport={{ once: true, amount: 0.2 }}
+            transition={{
+              duration: 0.56,
+              delay: idx * 0.08,
+              ease: EASE_LUXURY,
+            }}
+            className="h-full transition-opacity duration-300 will-change-[transform,opacity]"
+          >
+            {cardBody}
+          </motion.div>
         );
       })}
     </div>

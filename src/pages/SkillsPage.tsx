@@ -325,21 +325,21 @@ export const SkillsPage: React.FC = () => {
                           key={item.name}
                           variant="up"
                           delay={itemIdx * 0.04}
-                          className={`py-6 sm:py-7 grid grid-cols-1 lg:grid-cols-12 gap-3.5 lg:gap-6 items-baseline ${style.rowOpacity}`}
+                          className={`py-6 sm:py-7 grid grid-cols-1 md:grid-cols-12 gap-3.5 md:gap-5 lg:gap-6 items-baseline ${style.rowOpacity}`}
                         >
-                          <div className="lg:col-span-5 flex items-center gap-3">
+                          <div className="md:col-span-4 lg:col-span-5 flex items-center gap-3">
                             <span
                               aria-hidden="true"
                               className={`shrink-0 size-2 rounded-full ${style.dotClass}`}
                             />
                             <h3
-                              className={`text-xl sm:text-2xl md:text-[1.9rem] leading-tight ${style.titleClass}`}
+                              className={`text-xl sm:text-2xl md:text-[1.6rem] lg:text-[1.9rem] leading-tight ${style.titleClass}`}
                             >
                               {item.name}
                             </h3>
                           </div>
 
-                          <div className="lg:col-span-3">
+                          <div className="md:col-span-3">
                             <span
                               className={`inline-block font-mono text-[10px] tracking-[0.16em] uppercase px-2.5 py-1 rounded-md border ${style.badgeClass}`}
                             >
@@ -347,7 +347,7 @@ export const SkillsPage: React.FC = () => {
                             </span>
                           </div>
 
-                          <div className="lg:col-span-4 space-y-2.5">
+                          <div className="md:col-span-5 lg:col-span-4 space-y-2.5">
                             <p
                               className={`font-sans text-[15px] sm:text-base lg:text-sm leading-relaxed ${isLight ? 'text-charcoal/80' : 'text-ivory/75'
                                 }`}

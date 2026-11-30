@@ -9,10 +9,12 @@ import { MonogramMark } from '@/components/brand/Monogram';
 import { personalData } from '@/data/personal';
 import { useCanHoverFine } from '@/hooks/useMediaQuery';
 import { useSmoothScroll } from '@/hooks/useSmoothScroll';
-import { EASE_LUXURY, EASE_PAGE_ENTER, EASE_PAGE_EXIT } from '@/utils/motion';
+import { EASE_LUXURY } from '@/utils/motion';
+
+export type SplashExitKind = 'auto' | 'skip';
 
 interface SplashIntroProps {
-  onEnter: (targetPath?: string) => void;
+  onEnter: (exitKind: SplashExitKind, targetPath?: string) => void;
 }
 
 const PORTFOLIO_LETTERS = 'PORTFOLIO'.split('');
@@ -80,13 +82,16 @@ export const SplashIntro: React.FC<SplashIntroProps> = ({ onEnter }) => {
     resumeScroll();
   }, [resumeScroll]);
 
-  const triggerEnter = useCallback(() => {
-    if (exitingRef.current) return;
-    exitingRef.current = true;
-    setIsExiting(true);
-    releaseScrollOnce();
-    onEnter();
-  }, [onEnter, releaseScrollOnce]);
+  const triggerEnter = useCallback(
+    (exitKind: SplashExitKind) => {
+      if (exitingRef.current) return;
+      exitingRef.current = true;
+      setIsExiting(true);
+      releaseScrollOnce();
+      onEnter(exitKind);
+    },
+    [onEnter, releaseScrollOnce],
+  );
 
   useEffect(() => {
     pauseScroll();
@@ -95,13 +100,16 @@ export const SplashIntro: React.FC<SplashIntroProps> = ({ onEnter }) => {
       setWibTime(getPurwokertoWibTime());
     }, 15000);
 
-    const autoEnterDelayMs = prefersReducedMotion ? 300 : 1620;
-    const autoTimerId = window.setTimeout(triggerEnter, autoEnterDelayMs);
+    const autoEnterDelayMs = prefersReducedMotion ? 280 : 1620;
+    const autoTimerId = window.setTimeout(
+      () => triggerEnter('auto'),
+      autoEnterDelayMs,
+    );
 
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Enter' || e.key === ' ' || e.key === 'Escape') {
         e.preventDefault();
-        triggerEnter();
+        triggerEnter('skip');
       }
     };
 
@@ -139,138 +147,123 @@ export const SplashIntro: React.FC<SplashIntroProps> = ({ onEnter }) => {
       role="dialog"
       aria-modal="true"
       aria-label="Pembuka Portofolio AFLAN"
-      onClick={triggerEnter}
+      onClick={() => triggerEnter('skip')}
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
-      initial={{ opacity: 1 }}
-      exit={
-        prefersReducedMotion
-          ? { opacity: 0, transition: { duration: 0.18 } }
-          : { transition: { duration: 0.56 } }
-      }
+      initial="initial"
+      animate="animate"
+      exit="exit"
+      variants={{
+        initial: { opacity: 1 },
+        animate: { opacity: 1 },
+        exit: (kind: SplashExitKind = 'auto') => ({
+          opacity: 1,
+          transition: {
+            duration: prefersReducedMotion
+              ? 0.16
+              : kind === 'skip'
+                ? 0.38
+                : 0.72,
+          },
+        }),
+      }}
       className={`fixed inset-0 h-dvh z-[9990] bg-transparent text-ivory overflow-hidden select-none cursor-pointer ${
         isExiting ? 'pointer-events-none' : ''
       }`}
     >
-      {/* LAYER z-0 (Outside Glass Stage) — Semi-Translucent Warm Curtains + Living Refraction Glows */}
-      <div
+      {/* LAYER z-0 (Outside Glass Stage) — Unified Warm Depth Veil + Living Refraction Glows */}
+      <motion.div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-0 overflow-hidden"
-      >
-        {/* Top Semi-Translucent Curtain Panel (Lets muted Hero tones subtly inform backdrop blur) */}
-        <motion.div
-          initial={{ y: '0%' }}
-          exit={
-            prefersReducedMotion
-              ? { opacity: 0, transition: { duration: 0.18 } }
-              : {
-                  y: '-104%',
-                  transition: { duration: 0.56, ease: EASE_PAGE_ENTER },
-                }
-          }
-          style={{
-            background:
-              'radial-gradient(ellipse 85% 95% at 50% 100%, rgba(92,65,48,0.68) 0%, rgba(39,27,21,0.78) 54%, rgba(28,20,16,0.84) 100%)',
-          }}
-          className="absolute top-0 inset-x-0 h-[52%] will-change-transform"
-        />
-        {/* Bottom Semi-Translucent Curtain Panel */}
-        <motion.div
-          initial={{ y: '0%' }}
-          exit={
-            prefersReducedMotion
-              ? { opacity: 0, transition: { duration: 0.18 } }
-              : {
-                  y: '104%',
-                  transition: { duration: 0.56, ease: EASE_PAGE_ENTER },
-                }
-          }
-          style={{
-            background:
-              'radial-gradient(ellipse 85% 95% at 50% 0%, rgba(67,47,36,0.72) 0%, rgba(39,27,21,0.8) 54%, rgba(28,20,16,0.86) 100%)',
-          }}
-          className="absolute bottom-0 inset-x-0 h-[50%] will-change-transform"
-        />
-        {/* Champagne Seam Sheen on Split */}
-        <motion.div
-          initial={{ scaleX: 0, opacity: 0 }}
-          exit={
-            prefersReducedMotion
-              ? { opacity: 0 }
-              : {
-                  scaleX: [0, 1, 1],
-                  opacity: [0, 0.95, 0],
-                  transition: { duration: 0.46, ease: EASE_LUXURY },
-                }
-          }
-          className="absolute top-[51%] inset-x-0 -translate-y-1/2 h-px bg-linear-to-r from-transparent via-champagne/80 to-transparent origin-center will-change-[transform,opacity]"
-        />
-
-        {/* Ambient Refraction Lights Strictly Behind `.glass-intro-stage` (GPU radial gradients only) */}
-        <motion.div
-          exit={
+        variants={{
+          initial: { opacity: 1, scale: 1 },
+          animate: { opacity: 1, scale: 1 },
+          exit: (kind: SplashExitKind = 'auto') =>
             prefersReducedMotion
               ? { opacity: 0, transition: { duration: 0.16 } }
-              : { opacity: 0, transition: { duration: 0.34, ease: EASE_PAGE_EXIT } }
-          }
-          className="absolute inset-0 overflow-hidden will-change-[opacity]"
-        >
-          <div
-            style={{
-              background:
-                'radial-gradient(circle 460px at 14% 16%, rgba(110,79,58,0.44) 0%, rgba(67,47,36,0.18) 50%, transparent 78%)',
-            }}
-            className="absolute inset-0"
-          />
-          <div
-            style={{
-              background:
-                'radial-gradient(circle 480px at 86% 84%, rgba(92,65,48,0.48) 0%, rgba(67,47,36,0.2) 48%, transparent 78%)',
-            }}
-            className="absolute inset-0"
-          />
-          {/* Moving Light A — Caramel Bronze (#B98D61) */}
-          <div
-            style={{
-              background:
-                'radial-gradient(ellipse 68% 50% at 30% 38%, rgba(185,141,97,0.64) 0%, rgba(185,141,97,0.28) 46%, transparent 74%)',
-            }}
-            className="absolute -inset-12 aflan-aurora-a will-change-transform"
-          />
-          {/* Moving Light B — Warm Champagne (#DFC8A6) */}
-          <div
-            style={{
-              background:
-                'radial-gradient(ellipse 64% 48% at 70% 60%, rgba(223,200,166,0.52) 0%, rgba(185,141,97,0.24) 46%, transparent 74%)',
-            }}
-            className="absolute -inset-12 aflan-aurora-b will-change-transform"
-          />
-          {/* Warm Horizon Ribbon behind center to accentuate optical glass refraction */}
-          <div
-            style={{
-              background:
-                'linear-gradient(118deg, transparent 16%, rgba(223,200,166,0.20) 45%, rgba(185,141,97,0.24) 55%, transparent 84%)',
-            }}
-            className="absolute inset-0"
-          />
-        </motion.div>
-      </div>
+              : {
+                  opacity: 0,
+                  scale: 1.025,
+                  transition: {
+                    duration: kind === 'skip' ? 0.36 : 0.68,
+                    ease: EASE_LUXURY,
+                  },
+                },
+        }}
+        className="pointer-events-none absolute inset-0 z-0 overflow-hidden will-change-[transform,opacity]"
+      >
+        <div
+          style={{
+            background:
+              'radial-gradient(ellipse 90% 82% at 50% 48%, rgba(74,52,38,0.68) 0%, rgba(39,27,21,0.84) 54%, rgba(26,18,14,0.92) 100%)',
+          }}
+          className="absolute inset-0"
+        />
+        <div
+          style={{
+            background:
+              'radial-gradient(circle 460px at 14% 16%, rgba(110,79,58,0.44) 0%, rgba(67,47,36,0.18) 50%, transparent 78%)',
+          }}
+          className="absolute inset-0"
+        />
+        <div
+          style={{
+            background:
+              'radial-gradient(circle 480px at 86% 84%, rgba(92,65,48,0.48) 0%, rgba(67,47,36,0.2) 48%, transparent 78%)',
+          }}
+          className="absolute inset-0"
+        />
+        {/* Moving Light A — Caramel Bronze (#B98D61) */}
+        <div
+          style={{
+            background:
+              'radial-gradient(ellipse 68% 50% at 30% 38%, rgba(185,141,97,0.64) 0%, rgba(185,141,97,0.28) 46%, transparent 74%)',
+          }}
+          className="absolute -inset-12 aflan-aurora-a will-change-transform"
+        />
+        {/* Moving Light B — Warm Champagne (#DFC8A6) */}
+        <div
+          style={{
+            background:
+              'radial-gradient(ellipse 64% 48% at 70% 60%, rgba(223,200,166,0.52) 0%, rgba(185,141,97,0.24) 46%, transparent 74%)',
+          }}
+          className="absolute -inset-12 aflan-aurora-b will-change-transform"
+        />
+        {/* Warm Horizon Ribbon behind center to accentuate optical glass refraction */}
+        <div
+          style={{
+            background:
+              'linear-gradient(118deg, transparent 16%, rgba(223,200,166,0.20) 45%, rgba(185,141,97,0.24) 55%, transparent 84%)',
+          }}
+          className="absolute inset-0"
+        />
+      </motion.div>
 
       {/* LAYER z-10 — Single Full-Stage Frosted Liquid Glass Outer Curved Box (0 Nested Blurs Inside) */}
       <motion.div
-        initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.985 }}
-        animate={{ opacity: 1, scale: 1 }}
-        exit={
-          prefersReducedMotion
-            ? { opacity: 0, transition: { duration: 0.18 } }
-            : {
-                opacity: 0,
-                scale: 1.02,
-                transition: { duration: 0.36, ease: EASE_PAGE_EXIT },
-              }
-        }
-        transition={{ duration: 0.52, ease: EASE_LUXURY }}
-        className="glass-intro-stage absolute inset-3 sm:inset-5 md:inset-6 z-10 isolate rounded-[28px] sm:rounded-[38px] md:rounded-[48px] flex flex-col items-center justify-between px-4 sm:px-8 md:px-12 py-6 sm:py-8 md:py-9 overflow-hidden will-change-[transform,opacity]"
+        variants={{
+          initial: prefersReducedMotion
+            ? { opacity: 1, scale: 1, y: 0 }
+            : { opacity: 0, scale: 0.985, y: 0 },
+          animate: {
+            opacity: 1,
+            scale: 1,
+            y: 0,
+            transition: { duration: 0.52, ease: EASE_LUXURY },
+          },
+          exit: (kind: SplashExitKind = 'auto') =>
+            prefersReducedMotion
+              ? { opacity: 0, transition: { duration: 0.16 } }
+              : {
+                  opacity: 0,
+                  y: -28,
+                  scale: 1.035,
+                  transition: {
+                    duration: kind === 'skip' ? 0.38 : 0.72,
+                    ease: EASE_LUXURY,
+                  },
+                },
+        }}
+        className="glass-intro-stage absolute inset-3 sm:inset-5 md:inset-6 z-10 isolate rounded-[28px] sm:rounded-[38px] md:rounded-[48px] flex flex-col px-4 sm:px-8 md:px-12 py-6 sm:py-8 md:py-9 overflow-hidden will-change-[transform,opacity]"
       >
         {/* Subtle Inner Architectural Frame Hairlines & Meridians */}
         <div
@@ -283,6 +276,26 @@ export const SplashIntro: React.FC<SplashIntroProps> = ({ onEnter }) => {
           <div className="absolute inset-y-6 left-1/2 -translate-x-1/2 w-px bg-champagne/8" />
           <div className="absolute inset-x-6 top-1/2 -translate-y-1/2 h-px bg-champagne/8" />
         </div>
+
+        {/* Inner Content Unit — Dissolves slightly ahead of outer glass lift */}
+        <motion.div
+          variants={{
+            initial: { opacity: 1, y: 0 },
+            animate: { opacity: 1, y: 0 },
+            exit: (kind: SplashExitKind = 'auto') =>
+              prefersReducedMotion
+                ? { opacity: 0, transition: { duration: 0.12 } }
+                : {
+                    opacity: 0,
+                    y: -14,
+                    transition: {
+                      duration: kind === 'skip' ? 0.2 : 0.32,
+                      ease: EASE_LUXURY,
+                    },
+                  },
+          }}
+          className="relative z-10 w-full flex-1 flex flex-col items-center justify-between will-change-[transform,opacity]"
+        >
 
         {/* Clean Editorial Corner Header (0 blur / 0 nested backdrop-filter) */}
         <motion.div
@@ -477,6 +490,7 @@ export const SplashIntro: React.FC<SplashIntroProps> = ({ onEnter }) => {
           className="relative z-10 font-mono text-[10px] tracking-[0.28em] uppercase text-taupe/90"
         >
           AFLAN · DOSSIER
+        </motion.div>
         </motion.div>
       </motion.div>
     </motion.div>

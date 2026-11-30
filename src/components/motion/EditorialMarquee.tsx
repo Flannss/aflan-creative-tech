@@ -195,14 +195,64 @@ const DISCIPLINE_ITEMS = [
 export const HairlineDisciplineStrip: React.FC<{ active?: boolean }> = ({
   active = true,
 }) => {
+  const stripRef = useRef<HTMLDivElement | null>(null);
+  const prefersReducedMotion = useReducedMotion();
+  const [isInView, setIsInView] = useState(true);
+  const [isTabHidden, setIsTabHidden] = useState(
+    () => typeof document !== 'undefined' && document.hidden,
+  );
+
+  useEffect(() => {
+    const el = stripRef.current;
+    const observer =
+      el && typeof IntersectionObserver !== 'undefined'
+        ? new IntersectionObserver(
+            ([entry]) => {
+              setIsInView(Boolean(entry?.isIntersecting));
+            },
+            { threshold: 0.02 },
+          )
+        : null;
+
+    if (el && observer) {
+      observer.observe(el);
+    }
+
+    const handleVisibility = () => {
+      setIsTabHidden(document.hidden);
+    };
+    document.addEventListener('visibilitychange', handleVisibility);
+
+    return () => {
+      observer?.disconnect();
+      document.removeEventListener('visibilitychange', handleVisibility);
+    };
+  }, []);
+
+  const { scrollYProgress } = useScroll({
+    target: stripRef,
+    offset: ['start end', 'end start'],
+  });
+  const scrollDrift = useTransform(
+    scrollYProgress,
+    [0, 1],
+    prefersReducedMotion ? [0, 0] : [12, -14],
+  );
+
+  const paused = !active || !isInView || isTabHidden;
+
   return (
     <div
+      ref={stripRef}
       aria-label="Fokus rekayasa antarmuka dan sistem"
       className={`aflan-marquee-group relative w-full bg-obsidian border-y border-champagne/15 py-3.5 overflow-x-clip select-none ${
-        active ? '' : 'aflan-marquee-paused'
+        paused ? 'aflan-marquee-paused' : ''
       }`}
     >
-      <div className="aflan-marquee-wrapper overflow-hidden">
+      <motion.div
+        style={{ x: scrollDrift }}
+        className="aflan-marquee-wrapper overflow-hidden will-change-transform"
+      >
         <div className="aflan-marquee-track">
           {[false, true].map((hidden, dupIdx) => (
             <div
@@ -226,7 +276,7 @@ export const HairlineDisciplineStrip: React.FC<{ active?: boolean }> = ({
             </div>
           ))}
         </div>
-      </div>
+      </motion.div>
     </div>
   );
 };

@@ -10,7 +10,7 @@ import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import { personalData } from '@/data/personal';
 import { contactData } from '@/data/contact';
 import { projectsData } from '@/data/projects';
-import { EASE_PAGE_ENTER, MOTION_DURATION } from '@/utils/motion';
+import { EASE_LUXURY, MOTION_DURATION } from '@/utils/motion';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { AmdzBrandPhilosophy } from '@/components/home/AmdzBrandPhilosophy';
 import { HeroPortrait } from '@/components/home/HeroPortrait';
@@ -97,22 +97,27 @@ export const HomePage: React.FC<HomePageProps> = ({ introReady = true }) => {
   const portraitY = useTransform(
     scrollYProgress,
     [0, 1],
-    [0, enableHeroParallax ? (isDesktopLayout ? 24 : 12) : 0],
+    [0, enableHeroParallax ? (isDesktopLayout ? 26 : 12) : 0],
   );
   const portraitScale = useTransform(
     scrollYProgress,
     [0, 1],
-    [1, enableHeroParallax ? 1.028 : 1],
+    [1, enableHeroParallax ? 1.032 : 1],
   );
   const wordmarkY = useTransform(
     scrollYProgress,
     [0, 1],
-    [0, enableHeroParallax ? (isDesktopLayout ? -20 : -8) : 0],
+    [0, enableHeroParallax ? (isDesktopLayout ? -24 : -10) : 0],
   );
-  const sideColumnY = useTransform(
+  const leftColumnY = useTransform(
     scrollYProgress,
     [0, 1],
-    [0, enableHeroParallax && isDesktopLayout ? -12 : 0],
+    [0, enableHeroParallax && isDesktopLayout ? -10 : 0],
+  );
+  const rightColumnY = useTransform(
+    scrollYProgress,
+    [0, 1],
+    [0, enableHeroParallax && isDesktopLayout ? -16 : 0],
   );
   const heroStageScale = useTransform(
     scrollYProgress,
@@ -151,15 +156,28 @@ export const HomePage: React.FC<HomePageProps> = ({ introReady = true }) => {
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 studio-vignette"
         />
+        <div
+          aria-hidden="true"
+          style={{
+            background:
+              'radial-gradient(ellipse 64% 52% at 50% 42%, rgba(223,200,166,0.12) 0%, rgba(185,141,97,0.08) 44%, transparent 74%)',
+          }}
+          className="pointer-events-none absolute inset-0 z-[1] aflan-studio-warmth will-change-[transform,opacity]"
+        />
         <KineticWaveField active={introReady} className="z-[2]" />
 
         {/* Subtle Top Editorial Folio */}
-        <div className="relative z-20 max-w-[1440px] w-full mx-auto flex items-center justify-between gap-4 border-b border-champagne/25 pb-3.5 font-mono text-[10px] sm:text-[11px] tracking-[0.22em] uppercase">
+        <motion.div
+          initial={disableMotion ? false : { opacity: 0, y: -6 }}
+          animate={introReady ? { opacity: 1, y: 0 } : { opacity: 0, y: -6 }}
+          transition={{ duration: disableMotion ? 0 : 0.48, ease: EASE_LUXURY }}
+          className="relative z-20 max-w-[1440px] w-full mx-auto flex items-center justify-between gap-4 border-b border-champagne/25 pb-3.5 font-mono text-[10px] sm:text-[11px] tracking-[0.22em] uppercase"
+        >
           <span className="text-champagne">PURWOKERTO · ID</span>
           <span className="text-taupe">AFLAN · DOSSIER</span>
-        </div>
+        </motion.div>
 
-        {/* Cover Stage: Cinematic Scroll Recession + Entrance Animation */}
+        {/* Cover Stage: Overlapping Hand-Off Entrance + Layered Scroll Recession */}
         <motion.div
           style={{
             scale: heroStageScale,
@@ -169,124 +187,169 @@ export const HomePage: React.FC<HomePageProps> = ({ introReady = true }) => {
           className="relative z-10 max-w-[1440px] w-full mx-auto my-auto py-7 sm:py-9 lg:py-10 will-change-[transform,opacity]"
         >
           <motion.div
-            initial={disableMotion ? false : { scale: 1.02 }}
-            animate={introReady ? { scale: 1 } : { scale: 1.02 }}
-            transition={{ duration: disableMotion ? 0 : 0.65, ease: EASE_PAGE_ENTER }}
-            className="w-full will-change-transform"
+            initial={disableMotion ? false : { opacity: 0, scale: 0.985, y: 18 }}
+            animate={
+              introReady
+                ? { opacity: 1, scale: 1, y: 0 }
+                : { opacity: 0, scale: 0.985, y: 18 }
+            }
+            transition={{
+              duration: disableMotion ? 0 : 0.62,
+              ease: EASE_LUXURY,
+            }}
+            className="w-full will-change-[transform,opacity]"
           >
-          {/* Monumental Centered Playfair Display Masthead + Clean Academic Subtitle */}
-          <motion.div
-            style={{ y: wordmarkY }}
-            className="w-full text-center mb-8 sm:mb-10 will-change-transform"
-          >
-            <KineticDisplayWord
-              word="AFLAN"
-              ariaLabel="AFLAN"
-              introReady={introReady}
-            />
-            <p className="mt-3.5 sm:mt-4 font-mono text-[10px] sm:text-[11px] tracking-[0.22em] uppercase text-linen/90 px-2">
-              {personalData.university} · Teknologi Informasi
-            </p>
-          </motion.div>
-
-          {/* 3-Column Center-Stage Grid: Left Action | Center Sculpted Portrait | Right Dossier */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_minmax(360px,420px)_minmax(0,1fr)] xl:grid-cols-[minmax(0,1fr)_minmax(385px,440px)_minmax(0,1fr)] gap-8 sm:gap-10 lg:gap-8 xl:gap-10 items-center">
-            {/* CENTER ANCHOR: Sculpted Atelier Double-Contour Portrait */}
-            <div className="col-span-1 sm:col-span-2 lg:col-span-1 order-1 lg:order-2 flex justify-center">
-              <HeroPortrait
-                portraitY={portraitY}
-                portraitScale={portraitScale}
+            {/* Monumental Centered Playfair Display Masthead + Clean Academic Subtitle */}
+            <motion.div
+              style={{ y: wordmarkY }}
+              className="w-full text-center mb-8 sm:mb-10 will-change-transform"
+            >
+              <KineticDisplayWord
+                word="AFLAN"
+                ariaLabel="AFLAN"
                 introReady={introReady}
               />
-            </div>
-
-            {/* LEFT COLUMN: Discipline Identity, Crisp Copy & Primary Explore Works CTA */}
-            <motion.div
-              style={{ y: sideColumnY }}
-              initial={disableMotion ? false : { opacity: 0, y: 14 }}
-              animate={introReady ? { opacity: 1, y: 0 } : { opacity: 0, y: 14 }}
-              transition={{
-                duration: disableMotion ? 0 : MOTION_DURATION,
-                delay: disableMotion ? 0 : 0.14,
-                ease: EASE_PAGE_ENTER,
-              }}
-              className="col-span-1 lg:col-span-1 order-2 lg:order-1 flex flex-col items-center sm:items-start text-center sm:text-left gap-4 sm:gap-5 will-change-transform"
-            >
-              <span className="inline-flex items-center gap-2 font-mono text-[10px] sm:text-[11px] tracking-[0.22em] uppercase text-champagne">
-                <span aria-hidden="true" className="w-4 h-px bg-brass/70 hidden sm:inline-block" />
-                FRONTEND &amp; UI/UX ENGINEER
-              </span>
-
-              <p className="font-serif text-lg sm:text-xl lg:text-[1.35rem] italic text-linen leading-snug max-w-sm">
-                Merancang antarmuka web yang rapi dan cepat, dari sistem visual sampai pengujian QA.
-              </p>
-
-              <div className="pt-1">
-                <MagneticButton maxPull={6}>
-                  <Link
-                    to="/projects"
-                    onMouseEnter={() => prefetchRoute('/projects')}
-                    onFocus={() => prefetchRoute('/projects')}
-                    onTouchStart={() => prefetchRoute('/projects')}
-                    className="group inline-flex items-center gap-2.5 min-h-[48px] px-7 py-3.5 rounded-full bg-linear-to-r from-[#DFC8A6] to-[#B98D61] text-[#211814] font-mono text-xs tracking-[0.16em] uppercase font-medium hover:opacity-95 hover:shadow-[0_16px_36px_rgba(33,24,20,0.44)] active:scale-[0.98] transition-all duration-300 shadow-[0_12px_32px_rgba(33,24,20,0.36)]"
-                  >
-                    <KineticLabel>Explore Works</KineticLabel>
-                    <ArrowUpRight
-                      className="size-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                      aria-hidden="true"
-                    />
-                  </Link>
-                </MagneticButton>
-              </div>
-            </motion.div>
-
-            {/* RIGHT COLUMN: Compact Dossier Credentials & Read Dossier CTA */}
-            <motion.div
-              style={{ y: sideColumnY }}
-              initial={disableMotion ? false : { opacity: 0, y: 14 }}
-              animate={introReady ? { opacity: 1, y: 0 } : { opacity: 0, y: 14 }}
-              transition={{
-                duration: disableMotion ? 0 : MOTION_DURATION,
-                delay: disableMotion ? 0 : 0.2,
-                ease: EASE_PAGE_ENTER,
-              }}
-              className="col-span-1 lg:col-span-1 order-3 lg:order-3 flex flex-col items-center sm:items-end text-center sm:text-right gap-5 will-change-transform"
-            >
-              <dl className="w-full max-w-xs space-y-2.5 border-y border-champagne/25 py-3.5 font-mono text-[10px] sm:text-[11px] tracking-[0.18em] uppercase">
-                <div className="flex items-center justify-between sm:justify-end gap-3">
-                  <dt className="text-taupe">PRODI</dt>
-                  <dd className="text-ivory">TI24A · AMIKOM PURWOKERTO</dd>
-                </div>
-                <div className="flex items-center justify-between sm:justify-end gap-3">
-                  <dt className="text-taupe">STUDIO</dt>
-                  <dd className="text-champagne">SATURUANG CREATIVE</dd>
-                </div>
-                <div className="flex items-center justify-between sm:justify-end gap-3">
-                  <dt className="text-taupe">ROLE</dt>
-                  <dd className="text-ivory">SOFTWARE QA · PUSKOMEDIA</dd>
-                </div>
-              </dl>
-
-              <Link
-                to="/about"
-                onMouseEnter={() => prefetchRoute('/about')}
-                onFocus={() => prefetchRoute('/about')}
-                onTouchStart={() => prefetchRoute('/about')}
-                className="glass-liquid-lens group inline-flex items-center gap-2 min-h-[48px] px-6 py-3 rounded-full text-ivory font-mono text-xs tracking-[0.16em] uppercase hover:text-champagne active:scale-[0.97] transition-all duration-300"
+              <motion.p
+                initial={disableMotion ? false : { opacity: 0, y: 8 }}
+                animate={introReady ? { opacity: 1, y: 0 } : { opacity: 0, y: 8 }}
+                transition={{
+                  duration: disableMotion ? 0 : 0.45,
+                  delay: disableMotion ? 0 : 0.08,
+                  ease: EASE_LUXURY,
+                }}
+                className="mt-3.5 sm:mt-4 font-mono text-[10px] sm:text-[11px] tracking-[0.22em] uppercase text-linen/90 px-2"
               >
-                <span className="relative z-10">Read Dossier</span>
-                <ArrowRight
-                  className="relative z-10 size-4 text-champagne transition-transform duration-300 group-hover:translate-x-0.5"
-                  aria-hidden="true"
-                />
-              </Link>
+                {personalData.university} · Teknologi Informasi
+              </motion.p>
             </motion.div>
-          </div>
+
+            {/* 3-Column Center-Stage Grid: Left Action | Center Sculpted Portrait | Right Dossier */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_minmax(320px,365px)_minmax(0,1fr)] xl:grid-cols-[minmax(0,1fr)_minmax(385px,440px)_minmax(0,1fr)] gap-8 sm:gap-10 lg:gap-7 xl:gap-10 items-center">
+              {/* CENTER ANCHOR: Sculpted Atelier Double-Contour Portrait */}
+              <div className="col-span-1 sm:col-span-2 lg:col-span-1 order-1 lg:order-2 flex justify-center">
+                <HeroPortrait
+                  portraitY={portraitY}
+                  portraitScale={portraitScale}
+                  introReady={introReady}
+                />
+              </div>
+
+              {/* LEFT COLUMN: Symmetrical Inward Drift on Desktop / Quiet Rise on Small Screens */}
+              <motion.div
+                style={{ y: leftColumnY }}
+                initial={
+                  disableMotion
+                    ? false
+                    : isDesktopLayout
+                      ? { opacity: 0, x: -16 }
+                      : { opacity: 0, y: 14 }
+                }
+                animate={
+                  introReady
+                    ? { opacity: 1, x: 0, y: 0 }
+                    : isDesktopLayout
+                      ? { opacity: 0, x: -16 }
+                      : { opacity: 0, y: 14 }
+                }
+                transition={{
+                  duration: disableMotion ? 0 : MOTION_DURATION,
+                  delay: disableMotion ? 0 : 0.12,
+                  ease: EASE_LUXURY,
+                }}
+                className="col-span-1 lg:col-span-1 order-2 lg:order-1 flex flex-col items-center sm:items-start text-center sm:text-left gap-4 sm:gap-5 will-change-transform"
+              >
+                <span className="inline-flex items-center gap-2 font-mono text-[10px] sm:text-[11px] tracking-[0.22em] uppercase text-champagne">
+                  <span aria-hidden="true" className="w-4 h-px bg-brass/70 hidden sm:inline-block" />
+                  FRONTEND &amp; UI/UX ENGINEER
+                </span>
+
+                <p className="font-serif text-lg sm:text-xl lg:text-[1.35rem] italic text-linen leading-snug max-w-sm">
+                  Merancang antarmuka web yang rapi dan cepat, dari sistem visual sampai pengujian QA.
+                </p>
+
+                <div className="pt-1">
+                  <MagneticButton maxPull={6}>
+                    <Link
+                      to="/projects"
+                      onMouseEnter={() => prefetchRoute('/projects')}
+                      onFocus={() => prefetchRoute('/projects')}
+                      onTouchStart={() => prefetchRoute('/projects')}
+                      className="group inline-flex items-center gap-2.5 min-h-[48px] px-7 py-3.5 rounded-full bg-linear-to-r from-[#DFC8A6] to-[#B98D61] text-[#211814] font-mono text-xs tracking-[0.16em] uppercase font-medium hover:opacity-95 hover:shadow-[0_16px_36px_rgba(33,24,20,0.44)] active:scale-[0.98] transition-all duration-300 shadow-[0_12px_32px_rgba(33,24,20,0.36)]"
+                    >
+                      <KineticLabel>Explore Works</KineticLabel>
+                      <ArrowUpRight
+                        className="size-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                        aria-hidden="true"
+                      />
+                    </Link>
+                  </MagneticButton>
+                </div>
+              </motion.div>
+
+              {/* RIGHT COLUMN: Compact Dossier Credentials & Read Dossier CTA */}
+              <motion.div
+                style={{ y: rightColumnY }}
+                initial={
+                  disableMotion
+                    ? false
+                    : isDesktopLayout
+                      ? { opacity: 0, x: 16 }
+                      : { opacity: 0, y: 14 }
+                }
+                animate={
+                  introReady
+                    ? { opacity: 1, x: 0, y: 0 }
+                    : isDesktopLayout
+                      ? { opacity: 0, x: 16 }
+                      : { opacity: 0, y: 14 }
+                }
+                transition={{
+                  duration: disableMotion ? 0 : MOTION_DURATION,
+                  delay: disableMotion ? 0 : 0.18,
+                  ease: EASE_LUXURY,
+                }}
+                className="col-span-1 lg:col-span-1 order-3 lg:order-3 flex flex-col items-center sm:items-end text-center sm:text-right gap-5 will-change-transform"
+              >
+                <dl className="w-full max-w-xs space-y-2.5 border-y border-champagne/25 py-3.5 font-mono text-[10px] xl:text-[11px] tracking-[0.14em] xl:tracking-[0.18em] uppercase">
+                  <div className="flex items-center justify-between sm:justify-end gap-3">
+                    <dt className="text-taupe shrink-0">PRODI</dt>
+                    <dd className="text-ivory">TI24A · AMIKOM PURWOKERTO</dd>
+                  </div>
+                  <div className="flex items-center justify-between sm:justify-end gap-3">
+                    <dt className="text-taupe shrink-0">STUDIO</dt>
+                    <dd className="text-champagne">SATURUANG CREATIVE</dd>
+                  </div>
+                  <div className="flex items-center justify-between sm:justify-end gap-3">
+                    <dt className="text-taupe shrink-0">ROLE</dt>
+                    <dd className="text-ivory">SOFTWARE QA · PUSKOMEDIA</dd>
+                  </div>
+                </dl>
+
+                <Link
+                  to="/about"
+                  onMouseEnter={() => prefetchRoute('/about')}
+                  onFocus={() => prefetchRoute('/about')}
+                  onTouchStart={() => prefetchRoute('/about')}
+                  className="glass-liquid-lens group inline-flex items-center gap-2 min-h-[48px] px-6 py-3 rounded-full text-ivory font-mono text-xs tracking-[0.16em] uppercase hover:text-champagne active:scale-[0.97] transition-all duration-300"
+                >
+                  <span className="relative z-10">Read Dossier</span>
+                  <ArrowRight
+                    className="relative z-10 size-4 text-champagne transition-transform duration-300 group-hover:translate-x-0.5"
+                    aria-hidden="true"
+                  />
+                </Link>
+              </motion.div>
+            </div>
           </motion.div>
         </motion.div>
 
         {/* Bottom Coordinates & Scroll Cue */}
-        <div className="relative z-20 max-w-[1440px] w-full mx-auto pt-4 flex items-center justify-between gap-4">
+        <motion.div
+          initial={disableMotion ? false : { opacity: 0 }}
+          animate={introReady ? { opacity: 1 } : { opacity: 0 }}
+          transition={{ duration: disableMotion ? 0 : 0.48, delay: disableMotion ? 0 : 0.16, ease: EASE_LUXURY }}
+          className="relative z-20 max-w-[1440px] w-full mx-auto pt-4 flex items-center justify-between gap-4"
+        >
           <span className="font-mono text-[10px] tracking-[0.22em] uppercase text-taupe">
             {personalData.coordinates}
           </span>
@@ -301,7 +364,7 @@ export const HomePage: React.FC<HomePageProps> = ({ introReady = true }) => {
               <span className="aflan-scroll-line absolute inset-0 bg-champagne" />
             </span>
           </div>
-        </div>
+        </motion.div>
       </section>
 
       {/* =====================================================================
@@ -320,10 +383,12 @@ export const HomePage: React.FC<HomePageProps> = ({ introReady = true }) => {
       <HairlineDisciplineStrip active={introReady} />
 
       {/* =====================================================================
-          SECTION 4 — LUMINOUS ALMOND CREAM: ABOUT THIS DOSSIER + COMPACT WORKS
+          SECTION 4 — LUMINOUS ALMOND CREAM: HAIRLINE DRAW-IN + STAGGER + WORKS
       ====================================================================== */}
       <section className="bg-warm-almond relative text-obsidian py-14 sm:py-16 md:py-20 lg:py-24 px-5 sm:px-7 md:px-10 lg:px-12 border-t border-bronze/20 overflow-x-clip">
         <div className="relative z-10 max-w-[1440px] mx-auto">
+          <HairlineRule tone="espresso" className="mb-9 sm:mb-11" />
+
           {/* Part A: About This Dossier (Informative Editorial Introduction) */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 pb-12 sm:pb-14 border-b border-bronze/22 items-start">
             <div className="lg:col-span-6 space-y-4">
@@ -340,16 +405,30 @@ export const HomePage: React.FC<HomePageProps> = ({ introReady = true }) => {
                   </>,
                 ]}
               />
-              <p className="font-sans text-sm sm:text-base text-obsidian/80 leading-relaxed max-w-xl">
+              <motion.p
+                initial={disableMotion ? false : { opacity: 0, y: 14 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.2 }}
+                transition={{ duration: disableMotion ? 0 : 0.5, delay: disableMotion ? 0 : 0.08, ease: EASE_LUXURY }}
+                className="font-sans text-sm sm:text-base text-obsidian/80 leading-relaxed max-w-xl"
+              >
                 Situs ini memuat catatan kerja saya di bidang web frontend, desain antarmuka, dan pengujian perangkat lunak. Isinya mencakup proyek kuliah di Universitas Amikom Purwokerto, kolaborasi studio, serta pengalaman magang di industri.
-              </p>
+              </motion.p>
             </div>
 
             <div className="lg:col-span-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
               {DOSSIER_PILLARS.map((pillar, idx) => (
-                <div
+                <motion.div
                   key={pillar.code}
-                  className={`glass-prism-card-light rounded-2xl p-5 flex flex-col justify-between gap-2.5 ${
+                  initial={disableMotion ? false : { opacity: 0, y: 16 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.2 }}
+                  transition={{
+                    duration: disableMotion ? 0 : 0.5,
+                    delay: disableMotion ? 0 : idx * 0.08,
+                    ease: EASE_LUXURY,
+                  }}
+                  className={`glass-prism-card-light rounded-2xl p-5 flex flex-col justify-between gap-2.5 will-change-[transform,opacity] ${
                     idx === 2 ? 'sm:col-span-2 lg:col-span-1' : ''
                   }`}
                 >
@@ -360,12 +439,12 @@ export const HomePage: React.FC<HomePageProps> = ({ introReady = true }) => {
                   <p className="relative z-10 font-sans text-xs sm:text-[13px] text-obsidian/80 leading-relaxed">
                     {pillar.text}
                   </p>
-                </div>
+                </motion.div>
               ))}
             </div>
           </div>
 
-          {/* Part B: Compact Curated Works Grid */}
+          {/* Part B: Compact Curated Works Grid (Architectural Unveil) */}
           <div className="pt-10 sm:pt-12 space-y-7 sm:space-y-8">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
               <div className="space-y-1.5">
@@ -383,22 +462,30 @@ export const HomePage: React.FC<HomePageProps> = ({ introReady = true }) => {
                 />
               </div>
 
-              <Link
-                to="/projects"
-                data-cursor-label="ARCHIVE"
-                onMouseEnter={() => prefetchRoute('/projects')}
-                onFocus={() => prefetchRoute('/projects')}
-                onTouchStart={() => prefetchRoute('/projects')}
-                className="group inline-flex items-center gap-2 min-h-[44px] font-mono text-xs tracking-[0.2em] uppercase font-medium text-obsidian hover:text-cognac transition-colors self-start sm:self-auto"
+              <motion.div
+                initial={disableMotion ? false : { opacity: 0, x: 12 }}
+                whileInView={{ opacity: 1, x: 0 }}
+                viewport={{ once: true, amount: 0.2 }}
+                transition={{ duration: disableMotion ? 0 : 0.48, ease: EASE_LUXURY }}
+                className="self-start sm:self-auto"
               >
-                <span className="border-b border-bronze/55 pb-0.5 group-hover:border-cognac transition-colors">
-                  View Full Archive
-                </span>
-                <ArrowRight
-                  className="size-4 transition-transform duration-300 group-hover:translate-x-1"
-                  aria-hidden="true"
-                />
-              </Link>
+                <Link
+                  to="/projects"
+                  data-cursor-label="ARCHIVE"
+                  onMouseEnter={() => prefetchRoute('/projects')}
+                  onFocus={() => prefetchRoute('/projects')}
+                  onTouchStart={() => prefetchRoute('/projects')}
+                  className="group inline-flex items-center gap-2 min-h-[44px] font-mono text-xs tracking-[0.2em] uppercase font-medium text-obsidian hover:text-cognac transition-colors"
+                >
+                  <span className="border-b border-bronze/55 pb-0.5 group-hover:border-cognac transition-colors">
+                    View Full Archive
+                  </span>
+                  <ArrowRight
+                    className="size-4 transition-transform duration-300 group-hover:translate-x-1"
+                    aria-hidden="true"
+                  />
+                </Link>
+              </motion.div>
             </div>
 
             <LenisSelectedWorks projects={flagshipProjects} />
@@ -411,53 +498,75 @@ export const HomePage: React.FC<HomePageProps> = ({ introReady = true }) => {
       ====================================================================== */}
       <section className="bg-warm-walnut-wash relative text-ivory py-14 sm:py-16 md:py-20 px-5 sm:px-7 md:px-10 lg:px-12 border-t border-champagne/20 overflow-x-clip">
         <div className="max-w-[1440px] mx-auto space-y-6">
-          <div className="flex items-center justify-between gap-4 font-mono text-[10px] tracking-[0.22em] uppercase">
+          <HairlineRule tone="champagne" />
+
+          <div className="flex items-center justify-between gap-4 font-mono text-[10px] tracking-[0.22em] uppercase pt-2">
             <span className="text-champagne">EXPLORE FURTHER</span>
             <span className="text-taupe">CURATED ROUTES</span>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
             {EDITORIAL_FOCUS_ITEMS.map((item, idx) => (
-              <Link
+              <motion.div
                 key={item.to}
-                to={item.to}
-                onMouseEnter={() => prefetchRoute(item.to)}
-                onFocus={() => prefetchRoute(item.to)}
-                onTouchStart={() => prefetchRoute(item.to)}
-                className={`glass-prism-card group rounded-2xl hover:border-champagne/60 p-6 flex flex-col justify-between gap-4 min-h-[132px] hover:-translate-y-1 transition-all duration-300 ${
-                  idx === 2 ? 'md:col-span-2 lg:col-span-1' : ''
-                }`}
+                initial={disableMotion ? false : { opacity: 0, y: 16 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.2 }}
+                transition={{
+                  duration: disableMotion ? 0 : 0.5,
+                  delay: disableMotion ? 0 : idx * 0.08,
+                  ease: EASE_LUXURY,
+                }}
+                className={idx === 2 ? 'md:col-span-2 lg:col-span-1' : ''}
               >
-                <div className="relative z-10 flex items-center justify-between gap-3 font-mono text-[10px] tracking-[0.2em] uppercase">
-                  <span className="text-champagne tabular-nums">{item.code} · {item.tag}</span>
-                  <ArrowUpRight
-                    className="size-4 text-brass transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-champagne"
-                    aria-hidden="true"
-                  />
-                </div>
+                <Link
+                  to={item.to}
+                  data-cursor="view"
+                  onMouseEnter={() => prefetchRoute(item.to)}
+                  onFocus={() => prefetchRoute(item.to)}
+                  onTouchStart={() => prefetchRoute(item.to)}
+                  className="glass-prism-card group rounded-2xl hover:border-champagne/60 p-6 flex flex-col justify-between gap-4 h-full min-h-[132px] hover:-translate-y-1 transition-all duration-300"
+                >
+                  <div className="relative z-10 flex items-center justify-between gap-3 font-mono text-[10px] tracking-[0.2em] uppercase">
+                    <span className="text-champagne tabular-nums">{item.code} · {item.tag}</span>
+                    <ArrowUpRight
+                      className="size-4 text-brass transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-champagne"
+                      aria-hidden="true"
+                    />
+                  </div>
 
-                <div className="relative z-10 space-y-1">
-                  <h3 className="font-serif text-2xl font-light text-ivory group-hover:text-champagne transition-colors">
-                    {item.title}
-                  </h3>
-                  <p className="font-sans text-xs sm:text-sm text-ivory/80 leading-relaxed">
-                    {item.summary}
-                  </p>
-                </div>
-              </Link>
+                  <div className="relative z-10 space-y-1">
+                    <h3 className="font-serif text-2xl font-light text-ivory group-hover:text-champagne transition-colors">
+                      {item.title}
+                    </h3>
+                    <p className="font-sans text-xs sm:text-sm text-ivory/80 leading-relaxed">
+                      {item.summary}
+                    </p>
+                  </div>
+                </Link>
+              </motion.div>
             ))}
           </div>
         </div>
       </section>
 
       {/* =====================================================================
-          SECTION 6 — LUMINOUS WARM CLOSING SPREAD (ZERO CTA DUPLICATION)
+          SECTION 6 — LUMINOUS WARM CLOSING SPREAD (LUXURY SLOW-OUT INTO FOOTER)
       ====================================================================== */}
       <section className="bg-warm-closing relative text-obsidian py-14 sm:py-16 md:py-20 lg:py-24 px-5 sm:px-7 md:px-10 lg:px-12 border-t border-bronze/20 overflow-x-clip">
         <div className="max-w-[1440px] mx-auto space-y-10 sm:space-y-12">
           <HairlineRule tone="espresso" />
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-end pt-2">
+          <motion.div
+            initial={disableMotion ? false : { opacity: 0, y: 14 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.2 }}
+            transition={{
+              duration: disableMotion ? 0 : 0.72,
+              ease: EASE_LUXURY,
+            }}
+            className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-end pt-2 will-change-[transform,opacity]"
+          >
             <div className="lg:col-span-8 space-y-4">
               <p className="font-mono text-[10px] sm:text-xs tracking-[0.22em] uppercase font-medium text-cognac">
                 CORRESPONDENCE
@@ -502,7 +611,7 @@ export const HomePage: React.FC<HomePageProps> = ({ introReady = true }) => {
                 size="md"
               />
             </div>
-          </div>
+          </motion.div>
         </div>
       </section>
     </div>

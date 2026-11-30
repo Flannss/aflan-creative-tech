@@ -397,8 +397,9 @@ export const AboutPage: React.FC = () => {
                     CCNA: Introduction to Networks &amp; Publikasi Jurnal JPMBA
                   </h3>
                   <p className="font-sans text-sm text-ivory/75 leading-relaxed">
-                    Cisco Networking Academy (Jul 2026) serta Jurnal Pengabdian Masyarakat
-                    Bangsa (Terindeks Garuda, Okt 2026).
+                    Cisco Networking Academy (Jul 2026) serta artikel &ldquo;Pelatihan Dasar
+                    Pemrograman Bahasa Python untuk Siswa SMP Muhammadiyah 1 Purwokerto&rdquo;
+                    di JPMBA Vol. 3 No. 11 (2026 · Terindeks Garuda).
                   </p>
                 </div>
 

@@ -4,6 +4,11 @@ export type AchievementCategory =
   | 'Pengalaman Profesional'
   | 'Akademik';
 
+export interface AchievementMetadataNote {
+  label: string;
+  value: string;
+}
+
 export interface AchievementEntry {
   id: string;
   code: string;
@@ -16,6 +21,9 @@ export interface AchievementEntry {
   details: string;
   certificateUrl?: string;
   certificateFileName?: string;
+  externalUrl?: string;
+  externalLabel?: string;
+  metadataNotes?: ReadonlyArray<AchievementMetadataNote>;
 }
 
 export const achievementCategories: Array<'Semua' | AchievementCategory> = [
@@ -46,14 +54,42 @@ export const achievementsData: AchievementEntry[] = [
     id: 'publikasi-pengabdian-garuda',
     code: 'PUB-01',
     category: 'Publikasi Ilmiah',
-    title: 'Publikasi Jurnal JPMBA (Terindeks Garuda)',
+    title:
+      'Pelatihan Dasar Pemrograman Bahasa Python untuk Siswa SMP Muhammadiyah 1 Purwokerto',
     issuer: 'Jurnal Pengabdian Masyarakat Bangsa (JPMBA)',
-    dateLabel: 'Okt 2026',
+    dateLabel: 'Vol. 3 No. 11 · 2026',
     status: 'Publikasi Terindeks',
     summary:
-      'Publikasi artikel ilmiah pengabdian masyarakat yang diterbitkan pada Jurnal Pengabdian Masyarakat Bangsa (JPMBA) dan terindeks Garuda pada Oktober 2026.',
+      "Artikel pengabdian kepada masyarakat yang ditulis oleh Aflan Mu'afa Dzulfiqar (Corresponding Author) bersama tim Universitas Amikom Purwokerto, terbit di Jurnal Pengabdian Masyarakat Bangsa (JPMBA), Volume 3, No. 11, Tahun 2026, hal. 6496–6500 (e-ISSN 2987-0135), terindeks Garuda.",
     details:
-      'Artikel ini mendokumentasikan penerapan solusi teknologi di masyarakat lewat penulisan ilmiah yang terbit di jurnal nasional terindeks Garuda.',
+      'Kegiatan di Laboratorium Komputer SMP Muhammadiyah 1 Purwokerto bersama sekitar 15 siswa kelas VII melalui penyampaian teori, praktik langsung, dan pendampingan IDE Thonny—mencakup pengenalan Python, program Hello World, variabel, tipe data, input pengguna (biodata), serta sesi reward challenge untuk melatih berpikir logis dan literasi digital.',
+    certificateUrl:
+      '/publications/jpmba-pelatihan-python-smp-muhammadiyah-1-purwokerto.pdf',
+    certificateFileName:
+      'jpmba-pelatihan-python-smp-muhammadiyah-1-purwokerto.pdf',
+    externalUrl:
+      'https://jurnalpengabdianmasyarakatbangsa.com/index.php/jpmba/article/view/3829',
+    externalLabel: 'Baca di Jurnal JPMBA',
+    metadataNotes: [
+      {
+        label: 'Penulis & Afiliasi',
+        value:
+          "Aflan Mu'afa Dzulfiqar (Corresponding Author), Anggun Maula Khusna, Atainanur Hifdil Birri, Muhammad Bagus, Antonius Setiawan · Universitas Amikom Purwokerto",
+      },
+      {
+        label: 'Edisi & Halaman',
+        value: 'JPMBA Vol. 3, No. 11 (2026) · Hal. 6496–6500 · e-ISSN 2987-0135',
+      },
+      {
+        label: 'Fokus Pelatihan',
+        value:
+          'Bahasa Python & IDE Thonny (variabel, tipe data, input pengguna) untuk ~15 siswa kelas VII SMP Muhammadiyah 1 Purwokerto',
+      },
+      {
+        label: 'Lisensi Terbuka',
+        value: 'Creative Commons Attribution 4.0 International (CC-BY 4.0)',
+      },
+    ],
   },
   {
     id: 'puskomedia-internship',

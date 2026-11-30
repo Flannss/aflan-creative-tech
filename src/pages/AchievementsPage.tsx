@@ -190,29 +190,68 @@ export const AchievementsPage: React.FC = () => {
                     <div className="relative z-10 md:hidden px-4 sm:px-6 pb-6 pt-4 border-t border-champagne/20 space-y-3 text-sm text-ivory/85 leading-relaxed">
                       <p>{entry.summary}</p>
                       <p className="text-champagne/90">{entry.details}</p>
-                      {entry.certificateUrl && (
+                      {entry.metadataNotes && entry.metadataNotes.length > 0 && (
+                        <dl className="pt-2 border-t border-champagne/15 space-y-2 text-xs">
+                          {entry.metadataNotes.map((meta) => (
+                            <div key={meta.label} className="space-y-0.5">
+                              <dt className="font-mono text-[9px] tracking-[0.18em] uppercase text-taupe">
+                                {meta.label}
+                              </dt>
+                              <dd className="text-ivory/85 leading-relaxed">
+                                {meta.value}
+                              </dd>
+                            </div>
+                          ))}
+                        </dl>
+                      )}
+                      {(entry.certificateUrl || entry.externalUrl) && (
                         <div className="pt-2 flex flex-wrap items-center gap-3">
-                          <button
-                            type="button"
-                            data-cursor="zoom"
-                            onClick={() => setPreviewCertEntry(entry)}
-                            className="inline-flex items-center gap-2 min-h-[44px] px-4 py-2.5 rounded-full bg-champagne text-obsidian font-mono text-[11px] tracking-[0.16em] uppercase font-medium hover:bg-ivory active:scale-[0.97] transition-all cursor-pointer"
-                          >
-                            <FileText className="size-3.5 shrink-0" aria-hidden="true" />
-                            <span>Lihat Sertifikat</span>
-                          </button>
-                          <a
-                            href={entry.certificateUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="group inline-flex items-center gap-2 min-h-[44px] px-4 py-2.5 rounded-full border border-champagne/35 text-champagne hover:border-champagne hover:text-ivory active:scale-[0.985] font-mono text-[11px] tracking-[0.16em] uppercase transition-all"
-                          >
-                            <span>Unduh / Buka PDF</span>
-                            <ExternalLink
-                              className="size-3.5 shrink-0 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 motion-reduce:transform-none"
-                              aria-hidden="true"
-                            />
-                          </a>
+                          {entry.certificateUrl && (
+                            <button
+                              type="button"
+                              data-cursor="zoom"
+                              onClick={() => setPreviewCertEntry(entry)}
+                              className="inline-flex items-center gap-2 min-h-[44px] px-4 py-2.5 rounded-full bg-champagne text-obsidian font-mono text-[11px] tracking-[0.16em] uppercase font-medium hover:bg-ivory active:scale-[0.97] transition-all cursor-pointer"
+                            >
+                              <FileText className="size-3.5 shrink-0" aria-hidden="true" />
+                              <span>
+                                {entry.category === 'Publikasi Ilmiah'
+                                  ? 'Pratinjau PDF'
+                                  : 'Lihat Sertifikat'}
+                              </span>
+                            </button>
+                          )}
+                          {entry.externalUrl ? (
+                            <a
+                              href={entry.externalUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              data-cursor="open"
+                              className="group inline-flex items-center gap-2 min-h-[44px] px-4 py-2.5 rounded-full border border-champagne/35 text-champagne hover:border-champagne hover:text-ivory active:scale-[0.985] font-mono text-[11px] tracking-[0.16em] uppercase transition-all"
+                            >
+                              <span>{entry.externalLabel ?? 'Baca di Jurnal'}</span>
+                              <ExternalLink
+                                className="size-3.5 shrink-0 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 motion-reduce:transform-none"
+                                aria-hidden="true"
+                              />
+                            </a>
+                          ) : (
+                            entry.certificateUrl && (
+                              <a
+                                href={entry.certificateUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                data-cursor="open"
+                                className="group inline-flex items-center gap-2 min-h-[44px] px-4 py-2.5 rounded-full border border-champagne/35 text-champagne hover:border-champagne hover:text-ivory active:scale-[0.985] font-mono text-[11px] tracking-[0.16em] uppercase transition-all"
+                              >
+                                <span>Unduh / Buka PDF</span>
+                                <ExternalLink
+                                  className="size-3.5 shrink-0 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 motion-reduce:transform-none"
+                                  aria-hidden="true"
+                                />
+                              </a>
+                            )
+                          )}
                         </div>
                       )}
                     </div>
@@ -266,30 +305,67 @@ export const AchievementsPage: React.FC = () => {
                     <p>{activeEntry.details}</p>
                   </div>
 
-                  {activeEntry.certificateUrl && (
+                  {activeEntry.metadataNotes && activeEntry.metadataNotes.length > 0 && (
+                    <dl className="pt-4 border-t border-champagne/15 grid grid-cols-1 gap-3 text-xs sm:text-sm">
+                      {activeEntry.metadataNotes.map((meta) => (
+                        <div key={meta.label} className="space-y-0.5">
+                          <dt className="font-mono text-[10px] tracking-[0.18em] uppercase text-champagne/80">
+                            {meta.label}
+                          </dt>
+                          <dd className="text-ivory/85 leading-relaxed">{meta.value}</dd>
+                        </div>
+                      ))}
+                    </dl>
+                  )}
+
+                  {(activeEntry.certificateUrl || activeEntry.externalUrl) && (
                     <div className="pt-4 border-t border-champagne/15 flex flex-wrap items-center gap-3">
-                      <button
-                        type="button"
-                        data-cursor="zoom"
-                        onClick={() => setPreviewCertEntry(activeEntry)}
-                        className="inline-flex items-center gap-2 min-h-[44px] px-5 py-2.5 rounded-full bg-champagne text-obsidian font-mono text-[11px] tracking-[0.16em] uppercase font-medium hover:bg-ivory active:scale-[0.985] transition-all cursor-pointer"
-                      >
-                        <FileText className="size-3.5 shrink-0" aria-hidden="true" />
-                        <span>Lihat Sertifikat</span>
-                      </button>
-                      <a
-                        href={activeEntry.certificateUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        data-cursor="open"
-                        className="group inline-flex items-center gap-2 min-h-[44px] px-5 py-2.5 rounded-full border border-champagne/35 text-champagne hover:border-champagne hover:text-ivory active:scale-[0.985] font-mono text-[11px] tracking-[0.16em] uppercase transition-all"
-                      >
-                        <span>Unduh / Buka PDF</span>
-                        <ExternalLink
-                          className="size-3.5 shrink-0 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 motion-reduce:transform-none"
-                          aria-hidden="true"
-                        />
-                      </a>
+                      {activeEntry.certificateUrl && (
+                        <button
+                          type="button"
+                          data-cursor="zoom"
+                          onClick={() => setPreviewCertEntry(activeEntry)}
+                          className="inline-flex items-center gap-2 min-h-[44px] px-5 py-2.5 rounded-full bg-champagne text-obsidian font-mono text-[11px] tracking-[0.16em] uppercase font-medium hover:bg-ivory active:scale-[0.985] transition-all cursor-pointer"
+                        >
+                          <FileText className="size-3.5 shrink-0" aria-hidden="true" />
+                          <span>
+                            {activeEntry.category === 'Publikasi Ilmiah'
+                              ? 'Pratinjau PDF'
+                              : 'Lihat Sertifikat'}
+                          </span>
+                        </button>
+                      )}
+                      {activeEntry.externalUrl ? (
+                        <a
+                          href={activeEntry.externalUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          data-cursor="open"
+                          className="group inline-flex items-center gap-2 min-h-[44px] px-5 py-2.5 rounded-full border border-champagne/35 text-champagne hover:border-champagne hover:text-ivory active:scale-[0.985] font-mono text-[11px] tracking-[0.16em] uppercase transition-all"
+                        >
+                          <span>{activeEntry.externalLabel ?? 'Baca di Jurnal'}</span>
+                          <ExternalLink
+                            className="size-3.5 shrink-0 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 motion-reduce:transform-none"
+                            aria-hidden="true"
+                          />
+                        </a>
+                      ) : (
+                        activeEntry.certificateUrl && (
+                          <a
+                            href={activeEntry.certificateUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            data-cursor="open"
+                            className="group inline-flex items-center gap-2 min-h-[44px] px-5 py-2.5 rounded-full border border-champagne/35 text-champagne hover:border-champagne hover:text-ivory active:scale-[0.985] font-mono text-[11px] tracking-[0.16em] uppercase transition-all"
+                          >
+                            <span>Unduh / Buka PDF</span>
+                            <ExternalLink
+                              className="size-3.5 shrink-0 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 motion-reduce:transform-none"
+                              aria-hidden="true"
+                            />
+                          </a>
+                        )
+                      )}
                     </div>
                   )}
                 </motion.div>

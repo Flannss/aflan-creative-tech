@@ -67,7 +67,7 @@ export const ArchitectureBlueprint: React.FC<ArchitectureBlueprintProps> = ({
                   </span>
                   {hasNext && (
                     <ArrowRight
-                      className={`hidden lg:block size-3.5 transition-transform duration-300 ${
+                      className={`hidden ${idx % 2 === 0 ? 'sm:block' : ''} lg:block size-3.5 transition-transform duration-300 ${
                         isActive ? 'text-champagne translate-x-0.5' : 'text-bronze/60'
                       }`}
                       aria-hidden="true"

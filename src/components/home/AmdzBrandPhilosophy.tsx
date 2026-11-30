@@ -8,7 +8,12 @@ import {
   useSpring,
 } from 'framer-motion';
 import { MonogramMark } from '@/components/brand/Monogram';
-import { Reveal } from '@/components/motion/Reveal';
+import {
+  HairlineRule,
+  Reveal,
+  StaggerGroup,
+  StaggerItem,
+} from '@/components/motion/Reveal';
 import { TextReveal } from '@/components/motion/TextReveal';
 import { useCanHoverFine } from '@/hooks/useMediaQuery';
 import { EASE_LUXURY } from '@/utils/motion';
@@ -86,7 +91,10 @@ export const AmdzBrandPhilosophy: React.FC = () => {
       aria-label="Filosofi Logo Brand AMDZ"
       className="bg-warm-walnut-wash relative text-ivory py-14 sm:py-18 md:py-22 lg:py-28 px-5 sm:px-7 md:px-10 lg:px-12 border-y border-champagne/15 overflow-x-clip"
     >
-      <div className="max-w-[1440px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
+      <div className="max-w-[1440px] mx-auto space-y-10 lg:space-y-12">
+        <HairlineRule tone="champagne" />
+
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
         {/* Interactive `AMDZ` Monogram Atelier Stage */}
         <Reveal variant="clip" className="lg:col-span-5">
           <button
@@ -222,88 +230,96 @@ export const AmdzBrandPhilosophy: React.FC = () => {
             </p>
           </div>
 
-          <div
-            role="tablist"
-            aria-label="Tiga pilar filosofi brand AMDZ"
+          <StaggerGroup
+            stagger={0.07}
+            delayChildren={0.05}
             className="space-y-2.5"
           >
-            {BRAND_PILLARS.map((pillar) => {
-              const active = pillar.id === activeId;
-              return (
-                <div
-                  key={pillar.id}
-                  className={`rounded-xl border transition-colors duration-300 ${
-                    active
-                      ? 'bg-espresso/75 border-champagne/40'
-                      : 'bg-umber/45 border-champagne/18 hover:bg-espresso/50 hover:border-champagne/30'
-                  }`}
-                >
-                  <button
-                    type="button"
-                    role="tab"
-                    aria-selected={active}
-                    onClick={() => setActiveId(pillar.id)}
-                    onMouseEnter={() => setActiveId(pillar.id)}
-                    className="w-full min-h-[56px] py-4 px-4 sm:px-5 flex items-center justify-between gap-4 text-left cursor-pointer"
-                  >
-                    <div className="flex items-baseline gap-3.5 sm:gap-5 min-w-0">
-                      <span
-                        className={`font-mono text-[11px] tracking-[0.22em] shrink-0 transition-colors ${
-                          active ? 'text-champagne font-medium' : 'text-brass'
-                        }`}
-                      >
-                        {pillar.code}
-                      </span>
-                      <span
-                        className={`font-serif text-xl sm:text-2xl lg:text-[1.7rem] font-light leading-snug transition-all duration-300 ${
-                          active
-                            ? 'text-champagne italic translate-x-1'
-                            : 'text-ivory/85'
-                        }`}
-                      >
-                        {pillar.title}
-                      </span>
-                    </div>
-
-                    <span
-                      className={`font-mono text-[9px] sm:text-[10px] tracking-[0.2em] uppercase shrink-0 ${
-                        active ? 'text-champagne' : 'text-taupe'
+            <div
+              role="tablist"
+              aria-label="Tiga pilar filosofi brand AMDZ"
+              className="space-y-2.5"
+            >
+              {BRAND_PILLARS.map((pillar) => {
+                const active = pillar.id === activeId;
+                return (
+                  <StaggerItem key={pillar.id}>
+                    <div
+                      className={`rounded-xl border transition-colors duration-300 ${
+                        active
+                          ? 'bg-espresso/75 border-champagne/40'
+                          : 'bg-umber/45 border-champagne/18 hover:bg-espresso/50 hover:border-champagne/30'
                       }`}
                     >
-                      {pillar.tag}
-                    </span>
-                  </button>
-
-                  <AnimatePresence initial={false}>
-                    {active && (
-                      <motion.div
-                        initial={
-                          prefersReducedMotion
-                            ? { opacity: 1 }
-                            : { height: 0, opacity: 0 }
-                        }
-                        animate={{ height: 'auto', opacity: 1 }}
-                        exit={
-                          prefersReducedMotion
-                            ? { opacity: 0 }
-                            : { height: 0, opacity: 0 }
-                        }
-                        transition={{
-                          duration: prefersReducedMotion ? 0.1 : 0.32,
-                          ease: EASE_LUXURY,
-                        }}
-                        className="overflow-hidden"
+                      <button
+                        type="button"
+                        role="tab"
+                        aria-selected={active}
+                        onClick={() => setActiveId(pillar.id)}
+                        onMouseEnter={() => setActiveId(pillar.id)}
+                        className="w-full min-h-[56px] py-4 px-4 sm:px-5 flex items-center justify-between gap-4 text-left cursor-pointer"
                       >
-                        <p className="pb-5 pt-0.5 pl-4 sm:pl-12 lg:pl-14 pr-5 font-sans text-sm sm:text-base text-ivory/80 leading-relaxed max-w-2xl">
-                          {pillar.description}
-                        </p>
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
-                </div>
-              );
-            })}
-          </div>
+                        <div className="flex items-baseline gap-3.5 sm:gap-5 min-w-0">
+                          <span
+                            className={`font-mono text-[11px] tracking-[0.22em] shrink-0 transition-colors ${
+                              active ? 'text-champagne font-medium' : 'text-brass'
+                            }`}
+                          >
+                            {pillar.code}
+                          </span>
+                          <span
+                            className={`font-serif text-xl sm:text-2xl lg:text-[1.7rem] font-light leading-snug transition-all duration-300 ${
+                              active
+                                ? 'text-champagne italic translate-x-1'
+                                : 'text-ivory/85'
+                            }`}
+                          >
+                            {pillar.title}
+                          </span>
+                        </div>
+
+                        <span
+                          className={`font-mono text-[9px] sm:text-[10px] tracking-[0.2em] uppercase shrink-0 ${
+                            active ? 'text-champagne' : 'text-taupe'
+                          }`}
+                        >
+                          {pillar.tag}
+                        </span>
+                      </button>
+
+                      <AnimatePresence initial={false}>
+                        {active && (
+                          <motion.div
+                            initial={
+                              prefersReducedMotion
+                                ? { opacity: 1 }
+                                : { height: 0, opacity: 0 }
+                            }
+                            animate={{ height: 'auto', opacity: 1 }}
+                            exit={
+                              prefersReducedMotion
+                                ? { opacity: 0 }
+                                : { height: 0, opacity: 0 }
+                            }
+                            transition={{
+                              duration: prefersReducedMotion ? 0.1 : 0.32,
+                              ease: EASE_LUXURY,
+                            }}
+                            className="overflow-hidden"
+                          >
+                            <p className="pb-5 pt-0.5 pl-4 sm:pl-12 lg:pl-14 pr-5 font-sans text-sm sm:text-base text-ivory/80 leading-relaxed max-w-2xl">
+                              {pillar.description}
+                            </p>
+                          </motion.div>
+                        )}
+                      </AnimatePresence>
+                    </div>
+                  </StaggerItem>
+                );
+              })}
+            </div>
+          </StaggerGroup>
+        </div>
         </div>
       </div>
     </section>
