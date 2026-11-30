@@ -20,6 +20,7 @@ import { HairlineRule, Reveal, StaggerGroup, StaggerItem } from '@/components/mo
 import { TextReveal } from '@/components/motion/TextReveal';
 import { ParallaxFrame } from '@/components/motion/ParallaxFrame';
 import { MonogramMark } from '@/components/brand/Monogram';
+import { SmoothImage } from '@/components/ui/SmoothImage';
 import {
   EditorialAccordion,
   type EditorialAccordionItem,
@@ -161,7 +162,7 @@ export const AboutPage: React.FC = () => {
             <Reveal variant="clip" className="md:col-span-5">
               <figure className="group relative bg-obsidian p-4 sm:p-5 rounded-2xl border border-espresso/15 shadow-2xl">
                 <ParallaxFrame className="aspect-3/4 rounded-xl overflow-hidden bg-obsidian" offset={18}>
-                  <img
+                  <SmoothImage
                     src={personalData.portraitPath}
                     alt="Studi potret editorial Aflan Mu'afa Dzulfiqar"
                     loading="lazy"
@@ -333,7 +334,7 @@ export const AboutPage: React.FC = () => {
         </div>
       </section>
 
-      <section className="relative bg-linen text-espresso py-14 sm:py-16 md:py-20 lg:py-24 px-5 sm:px-7 md:px-10 lg:px-12">
+      <section className="relative bg-linen text-espresso py-14 sm:py-16 md:py-20 lg:py-24 px-5 sm:px-7 md:px-10 lg:px-12 border-t border-bronze/20">
         <div className="max-w-[1440px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-14 items-start">
           <Reveal variant="up" className="lg:col-span-7">
             <p className="font-mono text-[11px] tracking-[0.28em] uppercase text-bronze font-medium mb-3">

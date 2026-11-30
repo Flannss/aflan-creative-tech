@@ -14,6 +14,7 @@ import { projectsData } from '@/data/projects';
 import { contactData } from '@/data/contact';
 import { useToast } from '@/hooks/useToast';
 import { useSmoothScroll } from '@/hooks/useSmoothScroll';
+import { copyTextSafely } from '@/utils/clipboard';
 import { EASE_LUXURY, SPRING_SILK } from '@/utils/motion';
 import { prefetchRoute } from '@/utils/routePrefetch';
 
@@ -97,15 +98,13 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
 
   const copyToClipboard = useCallback(
     async (value: string, toastTitle: string, fallbackHref?: string) => {
-      try {
-        await navigator.clipboard.writeText(value);
+      const copiedOk = await copyTextSafely(value);
+      if (copiedOk) {
         showToast(toastTitle, value);
-      } catch {
-        if (fallbackHref) {
-          window.location.href = fallbackHref;
-        } else {
-          showToast('Salin Manual', value);
-        }
+      } else if (fallbackHref) {
+        window.location.href = fallbackHref;
+      } else {
+        showToast('Salin Manual', value);
       }
     },
     [showToast],

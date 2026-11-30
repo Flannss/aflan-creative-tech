@@ -34,7 +34,7 @@ export const journeyMilestones: JourneyMilestone[] = [
     title: 'Programmer Intern · PT Puskomedia Indonesia Kreatif',
     location: 'Purwokerto, Indonesia',
     summary:
-      'Menjalani program magang aktif sebagai Programmer Intern dengan fokus utama pada Software Evaluation, Functional Testing, Bug Identification, dan System Requirement Analysis, termasuk mengevaluasi alur kerja ASIS Builder.',
+      'Menjalani magang aktif sebagai Programmer Intern dengan tanggung jawab utama pada Software Evaluation, Functional Testing, pelacakan bug, dan System Requirement Analysis bagi alur kerja ASIS Builder.',
     highlights: [
       'Peran: Programmer Intern di PT Puskomedia Indonesia Kreatif (Sep 2026 – Sedang Berjalan)',
       'Fokus utama: Software Evaluation, Functional Testing & System Requirement Analysis',
@@ -49,7 +49,7 @@ export const journeyMilestones: JourneyMilestone[] = [
     title: 'Co-Founder & Web Developer · SatuRuangCreative',
     location: 'Student-Built Creative & Digital Studio',
     summary:
-      'Ikut mendirikan studio kreatif dan digital mahasiswa ("Satu Ruang, Banyak Ide, Satu Cerita") dengan tanggung jawab pada desain UI/UX, tata letak responsif, dan implementasi frontend.',
+      'Mendirikan studio kreatif digital mahasiswa ("Satu Ruang, Banyak Ide, Satu Cerita") sekaligus menangani perancangan UI/UX, tata letak responsif, dan implementasi frontend.',
     highlights: [
       'Peran: Co-Founder & Web Developer untuk kolaborasi desain dan implementasi web',
       'Karya utama: Platform web "RuangHijau Nusantara" (edukasi lingkungan & kalkulator dampak interaktif)',
@@ -64,7 +64,7 @@ export const journeyMilestones: JourneyMilestone[] = [
     title: 'SOMASII · System Online Mahasiswa Sharing Items Information',
     location: 'Mobile Application · Flutter & Firebase',
     summary:
-      'Merancang dan mengembangkan aplikasi mobile Lost & Found kampus menggunakan Flutter, Dart, dan Firebase (Authentication, Cloud Firestore, Storage) dengan integrasi kontak WhatsApp serta verifikasi klaim admin.',
+      'Merancang dan membangun aplikasi mobile Lost & Found kampus memakai Flutter, Dart, dan Firebase (Authentication, Cloud Firestore, Storage) yang terhubung ke kontak WhatsApp serta verifikasi klaim admin.',
     highlights: [
       'Peran & Lingkup: Pengembang Aplikasi Mobile (Academic Final Project) untuk lingkungan kampus',
       'Real-time CRUD pelaporan melalui Cloud Firestore & media barang di Firebase Storage',
@@ -79,9 +79,10 @@ export const journeyMilestones: JourneyMilestone[] = [
     title: 'S1 Teknologi Informasi (TI24A) · Universitas Amikom Purwokerto',
     location: 'Purwokerto, Indonesia',
     summary:
-      'Menempuh pendidikan sarjana S1 Teknologi Informasi (kelas TI24A) di Universitas Amikom Purwokerto, dilengkapi sertifikasi CCNA: Introduction to Networks (Cisco, Jul 2026) serta publikasi Jurnal JPMBA terindeks Garuda (Okt 2026).',
+      'Menempuh pendidikan sarjana S1 Teknologi Informasi (TI24A) di Universitas Amikom Purwokerto sekaligus merilis aplikasi web Kompresor Media · BY AMDZ, meraih sertifikasi CCNA Cisco (Jul 2026), dan menerbitkan artikel Jurnal JPMBA terindeks Garuda (Okt 2026).',
     highlights: [
       'Program Studi: S1 Teknologi Informasi (TI24A), Universitas Amikom Purwokerto',
+      'Merilis studio web browser-lokal Kompresor Media · BY AMDZ (kompresor-media.vercel.app)',
       'Sertifikasi CCNA: Introduction to Networks · Cisco Networking Academy (Jul 2026)',
       'Publikasi Jurnal Pengabdian Masyarakat Bangsa (JPMBA) · Terindeks Garuda (Okt 2026)',
     ],
@@ -94,7 +95,7 @@ export const journeyMilestones: JourneyMilestone[] = [
     title: 'Technical Support & Hardware Specialist · GT Computer Purwokerto',
     location: 'GT Computer Purwokerto · SMK Wiworotomo Purwokerto',
     summary:
-      'Menjalani Praktik Kerja Lapangan (PKL) selama 3 bulan saat kelas XI SMK Wiworotomo Purwokerto di GT Computer Purwokerto, menangani diagnostik serta reparasi hardware/software PC & laptop, manajemen inventaris suku cadang, dan konsultasi pengadaan unit pelanggan.',
+      'Menyelesaikan PKL selama 3 bulan saat kelas XI SMK Wiworotomo Purwokerto di GT Computer Purwokerto, menangani diagnostik serta perbaikan hardware/software PC dan laptop, pengelolaan inventaris suku cadang, hingga konsultasi pengadaan unit pelanggan.',
     highlights: [
       'Diagnostik serta reparasi hardware & software PC dan laptop secara sistematis',
       'Manajemen inventaris suku cadang (spare parts) dan pencatatan kebutuhan komponen perbaikan',

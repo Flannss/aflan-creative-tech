@@ -406,7 +406,7 @@ export const SplashIntro: React.FC<SplashIntroProps> = ({ onEnter }) => {
                     }}
                     className={`inline-block font-serif font-bold uppercase text-[clamp(2.1rem,6.4vw,5.4rem)] leading-[1.12] px-[0.02em] aflan-title-shimmer cursor-default will-change-transform ${
                       enableCursorFx
-                        ? 'transition-[filter] duration-300 hover:brightness-125 hover:drop-shadow-[0_6px_16px_rgba(246,241,233,0.34)]'
+                        ? 'transition-[filter] duration-300 hover:brightness-110 hover:drop-shadow-[0_6px_16px_rgba(223,200,166,0.28)]'
                         : ''
                     }`}
                   >

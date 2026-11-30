@@ -21,6 +21,7 @@ import { TactileInteractionsDeck } from '@/components/lab/TactileInteractionsDec
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { useIsCoarsePointer } from '@/hooks/useMediaQuery';
 import { useToast } from '@/hooks/useToast';
+import { copyTextSafely } from '@/utils/clipboard';
 import { EASE_LUXURY, MOTION_DURATION } from '@/utils/motion';
 
 const PALETTE_SWATCHES = [
@@ -935,15 +936,15 @@ const MotionEasingWorkbench: React.FC = () => {
   }, []);
 
   const handleCopyBezier = async (curveId: string, cssValue: string) => {
-    try {
-      await navigator.clipboard.writeText(cssValue);
+    const copiedOk = await copyTextSafely(cssValue);
+    if (copiedOk) {
       setCopiedCurveId(curveId);
       showToast('Nilai Kurva Tersalin', cssValue);
       if (copyTimerRef.current !== null) {
         window.clearTimeout(copyTimerRef.current);
       }
       copyTimerRef.current = window.setTimeout(() => setCopiedCurveId(null), 2400);
-    } catch {
+    } else {
       showToast('Salin Manual', cssValue);
     }
   };
@@ -1265,15 +1266,15 @@ const DesignTokenSpecimen: React.FC = () => {
   }, []);
 
   const handleCopyHex = async (tokenName: string, hex: string) => {
-    try {
-      await navigator.clipboard.writeText(hex);
+    const copiedOk = await copyTextSafely(hex);
+    if (copiedOk) {
       setCopiedHex(hex);
       showToast('Hex Token Tersalin', `${tokenName} · ${hex}`);
       if (copyTimerRef.current !== null) {
         window.clearTimeout(copyTimerRef.current);
       }
       copyTimerRef.current = window.setTimeout(() => setCopiedHex(null), 2200);
-    } catch {
+    } else {
       showToast('Salin Manual', `${tokenName} · ${hex}`);
     }
   };
@@ -1435,15 +1436,15 @@ export const CreativeLabPage: React.FC = () => {
     cssToken: string,
     toastTitle: string,
   ) => {
-    try {
-      await navigator.clipboard.writeText(cssToken);
+    const copiedOk = await copyTextSafely(cssToken);
+    if (copiedOk) {
       setCopiedLabKey(key);
       showToast(toastTitle, cssToken);
       if (copyResetRef.current !== null) {
         window.clearTimeout(copyResetRef.current);
       }
       copyResetRef.current = window.setTimeout(() => setCopiedLabKey(null), 2400);
-    } catch {
+    } else {
       showToast('Salin Manual', cssToken);
     }
   };

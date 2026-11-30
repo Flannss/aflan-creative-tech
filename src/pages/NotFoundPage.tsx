@@ -31,7 +31,7 @@ export const NotFoundPage: React.FC = () => {
         <div className="pt-3 flex flex-wrap items-center justify-center gap-3">
           <Link
             to="/"
-            className="group inline-flex items-center gap-2 px-6 py-3 rounded-full bg-champagne text-obsidian font-mono text-xs tracking-[0.16em] uppercase font-medium hover:bg-ivory active:scale-[0.97] transition-all"
+            className="group inline-flex items-center gap-2 min-h-[44px] px-6 py-3 rounded-full bg-champagne text-obsidian font-mono text-xs tracking-[0.16em] uppercase font-medium hover:bg-ivory active:scale-[0.985] transition-all"
           >
             <ArrowLeft
               className="size-4 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-x-1 motion-reduce:transform-none"
@@ -43,7 +43,7 @@ export const NotFoundPage: React.FC = () => {
           <button
             type="button"
             onClick={() => window.dispatchEvent(new Event('aflan-open-command-palette'))}
-            className="inline-flex items-center gap-2 px-5 py-3 rounded-full border border-champagne/30 bg-espresso/60 text-champagne font-mono text-xs tracking-[0.16em] uppercase hover:border-champagne hover:text-ivory active:scale-[0.97] transition-all cursor-pointer"
+            className="inline-flex items-center gap-2 min-h-[44px] px-5 py-3 rounded-full border border-champagne/30 bg-espresso/60 text-champagne font-mono text-xs tracking-[0.16em] uppercase hover:border-champagne hover:text-ivory active:scale-[0.985] transition-all cursor-pointer"
           >
             <Search className="size-3.5" aria-hidden="true" />
             <span>⌘K · Quick Index</span>
@@ -51,7 +51,7 @@ export const NotFoundPage: React.FC = () => {
 
           <Link
             to="/projects"
-            className="group inline-flex items-center gap-1.5 px-5 py-3 rounded-full border border-champagne/20 text-ivory/85 font-mono text-xs tracking-[0.16em] uppercase hover:border-champagne hover:text-champagne active:scale-[0.97] transition-all"
+            className="group inline-flex items-center gap-1.5 min-h-[44px] px-5 py-3 rounded-full border border-champagne/20 text-ivory/85 font-mono text-xs tracking-[0.16em] uppercase hover:border-champagne hover:text-champagne active:scale-[0.985] transition-all"
           >
             <span>Selected Works</span>
             <ArrowUpRight

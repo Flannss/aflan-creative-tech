@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { Check, Link2 } from 'lucide-react';
 import { useToast } from '@/hooks/useToast';
+import { copyTextSafely } from '@/utils/clipboard';
 import { EASE_LUXURY } from '@/utils/motion';
 
 interface CopyLinkButtonProps {
@@ -44,8 +45,8 @@ export const CopyLinkButton: React.FC<CopyLinkButtonProps> = ({
     e.preventDefault();
     e.stopPropagation();
 
-    try {
-      await navigator.clipboard.writeText(url);
+    const copiedOk = await copyTextSafely(url);
+    if (copiedOk) {
       setCopied(true);
       showToast(toastTitle, url);
       if (timerRef.current !== null) {
@@ -55,7 +56,7 @@ export const CopyLinkButton: React.FC<CopyLinkButtonProps> = ({
         setCopied(false);
         timerRef.current = null;
       }, 2600);
-    } catch {
+    } else {
       showToast('Salin Manual', url);
     }
   };

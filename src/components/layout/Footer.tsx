@@ -6,6 +6,7 @@ import { KineticLabel } from '@/components/motion/KineticLabel';
 import { navigationRoutes, personalData } from '@/data/personal';
 import { contactData } from '@/data/contact';
 import { useToast } from '@/hooks/useToast';
+import { copyTextSafely } from '@/utils/clipboard';
 import { prefetchRoute } from '@/utils/routePrefetch';
 
 interface FooterProps {
@@ -50,15 +51,15 @@ const FooterComponent: React.FC<FooterProps> = ({ onOpenCommandPalette }) => {
   }, []);
 
   const handleCopyEmail = async () => {
-    try {
-      await navigator.clipboard.writeText(contactData.email);
+    const copiedOk = await copyTextSafely(contactData.email);
+    if (copiedOk) {
       setCopied(true);
       showToast('Email Tersalin', contactData.email);
       if (copyTimerRef.current !== null) {
         window.clearTimeout(copyTimerRef.current);
       }
       copyTimerRef.current = window.setTimeout(() => setCopied(false), 3000);
-    } catch {
+    } else {
       window.location.href = `mailto:${contactData.email}`;
     }
   };
@@ -69,7 +70,7 @@ const FooterComponent: React.FC<FooterProps> = ({ onOpenCommandPalette }) => {
       className="relative bg-obsidian text-ivory border-t border-champagne/20 overflow-hidden"
     >
       <div
-        className={`relative z-10 max-w-[1440px] mx-auto px-5 sm:px-7 md:px-10 lg:px-12 pb-24 sm:pb-12 ${
+        className={`relative z-10 max-w-[1440px] mx-auto px-5 sm:px-7 md:px-10 lg:px-12 pb-24 sm:pb-24 lg:pb-16 ${
           isHomeRoute ? 'pt-8 sm:pt-10' : 'pt-14 sm:pt-20 lg:pt-24'
         }`}
       >

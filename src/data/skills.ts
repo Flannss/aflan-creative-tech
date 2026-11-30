@@ -45,7 +45,7 @@ export const skillDomains: SkillDomain[] = [
       {
         name: 'JavaScript',
         tier: 'Hands-on Experience',
-        context: 'Logika interaktif UI, manipulasi state, dan pengembangan client-side workflow.',
+        context: 'Logika antarmuka interaktif, manajemen state, serta pemrosesan media sisi klien pada Kompresor Media · BY AMDZ.',
       },
       {
         name: 'React.js',
@@ -175,7 +175,7 @@ export const skillDomains: SkillDomain[] = [
       {
         name: 'Documentation',
         tier: 'Hands-on Experience',
-        context: 'Menyusun catatan pengujian QA, laporan evaluasi, dan dokumentasi teknis yang mudah ditindaklanjuti.',
+        context: 'Menyusun catatan pengujian QA, langkah reproduksi bug, dan rekomendasi perbaikan yang sistematis.',
       },
     ],
   },
@@ -183,34 +183,34 @@ export const skillDomains: SkillDomain[] = [
     id: 'ai-agent-orchestration',
     index: '05',
     title: 'AI-Assisted Engineering & Agent Orchestration',
-    subtitle: 'Orkestrasi AI untuk alur pengembangan, QA, dan pengecekan kualitas',
+    subtitle: 'Pemanfaatan ekosistem AI untuk riset arsitektur, QA, dan validasi rilis',
     description:
-      'Memakai ekosistem AI sebagai alat bantu kerja harian: dari perancangan spesifikasi, pengecekan kualitas UI/UX, sampai orkestrasi agen coding dan QC dengan prompt teknis.',
+      'Memakai ekosistem AI dalam alur kerja harian untuk merumuskan spesifikasi teknis, mengawal konsistensi UI/UX, serta membantu verifikasi kualitas kode secara terstruktur.',
     items: [
       {
         name: 'Gemini & ChatGPT',
         tier: 'Hands-on Experience',
-        context: 'Penalaran arsitektur perangkat lunak, perumusan spesifikasi teknis, dan validasi keputusan desain sistem.',
+        context: 'Eksplorasi arsitektur perangkat lunak, penyusunan spesifikasi teknis, dan validasi keputusan desain sistem.',
       },
       {
         name: 'Muse.ai',
         tier: 'Hands-on Experience',
-        context: 'Quality Assurance (QA) menyeluruh untuk memverifikasi kelengkapan fitur, keandalan UI, dan pengalaman pengguna.',
+        context: 'Pemeriksaan kelengkapan fitur, keandalan alur antarmuka, dan ketelitian uji fungsi produk.',
       },
       {
         name: 'Antigravity',
         tier: 'Hands-on Experience',
-        context: 'Orkestrasi autonomous coding agent untuk implementasi fitur, refactoring lintas modul, dan verifikasi build produksi.',
+        context: 'Pengembangan fitur React/TypeScript, perapihan struktur modul, dan verifikasi build produksi berbantuan agen AI.',
       },
       {
         name: 'Lunyzz',
         tier: 'Hands-on Experience',
-        context: 'Orkestrasi autonomous QC agent untuk audit UI/UX mendalam, deteksi regresi responsif, dan validasi aksesibilitas.',
+        context: 'Peninjauan detail UI/UX lintas ukuran layar, pencegahan regresi responsif, dan pengecekan aksesibilitas.',
       },
       {
         name: 'Production Prompt Engineering',
         tier: 'Hands-on Experience',
-        context: 'Menyusun instruksi deterministik dengan SOP teknis ketat guna menjaga integritas data dan standar produksi.',
+        context: 'Penyusunan instruksi teknis terstruktur dengan batasan SOP yang ketat demi menjaga integritas data asli.',
       },
     ],
   },

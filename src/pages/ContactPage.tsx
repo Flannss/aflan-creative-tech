@@ -25,6 +25,7 @@ import { personalData } from '@/data/personal';
 import { HairlineRule, Reveal } from '@/components/motion/Reveal';
 import { TextReveal } from '@/components/motion/TextReveal';
 import { useToast } from '@/hooks/useToast';
+import { copyTextSafely } from '@/utils/clipboard';
 import { EASE_LUXURY } from '@/utils/motion';
 
 interface FormValues {
@@ -118,8 +119,8 @@ export const ContactPage: React.FC = () => {
     toastTitle: string,
     toastDetail?: string,
   ) => {
-    try {
-      await navigator.clipboard.writeText(text);
+    const copiedOk = await copyTextSafely(text);
+    if (copiedOk) {
       setCopiedId(id);
       showToast(toastTitle, toastDetail ?? text);
       if (copyTimerRef.current !== null) {
@@ -128,7 +129,7 @@ export const ContactPage: React.FC = () => {
       copyTimerRef.current = window.setTimeout(() => {
         setCopiedId((current) => (current === id ? null : current));
       }, 3000);
-    } catch {
+    } else {
       showToast('Salin Manual', text);
     }
   };

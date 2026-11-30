@@ -159,7 +159,7 @@ export const AchievementsPage: React.FC = () => {
                         {entry.code} · {entry.category}
                       </span>
                       <span
-                        className={`inline-flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-[0.15em] whitespace-nowrap px-2.5 py-0.5 border ${
+                        className={`inline-flex items-center gap-1.5 rounded-full text-[10px] font-mono uppercase tracking-[0.15em] whitespace-nowrap px-3 py-0.5 border ${
                           isSelected
                             ? 'border-champagne/40 text-champagne'
                             : 'border-bronze/40 text-cognac bg-offwhite'
