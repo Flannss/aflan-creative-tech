@@ -16,7 +16,10 @@ import { AmdzBrandPhilosophy } from '@/components/home/AmdzBrandPhilosophy';
 import { HeroPortrait } from '@/components/home/HeroPortrait';
 import { KineticDisplayWord } from '@/components/home/KineticDisplayWord';
 import { LenisSelectedWorks } from '@/components/home/LenisSelectedWorks';
-import { EditorialMarquee } from '@/components/motion/EditorialMarquee';
+import {
+  EditorialMarquee,
+  HairlineDisciplineStrip,
+} from '@/components/motion/EditorialMarquee';
 import { KineticLabel } from '@/components/motion/KineticLabel';
 import { KineticWaveField } from '@/components/motion/KineticWaveField';
 import { MagneticButton } from '@/components/motion/MagneticButton';
@@ -111,6 +114,21 @@ export const HomePage: React.FC<HomePageProps> = ({ introReady = true }) => {
     [0, 1],
     [0, enableHeroParallax && isDesktopLayout ? -12 : 0],
   );
+  const heroStageScale = useTransform(
+    scrollYProgress,
+    [0, 1],
+    [1, enableHeroParallax ? 0.968 : 1],
+  );
+  const heroStageOpacity = useTransform(
+    scrollYProgress,
+    [0, 0.72, 1],
+    [1, 1, disableMotion ? 1 : 0.28],
+  );
+  const heroStageY = useTransform(
+    scrollYProgress,
+    [0, 1],
+    [0, enableHeroParallax ? 28 : 0],
+  );
 
   const flagshipProjects = useMemo(
     () =>
@@ -141,13 +159,21 @@ export const HomePage: React.FC<HomePageProps> = ({ introReady = true }) => {
           <span className="text-taupe">AFLAN · DOSSIER</span>
         </div>
 
-        {/* Cover Stage: Monumental Centered Masthead + Academic Identity + 3-Column Flanking */}
+        {/* Cover Stage: Cinematic Scroll Recession + Entrance Animation */}
         <motion.div
-          initial={disableMotion ? false : { scale: 1.02 }}
-          animate={introReady ? { scale: 1 } : { scale: 1.02 }}
-          transition={{ duration: disableMotion ? 0 : 0.65, ease: EASE_PAGE_ENTER }}
-          className="relative z-10 max-w-[1440px] w-full mx-auto my-auto py-7 sm:py-9 lg:py-10 will-change-transform"
+          style={{
+            scale: heroStageScale,
+            opacity: heroStageOpacity,
+            y: heroStageY,
+          }}
+          className="relative z-10 max-w-[1440px] w-full mx-auto my-auto py-7 sm:py-9 lg:py-10 will-change-[transform,opacity]"
         >
+          <motion.div
+            initial={disableMotion ? false : { scale: 1.02 }}
+            animate={introReady ? { scale: 1 } : { scale: 1.02 }}
+            transition={{ duration: disableMotion ? 0 : 0.65, ease: EASE_PAGE_ENTER }}
+            className="w-full will-change-transform"
+          >
           {/* Monumental Centered Playfair Display Masthead + Clean Academic Subtitle */}
           <motion.div
             style={{ y: wordmarkY }}
@@ -256,6 +282,7 @@ export const HomePage: React.FC<HomePageProps> = ({ introReady = true }) => {
               </Link>
             </motion.div>
           </div>
+          </motion.div>
         </motion.div>
 
         {/* Bottom Coordinates & Scroll Cue */}
@@ -286,6 +313,11 @@ export const HomePage: React.FC<HomePageProps> = ({ introReady = true }) => {
           SECTION 3 — INTERACTIVE AMDZ MONOGRAM ATELIER (CALM WARM WALNUT)
       ====================================================================== */}
       <AmdzBrandPhilosophy />
+
+      {/* =====================================================================
+          INTERLUDE — QUIET HAIRLINE DISCIPLINE MARQUEE
+      ====================================================================== */}
+      <HairlineDisciplineStrip active={introReady} />
 
       {/* =====================================================================
           SECTION 4 — LUMINOUS ALMOND CREAM: ABOUT THIS DOSSIER + COMPACT WORKS
@@ -340,9 +372,15 @@ export const HomePage: React.FC<HomePageProps> = ({ introReady = true }) => {
                 <p className="font-mono text-[10px] sm:text-xs tracking-[0.22em] uppercase font-medium text-cognac">
                   CURATED WORKS · 04 FEATURED
                 </p>
-                <h2 className="font-serif text-3xl sm:text-4xl font-light tracking-tight leading-[1.08] text-obsidian">
-                  Selected <span className="italic text-bronze">Works</span>
-                </h2>
+                <TextReveal
+                  as="h2"
+                  className="font-serif text-3xl sm:text-4xl font-light tracking-tight leading-[1.08] text-obsidian"
+                  lines={[
+                    <>
+                      Selected <span className="italic text-bronze">Works</span>
+                    </>,
+                  ]}
+                />
               </div>
 
               <Link

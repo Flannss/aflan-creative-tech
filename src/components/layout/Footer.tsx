@@ -74,15 +74,24 @@ const FooterComponent: React.FC<FooterProps> = ({ onOpenCommandPalette }) => {
           isHomeRoute ? 'pt-8 sm:pt-10' : 'pt-14 sm:pt-20 lg:pt-24'
         }`}
       >
-        {!isHomeRoute && (
+        {isHomeRoute ? (
+          <div className="pb-6 border-b border-champagne/15 flex flex-wrap items-center justify-between gap-3">
+            <span className="text-[10px] md:text-xs font-mono uppercase tracking-[0.18em] font-medium text-champagne">
+              AVAILABLE FOR FRONTEND, UI/UX &amp; CREATIVE TECH COLLABORATION
+            </span>
+            <span className="font-mono text-[10px] tracking-[0.2em] uppercase text-taupe tabular-nums">
+              EDITORIAL ARCHIVE · {currentYear}
+            </span>
+          </div>
+        ) : (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 pb-12 sm:pb-14 border-b border-champagne/15 items-end">
             <div className="lg:col-span-7">
               <p className="text-[10px] md:text-xs font-mono uppercase tracking-[0.15em] font-medium text-champagne mb-3">
-                START A CONVERSATION · COLLABORATION
+                AVAILABLE FOR FRONTEND, UI/UX &amp; CREATIVE TECH COLLABORATION
               </p>
               <h2 className="font-serif text-3xl sm:text-4xl md:text-5xl leading-[1.08] font-light tracking-tight text-ivory/95">
-                Punya ide menarik untuk{' '}
-                <span className="italic text-champagne/90">dieksplorasi bersama?</span>
+                Mari Bangun Karya{' '}
+                <span className="italic text-champagne/90">yang Terukur.</span>
               </h2>
             </div>
 
@@ -104,6 +113,7 @@ const FooterComponent: React.FC<FooterProps> = ({ onOpenCommandPalette }) => {
               <button
                 type="button"
                 onClick={handleCopyEmail}
+                data-cursor="copy"
                 className="inline-flex items-center gap-2 min-h-[44px] px-5 py-3.5 rounded-full border border-champagne/35 bg-espresso/60 text-ivory font-mono text-xs tracking-[0.16em] uppercase hover:border-champagne hover:bg-espresso active:scale-[0.97] transition-all cursor-pointer"
               >
                 {copied ? (
@@ -137,6 +147,7 @@ const FooterComponent: React.FC<FooterProps> = ({ onOpenCommandPalette }) => {
                 href={contactData.githubHref}
                 target="_blank"
                 rel="noopener noreferrer"
+                data-cursor="open"
                 aria-label={`GitHub ${contactData.githubHandle}`}
                 className="group inline-flex items-center gap-2 min-h-[44px] sm:min-h-[38px] px-3.5 py-2 rounded-full border border-champagne/20 bg-espresso/50 text-[10px] md:text-xs font-mono uppercase tracking-[0.15em] whitespace-nowrap text-ivory/90 hover:border-champagne hover:text-champagne active:scale-[0.985] transition-all"
               >
@@ -202,6 +213,7 @@ const FooterComponent: React.FC<FooterProps> = ({ onOpenCommandPalette }) => {
                     href={ch.href}
                     target={ch.external ? '_blank' : undefined}
                     rel={ch.external ? 'noopener noreferrer' : undefined}
+                    data-cursor={ch.external ? 'open' : undefined}
                     className="group flex items-center justify-between gap-3 py-2 md:py-1.5 border-b border-champagne/10 hover:border-champagne/40 transition-colors"
                   >
                     <div className="min-w-0">

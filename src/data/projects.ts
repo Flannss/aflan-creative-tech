@@ -9,6 +9,12 @@ export type VerificationState =
   | 'Live Studio Initiative'
   | 'Verified Live Work';
 
+export interface BlueprintStage {
+  step: string;
+  stage: string;
+  detail: string;
+}
+
 export interface ProjectEntry {
   slug: string;
   index: string;
@@ -26,6 +32,7 @@ export interface ProjectEntry {
   overview: string[];
   stack: string[];
   architectureFocus?: ReadonlyArray<{ label: string; detail: string }>;
+  blueprintStages?: ReadonlyArray<BlueprintStage>;
   outcomes: string[];
   previewImage?: string;
   previewImageFit?: 'cover' | 'contain';
@@ -99,6 +106,32 @@ export const projectsData: ProjectEntry[] = [
           'Antarmuka Before/After memungkinkan pemeriksaan langsung hasil kompresi, pemangkasan trim, penyesuaian audio, color grading, serta subtitle sebelum unduhan final.',
       },
     ],
+    blueprintStages: [
+      {
+        step: '01 · INPUT',
+        stage: 'Input Media (Browser)',
+        detail:
+          'Memilih hingga 9 berkas foto (JPG, PNG, WebP, AVIF) atau 5 berkas video (MP4, MOV, WebM, MKV) langsung di browser.',
+      },
+      {
+        step: '02 · ENGINE',
+        stage: 'Client-Side Pipeline (RealPhoto 2K–8K / 1080p HD Video)',
+        detail:
+          'Pemrosesan lokal dengan akselerasi perangkat keras browser: 9 alat piksel, 12 filter warna, serta target Video 1080p HD BT.709 / Vlog HD 8,5 Mbps.',
+      },
+      {
+        step: '03 · INSPECT',
+        stage: 'Before/After Inspection',
+        detail:
+          'Membandingkan hasil kompresi, color grading, trim, audio, dan subtitle secara langsung sebelum disimpan.',
+      },
+      {
+        step: '04 · EXPORT',
+        stage: 'Local Private Export',
+        detail:
+          'Berkas final tersimpan langsung ke perangkat tanpa unggahan ke server dan bebas watermark.',
+      },
+    ],
     outcomes: [
       'Mode Foto RealPhoto 2K hingga 8K dengan 9 alat perbaikan piksel, 12 filter warna, pratinjau Before/After, dan batch hingga 9 berkas (JPG, PNG, WebP, AVIF).',
       'Mode Video 1080p HD BT.709 dan Vlog HD 8,5 Mbps untuk sumber 4K 60fps berdurasi 30+ menit dengan 4 model penajaman, color grading, trim, audio, subtitle, hingga 5 berkas (MP4, MOV, WebM, MKV).',
@@ -146,6 +179,32 @@ export const projectsData: ProjectEntry[] = [
         label: 'Proyek Utama RuangHijau Nusantara',
         detail:
           'Membangun platform edukasi lingkungan beserta kalkulator dampak interaktif yang dirancang ringkas agar mudah dipahami dan diuji oleh pengunjung.',
+      },
+    ],
+    blueprintStages: [
+      {
+        step: '01 · DIRECTION',
+        stage: 'Visual System & Brand Direction',
+        detail:
+          'Merumuskan arah visual studio bersama identitas "Satu Ruang, Banyak Ide, Satu Cerita" yang konsisten antarhalaman.',
+      },
+      {
+        step: '02 · DESIGN',
+        stage: 'UI/UX Architecture',
+        detail:
+          'Menyusun hierarki informasi, struktur komponen antarmuka, dan alur navigasi agar konten studio mudah ditelusuri.',
+      },
+      {
+        step: '03 · BUILD',
+        stage: 'Responsive Frontend Build',
+        detail:
+          'Mengimplementasikan tata letak responsif desktop hingga ponsel termasuk kalkulator dampak interaktif RuangHijau Nusantara.',
+      },
+      {
+        step: '04 · RELEASE',
+        stage: 'Live Studio Presence',
+        detail:
+          'Publikasi portofolio resmi studio di saturuangcreative.framer.website dengan pengalaman baca yang ringan.',
       },
     ],
     outcomes: [
@@ -200,6 +259,32 @@ export const projectsData: ProjectEntry[] = [
           'Koordinasi pelapor dan pemilik terhubung langsung via WhatsApp dengan verifikasi klaim kepemilikan oleh admin sebelum serah terima.',
       },
     ],
+    blueprintStages: [
+      {
+        step: '01 · AUTH & INPUT',
+        stage: 'Flutter UI & Firebase Auth',
+        detail:
+          'Pengguna masuk memakai Firebase Authentication dan menginput laporan barang hilang atau temuan melalui form mobile berbasis Flutter & Dart.',
+      },
+      {
+        step: '02 · CLOUD CRUD',
+        stage: 'Firestore & Firebase Storage',
+        detail:
+          'Data laporan tercatat secara real-time di Cloud Firestore sementara dokumentasi foto barang tersimpan di Firebase Storage.',
+      },
+      {
+        step: '03 · VERIFY',
+        stage: 'Verifikasi Klaim Admin',
+        detail:
+          'Admin meninjau kecocokan informasi klaim kepemilikan sebelum serah terima barang disetujui di lingkungan kampus.',
+      },
+      {
+        step: '04 · HANDOVER',
+        stage: 'Koordinasi WhatsApp',
+        detail:
+          'Pelapor dan pemilik terhubung langsung via integrasi WhatsApp untuk mempercepat pengembalian barang temuan.',
+      },
+    ],
     outcomes: [
       'Real-time CRUD pelaporan barang hilang & temuan terintegrasi langsung dengan Cloud Firestore dan Firebase Storage.',
       'Integrasi kontak langsung via WhatsApp untuk mempercepat koordinasi antara pelapor dan pemilik barang.',
@@ -250,6 +335,32 @@ export const projectsData: ProjectEntry[] = [
           'Menjaga kerahasiaan sistem internal dengan penyajian murni arsitektur tipografis dan atribusi peran QA yang transparan.',
       },
     ],
+    blueprintStages: [
+      {
+        step: '01 · SCOPE',
+        stage: 'Pemetaan Alur Laravel & Blade',
+        detail:
+          'Memeriksa urutan langkah pada generator template halaman internal berbasis Laravel, PHP, Tailwind CSS, dan Alpine.js.',
+      },
+      {
+        step: '02 · TEST',
+        stage: 'Functional Testing & Edge Cases',
+        detail:
+          'Menguji skenario input pengguna serta kesesuaian perilaku fitur terhadap dokumen System Requirements.',
+      },
+      {
+        step: '03 · AUDIT',
+        stage: 'Identifikasi Bug & Hambatan UX',
+        detail:
+          'Mendokumentasikan celah fungsional dan hambatan usability dengan langkah reproduksi yang jelas untuk tim developer inti.',
+      },
+      {
+        step: '04 · REPORT',
+        stage: 'Rekomendasi Refinement (NDA)',
+        detail:
+          'Menyerahkan catatan evaluasi terstruktur sebagai masukan penyempurnaan sistem sambil menjaga kerahasiaan NDA internal.',
+      },
+    ],
     outcomes: [
       'Menyusun laporan Functional Testing dan identifikasi bug yang mudah direproduksi pada alur generator.',
       'Menghasilkan analisis workflow serta rekomendasi refinement berbasis bukti pengujian aktual.',
@@ -294,6 +405,32 @@ export const projectsData: ProjectEntry[] = [
         label: 'Koreografi Motion & Creative Lab',
         detail:
           'Transisi rute berbasis Framer Motion, gulir Lenis 60fps, serta sembilan modul interaktif di Creative Lab yang menghormati prefers-reduced-motion.',
+      },
+    ],
+    blueprintStages: [
+      {
+        step: '01 · DATA',
+        stage: 'Modul Konten TypeScript Terpusat',
+        detail:
+          'Seluruh data profil, proyek, keahlian, linimasa, galeri, dan pencapaian dikelola pada modul TypeScript terpisah agar mudah diaudit.',
+      },
+      {
+        step: '02 · SYSTEM',
+        stage: 'Palette & Komponen Editorial UI',
+        detail:
+          'Sistem warna Espresso, Champagne, dan Ivory dibangun di Tailwind CSS dengan hierarki tipografi serif–sans–mono yang terkalibrasi.',
+      },
+      {
+        step: '03 · MOTION',
+        stage: 'Koreografi Framer Motion & Lenis',
+        detail:
+          'Transisi antar-9 rute, scroll-linked choreography, dan kurva easing editorial yang otomatis tunduk pada prefers-reduced-motion.',
+      },
+      {
+        step: '04 · QA & LAB',
+        stage: 'Creative Lab & Verifikasi Rilis',
+        detail:
+          'Sembilan modul eksperimental interaktif di /lab serta pengecekan ketahanan layout di desktop, tablet, dan ponsel.',
       },
     ],
     outcomes: [

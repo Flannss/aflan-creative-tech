@@ -21,7 +21,7 @@ export const LenisSelectedWorks: React.FC<LenisSelectedWorksProps> = ({
   projects,
 }) => {
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 md:gap-6">
+    <div className="aflan-spotlight-grid grid grid-cols-1 sm:grid-cols-2 gap-5 md:gap-6">
       {projects.map((project) => {
         const targetSlug = `/projects/${project.slug}`;
         const hasWarmGlaze =
@@ -41,7 +41,7 @@ export const LenisSelectedWorks: React.FC<LenisSelectedWorksProps> = ({
         return (
           <article
             key={project.slug}
-            className="group relative flex flex-col h-full rounded-2xl border border-bronze/22 hover:border-brass bg-linear-to-b from-[#FAF5EC] to-ivory overflow-hidden hover:-translate-y-0.5 transition-[border-color,transform,box-shadow] duration-300 shadow-[inset_0_1px_0_rgba(223,200,166,0.32),0_12px_32px_rgba(33,24,20,0.08)] hover:shadow-[inset_0_1px_0_rgba(223,200,166,0.52),0_20px_44px_rgba(33,24,20,0.14)]"
+            className="group relative flex flex-col h-full rounded-2xl border border-bronze/22 hover:border-brass bg-linear-to-b from-[#FAF5EC] to-ivory overflow-hidden hover:-translate-y-0.5 transition-[border-color,transform,box-shadow,opacity] duration-300 shadow-[inset_0_1px_0_rgba(223,200,166,0.32),0_12px_32px_rgba(33,24,20,0.08)] hover:shadow-[inset_0_1px_0_rgba(223,200,166,0.52),0_20px_44px_rgba(33,24,20,0.14)]"
           >
             <span
               aria-hidden="true"
@@ -50,7 +50,7 @@ export const LenisSelectedWorks: React.FC<LenisSelectedWorksProps> = ({
 
             <Link
               to={targetSlug}
-              data-cursor-label="CASE STUDY"
+              data-cursor="view"
               onMouseEnter={() => prefetchRoute(targetSlug)}
               onFocus={() => prefetchRoute(targetSlug)}
               onTouchStart={() => prefetchRoute(targetSlug)}
@@ -131,7 +131,7 @@ export const LenisSelectedWorks: React.FC<LenisSelectedWorksProps> = ({
                   href={project.liveUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  data-cursor-label="LIVE APP"
+                  data-cursor="open"
                   className="group/live inline-flex items-center gap-1.5 min-h-[44px] py-2 font-mono text-[11px] tracking-[0.14em] uppercase font-medium text-cognac hover:text-obsidian decoration-cognac/55 hover:underline underline-offset-4 transition-colors shrink-0"
                 >
                   <span>{project.liveUrlLabel ?? 'Live App'}</span>
@@ -143,6 +143,7 @@ export const LenisSelectedWorks: React.FC<LenisSelectedWorksProps> = ({
               ) : (
                 <Link
                   to={targetSlug}
+                  data-cursor="view"
                   onMouseEnter={() => prefetchRoute(targetSlug)}
                   onFocus={() => prefetchRoute(targetSlug)}
                   onTouchStart={() => prefetchRoute(targetSlug)}
@@ -154,7 +155,7 @@ export const LenisSelectedWorks: React.FC<LenisSelectedWorksProps> = ({
 
               <Link
                 to={targetSlug}
-                data-cursor-label="CASE STUDY"
+                data-cursor="view"
                 onMouseEnter={() => prefetchRoute(targetSlug)}
                 onFocus={() => prefetchRoute(targetSlug)}
                 onTouchStart={() => prefetchRoute(targetSlug)}

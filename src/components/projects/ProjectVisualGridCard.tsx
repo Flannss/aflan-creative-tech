@@ -89,7 +89,7 @@ export const ProjectVisualGridCard: React.FC<ProjectVisualGridCardProps> = ({
       {/* Unobstructed Project Media Preview */}
       <Link
         to={`/projects/${project.slug}`}
-        data-cursor-label="OPEN"
+        data-cursor="view"
         aria-label={`Pratinjau ${project.title}`}
         onClick={openModalOnPrimaryClick}
         className="relative z-10 block focus-visible:outline-2 focus-visible:outline-champagne"
@@ -193,6 +193,7 @@ export const ProjectVisualGridCard: React.FC<ProjectVisualGridCardProps> = ({
             href={project.liveUrl}
             target="_blank"
             rel="noopener noreferrer"
+            data-cursor="open"
             className="group/live inline-flex items-center gap-1.5 min-h-[44px] py-2 font-mono text-[11px] tracking-[0.15em] uppercase text-champagne hover:text-ivory decoration-champagne/55 hover:underline underline-offset-4 transition-colors shrink-0"
           >
             <span>{project.liveUrlLabel ?? 'Live App'}</span>

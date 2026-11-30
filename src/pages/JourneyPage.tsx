@@ -341,32 +341,54 @@ export const JourneyPage: React.FC = () => {
             </div>
           </aside>
 
-          {/* Stacking Dossier Cards Deck */}
+          {/* Stacking Dossier Cards Deck with Scroll-Drawn Editorial Timeline Spine */}
           <div
             ref={stackRef}
-            className="relative isolate lg:col-span-8 pb-6"
+            className="relative isolate lg:col-span-8 pb-6 md:pl-8"
           >
-            {filteredMilestones.map((item, idx) => (
-              <React.Fragment key={`${selectedCategory}-${item.id}`}>
-                {/* Non-sticky document flow anchor */}
-                <div
-                  id={`journey-anchor-${item.id}`}
-                  ref={(el) => {
-                    anchorRefs.current[item.id] = el;
-                  }}
-                  className="h-0 w-full pointer-events-none -scroll-mt-24"
-                  aria-hidden="true"
-                />
-                <StackingCard
-                  id={`journey-card-${item.id}`}
-                  containerRef={stackRef}
-                  index={idx}
-                  total={filteredMilestones.length}
-                  baseTopPx={96}
-                  offsetStepPx={14}
-                  className="mb-6 md:mb-10 last:mb-0"
-                >
-                  <article className="bg-obsidian text-ivory rounded-2xl border border-champagne/18 p-6 sm:p-9 lg:p-10 shadow-[0_24px_70px_rgba(23,22,21,0.35)]">
+            {/* Continuous Scroll-Drawn Spine (Tablet & Desktop >= 768px) */}
+            <div
+              aria-hidden="true"
+              className="hidden md:block pointer-events-none absolute left-[11px] top-6 bottom-10 w-px bg-bronze/20"
+            >
+              <motion.div
+                style={{ scaleY: prefersReducedMotion ? 1 : smoothDeckProgress }}
+                className="w-full h-full origin-top bg-linear-to-b from-cognac via-bronze to-champagne will-change-transform"
+              />
+            </div>
+
+            {filteredMilestones.map((item, idx) => {
+              const isNodeActive = activeMilestone?.id === item.id;
+              return (
+                <div key={`${selectedCategory}-${item.id}`} className="relative">
+                  {/* Illuminated Milestone Node on Timeline Spine */}
+                  <span
+                    aria-hidden="true"
+                    className={`hidden md:block pointer-events-none absolute -left-[25px] top-10 z-20 size-[9px] rounded-full border transition-all duration-300 ${
+                      isNodeActive
+                        ? 'scale-125 border-cognac bg-champagne shadow-[0_0_12px_rgba(223,200,166,0.75)]'
+                        : 'border-bronze/45 bg-ivory'
+                    }`}
+                  />
+                  {/* Non-sticky document flow anchor */}
+                  <div
+                    id={`journey-anchor-${item.id}`}
+                    ref={(el) => {
+                      anchorRefs.current[item.id] = el;
+                    }}
+                    className="h-0 w-full pointer-events-none -scroll-mt-24"
+                    aria-hidden="true"
+                  />
+                  <StackingCard
+                    id={`journey-card-${item.id}`}
+                    containerRef={stackRef}
+                    index={idx}
+                    total={filteredMilestones.length}
+                    baseTopPx={96}
+                    offsetStepPx={14}
+                    className="mb-6 md:mb-10 last:mb-0"
+                  >
+                    <article className="bg-obsidian text-ivory rounded-2xl border border-champagne/18 p-6 sm:p-9 lg:p-10 shadow-[0_24px_70px_rgba(23,22,21,0.35)]">
                   <div className="flex flex-wrap items-center justify-between gap-4 pb-5 border-b border-champagne/15">
                     <div className="flex items-center gap-3.5">
                       <span className="font-serif italic text-3xl sm:text-4xl text-champagne leading-none tabular-nums">
@@ -434,8 +456,9 @@ export const JourneyPage: React.FC = () => {
                   </div>
                 </article>
               </StackingCard>
-            </React.Fragment>
-          ))}
+            </div>
+            );
+          })}
         </div>
         </div>
       </section>

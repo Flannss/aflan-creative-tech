@@ -178,3 +178,55 @@ export const EditorialMarquee: React.FC<EditorialMarqueeProps> = ({
     </section>
   );
 };
+
+const DISCIPLINE_ITEMS = [
+  'FRONTEND ARCHITECTURE',
+  'UI/UX SYSTEMS',
+  'INTERACTIVE MOTION',
+  'CLIENT-SIDE MEDIA',
+  'CREATIVE ENGINEERING',
+] as const;
+
+/**
+ * Quiet Single-Line Hairline Editorial Discipline Marquee:
+ * Pure monospace Champagne rhythm bordered by clean 1px hairlines, pauses on hover,
+ * GPU-only CSS transform, and honors `prefers-reduced-motion`.
+ */
+export const HairlineDisciplineStrip: React.FC<{ active?: boolean }> = ({
+  active = true,
+}) => {
+  return (
+    <div
+      aria-label="Fokus rekayasa antarmuka dan sistem"
+      className={`aflan-marquee-group relative w-full bg-obsidian border-y border-champagne/15 py-3.5 overflow-x-clip select-none ${
+        active ? '' : 'aflan-marquee-paused'
+      }`}
+    >
+      <div className="aflan-marquee-wrapper overflow-hidden">
+        <div className="aflan-marquee-track">
+          {[false, true].map((hidden, dupIdx) => (
+            <div
+              key={`disc-${dupIdx}`}
+              aria-hidden={hidden}
+              className="flex items-center shrink-0 gap-5 sm:gap-7 pr-5 sm:pr-7"
+            >
+              {DISCIPLINE_ITEMS.map((term) => (
+                <React.Fragment key={`${dupIdx}-${term}`}>
+                  <span className="font-mono text-[10px] sm:text-[11px] tracking-[0.24em] uppercase text-champagne/90 whitespace-nowrap">
+                    {term}
+                  </span>
+                  <span
+                    aria-hidden="true"
+                    className="font-mono text-[10px] text-brass/80 shrink-0"
+                  >
+                    ·
+                  </span>
+                </React.Fragment>
+              ))}
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+};

@@ -79,6 +79,7 @@ export const CopyLinkButton: React.FC<CopyLinkButtonProps> = ({
     <motion.button
       type="button"
       onClick={handleCopy}
+      data-cursor="copy"
       whileTap={prefersReducedMotion ? undefined : { scale: 0.96 }}
       aria-label={copied ? copiedLabel : `${label}: ${url}`}
       className={`inline-flex items-center justify-center gap-2 rounded-full border font-mono uppercase whitespace-nowrap transition-colors duration-300 cursor-pointer focus-visible:outline-2 focus-visible:outline-champagne ${sizeClass} ${surfaceClass} ${className}`}

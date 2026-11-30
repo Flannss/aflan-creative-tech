@@ -566,6 +566,41 @@ const MagneticCursorPlayground: React.FC = () => {
 /* ============================================================================
    MODULE C — WARM CHIAROSCURO PARTICLE CANVAS
 ============================================================================ */
+type ChiaroscuroPresetKey = 'amber' | 'champagne' | 'ember';
+
+const CHIAROSCURO_PRESETS: Record<
+  ChiaroscuroPresetKey,
+  {
+    label: string;
+    coreStop: string;
+    midStop: string;
+    strokeRgb: string;
+    rippleRgb: string;
+  }
+> = {
+  amber: {
+    label: 'Amber Studio',
+    coreStop: 'rgba(223, 200, 166, 0.24)',
+    midStop: 'rgba(185, 141, 97, 0.18)',
+    strokeRgb: '216, 195, 165',
+    rippleRgb: '216, 195, 165',
+  },
+  champagne: {
+    label: 'Champagne Mist',
+    coreStop: 'rgba(246, 241, 233, 0.26)',
+    midStop: 'rgba(223, 200, 166, 0.2)',
+    strokeRgb: '223, 200, 166',
+    rippleRgb: '246, 241, 233',
+  },
+  ember: {
+    label: 'Caramel Ember',
+    coreStop: 'rgba(185, 141, 97, 0.3)',
+    midStop: 'rgba(142, 107, 75, 0.24)',
+    strokeRgb: '185, 141, 97',
+    rippleRgb: '223, 200, 166',
+  },
+};
+
 const ChiaroscuroCanvas: React.FC = () => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const prefersReducedMotion = useReducedMotion();
@@ -574,6 +609,8 @@ const ChiaroscuroCanvas: React.FC = () => {
   const running = userToggle ?? !prefersReducedMotion;
 
   const [density, setDensity] = useState<number>(() => (isCoarsePointer ? 30 : 48));
+  const [lightPreset, setLightPreset] = useState<ChiaroscuroPresetKey>('amber');
+  const lightPresetRef = useRef<ChiaroscuroPresetKey>(lightPreset);
   const ripplesRef = useRef<Array<{ x: number; y: number; r: number; alpha: number }>>([]);
   const redrawRef = useRef<(() => void) | null>(null);
   const pointerRef = useRef<{ x: number; y: number; active: boolean }>({
@@ -581,6 +618,11 @@ const ChiaroscuroCanvas: React.FC = () => {
     y: 0.5,
     active: false,
   });
+
+  useEffect(() => {
+    lightPresetRef.current = lightPreset;
+    redrawRef.current?.();
+  }, [lightPreset]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -629,6 +671,7 @@ const ChiaroscuroCanvas: React.FC = () => {
 
     const drawFrame = () => {
       rafId = 0;
+      const preset = CHIAROSCURO_PRESETS[lightPresetRef.current];
       ctx.fillStyle = '#211814';
       ctx.fillRect(0, 0, width, height);
 
@@ -643,8 +686,8 @@ const ChiaroscuroCanvas: React.FC = () => {
         lightY,
         Math.max(width, height) * 0.62,
       );
-      grad.addColorStop(0, 'rgba(223, 200, 166, 0.24)');
-      grad.addColorStop(0.38, 'rgba(185, 141, 97, 0.18)');
+      grad.addColorStop(0, preset.coreStop);
+      grad.addColorStop(0.38, preset.midStop);
       grad.addColorStop(1, 'rgba(33, 24, 20, 0)');
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, width, height);
@@ -674,7 +717,7 @@ const ChiaroscuroCanvas: React.FC = () => {
           const q = particles[j];
           const d = Math.hypot(p.x - q.x, p.y - q.y);
           if (d < 92) {
-            ctx.strokeStyle = `rgba(216, 195, 165, ${(1 - d / 92) * 0.16})`;
+            ctx.strokeStyle = `rgba(${preset.strokeRgb}, ${(1 - d / 92) * 0.16})`;
             ctx.lineWidth = 0.75;
             ctx.beginPath();
             ctx.moveTo(p.x, p.y);
@@ -691,7 +734,7 @@ const ChiaroscuroCanvas: React.FC = () => {
 
       ripplesRef.current = ripplesRef.current.filter((rp) => rp.alpha > 0.02);
       for (const rp of ripplesRef.current) {
-        ctx.strokeStyle = `rgba(216, 195, 165, ${rp.alpha})`;
+        ctx.strokeStyle = `rgba(${preset.rippleRgb}, ${rp.alpha})`;
         ctx.lineWidth = 1.2;
         ctx.beginPath();
         ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
@@ -778,17 +821,20 @@ const ChiaroscuroCanvas: React.FC = () => {
           aria-label="Kanvas interaktif chiaroscuro hangat. Gerakkan pointer atau geser jari untuk mengarahkan cahaya dan ketuk untuk memicu riak."
           className="block w-full h-[300px] sm:h-[360px] touch-none cursor-crosshair"
         />
-        <div className="glass-liquid-badge pointer-events-none absolute top-4 left-4 rounded-full font-mono text-[10px] tracking-[0.22em] uppercase text-champagne/90 px-3 py-1">
-          GERAKKAN POINTER · KLIK UNTUK RIAK CAHAYA
+        <div className="glass-liquid-badge pointer-events-none absolute top-4 left-4 right-4 sm:right-auto flex items-center justify-between gap-3 rounded-full font-mono text-[10px] tracking-[0.2em] uppercase text-champagne/90 px-3.5 py-1.5 tabular-nums">
+          <span className="truncate">GERAKKAN POINTER · KLIK RIAK CAHAYA</span>
+          <span className="text-ivory/80 shrink-0">
+            {CHIAROSCURO_PRESETS[lightPreset].label} · {density} PTS
+          </span>
         </div>
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2.5">
           <button
             type="button"
             onClick={() => setUserToggle(!running)}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-champagne/35 bg-espresso text-ivory font-mono text-[11px] tracking-[0.18em] uppercase hover:bg-champagne hover:text-obsidian transition-colors"
+            className="inline-flex items-center gap-2 min-h-[44px] sm:min-h-[38px] px-4 py-2 rounded-full border border-champagne/35 bg-espresso text-ivory font-mono text-[11px] tracking-[0.18em] uppercase hover:bg-champagne hover:text-obsidian transition-colors cursor-pointer"
           >
             {running ? <Pause className="size-3.5" /> : <Play className="size-3.5" />}
             {running ? 'Jeda Kanvas' : 'Jalankan Kanvas'}
@@ -797,16 +843,41 @@ const ChiaroscuroCanvas: React.FC = () => {
             type="button"
             onClick={() => {
               ripplesRef.current = [];
-              setDensity(48);
+              setDensity(isCoarsePointer ? 30 : 48);
+              setLightPreset('amber');
             }}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-champagne/25 text-taupe font-mono text-[11px] tracking-[0.18em] uppercase hover:text-ivory hover:border-champagne/60 transition-colors"
+            className="inline-flex items-center gap-2 min-h-[44px] sm:min-h-[38px] px-4 py-2 rounded-full border border-champagne/25 text-taupe font-mono text-[11px] tracking-[0.18em] uppercase hover:text-ivory hover:border-champagne/60 transition-colors cursor-pointer"
           >
             <RotateCcw className="size-3.5" />
             Atur Ulang
           </button>
+          <div
+            role="group"
+            aria-label="Mode pencahayaan Chiaroscuro"
+            className="flex flex-wrap items-center gap-1.5 pl-0 sm:pl-2 sm:border-l border-champagne/15"
+          >
+            {(['amber', 'champagne', 'ember'] as ChiaroscuroPresetKey[]).map((key) => {
+              const active = lightPreset === key;
+              return (
+                <button
+                  key={key}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => setLightPreset(key)}
+                  className={`min-h-[44px] sm:min-h-[34px] px-3 py-1.5 rounded-full font-mono text-[10px] tracking-[0.16em] uppercase transition-colors cursor-pointer ${
+                    active
+                      ? 'bg-champagne text-obsidian font-medium'
+                      : 'border border-champagne/20 text-taupe hover:text-ivory hover:border-champagne/50'
+                  }`}
+                >
+                  {CHIAROSCURO_PRESETS[key].label}
+                </button>
+              );
+            })}
+          </div>
         </div>
 
-        <label className="flex items-center gap-3 font-mono text-[11px] tracking-[0.18em] uppercase text-champagne">
+        <label className="flex items-center gap-3 font-mono text-[11px] tracking-[0.18em] uppercase text-champagne tabular-nums">
           <span>Partikel: {density}</span>
           <input
             type="range"
@@ -1289,6 +1360,7 @@ const DesignTokenSpecimen: React.FC = () => {
             <button
               key={token.hex}
               type="button"
+              data-cursor="copy"
               onClick={() => void handleCopyHex(token.name, token.hex)}
               aria-label={`Salin hex token ${token.name} ${token.hex}`}
               className="group text-left rounded-2xl border border-champagne/20 bg-espresso/60 overflow-hidden hover:border-champagne/60 active:scale-[0.985] transition-all cursor-pointer flex flex-col justify-between"
@@ -1850,6 +1922,7 @@ export const CreativeLabPage: React.FC = () => {
             <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] text-mocha">
               <button
                 type="button"
+                data-cursor="copy"
                 onClick={() =>
                   void handleCopyLabToken(
                     'lab-easing',
@@ -1895,6 +1968,7 @@ export const CreativeLabPage: React.FC = () => {
               <div className="flex flex-wrap items-center gap-2.5 self-start sm:self-auto shrink-0">
                 <button
                   type="button"
+                  data-cursor="copy"
                   onClick={() =>
                     void handleCopyLabToken(
                       'lab-easing-btn',

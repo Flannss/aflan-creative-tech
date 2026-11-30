@@ -382,6 +382,7 @@ export const ContactPage: React.FC = () => {
                   </span>
                   <button
                     type="button"
+                    data-cursor="copy"
                     onClick={() =>
                       copyValue(
                         'email',
@@ -430,6 +431,7 @@ export const ContactPage: React.FC = () => {
                   href={contactData.whatsappHref}
                   target="_blank"
                   rel="noopener noreferrer"
+                  data-cursor="open"
                   className="glass-prism-card group rounded-xl p-5 hover:border-champagne/55 transition-colors flex items-center justify-between gap-4"
                 >
                   <div className="relative z-10 flex items-center gap-3.5 min-w-0">
@@ -455,6 +457,7 @@ export const ContactPage: React.FC = () => {
                   href={contactData.instagramHref}
                   target="_blank"
                   rel="noopener noreferrer"
+                  data-cursor="open"
                   className="glass-prism-card group rounded-xl p-5 hover:border-champagne/55 transition-colors flex items-center justify-between gap-4"
                 >
                   <div className="relative z-10 flex items-center gap-3.5 min-w-0">
@@ -480,6 +483,7 @@ export const ContactPage: React.FC = () => {
                   href={contactData.githubHref}
                   target="_blank"
                   rel="noopener noreferrer"
+                  data-cursor="open"
                   className="glass-prism-card group sm:col-span-2 lg:col-span-1 rounded-xl p-5 hover:border-champagne/55 transition-colors flex items-center justify-between gap-4"
                 >
                   <div className="relative z-10 flex items-center gap-3.5 min-w-0">
@@ -514,6 +518,7 @@ export const ContactPage: React.FC = () => {
                 </div>
                 <button
                   type="button"
+                  data-cursor="copy"
                   onClick={() =>
                     copyValue(
                       'site-link',
@@ -916,6 +921,7 @@ export const ContactPage: React.FC = () => {
                     <div className="flex flex-col sm:flex-row gap-3 w-full">
                       <button
                         type="button"
+                        data-cursor="copy"
                         onClick={() =>
                           copyValue(
                             'fallback-email',
@@ -943,6 +949,7 @@ export const ContactPage: React.FC = () => {
                         href={contactData.whatsappHref}
                         target="_blank"
                         rel="noopener noreferrer"
+                        data-cursor="open"
                         className="inline-flex items-center justify-center text-center gap-2 w-full sm:w-auto max-w-full px-4 py-3 rounded-full border border-champagne/40 text-ivory text-[10px] md:text-xs font-mono uppercase tracking-[0.15em] hover:border-champagne active:scale-[0.98] transition-all"
                       >
                         <MessageCircle className="size-3.5 shrink-0" aria-hidden="true" />

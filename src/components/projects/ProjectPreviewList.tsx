@@ -136,7 +136,7 @@ export const ProjectPreviewList: React.FC<ProjectPreviewListProps> = ({ projects
       onMouseMove={handleMouseMove}
       onMouseLeave={handleLeaveList}
     >
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:block gap-0 md:gap-6 lg:gap-0 divide-y md:divide-y-0 lg:divide-y divide-champagne/15 border-y md:border-y-0 lg:border-y border-champagne/15">
+      <div className="aflan-spotlight-grid grid grid-cols-1 md:grid-cols-2 lg:block gap-0 md:gap-6 lg:gap-0 divide-y md:divide-y-0 lg:divide-y divide-champagne/15 border-y md:border-y-0 lg:border-y border-champagne/15">
         {projects.map((project, idx) => {
           const isOrphanOnTablet =
             projects.length % 2 === 1 && idx === projects.length - 1;
@@ -145,7 +145,7 @@ export const ProjectPreviewList: React.FC<ProjectPreviewListProps> = ({ projects
           return (
             <article
               key={project.slug}
-              className={`relative md:h-full lg:h-auto lg:-mx-5 ${
+              className={`relative md:h-full lg:h-auto lg:-mx-5 transition-opacity duration-300 ${
                 isOrphanOnTablet ? 'md:col-span-2' : ''
               }`}
             >
@@ -159,7 +159,7 @@ export const ProjectPreviewList: React.FC<ProjectPreviewListProps> = ({ projects
               />
               <Link
                 to={`/projects/${project.slug}`}
-                data-cursor-label="EXPLORE"
+                data-cursor="view"
                 onClick={(e) => handleRowClick(e, project)}
                 onMouseEnter={(e) => handleRowEnter(e, project)}
                 onFocus={(e) => handleRowFocus(e, project)}

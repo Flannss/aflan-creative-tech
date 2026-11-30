@@ -194,6 +194,7 @@ export const AchievementsPage: React.FC = () => {
                         <div className="pt-2 flex flex-wrap items-center gap-3">
                           <button
                             type="button"
+                            data-cursor="zoom"
                             onClick={() => setPreviewCertEntry(entry)}
                             className="inline-flex items-center gap-2 min-h-[44px] px-4 py-2.5 rounded-full bg-champagne text-obsidian font-mono text-[11px] tracking-[0.16em] uppercase font-medium hover:bg-ivory active:scale-[0.97] transition-all cursor-pointer"
                           >
@@ -269,6 +270,7 @@ export const AchievementsPage: React.FC = () => {
                     <div className="pt-4 border-t border-champagne/15 flex flex-wrap items-center gap-3">
                       <button
                         type="button"
+                        data-cursor="zoom"
                         onClick={() => setPreviewCertEntry(activeEntry)}
                         className="inline-flex items-center gap-2 min-h-[44px] px-5 py-2.5 rounded-full bg-champagne text-obsidian font-mono text-[11px] tracking-[0.16em] uppercase font-medium hover:bg-ivory active:scale-[0.985] transition-all cursor-pointer"
                       >
@@ -279,6 +281,7 @@ export const AchievementsPage: React.FC = () => {
                         href={activeEntry.certificateUrl}
                         target="_blank"
                         rel="noopener noreferrer"
+                        data-cursor="open"
                         className="group inline-flex items-center gap-2 min-h-[44px] px-5 py-2.5 rounded-full border border-champagne/35 text-champagne hover:border-champagne hover:text-ivory active:scale-[0.985] font-mono text-[11px] tracking-[0.16em] uppercase transition-all"
                       >
                         <span>Unduh / Buka PDF</span>

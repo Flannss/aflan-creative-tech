@@ -347,13 +347,48 @@ export const SkillsPage: React.FC = () => {
                             </span>
                           </div>
 
-                          <div className="lg:col-span-4">
+                          <div className="lg:col-span-4 space-y-2.5">
                             <p
                               className={`font-sans text-[15px] sm:text-base lg:text-sm leading-relaxed ${isLight ? 'text-charcoal/80' : 'text-ivory/75'
                                 }`}
                             >
                               {item.context}
                             </p>
+                            {item.proofProjects && item.proofProjects.length > 0 && (
+                              <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 pt-0.5">
+                                <span
+                                  className={`font-mono text-[9px] tracking-[0.2em] uppercase ${
+                                    isLight ? 'text-taupe' : 'text-champagne/60'
+                                  }`}
+                                >
+                                  Terpakai di:
+                                </span>
+                                {item.proofProjects.map((proof, proofIdx) => (
+                                  <React.Fragment key={`${item.name}-${proof.slug}`}>
+                                    {proofIdx > 0 && (
+                                      <span
+                                        aria-hidden="true"
+                                        className={isLight ? 'text-bronze/50' : 'text-champagne/30'}
+                                      >
+                                        ·
+                                      </span>
+                                    )}
+                                    <Link
+                                      to={`/projects/${proof.slug}`}
+                                      data-cursor="view"
+                                      className={`inline-flex items-center gap-1 min-h-[44px] sm:min-h-[24px] font-mono text-[10px] tracking-[0.14em] uppercase border-b transition-colors ${
+                                        isLight
+                                          ? 'text-cognac border-cognac/35 hover:text-espresso hover:border-espresso'
+                                          : 'text-champagne border-champagne/35 hover:text-ivory hover:border-ivory'
+                                      }`}
+                                    >
+                                      <span>{proof.label}</span>
+                                      <ArrowUpRight className="size-3 shrink-0" aria-hidden="true" />
+                                    </Link>
+                                  </React.Fragment>
+                                ))}
+                              </div>
+                            )}
                           </div>
                         </Reveal>
                       );

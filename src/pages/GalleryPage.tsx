@@ -587,6 +587,7 @@ export const GalleryPage: React.FC = () => {
                           </button>
                           <button
                             type="button"
+                            data-cursor="zoom"
                             onClick={() => openLightbox(item.id)}
                             aria-label={`Perbesar ${item.title}`}
                             className="glass-liquid-badge size-11 sm:size-9 rounded-full flex items-center justify-center text-champagne hover:border-champagne hover:text-ivory active:scale-95 transition-colors cursor-pointer"

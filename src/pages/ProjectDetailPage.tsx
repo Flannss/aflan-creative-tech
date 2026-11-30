@@ -5,8 +5,6 @@ import {
   AnimatePresence,
   motion,
   useReducedMotion,
-  useScroll,
-  useSpring,
 } from 'framer-motion';
 import {
   AlertCircle,
@@ -25,6 +23,7 @@ import {
   type ProjectEntry,
 } from '@/data/projects';
 import { personalData } from '@/data/personal';
+import { ArchitectureBlueprint } from '@/components/projects/ArchitectureBlueprint';
 import { TypographicDossierPlate } from '@/components/projects/TypographicDossierPlate';
 import { ApertureFrame } from '@/components/motion/ApertureFrame';
 import { KineticLabel } from '@/components/motion/KineticLabel';
@@ -67,16 +66,6 @@ const ProjectCaseStudyContent: React.FC<ProjectCaseStudyContentProps> = ({
 
   const prefersReducedMotion = useReducedMotion();
   const { pauseScroll, resumeScroll, scrollTo } = useSmoothScroll();
-
-  const { scrollYProgress } = useScroll({
-    target: articleRef,
-    offset: ['start start', 'end end'],
-  });
-  const smoothProgress = useSpring(scrollYProgress, {
-    stiffness: 200,
-    damping: 32,
-    restDelta: 0.001,
-  });
 
   const currentIdx = projectsData.findIndex((p) => p.slug === project.slug);
   const prevProject =
@@ -250,16 +239,6 @@ const ProjectCaseStudyContent: React.FC<ProjectCaseStudyContentProps> = ({
 
   return (
     <div ref={articleRef} className="w-full overflow-x-clip">
-      <div
-        aria-hidden="true"
-        className="pointer-events-none fixed top-0 inset-x-0 z-[58] h-[2px] bg-champagne/15"
-      >
-        <motion.div
-          style={{ scaleX: prefersReducedMotion ? scrollYProgress : smoothProgress }}
-          className="h-full w-full origin-left bg-champagne shadow-[0_0_10px_rgba(223,200,166,0.45)] will-change-transform"
-        />
-      </div>
-
       <section className="relative bg-obsidian text-ivory pt-24 sm:pt-28 md:pt-32 pb-14 sm:pb-18 md:pb-20 px-5 sm:px-7 md:px-10 lg:px-12 border-b border-champagne/16">
         <div className="max-w-[1440px] mx-auto">
           <div className="flex flex-wrap items-center justify-between gap-4">
@@ -325,6 +304,7 @@ const ProjectCaseStudyContent: React.FC<ProjectCaseStudyContentProps> = ({
                     href={project.liveUrl}
                     target="_blank"
                     rel="noopener noreferrer"
+                    data-cursor="open"
                     className="group inline-flex items-center justify-center gap-2 max-w-full min-w-0 min-h-[44px] overflow-hidden px-4 xl:px-5 py-2.5 rounded-full bg-champagne text-obsidian font-mono text-[11px] xl:text-xs tracking-[0.12em] xl:tracking-[0.16em] uppercase font-medium hover:bg-ivory active:scale-[0.985] transition-all"
                   >
                     <KineticLabel className="truncate text-ellipsis">
@@ -339,6 +319,7 @@ const ProjectCaseStudyContent: React.FC<ProjectCaseStudyContentProps> = ({
                 {project.liveRoute && (
                   <Link
                     to={project.liveRoute}
+                    data-cursor="view"
                     className="group inline-flex items-center gap-2 min-h-[44px] px-5 py-2.5 rounded-full bg-champagne text-obsidian font-mono text-xs tracking-[0.18em] uppercase font-medium hover:bg-ivory active:scale-[0.985] transition-all"
                   >
                     <KineticLabel>Buka Creative Lab</KineticLabel>
@@ -537,6 +518,7 @@ const ProjectCaseStudyContent: React.FC<ProjectCaseStudyContentProps> = ({
                       href={project.liveUrl}
                       target="_blank"
                       rel="noopener noreferrer"
+                      data-cursor="open"
                       className="group inline-flex items-center gap-2 min-h-[44px] font-mono text-[11px] tracking-[0.18em] uppercase text-espresso border-b border-espresso pb-1 hover:text-mocha hover:border-mocha transition-colors"
                     >
                       <KineticLabel>Buka Tautan Live</KineticLabel>
@@ -566,6 +548,13 @@ const ProjectCaseStudyContent: React.FC<ProjectCaseStudyContentProps> = ({
                 <p className="font-mono text-[11px] tracking-[0.26em] uppercase text-mocha">
                   02 · ARCHITECTURE &amp; APPROACH
                 </p>
+                {project.blueprintStages && project.blueprintStages.length > 0 && (
+                  <ArchitectureBlueprint
+                    projectTitle={project.title}
+                    stages={project.blueprintStages}
+                    stack={project.stack}
+                  />
+                )}
                 <div className="space-y-3.5">
                   {architectureItems.map((arch, idx) => (
                     <div
