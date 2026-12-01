@@ -55,7 +55,7 @@ const ROUTE_ENGLISH_ALIASES: Record<string, string> = {
   '/skills': 'skills keahlian stack',
   '/projects': 'projects karya arsip',
   '/lab': 'lab creative-lab workbench motion eksperimen',
-  '/gallery': 'gallery potret monograf',
+  '/games': 'games arcade catur chess velvet four connect 2048 duel ai',
   '/achievements': 'honors achievements sertifikasi ccna jpmba',
   '/contact': 'contact hubungi email whatsapp',
 };

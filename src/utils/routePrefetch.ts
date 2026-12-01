@@ -22,8 +22,8 @@ export const loadCreativeLabPage = () =>
     default: m.CreativeLabPage,
   }));
 
-export const loadGalleryPage = () =>
-  import('@/pages/GalleryPage').then((m) => ({ default: m.GalleryPage }));
+export const loadGamesPage = () =>
+  import('@/pages/GamesPage').then((m) => ({ default: m.GamesPage }));
 
 export const loadAchievementsPage = () =>
   import('@/pages/AchievementsPage').then((m) => ({
@@ -43,7 +43,8 @@ const ROUTE_LOADERS: Record<string, () => Promise<unknown>> = {
   '/projects': loadProjectsPage,
   '/lab': loadCreativeLabPage,
   '/creative-lab': loadCreativeLabPage,
-  '/gallery': loadGalleryPage,
+  '/games': loadGamesPage,
+  '/gallery': loadGamesPage,
   '/achievements': loadAchievementsPage,
   '/contact': loadContactPage,
 };
@@ -77,7 +78,7 @@ const CORE_WARMUP_ROUTES = [
   '/journey',
   '/skills',
   '/lab',
-  '/gallery',
+  '/games',
   '/achievements',
   '/contact',
 ] as const;

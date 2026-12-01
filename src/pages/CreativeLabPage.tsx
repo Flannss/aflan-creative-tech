@@ -1572,10 +1572,10 @@ export const CreativeLabPage: React.FC = () => {
           >
             <span className="inline-flex items-center gap-2 text-[10px] md:text-xs font-mono uppercase tracking-[0.15em] whitespace-nowrap font-medium text-champagne">
               <Sparkles className="size-3.5" aria-hidden="true" />
-              CREATIVE LAB
+              CREATIVE ENGINEERING LAB
             </span>
-            <span className="text-[10px] md:text-xs font-mono uppercase tracking-[0.15em] whitespace-nowrap text-taupe">
-              INTERACTIVE UI WORKBENCH
+            <span className="text-[10px] md:text-xs font-mono uppercase tracking-[0.15em] whitespace-nowrap text-taupe tabular-nums">
+              09 MODUL AKTIF · INTERAKTIF REAL-TIME
             </span>
           </Reveal>
           <HairlineRule tone="champagne" immediate className="mt-6" />
@@ -1587,16 +1587,16 @@ export const CreativeLabPage: React.FC = () => {
                 immediate
                 className="font-serif text-3xl sm:text-4xl md:text-5xl leading-[1.08] font-light tracking-tight text-ivory/95"
                 lines={[
-                  <>Interactive</>,
+                  <>Engineering Lab &amp;</>,
                   <>
-                    <span className="italic editorial-outline-strong">Visual Systems</span>
+                    <span className="italic editorial-outline-strong">Interactive Systems</span>
                   </>,
                 ]}
               />
             </div>
             <Reveal variant="up" delay={0.14} className="lg:col-span-5">
               <p className="font-sans text-sm md:text-base text-ivory/80 leading-relaxed">
-                Area uji coba untuk memeriksa Spotlight Masking, Magnetic UI, kurva animasi, dan sistem warna Lab.
+                Ruang eksperimen langsung untuk menguji sistem motion, optik warna, dan mikro-interaksi yang membangun AFLAN DOSSIER. Setiap modul di bawah menampilkan tujuan, cara coba singkat, dan parameter real-time.
               </p>
             </Reveal>
           </div>
@@ -1653,7 +1653,10 @@ export const CreativeLabPage: React.FC = () => {
               </h2>
             </div>
             <p className="lg:col-span-5 font-sans text-sm md:text-base text-ivory/80 leading-relaxed">
-              Gerakkan kursor untuk menyorot lapisan gelap dan membuka teks serta garis koordinat di baliknya secara langsung.
+              <span className="block font-mono text-[10px] tracking-[0.18em] uppercase text-champagne/90 mb-1">
+                TUJUAN &amp; CARA COBA · OPTIK MASKING
+              </span>
+              Gerakkan kursor atau jari di kanvas spotlight lalu tukar mode lensa untuk melihat lapisan grid koordinat terungkap mulus tanpa re-render.
             </p>
           </Reveal>
 
@@ -1678,8 +1681,10 @@ export const CreativeLabPage: React.FC = () => {
               </h2>
             </div>
             <p className="lg:col-span-5 font-sans text-sm md:text-base text-espresso/80 leading-relaxed">
-              Keempat inisial A·M·D·Z dan segel monogram merespons arah kursor maupun geseran jari
-              dengan tarikan fisik berbasis pegas, lalu kembali tenang ke pusat.
+              <span className="block font-mono text-[10px] tracking-[0.18em] uppercase text-cognac mb-1">
+                TUJUAN &amp; CARA COBA · SPRING PHYSICS
+              </span>
+              Arahkan kursor ke ubin A·M·D·Z atau segel di kanan untuk merasakan tarikan fisik pegas yang halus lalu kembali tenang ke pusat.
             </p>
           </Reveal>
 
@@ -1693,8 +1698,8 @@ export const CreativeLabPage: React.FC = () => {
         className="bg-espresso text-ivory py-14 sm:py-16 md:py-20 lg:py-24 px-5 sm:px-7 md:px-10 lg:px-12 border-b border-champagne/15"
       >
         <div className="max-w-[1440px] mx-auto space-y-8">
-          <Reveal variant="up" className="flex flex-wrap items-end justify-between gap-4">
-            <div>
+          <Reveal variant="up" className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-end">
+            <div className="lg:col-span-7">
               <span className="font-mono text-[11px] tracking-[0.26em] uppercase text-champagne">
                 LAB 03 · SPESIMEN TIPOGRAFI
               </span>
@@ -1702,10 +1707,15 @@ export const CreativeLabPage: React.FC = () => {
                 Kompositor Display Editorial
               </h2>
             </div>
-            <span className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.2em] text-taupe">
-              <Sliders className="size-3.5" aria-hidden="true" />
-              Cormorant Garamond Live
-            </span>
+            <div className="lg:col-span-5 space-y-1.5">
+              <span className="inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.18em] text-champagne/90 tabular-nums">
+                <Sliders className="size-3.5" aria-hidden="true" />
+                LIVE · {fontSize}PX · {tracking.toFixed(2)}EM
+              </span>
+              <p className="font-sans text-sm text-ivory/80 leading-relaxed">
+                Ketik teks custom lalu atur skala huruf, spasi tracking, italic, dan outline di panel kontrol; klik Salin Token CSS untuk mengambil style.
+              </p>
+            </div>
           </Reveal>
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-stretch">
@@ -1873,10 +1883,12 @@ export const CreativeLabPage: React.FC = () => {
                 Medan Cahaya Warm Chiaroscuro
               </h2>
             </div>
-            <p className="lg:col-span-5 font-sans text-sm md:text-base text-ivory/80 leading-relaxed">
-              Terinspirasi dari pencahayaan amber studio pada Potret Utama. Partikel bergerak
-              lembut mengikuti arah pointer dan memancarkan gelombang konsentris saat diklik.
-            </p>
+            <div className="lg:col-span-5 font-sans text-sm md:text-base text-ivory/80 leading-relaxed">
+              <span className="block font-mono text-[10px] tracking-[0.18em] uppercase text-champagne/90 mb-1">
+                TUJUAN &amp; CARA COBA · HTML5 PARTICLE CANVAS
+              </span>
+              Gerakkan pointer untuk membelokkan medan cahaya chiaroscuro hangat, klik untuk memicu riak, lalu ganti 3 preset suasana atau kerapatan partikel.
+            </div>
           </Reveal>
 
           <ChiaroscuroCanvas />
@@ -1889,13 +1901,18 @@ export const CreativeLabPage: React.FC = () => {
         className="bg-ivory text-espresso py-14 sm:py-16 md:py-20 lg:py-24 px-5 sm:px-7 md:px-10 lg:px-12 border-b border-espresso/15"
       >
         <div className="max-w-[1440px] mx-auto space-y-6">
-          <div>
-            <span className="font-mono text-[11px] tracking-[0.26em] uppercase text-mocha">
-              LAB 05 · KOREOGRAFI MOTION
-            </span>
-            <h2 className="font-serif text-2xl sm:text-3xl md:text-4xl font-light mt-2">
-              Koreografi Kurva Easing
-            </h2>
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-end">
+            <div className="lg:col-span-7">
+              <span className="font-mono text-[11px] tracking-[0.26em] uppercase text-mocha">
+                LAB 05 · KOREOGRAFI MOTION · {selectedPreset.duration}S LIVE
+              </span>
+              <h2 className="font-serif text-2xl sm:text-3xl md:text-4xl font-light mt-2">
+                Koreografi Kurva Easing
+              </h2>
+            </div>
+            <p className="lg:col-span-5 font-sans text-sm md:text-base text-espresso/80 leading-relaxed">
+              Pilih preset kurva easing lalu tekan Putar Animasi untuk melihat perbedaan percepatan dan perlambatan geraknya, kemudian salin CSS-nya.
+            </p>
           </div>
 
           <SegmentedControl
@@ -2005,13 +2022,18 @@ export const CreativeLabPage: React.FC = () => {
         className="bg-chocolate text-ivory py-14 sm:py-16 md:py-20 lg:py-24 px-5 sm:px-7 md:px-10 lg:px-12"
       >
         <div className="max-w-[1440px] mx-auto space-y-8">
-          <Reveal variant="up">
-            <span className="font-mono text-[11px] tracking-[0.26em] uppercase text-champagne">
-              LAB 06 · AKSESIBILITAS DESIGN SYSTEM
-            </span>
-            <h2 className="font-serif text-2xl sm:text-3xl md:text-4xl font-light mt-2">
-              Matriks Kontras Palet AFLAN
-            </h2>
+          <Reveal variant="up" className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-end">
+            <div className="lg:col-span-7">
+              <span className="font-mono text-[11px] tracking-[0.26em] uppercase text-champagne tabular-nums">
+                LAB 06 · AKSESIBILITAS DESIGN SYSTEM · WCAG {contrastRatio.toFixed(2)}:1
+              </span>
+              <h2 className="font-serif text-2xl sm:text-3xl md:text-4xl font-light mt-2">
+                Matriks Kontras Palet AFLAN
+              </h2>
+            </div>
+            <p className="lg:col-span-5 font-sans text-sm md:text-base text-ivory/80 leading-relaxed">
+              Klik kombinasi warna latar dan tinta di panel kiri untuk menguji keterbacaan standar WCAG 2.1 serta menyalin token kontrasnya.
+            </p>
           </Reveal>
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-stretch">

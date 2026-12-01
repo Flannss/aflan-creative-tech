@@ -1,7 +1,7 @@
 import React, { useEffect } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import {
-  EASE_PAGE_ENTER,
+  EASE_LUXURY,
   biDirectionalPageVariants,
   reducedPageVariants,
   type PageTransitionCustom,
@@ -57,9 +57,9 @@ interface RouteSweepIndicatorProps {
 }
 
 /**
- * Layered Warm Silk Editorial Veil + Crisp Champagne-Caramel Hairline Sweep:
- * Sweeps GPU-only layers along the navigation direction (`0.44s`, `[0.16, 1, 0.3, 1]`),
- * delivering fast initial acceleration, smooth deceleration, and zero leftover artifact.
+ * Layered Satin Espresso-Champagne Veil + Crisp Hairline Sweep:
+ * Sweeps GPU-only layers along navigation direction (`0.42s`, `[0.22, 1, 0.36, 1]`),
+ * evoking a luxury editorial page turn without adding input latency.
  */
 export const RouteSweepIndicator: React.FC<RouteSweepIndicatorProps> = ({
   transitionId,
@@ -80,22 +80,22 @@ export const RouteSweepIndicator: React.FC<RouteSweepIndicatorProps> = ({
       >
         <motion.div
           key={`veil-${transitionId}`}
-          initial={{ x: direction === 1 ? '-45%' : '125%', opacity: 0 }}
+          initial={{ x: direction === 1 ? '-55%' : '125%', opacity: 0 }}
           animate={{
-            x: direction === 1 ? '125%' : '-45%',
+            x: direction === 1 ? '125%' : '-55%',
             opacity: [0, 1, 0],
           }}
-          transition={{ duration: 0.44, ease: EASE_PAGE_ENTER }}
-          className="relative h-full w-[38vw] min-w-[200px] will-change-[transform,opacity]"
+          transition={{ duration: 0.42, ease: EASE_LUXURY }}
+          className="relative h-full w-[44vw] min-w-[240px] will-change-[transform,opacity]"
           style={{
             background:
               direction === 1
-                ? 'linear-gradient(90deg, transparent 0%, rgba(110, 79, 58, 0.08) 48%, rgba(223, 200, 166, 0.14) 94%, transparent 100%)'
-                : 'linear-gradient(270deg, transparent 0%, rgba(110, 79, 58, 0.08) 48%, rgba(223, 200, 166, 0.14) 94%, transparent 100%)',
+                ? 'linear-gradient(90deg, transparent 0%, rgba(33, 24, 20, 0.26) 44%, rgba(185, 141, 97, 0.12) 82%, rgba(223, 200, 166, 0.18) 96%, transparent 100%)'
+                : 'linear-gradient(270deg, transparent 0%, rgba(33, 24, 20, 0.26) 44%, rgba(185, 141, 97, 0.12) 82%, rgba(223, 200, 166, 0.18) 96%, transparent 100%)',
           }}
         >
           <span
-            className={`absolute inset-y-0 w-[1.5px] bg-linear-to-b from-transparent via-champagne/45 to-transparent ${
+            className={`absolute inset-y-0 w-[1.5px] bg-linear-to-b from-transparent via-champagne/55 to-[#962834]/35 ${
               direction === 1 ? 'right-0' : 'left-0'
             }`}
           />
@@ -113,7 +113,7 @@ export const RouteSweepIndicator: React.FC<RouteSweepIndicatorProps> = ({
             x: direction === 1 ? '100%' : '-100%',
             opacity: [0, 0.95, 0],
           }}
-          transition={{ duration: 0.44, ease: EASE_PAGE_ENTER }}
+          transition={{ duration: 0.42, ease: EASE_LUXURY }}
           className="block h-full w-3/5 bg-linear-to-r from-transparent via-champagne to-brass will-change-transform"
         />
       </div>

@@ -149,10 +149,10 @@ export const navigationRoutes: NavRoute[] = [
   },
   {
     index: '07',
-    label: 'Gallery',
-    shortLabel: 'GALLERY',
-    path: '/gallery',
-    subtitle: 'Portraits & Tonal Archive',
+    label: 'Games',
+    shortLabel: 'GAMES',
+    path: '/games',
+    subtitle: 'Chess AI/2P, Velvet Four & 2048',
   },
   {
     index: '08',

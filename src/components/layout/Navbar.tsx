@@ -72,11 +72,11 @@ const ROUTE_CONTEXT_MAP: Record<string, RouteContextSpec> = {
     highlights: ['Modules 01–09', 'Spring Kinematics', 'Token Specimen'],
     motif: 'compass',
   },
-  '/gallery': {
-    tag: 'VISUAL MONOGRAPH',
+  '/games': {
+    tag: 'ATELIER ARCADE',
     summary:
-      'Kurasi studi potret studio dan komposisi visual bernuansa Espresso, Champagne, dan Ivory lengkap dengan Lightbox presisi.',
-    highlights: ['Studio Plates', 'Locked Lightbox', 'Tonal Studies'],
+      'Tiga permainan interaktif TypeScript murni dalam estetika Warm Luxury: Atelier Chess (AI/2P), Velvet Four, dan Atelier 2048.',
+    highlights: ['Atelier Chess', 'Velvet Four', 'Atelier 2048'],
     motif: 'grid',
   },
   '/achievements': {
@@ -94,8 +94,6 @@ const ROUTE_CONTEXT_MAP: Record<string, RouteContextSpec> = {
     motif: 'compass',
   },
 };
-
-const TABLET_SHORTCUT_PATHS = ['/about', '/projects', '/lab', '/contact'] as const;
 
 function getPurwokertoWibTime(): string {
   try {
@@ -179,7 +177,6 @@ const NavbarComponent: React.FC<NavbarProps> = ({ onOpenCommandPalette }) => {
   const [overDarkSurface, setOverDarkSurface] = useState(false);
   const [hoveredPath, setHoveredPath] = useState<string | null>(null);
   const [navHoverPath, setNavHoverPath] = useState<string | null>(null);
-  const [tabletHoverPath, setTabletHoverPath] = useState<string | null>(null);
   const [wibTime, setWibTime] = useState<string>(getPurwokertoWibTime);
   const prefersReducedMotion = useReducedMotion();
   const canHoverFine = useCanHoverFine();
@@ -189,14 +186,10 @@ const NavbarComponent: React.FC<NavbarProps> = ({ onOpenCommandPalette }) => {
 
   const navX = useMotionValue(0);
   const navY = useMotionValue(0);
-  const tabletX = useMotionValue(0);
-  const tabletY = useMotionValue(0);
   const menuX = useMotionValue(0);
   const menuY = useMotionValue(0);
   const navDarkSheen = useMotionTemplate`radial-gradient(170px circle at ${navX}px ${navY}px, rgba(223,200,166,0.20) 0%, rgba(185,141,97,0.08) 44%, transparent 72%)`;
   const navLightSheen = useMotionTemplate`radial-gradient(170px circle at ${navX}px ${navY}px, rgba(185,141,97,0.18) 0%, rgba(138,109,75,0.07) 44%, transparent 72%)`;
-  const tabletDarkSheen = useMotionTemplate`radial-gradient(130px circle at ${tabletX}px ${tabletY}px, rgba(223,200,166,0.20) 0%, rgba(185,141,97,0.08) 44%, transparent 72%)`;
-  const tabletLightSheen = useMotionTemplate`radial-gradient(130px circle at ${tabletX}px ${tabletY}px, rgba(185,141,97,0.18) 0%, rgba(138,109,75,0.07) 44%, transparent 72%)`;
   const menuDarkSheen = useMotionTemplate`radial-gradient(95px circle at ${menuX}px ${menuY}px, rgba(223,200,166,0.20) 0%, rgba(185,141,97,0.08) 46%, transparent 74%)`;
   const menuLightSheen = useMotionTemplate`radial-gradient(95px circle at ${menuX}px ${menuY}px, rgba(185,141,97,0.18) 0%, rgba(138,109,75,0.07) 46%, transparent 74%)`;
 
@@ -291,17 +284,8 @@ const NavbarComponent: React.FC<NavbarProps> = ({ onOpenCommandPalette }) => {
 
   const isLightHeaderRoute =
     (location.pathname === '/about' ||
-      location.pathname === '/gallery' ||
       location.pathname === '/contact') &&
     !overDarkSurface;
-
-  const activeRouteMeta =
-    navigationRoutes.find((r) => isRoutePathActive(r.path, location.pathname)) ??
-    navigationRoutes[0];
-
-  const isTabletNonShortcutRoute = !TABLET_SHORTCUT_PATHS.some((path) =>
-    isRoutePathActive(path, location.pathname),
-  );
 
   return (
     <>
@@ -446,117 +430,8 @@ const NavbarComponent: React.FC<NavbarProps> = ({ onOpenCommandPalette }) => {
             })}
           </nav>
 
-          <div className="flex items-center gap-2.5 sm:gap-3">
-            {/* Tablet Shortcut Glass Capsule (768px–1279px) matching Desktop Warm Champagne Crystal Glass */}
-            <nav
-              aria-label="Tablet quick navigation"
-              onMouseMove={(e) => {
-                if (!enableSheenFx) return;
-                const rect = e.currentTarget.getBoundingClientRect();
-                const x = e.clientX - rect.left;
-                const y = e.clientY - rect.top;
-                tabletX.set(x);
-                tabletY.set(y);
-                e.currentTarget.style.setProperty('--gx', `${x}px`);
-                e.currentTarget.style.setProperty('--gy', `${y}px`);
-              }}
-              onMouseLeave={() => setTabletHoverPath(null)}
-              className={`group/tpill relative isolate overflow-hidden hidden md:flex xl:hidden items-center gap-0.5 h-11 px-1.5 rounded-full ${
-                isLightHeaderRoute ? 'glass-liquid-lens-light' : 'glass-liquid-lens'
-              }`}
-            >
-              {enableSheenFx && (
-                <motion.span
-                  aria-hidden="true"
-                  style={{
-                    background: isLightHeaderRoute ? tabletLightSheen : tabletDarkSheen,
-                  }}
-                  className="pointer-events-none absolute inset-0 z-0 rounded-full opacity-0 group-hover/tpill:opacity-100 transition-opacity duration-300"
-                />
-              )}
-              {TABLET_SHORTCUT_PATHS.map((path) => {
-                const route = navigationRoutes.find((r) => r.path === path);
-                if (!route) return null;
-                const isMatchedPath = isRoutePathActive(
-                  route.path,
-                  location.pathname,
-                );
-                const isGhostHovered = tabletHoverPath === route.path;
-
-                return (
-                  <NavLink
-                    key={route.path}
-                    to={route.path}
-                    onMouseEnter={() => {
-                      setTabletHoverPath(route.path);
-                      prefetchRoute(route.path);
-                    }}
-                    onFocus={() => {
-                      setTabletHoverPath(route.path);
-                      prefetchRoute(route.path);
-                    }}
-                    onTouchStart={() => prefetchRoute(route.path)}
-                    className={({ isActive }) => {
-                      const active = isActive || isMatchedPath;
-                      if (isLightHeaderRoute) {
-                        return `relative z-10 isolate inline-flex items-center px-3 py-1.5 rounded-full font-mono text-[10px] tracking-[0.14em] uppercase whitespace-nowrap transition-colors duration-300 ${
-                          active
-                            ? 'text-[#F6F1E9] font-medium'
-                            : 'text-[#4A3728] hover:text-[#211814]'
-                        }`;
-                      }
-                      return `relative z-10 isolate inline-flex items-center px-3 py-1.5 rounded-full font-mono text-[10px] tracking-[0.14em] uppercase whitespace-nowrap transition-colors duration-300 ${
-                        active
-                          ? 'text-[#211814] font-medium'
-                          : 'text-[#C2AA91] hover:text-[#F6F1E9]'
-                      }`;
-                    }}
-                  >
-                    {({ isActive }) => {
-                      const active = isActive || isMatchedPath;
-                      return (
-                        <>
-                          {!active && isGhostHovered && (
-                            <motion.span
-                              layoutId="tablet-nav-hover"
-                              aria-hidden="true"
-                              transition={
-                                prefersReducedMotion ? { duration: 0 } : SPRING_NAV_PILL
-                              }
-                              className={`pointer-events-none absolute inset-0 z-0 rounded-full ${
-                                isLightHeaderRoute ? 'bg-[#211814]/8' : 'bg-[#DFC8A6]/12'
-                              }`}
-                            />
-                          )}
-                          {active && (
-                            <motion.span
-                              layoutId="aflan-tablet-nav-pill"
-                              aria-hidden="true"
-                              transition={
-                                prefersReducedMotion ? { duration: 0 } : SPRING_NAV_PILL
-                              }
-                              className={`pointer-events-none absolute inset-0 z-0 rounded-full ${
-                                isLightHeaderRoute
-                                  ? 'bg-[#211814] shadow-[inset_0_1px_0_rgba(223,200,166,0.22),0_4px_12px_rgba(33,24,20,0.18)]'
-                                  : 'bg-[#DFC8A6] shadow-[inset_0_1px_0_rgba(246,241,233,0.30),0_4px_12px_rgba(10,7,5,0.24)]'
-                              }`}
-                            >
-                              <span
-                                className={`absolute bottom-1 left-1/2 -translate-x-1/2 w-2.5 h-[1.5px] rounded-full ${
-                                  isLightHeaderRoute ? 'bg-[#DFC8A6]' : 'bg-[#211814]/70'
-                                }`}
-                              />
-                            </motion.span>
-                          )}
-                          <span className="relative z-10">{route.shortLabel}</span>
-                        </>
-                      );
-                    }}
-                  </NavLink>
-                );
-              })}
-            </nav>
-
+          {/* Unified Single Glass MENU Trigger across Mobile (<768px) & Tablet (768px–1279px) */}
+          <div className="flex items-center">
             <button
               ref={triggerRef}
               type="button"
@@ -592,25 +467,8 @@ const NavbarComponent: React.FC<NavbarProps> = ({ onOpenCommandPalette }) => {
                   className="pointer-events-none absolute inset-0 z-0 rounded-full opacity-0 group-hover/menu:opacity-100 transition-opacity duration-300"
                 />
               )}
-              {isTabletNonShortcutRoute && !menuOpen && (
-                <span
-                  aria-hidden="true"
-                  className={`relative z-10 hidden md:inline-block xl:hidden size-1.5 rounded-full ${
-                    isLightHeaderRoute ? 'bg-[#6E4F3A]' : 'bg-[#DFC8A6]'
-                  }`}
-                />
-              )}
-              <span className="relative z-10 inline-flex items-center gap-1.5 font-mono text-[11px] tracking-[0.2em] uppercase">
-                <span>{menuOpen ? 'Close' : 'Menu'}</span>
-                {isTabletNonShortcutRoute && !menuOpen && (
-                  <span
-                    className={`hidden md:inline xl:hidden text-[9px] tracking-[0.12em] tabular-nums ${
-                      isLightHeaderRoute ? 'text-[#6E4F3A]' : 'text-champagne/90'
-                    }`}
-                  >
-                    · {activeRouteMeta.index}
-                  </span>
-                )}
+              <span className="relative z-10 font-mono text-[11px] tracking-[0.2em] uppercase">
+                {menuOpen ? 'Close' : 'Menu'}
               </span>
               <span
                 aria-hidden="true"

@@ -255,8 +255,8 @@ export const SplashIntro: React.FC<SplashIntroProps> = ({ onEnter }) => {
               ? { opacity: 0, transition: { duration: 0.16 } }
               : {
                   opacity: 0,
-                  y: -28,
-                  scale: 1.035,
+                  y: -30,
+                  scale: 1.04,
                   transition: {
                     duration: kind === 'skip' ? 0.38 : 0.72,
                     ease: EASE_LUXURY,
@@ -265,7 +265,7 @@ export const SplashIntro: React.FC<SplashIntroProps> = ({ onEnter }) => {
         }}
         className="glass-intro-stage absolute inset-3 sm:inset-5 md:inset-6 z-10 isolate rounded-[28px] sm:rounded-[38px] md:rounded-[48px] flex flex-col px-4 sm:px-8 md:px-12 py-6 sm:py-8 md:py-9 overflow-hidden will-change-[transform,opacity]"
       >
-        {/* Subtle Inner Architectural Frame Hairlines & Meridians */}
+        {/* Subtle Inner Architectural Frame Hairlines, Coordinate Corner Ticks & Meridians */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 z-0 overflow-hidden"
@@ -273,6 +273,10 @@ export const SplashIntro: React.FC<SplashIntroProps> = ({ onEnter }) => {
           <span className="absolute top-0 inset-x-10 h-px bg-linear-to-r from-[#8E6B4B]/20 via-[#DFC8A6]/65 to-[#B98D61]/35" />
           <span className="absolute bottom-0 inset-x-10 h-px bg-linear-to-r from-[#B98D61]/35 via-[#DFC8A6]/55 to-[#8E6B4B]/20" />
           <div className="absolute inset-[6px] sm:inset-[8px] rounded-[22px] sm:rounded-[31px] md:rounded-[40px] border border-[#DFC8A6]/14" />
+          <span className="absolute top-5 left-5 sm:top-7 sm:left-7 size-3.5 border-t border-l border-[#DFC8A6]/45" />
+          <span className="absolute top-5 right-5 sm:top-7 sm:right-7 size-3.5 border-t border-r border-[#DFC8A6]/45" />
+          <span className="absolute bottom-5 left-5 sm:bottom-7 sm:left-7 size-3.5 border-b border-l border-[#DFC8A6]/45" />
+          <span className="absolute bottom-5 right-5 sm:bottom-7 sm:right-7 size-3.5 border-b border-r border-[#DFC8A6]/45" />
           <div className="absolute inset-y-6 left-1/2 -translate-x-1/2 w-px bg-champagne/8" />
           <div className="absolute inset-x-6 top-1/2 -translate-y-1/2 h-px bg-champagne/8" />
         </div>
@@ -287,7 +291,7 @@ export const SplashIntro: React.FC<SplashIntroProps> = ({ onEnter }) => {
                 ? { opacity: 0, transition: { duration: 0.12 } }
                 : {
                     opacity: 0,
-                    y: -14,
+                    y: -16,
                     transition: {
                       duration: kind === 'skip' ? 0.2 : 0.32,
                       ease: EASE_LUXURY,

@@ -7,21 +7,54 @@ interface KineticWaveFieldProps {
   className?: string;
 }
 
-const WAVE_STYLES = [
-  { amp: 20, freq: 1.55, speed: 0.42, stroke: 'rgba(223, 200, 166, 0.18)', width: 1.0 },
-  { amp: 26, freq: 1.9, speed: 0.55, stroke: 'rgba(185, 141, 97, 0.20)', width: 1.1 },
-  { amp: 16, freq: 2.2, speed: 0.36, stroke: 'rgba(142, 107, 75, 0.24)', width: 0.9 },
-  { amp: 24, freq: 1.45, speed: 0.48, stroke: 'rgba(223, 200, 166, 0.14)', width: 0.85 },
-  { amp: 18, freq: 2.05, speed: 0.62, stroke: 'rgba(185, 141, 97, 0.16)', width: 0.95 },
+interface ContourSpec {
+  baseRatio: number;
+  tiltSlope: number;
+  amp: number;
+  freq: number;
+  speed: number;
+  phase: number;
+  stroke: string;
+  width: number;
+}
+
+interface WarmMote {
+  xFrac: number;
+  yFrac: number;
+  vx: number;
+  vy: number;
+  radius: number;
+  isBurgundy: boolean;
+  alpha: number;
+}
+
+const ARCHITECTURAL_CONTOURS: readonly ContourSpec[] = [
+  { baseRatio: 0.18, tiltSlope: -0.08, amp: 24, freq: 1.35, speed: 0.26, phase: 0.4, stroke: 'rgba(223, 200, 166, 0.14)', width: 1.0 },
+  { baseRatio: 0.34, tiltSlope: 0.06, amp: 32, freq: 1.75, speed: -0.21, phase: 1.9, stroke: 'rgba(185, 141, 97, 0.16)', width: 1.05 },
+  { baseRatio: 0.51, tiltSlope: -0.05, amp: 22, freq: 2.1, speed: 0.31, phase: 3.1, stroke: 'rgba(142, 107, 75, 0.18)', width: 0.85 },
+  { baseRatio: 0.68, tiltSlope: 0.09, amp: 28, freq: 1.4, speed: -0.28, phase: 4.5, stroke: 'rgba(223, 200, 166, 0.11)', width: 0.9 },
+  { baseRatio: 0.84, tiltSlope: -0.04, amp: 20, freq: 1.95, speed: 0.22, phase: 5.4, stroke: 'rgba(185, 141, 97, 0.12)', width: 0.8 },
 ] as const;
 
+function createWarmMotes(count: number): WarmMote[] {
+  return Array.from({ length: count }, (_, idx) => ({
+    xFrac: ((idx * 37 + 13) % 97) / 100,
+    yFrac: ((idx * 53 + 29) % 97) / 100,
+    vx: (((idx % 5) - 2) * 0.00014) || 0.00012,
+    vy: -0.00016 - (idx % 4) * 0.00005,
+    radius: 1.2 + (idx % 3) * 0.65,
+    isBurgundy: idx % 5 === 2,
+    alpha: 0.18 + (idx % 4) * 0.05,
+  }));
+}
+
 /**
- * Flowing Silk Current / Wave Ribbons for the Home Hero backdrop:
- * - Waits until `active` (`introReady`) is true before starting its RAF loop so intro
- *   hydration remains lightweight.
- * - Caps DPR at 1.5, pauses automatically via `IntersectionObserver` when scrolled
- *   out of view and when the document tab is hidden.
- * - Desktop: bends fluidly around pointer movement; Tablet & Mobile: calm gentle tidal drift.
+ * Architectural Multi-Layer Hero Kinetic Canvas (Layer 1 & Layer 3):
+ * - Layer 1: Asymmetric low-opacity topographic contours in Champagne & Luxury Brown,
+ *   gently bending near fine-pointer Desktop movement.
+ * - Layer 3: Quiet ambient studio dust motes (Champagne + subtle Deep Burgundy accents).
+ * - Automatically caps DPR <= 1.5, reduces density on `< 768px`, pauses offscreen/hidden tabs,
+ *   and paints a static architectural frame when `prefers-reduced-motion` is enabled.
  */
 export const KineticWaveField: React.FC<KineticWaveFieldProps> = ({
   active = true,
@@ -44,6 +77,7 @@ export const KineticWaveField: React.FC<KineticWaveFieldProps> = ({
     let isInView = true;
     let time = 0;
     let lastFrameTime = performance.now();
+    let motes: WarmMote[] = [];
 
     const pointer = {
       x: 0,
@@ -63,55 +97,63 @@ export const KineticWaveField: React.FC<KineticWaveFieldProps> = ({
       canvas.width = Math.max(1, Math.floor(width * dpr));
       canvas.height = Math.max(1, Math.floor(height * dpr));
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const moteCount = width >= 768 ? 14 : 7;
+      if (motes.length !== moteCount) {
+        motes = createWarmMotes(moteCount);
+      }
     };
 
-    const drawFrame = (t: number) => {
+    const drawFrame = (t: number, dt: number) => {
       ctx.clearRect(0, 0, width, height);
 
       const interactive = canHoverFine && !prefersReducedMotion;
       const pointerAlive =
         interactive &&
         pointer.active &&
-        performance.now() - pointer.lastMoveAt < 2400;
+        performance.now() - pointer.lastMoveAt < 2600;
 
       if (pointerAlive) {
-        const nextY = pointer.y + (pointer.targetY - pointer.y) * 0.12;
+        const nextY = pointer.y + (pointer.targetY - pointer.y) * 0.1;
         pointer.vy = nextY - pointer.y;
-        pointer.x += (pointer.targetX - pointer.x) * 0.12;
+        pointer.x += (pointer.targetX - pointer.x) * 0.1;
         pointer.y = nextY;
       } else {
         pointer.vy *= 0.9;
       }
 
-      const segments = width >= 768 ? 18 : 12;
+      const contourCount = width >= 768 ? ARCHITECTURAL_CONTOURS.length : 3;
+      const segments = width >= 768 ? 20 : 12;
 
-      WAVE_STYLES.forEach((wave, index) => {
-        const ratio = (index + 1) / (WAVE_STYLES.length + 1);
-        const baseY = height * (0.16 + ratio * 0.66);
-
+      // Layer 1: Asymmetric Architectural Topographic Contours
+      for (let index = 0; index < contourCount; index += 1) {
+        const contour = ARCHITECTURAL_CONTOURS[index];
         ctx.beginPath();
         const pts: Array<{ x: number; y: number }> = [];
 
         for (let s = 0; s <= segments; s += 1) {
           const u = s / segments;
-          const x = -18 + u * (width + 36);
+          const x = -24 + u * (width + 48);
+          const baseline =
+            height * (contour.baseRatio + (u - 0.5) * contour.tiltSlope);
           let y =
-            baseY +
-            Math.sin(u * Math.PI * wave.freq + t * wave.speed + index * 1.15) *
-              wave.amp +
-            Math.cos(u * Math.PI * 0.85 - t * 0.25 + index) * (wave.amp * 0.35);
+            baseline +
+            Math.sin(u * Math.PI * contour.freq + t * contour.speed + contour.phase) *
+              contour.amp +
+            Math.cos(u * Math.PI * 0.9 - t * 0.22 + contour.phase * 0.6) *
+              (contour.amp * 0.34);
 
           if (pointerAlive) {
             const dx = x - pointer.x;
             const dy = y - pointer.y;
             const dist = Math.hypot(dx, dy);
-            const radius = 240;
+            const radius = 260;
             if (dist < radius) {
-              const influence = Math.pow(1 - dist / radius, 1.75);
+              const influence = Math.pow(1 - dist / radius, 1.8);
               const dir = dy >= 0 ? 1 : -1;
               y +=
-                dir * influence * 26 +
-                Math.max(-18, Math.min(18, pointer.vy * 1.15)) * influence;
+                dir * influence * 24 +
+                Math.max(-16, Math.min(16, pointer.vy * 1.1)) * influence;
             }
           }
 
@@ -127,10 +169,36 @@ export const KineticWaveField: React.FC<KineticWaveFieldProps> = ({
         const last = pts[pts.length - 1];
         ctx.lineTo(last.x, last.y);
 
-        ctx.strokeStyle = wave.stroke;
-        ctx.lineWidth = wave.width;
+        ctx.strokeStyle = contour.stroke;
+        ctx.lineWidth = contour.width;
         ctx.stroke();
-      });
+      }
+
+      // Layer 3: Quiet Ambient Studio Dust Motes (Champagne & subtle Burgundy)
+      for (let m = 0; m < motes.length; m += 1) {
+        const mote = motes[m];
+        if (!prefersReducedMotion) {
+          const scaleStep = Math.max(0.5, dt * 60);
+          mote.xFrac += mote.vx * scaleStep;
+          mote.yFrac += mote.vy * scaleStep;
+          if (mote.yFrac < -0.04) mote.yFrac = 1.04;
+          if (mote.xFrac < -0.04) mote.xFrac = 1.04;
+          if (mote.xFrac > 1.04) mote.xFrac = -0.04;
+        }
+
+        const mx = mote.xFrac * width;
+        const my = mote.yFrac * height;
+        const pulseAlpha = prefersReducedMotion
+          ? mote.alpha
+          : mote.alpha * (0.78 + 0.22 * Math.sin(t * 1.3 + m));
+
+        ctx.fillStyle = mote.isBurgundy
+          ? `rgba(150, 40, 52, ${pulseAlpha * 1.15})`
+          : `rgba(223, 200, 166, ${pulseAlpha})`;
+        ctx.beginPath();
+        ctx.arc(mx, my, mote.radius, 0, Math.PI * 2);
+        ctx.fill();
+      }
     };
 
     const tick = (now: number) => {
@@ -141,13 +209,13 @@ export const KineticWaveField: React.FC<KineticWaveFieldProps> = ({
       lastFrameTime = now;
       time += dt;
 
-      drawFrame(time);
+      drawFrame(time, dt);
       rafId = window.requestAnimationFrame(tick);
     };
 
     const startLoop = () => {
       if (prefersReducedMotion) {
-        drawFrame(0.6);
+        drawFrame(0.8, 0);
         return;
       }
       if (!rafId && isInView && !document.hidden) {

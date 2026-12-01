@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { motion, useReducedMotion, useScroll, useSpring } from 'framer-motion';
+import { AnimatePresence, motion, useReducedMotion, useScroll, useSpring } from 'framer-motion';
 import { ArrowLeft, ArrowRight, CheckCircle2, MapPin } from 'lucide-react';
 import {
   journeyCategories,
@@ -13,6 +13,7 @@ import { TextReveal } from '@/components/motion/TextReveal';
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { useSmoothScroll } from '@/hooks/useSmoothScroll';
+import { EASE_LUXURY } from '@/utils/motion';
 
 const COMPACT_JOURNEY_LABELS: Record<'Semua' | JourneyCategory, string> = {
   Semua: 'Semua',
@@ -241,19 +242,28 @@ export const JourneyPage: React.FC = () => {
               </h2>
               {activeMilestone && (
                 <div className="space-y-3 pt-1">
-                  <p className="font-sans text-sm text-espresso/80 leading-relaxed">
-                    Fase aktif:{' '}
-                    <span className="font-medium text-espresso">
-                      {activeMilestone.chapter} · {activeMilestone.periodLabel}
-                    </span>
-                  </p>
+                  <AnimatePresence mode="wait">
+                    <motion.p
+                      key={activeMilestone.id}
+                      initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 4 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -4 }}
+                      transition={{ duration: 0.2, ease: EASE_LUXURY }}
+                      className="font-sans text-sm text-espresso/80 leading-relaxed"
+                    >
+                      Fase aktif:{' '}
+                      <span className="font-medium text-espresso">
+                        {activeMilestone.chapter} · {activeMilestone.periodLabel}
+                      </span>
+                    </motion.p>
+                  </AnimatePresence>
                   <div
                     aria-hidden="true"
                     className="h-[2px] w-full bg-bronze/20 overflow-hidden rounded-full"
                   >
                     <motion.div
                       style={{ scaleX: prefersReducedMotion ? 1 : smoothDeckProgress }}
-                      className="h-full w-full origin-left bg-cognac will-change-transform"
+                      className="h-full w-full origin-left bg-linear-to-r from-cognac via-bronze to-[#7A2029] will-change-transform"
                     />
                   </div>
                 </div>
@@ -263,36 +273,46 @@ export const JourneyPage: React.FC = () => {
             <nav aria-label="Indeks kronologi perjalanan" className="space-y-2">
               {filteredMilestones.map((item) => {
                 const isSelected = activeMilestone?.id === item.id;
+                const [rolePart, orgPart] = item.title.split(' · ');
                 return (
                   <button
                     key={item.id}
                     type="button"
                     onClick={() => scrollToMilestone(item.id)}
-                    className={`w-full text-left px-4 py-3 rounded-xl border transition-colors duration-200 flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 sm:gap-3 cursor-pointer ${
+                    className={`w-full text-left px-4 py-3 rounded-xl border transition-all duration-200 flex flex-col gap-1 cursor-pointer ${
                       isSelected
-                        ? 'bg-espresso text-ivory border-espresso'
+                        ? 'bg-espresso text-ivory border-espresso shadow-[0_10px_26px_rgba(33,24,20,0.18)]'
                         : 'bg-offwhite text-espresso border-bronze/18 hover:border-bronze/50'
                     }`}
                   >
-                    <div className="min-w-0">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
                       <span
-                        className={`block font-mono text-[10px] tracking-[0.2em] uppercase ${
+                        className={`font-mono text-[10px] tracking-[0.18em] uppercase ${
                           isSelected ? 'text-champagne' : 'text-mocha'
                         }`}
                       >
                         {item.chapter} · {item.category}
                       </span>
-                      <span className="block font-serif text-lg leading-snug sm:truncate mt-0.5">
-                        {item.title}
+                      <span
+                        className={`font-mono text-[9.5px] tracking-[0.14em] uppercase ${
+                          isSelected ? 'text-champagne/80' : 'text-bronze/90'
+                        }`}
+                      >
+                        {item.periodLabel}
                       </span>
                     </div>
-                    <span
-                      className={`shrink-0 font-mono text-[10px] tracking-[0.14em] uppercase ${
-                        isSelected ? 'text-champagne/80' : 'text-bronze/85'
-                      }`}
-                    >
-                      {item.periodLabel}
+                    <span className="block font-serif text-[1.06rem] sm:text-lg leading-snug font-normal mt-0.5">
+                      {rolePart}
                     </span>
+                    {orgPart && (
+                      <span
+                        className={`block font-sans text-xs leading-snug ${
+                          isSelected ? 'text-champagne/85' : 'text-espresso/75'
+                        }`}
+                      >
+                        {orgPart}
+                      </span>
+                    )}
                   </button>
                 );
               })}
@@ -388,7 +408,13 @@ export const JourneyPage: React.FC = () => {
                     offsetStepPx={14}
                     className="mb-6 md:mb-10 last:mb-0"
                   >
-                    <article className="bg-obsidian text-ivory rounded-2xl border border-champagne/18 p-6 sm:p-9 lg:p-10 shadow-[0_24px_70px_rgba(23,22,21,0.35)]">
+                    <article
+                      className={`bg-obsidian text-ivory rounded-2xl border p-6 sm:p-9 lg:p-10 transition-all duration-300 ${
+                        isNodeActive
+                          ? 'border-champagne/45 shadow-[0_28px_76px_rgba(23,22,21,0.44)]'
+                          : 'border-champagne/18 shadow-[0_24px_70px_rgba(23,22,21,0.32)]'
+                      }`}
+                    >
                   <div className="flex flex-wrap items-center justify-between gap-4 pb-5 border-b border-champagne/15">
                     <div className="flex items-center gap-3.5">
                       <span className="font-serif italic text-3xl sm:text-4xl text-champagne leading-none tabular-nums">

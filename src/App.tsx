@@ -27,7 +27,7 @@ import {
   loadAchievementsPage,
   loadContactPage,
   loadCreativeLabPage,
-  loadGalleryPage,
+  loadGamesPage,
   loadJourneyPage,
   loadNotFoundPage,
   loadProjectDetailPage,
@@ -44,7 +44,7 @@ const SkillsPage = lazy(loadSkillsPage);
 const ProjectsPage = lazy(loadProjectsPage);
 const ProjectDetailPage = lazy(loadProjectDetailPage);
 const CreativeLabPage = lazy(loadCreativeLabPage);
-const GalleryPage = lazy(loadGalleryPage);
+const GamesPage = lazy(loadGamesPage);
 const AchievementsPage = lazy(loadAchievementsPage);
 const ContactPage = lazy(loadContactPage);
 const NotFoundPage = lazy(loadNotFoundPage);
@@ -57,6 +57,7 @@ const ROUTE_ORDER_MAP: Record<string, number> = {
   '/projects': 4,
   '/lab': 5,
   '/creative-lab': 5,
+  '/games': 6,
   '/gallery': 6,
   '/achievements': 7,
   '/honors': 7,
@@ -74,6 +75,7 @@ function getRouteKind(pathname: string): RouteTransitionKind {
     pathname.startsWith('/projects/') ||
     pathname === '/lab' ||
     pathname === '/creative-lab' ||
+    pathname === '/games' ||
     pathname === '/gallery'
   ) {
     return 'showcase';
@@ -215,7 +217,8 @@ const AppRoutes: React.FC<{ introReady: boolean }> = ({ introReady }) => {
               <Route path="/projects/:slug" element={<ProjectDetailPage />} />
               <Route path="/lab" element={<CreativeLabPage />} />
               <Route path="/creative-lab" element={<Navigate to="/lab" replace />} />
-              <Route path="/gallery" element={<GalleryPage />} />
+              <Route path="/games" element={<GamesPage />} />
+              <Route path="/gallery" element={<Navigate to="/games" replace />} />
               <Route path="/achievements" element={<AchievementsPage />} />
               <Route path="/honors" element={<Navigate to="/achievements" replace />} />
               <Route path="/contact" element={<ContactPage />} />

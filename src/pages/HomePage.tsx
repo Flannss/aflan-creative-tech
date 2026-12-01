@@ -13,6 +13,7 @@ import { projectsData } from '@/data/projects';
 import { EASE_LUXURY, MOTION_DURATION } from '@/utils/motion';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { AmdzBrandPhilosophy } from '@/components/home/AmdzBrandPhilosophy';
+import { HeroOrbitField } from '@/components/home/HeroOrbitField';
 import { HeroPortrait } from '@/components/home/HeroPortrait';
 import { KineticDisplayWord } from '@/components/home/KineticDisplayWord';
 import { LenisSelectedWorks } from '@/components/home/LenisSelectedWorks';
@@ -53,7 +54,7 @@ const DOSSIER_PILLARS = [
   {
     code: '03',
     label: 'Cakupan',
-    text: 'Proyek nyata terverifikasi, 9 modul Creative Lab, galeri visual, serta catatan kuliah dan magang.',
+    text: 'Proyek nyata terverifikasi, 9 modul Creative Lab, 3 game interaktif, serta catatan kuliah dan magang.',
   },
 ] as const;
 
@@ -67,10 +68,10 @@ const EDITORIAL_FOCUS_ITEMS = [
   },
   {
     code: '02',
-    title: 'Visual Archive',
-    summary: 'Koleksi potret studio dan pelat tipografi dalam penampil lightbox.',
-    to: '/gallery',
-    tag: 'GALLERY',
+    title: 'Atelier Arcade',
+    summary: 'Mainkan Atelier Chess (AI/2P), Velvet Four, dan Atelier 2048.',
+    to: '/games',
+    tag: 'GAMES',
   },
   {
     code: '03',
@@ -146,7 +147,7 @@ export const HomePage: React.FC<HomePageProps> = ({ introReady = true }) => {
   return (
     <div className="w-full overflow-x-clip">
       {/* =====================================================================
-          SECTION 1 — CENTER-STAGE 3-COLUMN COVER + FLOWING SILK WAVE CURRENT
+          SECTION 1 — CENTER-STAGE 3-COLUMN COVER + MULTI-LAYER KINETIC BACKDROP
       ====================================================================== */}
       <section
         ref={heroRef}
@@ -165,6 +166,7 @@ export const HomePage: React.FC<HomePageProps> = ({ introReady = true }) => {
           className="pointer-events-none absolute inset-0 z-[1] aflan-studio-warmth will-change-[transform,opacity]"
         />
         <KineticWaveField active={introReady} className="z-[2]" />
+        <HeroOrbitField scrollProgress={scrollYProgress} active={introReady} />
 
         {/* Subtle Top Editorial Folio */}
         <motion.div
@@ -187,11 +189,11 @@ export const HomePage: React.FC<HomePageProps> = ({ introReady = true }) => {
           className="relative z-10 max-w-[1440px] w-full mx-auto my-auto py-7 sm:py-9 lg:py-10 will-change-[transform,opacity]"
         >
           <motion.div
-            initial={disableMotion ? false : { opacity: 0, scale: 0.985, y: 18 }}
+            initial={disableMotion ? false : { opacity: 0, scale: 0.98, y: 16 }}
             animate={
               introReady
                 ? { opacity: 1, scale: 1, y: 0 }
-                : { opacity: 0, scale: 0.985, y: 18 }
+                : { opacity: 0, scale: 0.98, y: 16 }
             }
             transition={{
               duration: disableMotion ? 0 : 0.62,

@@ -814,6 +814,31 @@ html.lenis body {
   overflow: clip;
 }
 
+/* Bespoke Burgundy-Champagne Custom Cursor Guardrails (Fine-Pointer Desktop Only) */
+@media (hover: hover) and (pointer: fine) {
+  html.aflan-cursor-active,
+  html.aflan-cursor-active * {
+    cursor: none !important;
+  }
+
+  html.aflan-cursor-active input,
+  html.aflan-cursor-active textarea,
+  html.aflan-cursor-active select,
+  html.aflan-cursor-active [contenteditable="true"],
+  html.aflan-cursor-active iframe,
+  html.aflan-cursor-active object,
+  html.aflan-cursor-active embed {
+    cursor: auto !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce), (hover: none), (pointer: coarse) {
+  html.aflan-cursor-active,
+  html.aflan-cursor-active * {
+    cursor: auto !important;
+  }
+}
+
 /* Spotlight Focus Dimming for Selected Works Grid & Editorial Index (Fine Pointer Desktop Only) */
 @media (hover: hover) and (pointer: fine) {
   .aflan-spotlight-grid:has(> *:hover) > *:not(:hover) {

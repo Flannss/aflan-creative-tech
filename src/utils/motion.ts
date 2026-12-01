@@ -59,9 +59,9 @@ export const biDirectionalPageVariants: Variants = {
     const kind = custom?.kind ?? 'editorial';
     return {
       opacity: 0,
-      x: direction * 28,
-      y: kind === 'showcase' ? 8 : 6,
-      scale: 0.99,
+      x: direction * 18,
+      y: kind === 'showcase' ? 14 : 14 * direction,
+      scale: 0.992,
     };
   },
   animate: {
@@ -70,19 +70,19 @@ export const biDirectionalPageVariants: Variants = {
     y: 0,
     scale: 1,
     transition: {
-      duration: 0.4,
-      ease: EASE_PAGE_ENTER,
+      duration: 0.42,
+      ease: EASE_LUXURY,
     },
   },
   exit: (custom?: PageTransitionCustom) => {
     const direction = custom?.direction ?? 1;
     return {
       opacity: 0,
-      x: direction * -24,
-      y: 0,
-      scale: 0.99,
+      x: direction * -16,
+      y: -10 * direction,
+      scale: 0.994,
       transition: {
-        duration: 0.2,
+        duration: 0.18,
         ease: EASE_PAGE_EXIT,
       },
     };
