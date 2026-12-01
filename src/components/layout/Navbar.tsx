@@ -73,10 +73,10 @@ const ROUTE_CONTEXT_MAP: Record<string, RouteContextSpec> = {
     motif: 'compass',
   },
   '/games': {
-    tag: 'ATELIER ARCADE',
+    tag: 'ATELIER CHESS',
     summary:
-      'Tiga permainan interaktif TypeScript murni dalam estetika Warm Luxury: Atelier Chess (AI/2P), Velvet Four, dan Atelier 2048.',
-    highlights: ['Atelier Chess', 'Velvet Four', 'Atelier 2048'],
+      'Catur editorial TypeScript murni Champagne Ivory × Deep Burgundy dengan animasi bidak meluncur, AI Normal/Hard, dan Duel 2 Pemain.',
+    highlights: ['Atelier Chess', 'AI Normal & Hard', 'Duel 2 Pemain'],
     motif: 'grid',
   },
   '/achievements': {

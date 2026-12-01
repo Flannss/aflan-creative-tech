@@ -68,8 +68,8 @@ const EDITORIAL_FOCUS_ITEMS = [
   },
   {
     code: '02',
-    title: 'Atelier Arcade',
-    summary: 'Mainkan Atelier Chess (AI/2P), Velvet Four, dan Atelier 2048.',
+    title: 'Atelier Chess',
+    summary: 'Mainkan catur editorial Champagne × Burgundy (AI Normal/Hard & Duel 2P).',
     to: '/games',
     tag: 'GAMES',
   },

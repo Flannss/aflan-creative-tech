@@ -152,7 +152,7 @@ export const navigationRoutes: NavRoute[] = [
     label: 'Games',
     shortLabel: 'GAMES',
     path: '/games',
-    subtitle: 'Chess AI/2P, Velvet Four & 2048',
+    subtitle: 'Atelier Chess · AI & Duel 2P',
   },
   {
     index: '08',

@@ -3,6 +3,7 @@ export type PieceType = 'p' | 'n' | 'b' | 'r' | 'q' | 'k';
 export type PromotionType = 'q' | 'r' | 'b' | 'n';
 
 export interface ChessPiece {
+  id: string;
   color: PieceColor;
   type: PieceType;
 }
@@ -24,8 +25,10 @@ export interface ChessMove {
   to: SquareCoord;
   piece: ChessPiece;
   captured?: ChessPiece;
+  capturedSquare?: SquareCoord;
   promotion?: PromotionType;
   isCastling?: 'king' | 'queen';
+  castlingRookId?: string;
   isEnPassant?: boolean;
   notation: string;
 }
@@ -66,7 +69,7 @@ export const PIECE_MATERIAL_VALUE: Record<PieceType, number> = {
 
 function makeBackRank(color: PieceColor): Array<ChessPiece> {
   const order: PieceType[] = ['r', 'n', 'b', 'q', 'k', 'b', 'n', 'r'];
-  return order.map((type) => ({ color, type }));
+  return order.map((type, idx) => ({ id: `${color}-${type}-${idx}`, color, type }));
 }
 
 export function cloneBoard(
@@ -81,8 +84,8 @@ export function createInitialChessState(): ChessState {
   );
 
   board[0] = makeBackRank('b');
-  board[1] = Array.from({ length: 8 }, () => ({ color: 'b', type: 'p' }));
-  board[6] = Array.from({ length: 8 }, () => ({ color: 'w', type: 'p' }));
+  board[1] = Array.from({ length: 8 }, (_, idx) => ({ id: `b-p-${idx}`, color: 'b', type: 'p' }));
+  board[6] = Array.from({ length: 8 }, (_, idx) => ({ id: `w-p-${idx}`, color: 'w', type: 'p' }));
   board[7] = makeBackRank('w');
 
   return {
@@ -251,11 +254,13 @@ function generatePseudoMovesForSquare(
     toC: number,
     extra: Partial<Omit<ChessMove, 'from' | 'to' | 'piece' | 'notation'>> = {},
   ) => {
+    const targetPiece = state.board[toR][toC];
     moves.push({
       from: { r: fromR, c: fromC },
       to: { r: toR, c: toC },
       piece: { ...piece },
-      captured: state.board[toR][toC] ? { ...state.board[toR][toC]! } : undefined,
+      captured: targetPiece ? { ...targetPiece } : undefined,
+      capturedSquare: targetPiece ? { r: toR, c: toC } : undefined,
       notation: '',
       ...extra,
     });
@@ -304,6 +309,7 @@ function generatePseudoMovesForSquare(
         if (passedPawn && passedPawn.color === enemy && passedPawn.type === 'p') {
           pushMove(capR, capC, {
             captured: { ...passedPawn },
+            capturedSquare: { r: fromR, c: capC },
             isEnPassant: true,
           });
         }
@@ -384,21 +390,26 @@ function generatePseudoMovesForSquare(
     const rookKingSide = state.board[homeRow][7];
     if (
       canKingSide &&
-      rookKingSide?.color === piece.color &&
+      rookKingSide &&
+      rookKingSide.color === piece.color &&
       rookKingSide.type === 'r' &&
       !state.board[homeRow][5] &&
       !state.board[homeRow][6] &&
       !isSquareAttacked(state.board, homeRow, 5, enemy) &&
       !isSquareAttacked(state.board, homeRow, 6, enemy)
     ) {
-      pushMove(homeRow, 6, { isCastling: 'king' });
+      pushMove(homeRow, 6, {
+        isCastling: 'king',
+        castlingRookId: rookKingSide.id,
+      });
     }
 
     const canQueenSide = piece.color === 'w' ? state.castling.wQ : state.castling.bQ;
     const rookQueenSide = state.board[homeRow][0];
     if (
       canQueenSide &&
-      rookQueenSide?.color === piece.color &&
+      rookQueenSide &&
+      rookQueenSide.color === piece.color &&
       rookQueenSide.type === 'r' &&
       !state.board[homeRow][1] &&
       !state.board[homeRow][2] &&
@@ -406,7 +417,10 @@ function generatePseudoMovesForSquare(
       !isSquareAttacked(state.board, homeRow, 3, enemy) &&
       !isSquareAttacked(state.board, homeRow, 2, enemy)
     ) {
-      pushMove(homeRow, 2, { isCastling: 'queen' });
+      pushMove(homeRow, 2, {
+        isCastling: 'queen',
+        castlingRookId: rookQueenSide.id,
+      });
     }
   }
 
@@ -441,6 +455,7 @@ function applyRawBoardTransition(
   }
 
   nextBoard[to.r][to.c] = {
+    id: piece.id,
     color: piece.color,
     type: move.promotion ?? piece.type,
   };
