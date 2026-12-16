@@ -325,10 +325,10 @@ export const AtelierCorridorGame: React.FC<AtelierCorridorGameProps> = ({
 
   return (
     <div className="relative max-w-[1380px] mx-auto w-full">
-      <div className="relative z-10 grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_340px] xl:grid-cols-[minmax(0,1fr)_370px] gap-6 xl:gap-8 items-start">
+      <div className="relative z-10 grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_330px] xl:grid-cols-[minmax(0,1fr)_360px] gap-5 xl:gap-7 items-start">
         {/* LEFT COLUMN — 9x9 Architectural Maze Board */}
         <div className="flex flex-col items-center min-w-0 w-full">
-          <div className="w-full max-w-[min(94vw,640px)] lg:max-w-[min(74vh,660px)] xl:max-w-[min(78vh,700px)] flex flex-col gap-2.5 min-w-0">
+          <div className="w-full max-w-[min(94vw,660px)] lg:max-w-[min(76vh,680px)] xl:max-w-[min(80vh,720px)] flex flex-col gap-2.5 min-w-0">
             {/* Top Status Bar */}
             <div className="rounded-xl border border-champagne/18 bg-obsidian/75 px-3.5 py-2 flex items-center justify-between gap-3">
               <div className="flex items-center gap-2.5 min-w-0">
@@ -346,8 +346,12 @@ export const AtelierCorridorGame: React.FC<AtelierCorridorGameProps> = ({
             </div>
 
             {/* 9x9 Architectural Grid Container */}
-            <div className="glass-prism-card relative rounded-2xl p-2.5 sm:p-3.5 select-none">
-              <div className="relative z-10 rounded-xl border border-champagne/32 bg-[#1A120E] p-2.5 sm:p-3 shadow-[0_22px_54px_rgba(8,5,4,0.58)]">
+            <div className="glass-prism-card relative rounded-2xl p-2 sm:p-3 select-none">
+              <div className="relative z-10 rounded-xl border border-champagne/36 bg-linear-to-br from-[#241914] via-[#1B130F] to-[#140D0A] p-2.5 sm:p-3.5 shadow-[inset_0_1px_0_rgba(235,214,182,0.20),0_24px_58px_rgba(8,5,4,0.62)]">
+                <span aria-hidden="true" className="pointer-events-none absolute top-2 left-2 size-2.5 border-t border-l border-champagne/50" />
+                <span aria-hidden="true" className="pointer-events-none absolute top-2 right-2 size-2.5 border-t border-r border-champagne/50" />
+                <span aria-hidden="true" className="pointer-events-none absolute bottom-2 left-2 size-2.5 border-b border-l border-champagne/50" />
+                <span aria-hidden="true" className="pointer-events-none absolute bottom-2 right-2 size-2.5 border-b border-r border-champagne/50" />
                 {/* Goal Direction Micro Labels */}
                 <div className="flex items-center justify-between text-[9px] font-mono tracking-[0.18em] uppercase text-taupe/70 pb-1.5">
                   <span>{boardFlipped ? 'FINIS BURGUNDY ↑' : 'FINIS CHAMPAGNE ↑'}</span>

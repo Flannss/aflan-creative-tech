@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { useReducedMotion } from 'framer-motion';
 import {
   Cpu,
   Pause,
@@ -11,12 +12,14 @@ import {
   VolumeX,
 } from 'lucide-react';
 import { OnlineLobbyBar } from '@/components/games/OnlineLobbyBar';
+import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { useOnlineRoom } from '@/hooks/useOnlineRoom';
 import { playChessSound } from '@/lib/games/chessSound';
 import type { OnlineMessage } from '@/lib/games/onlineRoom';
 import {
-  RALLY_GOAL_MAX_X,
-  RALLY_GOAL_MIN_X,
+  RALLY_CORNER_CHAMFER,
+  RALLY_GOAL_MAX_Y,
+  RALLY_GOAL_MIN_Y,
   RALLY_MALLET_R,
   RALLY_PUCK_R,
   RALLY_TABLE_H,
@@ -35,23 +38,27 @@ import {
 
 type RallyPlayMode = 'ai' | 'pvp' | 'online';
 
+/**
+ * Normalized (0..1) online payload so Laptop Landscape <-> Mobile Portrait
+ * stay 100% synchronized across different screen orientations.
+ */
 type RallyOnlinePayload =
   | {
       kind: 'snapshot';
       px: number;
       py: number;
-      bx: number;
-      by: number;
-      tx: number;
-      ty: number;
-      sb: number;
-      st: number;
+      lx: number;
+      ly: number;
+      rx: number;
+      ry: number;
+      sl: number;
+      sr: number;
       winner: RallySide | null;
     }
   | {
       kind: 'guest_target';
-      x: number;
-      y: number;
+      nx: number;
+      ny: number;
     };
 
 interface SparkParticle {
@@ -63,13 +70,56 @@ interface SparkParticle {
   color: string;
 }
 
+interface ShockwaveRing {
+  x: number;
+  y: number;
+  radius: number;
+  maxRadius: number;
+  life: number;
+  color: string;
+}
+
 interface VelvetRallyGameProps {
   initialRoomCode?: string | null;
 }
 
+const CORNER_SEGMENTS: ReadonlyArray<readonly [number, number, number, number]> = [
+  // 0: Top-Left
+  [
+    RALLY_WALL_PAD,
+    RALLY_WALL_PAD + RALLY_CORNER_CHAMFER,
+    RALLY_WALL_PAD + RALLY_CORNER_CHAMFER,
+    RALLY_WALL_PAD,
+  ],
+  // 1: Top-Right
+  [
+    RALLY_TABLE_W - RALLY_WALL_PAD - RALLY_CORNER_CHAMFER,
+    RALLY_WALL_PAD,
+    RALLY_TABLE_W - RALLY_WALL_PAD,
+    RALLY_WALL_PAD + RALLY_CORNER_CHAMFER,
+  ],
+  // 2: Bottom-Left
+  [
+    RALLY_WALL_PAD,
+    RALLY_TABLE_H - RALLY_WALL_PAD - RALLY_CORNER_CHAMFER,
+    RALLY_WALL_PAD + RALLY_CORNER_CHAMFER,
+    RALLY_TABLE_H - RALLY_WALL_PAD,
+  ],
+  // 3: Bottom-Right
+  [
+    RALLY_TABLE_W - RALLY_WALL_PAD - RALLY_CORNER_CHAMFER,
+    RALLY_TABLE_H - RALLY_WALL_PAD,
+    RALLY_TABLE_W - RALLY_WALL_PAD,
+    RALLY_TABLE_H - RALLY_WALL_PAD - RALLY_CORNER_CHAMFER,
+  ],
+];
+
 export const VelvetRallyGame: React.FC<VelvetRallyGameProps> = ({
   initialRoomCode = null,
 }) => {
+  const prefersReducedMotion = useReducedMotion();
+  const isPortrait = useMediaQuery('(max-width: 767px)');
+
   const [mode, setMode] = useState<RallyPlayMode>(() =>
     initialRoomCode ? 'online' : 'ai',
   );
@@ -78,20 +128,30 @@ export const VelvetRallyGame: React.FC<VelvetRallyGameProps> = ({
   const [player2Name, setPlayer2Name] = useState('Ata');
   const [soundMuted, setSoundMuted] = useState(false);
   const [paused, setPaused] = useState(false);
-  const [hudScore, setHudScore] = useState({ bottom: 0, top: 0 });
+  const [hudScore, setHudScore] = useState({ left: 0, right: 0 });
   const [winner, setWinner] = useState<RallySide | null>(null);
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const stateRef = useRef<RallyState>(createInitialRallyState());
-  const bottomTargetRef = useRef<Vec2>({ x: RALLY_TABLE_W / 2, y: RALLY_TABLE_H - 110 });
-  const topTargetRef = useRef<Vec2>({ x: RALLY_TABLE_W / 2, y: 110 });
+  const leftTargetRef = useRef<Vec2>({ x: 112, y: RALLY_TABLE_H / 2 });
+  const rightTargetRef = useRef<Vec2>({ x: RALLY_TABLE_W - 112, y: RALLY_TABLE_H / 2 });
   const keysRef = useRef<Set<string>>(new Set());
   const trailRef = useRef<Vec2[]>([]);
   const sparksRef = useRef<SparkParticle[]>([]);
+  const shockwavesRef = useRef<ShockwaveRing[]>([]);
+  const bumperFlashRef = useRef<[number, number, number, number]>([0, 0, 0, 0]);
+  const goalFlashRef = useRef<{ alpha: number; side: RallySide }>({
+    alpha: 0,
+    side: 'left',
+  });
+  const shakeRef = useRef<number>(0);
+
   const soundMutedRef = useRef(soundMuted);
   const pausedRef = useRef(paused);
   const modeRef = useRef(mode);
   const aiDiffRef = useRef(aiDifficulty);
+  const isPortraitRef = useRef(isPortrait);
+  const reducedMotionRef = useRef(Boolean(prefersReducedMotion));
   const lastNetSendRef = useRef(0);
 
   useEffect(() => {
@@ -110,10 +170,18 @@ export const VelvetRallyGame: React.FC<VelvetRallyGameProps> = ({
     aiDiffRef.current = aiDifficulty;
   }, [aiDifficulty]);
 
+  useEffect(() => {
+    isPortraitRef.current = isPortrait;
+  }, [isPortrait]);
+
+  useEffect(() => {
+    reducedMotionRef.current = Boolean(prefersReducedMotion);
+  }, [prefersReducedMotion]);
+
   const spawnSparks = useCallback((x: number, y: number, color: string, count = 10) => {
     for (let i = 0; i < count; i += 1) {
       const angle = (Math.PI * 2 * i) / count + Math.random() * 0.4;
-      const speed = 70 + Math.random() * 190;
+      const speed = 75 + Math.random() * 185;
       sparksRef.current.push({
         x,
         y,
@@ -123,16 +191,40 @@ export const VelvetRallyGame: React.FC<VelvetRallyGameProps> = ({
         color,
       });
     }
+    if (sparksRef.current.length > 64) {
+      sparksRef.current = sparksRef.current.slice(-64);
+    }
   }, []);
+
+  const spawnShockwave = useCallback(
+    (x: number, y: number, color: string, maxRadius = 64) => {
+      shockwavesRef.current.push({
+        x,
+        y,
+        radius: RALLY_PUCK_R,
+        maxRadius,
+        life: 1,
+        color,
+      });
+      if (shockwavesRef.current.length > 8) {
+        shockwavesRef.current = shockwavesRef.current.slice(-8);
+      }
+    },
+    [],
+  );
 
   const resetMatch = useCallback(() => {
     const fresh = createInitialRallyState();
     stateRef.current = fresh;
-    bottomTargetRef.current = { x: fresh.bottom.x, y: fresh.bottom.y };
-    topTargetRef.current = { x: fresh.top.x, y: fresh.top.y };
+    leftTargetRef.current = { x: fresh.left.x, y: fresh.left.y };
+    rightTargetRef.current = { x: fresh.right.x, y: fresh.right.y };
     trailRef.current = [];
     sparksRef.current = [];
-    setHudScore({ bottom: 0, top: 0 });
+    shockwavesRef.current = [];
+    bumperFlashRef.current = [0, 0, 0, 0];
+    goalFlashRef.current = { alpha: 0, side: 'left' };
+    shakeRef.current = 0;
+    setHudScore({ left: 0, right: 0 });
     setWinner(null);
     setPaused(false);
   }, []);
@@ -147,23 +239,45 @@ export const VelvetRallyGame: React.FC<VelvetRallyGameProps> = ({
       const payload = msg.payload;
 
       if (payload.kind === 'guest_target') {
-        topTargetRef.current = clampMalletTarget('top', payload.x, payload.y);
+        rightTargetRef.current = clampMalletTarget(
+          'right',
+          payload.nx * RALLY_TABLE_W,
+          payload.ny * RALLY_TABLE_H,
+        );
       } else if (payload.kind === 'snapshot') {
         const cur = stateRef.current;
-        const prevB = cur.score.bottom;
-        const prevT = cur.score.top;
+        const prevL = cur.score.left;
+        const prevR = cur.score.right;
 
         stateRef.current = {
           ...cur,
-          puck: { x: payload.px, y: payload.py, vx: 0, vy: 0 },
-          bottom: { x: payload.bx, y: payload.by, vx: 0, vy: 0 },
-          top: { x: payload.tx, y: payload.ty, vx: 0, vy: 0 },
-          score: { bottom: payload.sb, top: payload.st },
+          puck: {
+            x: payload.px * RALLY_TABLE_W,
+            y: payload.py * RALLY_TABLE_H,
+            vx: 0,
+            vy: 0,
+          },
+          left: {
+            x: payload.lx * RALLY_TABLE_W,
+            y: payload.ly * RALLY_TABLE_H,
+            vx: 0,
+            vy: 0,
+          },
+          right: {
+            x: payload.rx * RALLY_TABLE_W,
+            y: payload.ry * RALLY_TABLE_H,
+            vx: 0,
+            vy: 0,
+          },
+          score: { left: payload.sl, right: payload.sr },
           winner: payload.winner,
         };
 
-        if (payload.sb !== prevB || payload.st !== prevT) {
-          setHudScore({ bottom: payload.sb, top: payload.st });
+        if (payload.sl !== prevL || payload.sr !== prevR) {
+          const scoredSide: RallySide = payload.sl > prevL ? 'left' : 'right';
+          setHudScore({ left: payload.sl, right: payload.sr });
+          goalFlashRef.current = { alpha: 0.9, side: scoredSide };
+          if (!reducedMotionRef.current) shakeRef.current = 4;
           playChessSound(payload.winner ? 'gameover' : 'goal', soundMutedRef.current);
         }
         if (payload.winner !== cur.winner) {
@@ -196,7 +310,7 @@ export const VelvetRallyGame: React.FC<VelvetRallyGameProps> = ({
     }
   }, [initialRoomCode]);
 
-  // Keyboard listener for Local 2P (WASD for top, Arrows for bottom)
+  // Keyboard controls for Local 2P (WASD = Left Champagne, Arrows = Right Burgundy)
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (
@@ -206,9 +320,20 @@ export const VelvetRallyGame: React.FC<VelvetRallyGameProps> = ({
         return;
       }
       if (
-        ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'w', 'a', 's', 'd', 'W', 'A', 'S', 'D'].includes(
-          e.key,
-        )
+        [
+          'ArrowUp',
+          'ArrowDown',
+          'ArrowLeft',
+          'ArrowRight',
+          'w',
+          'a',
+          's',
+          'd',
+          'W',
+          'A',
+          'S',
+          'D',
+        ].includes(e.key)
       ) {
         if (modeRef.current === 'pvp' && e.key.startsWith('Arrow')) {
           e.preventDefault();
@@ -227,16 +352,12 @@ export const VelvetRallyGame: React.FC<VelvetRallyGameProps> = ({
     };
   }, []);
 
-  // Main 60fps Canvas Loop
+  // Main 60fps Widescreen / Portrait Luxury Stadium Render Loop
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
-
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    canvas.width = RALLY_TABLE_W * dpr;
-    canvas.height = RALLY_TABLE_H * dpr;
 
     let rafId = 0;
     let lastTime = performance.now();
@@ -245,68 +366,101 @@ export const VelvetRallyGame: React.FC<VelvetRallyGameProps> = ({
       const dt = Math.min(0.033, Math.max(0.001, (now - lastTime) / 1000));
       lastTime = now;
 
+      const portrait = isPortraitRef.current;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const canvasLogicalW = portrait ? RALLY_TABLE_H : RALLY_TABLE_W;
+      const canvasLogicalH = portrait ? RALLY_TABLE_W : RALLY_TABLE_H;
+      const desiredW = Math.round(canvasLogicalW * dpr);
+      const desiredH = Math.round(canvasLogicalH * dpr);
+
+      if (canvas.width !== desiredW || canvas.height !== desiredH) {
+        canvas.width = desiredW;
+        canvas.height = desiredH;
+      }
+
       const curMode = modeRef.current;
       const room = onlineRef.current;
       const isOnlineGuest = curMode === 'online' && room.role === 'guest';
       const isWaitingOnline = curMode === 'online' && room.status !== 'connected';
 
-      // Keyboard movement for Local 2P
+      // Keyboard movement in Local 2P
       if (curMode === 'pvp' && !pausedRef.current) {
-        const kbSpeed = 620 * dt;
+        const kbSpeed = 640 * dt;
         const keys = keysRef.current;
-        if (keys.has('w')) topTargetRef.current.y -= kbSpeed;
-        if (keys.has('s')) topTargetRef.current.y += kbSpeed;
-        if (keys.has('a')) topTargetRef.current.x -= kbSpeed;
-        if (keys.has('d')) topTargetRef.current.x += kbSpeed;
-        topTargetRef.current = clampMalletTarget(
-          'top',
-          topTargetRef.current.x,
-          topTargetRef.current.y,
+        if (keys.has('w')) leftTargetRef.current.y -= kbSpeed;
+        if (keys.has('s')) leftTargetRef.current.y += kbSpeed;
+        if (keys.has('a')) leftTargetRef.current.x -= kbSpeed;
+        if (keys.has('d')) leftTargetRef.current.x += kbSpeed;
+        leftTargetRef.current = clampMalletTarget(
+          'left',
+          leftTargetRef.current.x,
+          leftTargetRef.current.y,
         );
 
-        if (keys.has('arrowup')) bottomTargetRef.current.y -= kbSpeed;
-        if (keys.has('arrowdown')) bottomTargetRef.current.y += kbSpeed;
-        if (keys.has('arrowleft')) bottomTargetRef.current.x -= kbSpeed;
-        if (keys.has('arrowright')) bottomTargetRef.current.x += kbSpeed;
-        bottomTargetRef.current = clampMalletTarget(
-          'bottom',
-          bottomTargetRef.current.x,
-          bottomTargetRef.current.y,
+        if (keys.has('arrowup')) rightTargetRef.current.y -= kbSpeed;
+        if (keys.has('arrowdown')) rightTargetRef.current.y += kbSpeed;
+        if (keys.has('arrowleft')) rightTargetRef.current.x -= kbSpeed;
+        if (keys.has('arrowright')) rightTargetRef.current.x += kbSpeed;
+        rightTargetRef.current = clampMalletTarget(
+          'right',
+          rightTargetRef.current.x,
+          rightTargetRef.current.y,
         );
       }
 
-      // Physics step (authoritative for AI, Local 2P, and Online Host)
+      // Authoritative Physics Step
       if (!pausedRef.current && !isOnlineGuest && !isWaitingOnline) {
         const curState = stateRef.current;
-        const resolvedTopTarget =
+        const resolvedRightTarget =
           curMode === 'ai'
             ? computeRallyAITarget(curState, aiDiffRef.current)
-            : topTargetRef.current;
-        const topMaxSpeed =
-          curMode === 'ai' ? (aiDiffRef.current === 'hard' ? 760 : 510) : 1650;
+            : rightTargetRef.current;
+        const rightMaxSpeed =
+          curMode === 'ai' ? (aiDiffRef.current === 'hard' ? 790 : 540) : 1650;
 
         const { nextState, events } = stepRallyPhysics(
           curState,
           dt,
-          bottomTargetRef.current,
-          resolvedTopTarget,
-          topMaxSpeed,
+          leftTargetRef.current,
+          resolvedRightTarget,
+          rightMaxSpeed,
         );
         stateRef.current = nextState;
 
         for (const ev of events) {
           if (ev.type === 'hit') {
             spawnSparks(ev.x, ev.y, '#DFC8A6', 8);
+            if ((ev.speed ?? 0) > 540) {
+              spawnShockwave(ev.x, ev.y, 'rgba(223, 200, 166, 0.72)', 68);
+            }
             playChessSound('hit', soundMutedRef.current);
           } else if (ev.type === 'wall') {
-            spawnSparks(ev.x, ev.y, '#B98D61', 6);
+            spawnSparks(ev.x, ev.y, '#B98D61', 5);
+            playChessSound('wall', soundMutedRef.current);
+          } else if (ev.type === 'bumper') {
+            if (ev.cornerIndex !== undefined) {
+              bumperFlashRef.current[ev.cornerIndex] = 1;
+            }
+            spawnSparks(ev.x, ev.y, '#FAF3E6', 9);
+            spawnShockwave(ev.x, ev.y, 'rgba(235, 214, 182, 0.75)', 52);
             playChessSound('wall', soundMutedRef.current);
           } else if (ev.type === 'goal' || ev.type === 'gameover') {
+            const scorer = ev.scorer ?? 'left';
+            goalFlashRef.current = { alpha: 1, side: scorer };
+            if (!reducedMotionRef.current) shakeRef.current = 4.5;
             spawnSparks(
               ev.x,
               ev.y,
-              ev.scorer === 'bottom' ? '#FAF3E6' : '#D95967',
+              scorer === 'left' ? '#FAF3E6' : '#D95967',
               18,
+            );
+            spawnShockwave(
+              ev.x,
+              ev.y,
+              scorer === 'left'
+                ? 'rgba(235, 214, 182, 0.85)'
+                : 'rgba(217, 89, 103, 0.85)',
+              115,
             );
             setHudScore({ ...nextState.score });
             if (nextState.winner) setWinner(nextState.winner);
@@ -317,7 +471,7 @@ export const VelvetRallyGame: React.FC<VelvetRallyGameProps> = ({
           }
         }
 
-        // Stream authoritative state to Online Guest (~30Hz)
+        // Stream normalized snapshot to Online Guest (~30Hz)
         if (
           curMode === 'online' &&
           room.role === 'host' &&
@@ -327,23 +481,31 @@ export const VelvetRallyGame: React.FC<VelvetRallyGameProps> = ({
           lastNetSendRef.current = now;
           room.sendAction({
             kind: 'snapshot',
-            px: Math.round(nextState.puck.x),
-            py: Math.round(nextState.puck.y),
-            bx: Math.round(nextState.bottom.x),
-            by: Math.round(nextState.bottom.y),
-            tx: Math.round(nextState.top.x),
-            ty: Math.round(nextState.top.y),
-            sb: nextState.score.bottom,
-            st: nextState.score.top,
+            px: Number((nextState.puck.x / RALLY_TABLE_W).toFixed(4)),
+            py: Number((nextState.puck.y / RALLY_TABLE_H).toFixed(4)),
+            lx: Number((nextState.left.x / RALLY_TABLE_W).toFixed(4)),
+            ly: Number((nextState.left.y / RALLY_TABLE_H).toFixed(4)),
+            rx: Number((nextState.right.x / RALLY_TABLE_W).toFixed(4)),
+            ry: Number((nextState.right.y / RALLY_TABLE_H).toFixed(4)),
+            sl: nextState.score.left,
+            sr: nextState.score.right,
             winner: nextState.winner,
           });
         }
       }
 
-      // Update puck trail & sparks
+      // Decay flashes, shake, trail & particles
       const s = stateRef.current;
+      const puckSpeed = Math.hypot(s.puck.vx, s.puck.vy);
+      const trailMaxLen = Math.min(20, Math.max(9, Math.round(9 + puckSpeed / 85)));
       trailRef.current.push({ x: s.puck.x, y: s.puck.y });
-      if (trailRef.current.length > 12) trailRef.current.shift();
+      while (trailRef.current.length > trailMaxLen) trailRef.current.shift();
+
+      for (let i = 0; i < 4; i += 1) {
+        bumperFlashRef.current[i] = Math.max(0, bumperFlashRef.current[i] - dt * 3.2);
+      }
+      goalFlashRef.current.alpha = Math.max(0, goalFlashRef.current.alpha - dt * 1.9);
+      shakeRef.current = Math.max(0, shakeRef.current - dt * 14);
 
       sparksRef.current = sparksRef.current
         .map((sp) => ({
@@ -354,98 +516,229 @@ export const VelvetRallyGame: React.FC<VelvetRallyGameProps> = ({
         }))
         .filter((sp) => sp.life > 0);
 
-      // Draw Table
+      shockwavesRef.current = shockwavesRef.current
+        .map((sw) => ({
+          ...sw,
+          radius: sw.radius + (sw.maxRadius - sw.radius) * Math.min(1, dt * 11),
+          life: sw.life - dt * 3.0,
+        }))
+        .filter((sw) => sw.life > 0);
+
+      // Begin Canvas Draw
       ctx.save();
       ctx.scale(dpr, dpr);
-      if (isOnlineGuest) {
+
+      // Micro Screen-Shake on Goal (auto-disabled under reduced motion)
+      if (!reducedMotionRef.current && shakeRef.current > 0.1) {
+        const amp = shakeRef.current;
+        ctx.translate((Math.random() - 0.5) * amp, (Math.random() - 0.5) * amp);
+      }
+
+      // Apply orientation transform (Landscape 16:10 vs Mobile Portrait + Guest Flip)
+      if (portrait) {
+        if (isOnlineGuest) {
+          // Guest plays at bottom on portrait mobile
+          ctx.translate(RALLY_TABLE_H, 0);
+          ctx.rotate(Math.PI / 2);
+        } else {
+          // Host / AI / Local P1 plays at bottom on portrait mobile
+          ctx.translate(0, RALLY_TABLE_W);
+          ctx.rotate(-Math.PI / 2);
+        }
+      } else if (isOnlineGuest) {
+        // Guest sees themselves on Left side on widescreen desktop
         ctx.translate(RALLY_TABLE_W, RALLY_TABLE_H);
         ctx.rotate(Math.PI);
       }
 
-      const bgGrad = ctx.createLinearGradient(0, 0, 0, RALLY_TABLE_H);
-      bgGrad.addColorStop(0, '#1D1410');
-      bgGrad.addColorStop(0.5, '#251A15');
-      bgGrad.addColorStop(1, '#1B130F');
-      ctx.fillStyle = bgGrad;
+      // 1. Brushed Obsidian-Walnut Stadium Surface + Warm Radial Spotlight
+      const surfaceGrad = ctx.createRadialGradient(
+        RALLY_TABLE_W / 2,
+        RALLY_TABLE_H / 2,
+        24,
+        RALLY_TABLE_W / 2,
+        RALLY_TABLE_H / 2,
+        RALLY_TABLE_W * 0.62,
+      );
+      surfaceGrad.addColorStop(0, '#2C1F19');
+      surfaceGrad.addColorStop(0.55, '#201612');
+      surfaceGrad.addColorStop(1, '#140E0B');
+      ctx.fillStyle = surfaceGrad;
       ctx.fillRect(0, 0, RALLY_TABLE_W, RALLY_TABLE_H);
 
-      // Court Hairlines
+      // Subtle Brushed Satin Lines
+      ctx.strokeStyle = 'rgba(223, 200, 166, 0.025)';
+      ctx.lineWidth = 1;
+      for (let y = 26; y < RALLY_TABLE_H; y += 22) {
+        ctx.beginPath();
+        ctx.moveTo(RALLY_WALL_PAD, y);
+        ctx.lineTo(RALLY_TABLE_W - RALLY_WALL_PAD, y);
+        ctx.stroke();
+      }
+
+      // Subtle Side Atmospheric Halos
+      const leftGlow = ctx.createRadialGradient(0, RALLY_TABLE_H / 2, 10, 0, RALLY_TABLE_H / 2, 220);
+      leftGlow.addColorStop(0, 'rgba(223, 200, 166, 0.14)');
+      leftGlow.addColorStop(1, 'transparent');
+      ctx.fillStyle = leftGlow;
+      ctx.fillRect(0, 0, 260, RALLY_TABLE_H);
+
+      const rightGlow = ctx.createRadialGradient(
+        RALLY_TABLE_W,
+        RALLY_TABLE_H / 2,
+        10,
+        RALLY_TABLE_W,
+        RALLY_TABLE_H / 2,
+        220,
+      );
+      rightGlow.addColorStop(0, 'rgba(180, 52, 67, 0.18)');
+      rightGlow.addColorStop(1, 'transparent');
+      ctx.fillStyle = rightGlow;
+      ctx.fillRect(RALLY_TABLE_W - 260, 0, 260, RALLY_TABLE_H);
+
+      // 2. Architectural Court Markings (Double Center Line + AMDZ Crest Watermark)
       ctx.strokeStyle = 'rgba(223, 200, 166, 0.22)';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(RALLY_TABLE_W / 2 - 3, RALLY_WALL_PAD);
+      ctx.lineTo(RALLY_TABLE_W / 2 - 3, RALLY_TABLE_H - RALLY_WALL_PAD);
+      ctx.moveTo(RALLY_TABLE_W / 2 + 3, RALLY_WALL_PAD);
+      ctx.lineTo(RALLY_TABLE_W / 2 + 3, RALLY_TABLE_H - RALLY_WALL_PAD);
+      ctx.stroke();
+
+      // Center Ring & Subtle AMDZ Watermark
+      ctx.beginPath();
+      ctx.arc(RALLY_TABLE_W / 2, RALLY_TABLE_H / 2, 74, 0, Math.PI * 2);
+      ctx.strokeStyle = 'rgba(223, 200, 166, 0.28)';
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(RALLY_TABLE_W / 2, RALLY_TABLE_H / 2, 56, 0, Math.PI * 2);
+      ctx.strokeStyle = 'rgba(185, 141, 97, 0.16)';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+
+      ctx.fillStyle = 'rgba(223, 200, 166, 0.12)';
+      ctx.font = '600 18px "IBM Plex Mono", monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('AMDZ', RALLY_TABLE_W / 2, RALLY_TABLE_H / 2);
+
+      // Goal Crease Semi-Circles
+      ctx.beginPath();
+      ctx.arc(RALLY_WALL_PAD, RALLY_TABLE_H / 2, 96, -Math.PI / 2, Math.PI / 2);
+      ctx.strokeStyle = 'rgba(223, 200, 166, 0.40)';
       ctx.lineWidth = 1.5;
-
-      // Center line
-      ctx.beginPath();
-      ctx.moveTo(RALLY_WALL_PAD, RALLY_TABLE_H / 2);
-      ctx.lineTo(RALLY_TABLE_W - RALLY_WALL_PAD, RALLY_TABLE_H / 2);
-      ctx.stroke();
-
-      // Center circle & crest dot
-      ctx.beginPath();
-      ctx.arc(RALLY_TABLE_W / 2, RALLY_TABLE_H / 2, 68, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.arc(RALLY_TABLE_W / 2, RALLY_TABLE_H / 2, 5, 0, Math.PI * 2);
-      ctx.fillStyle = 'rgba(223, 200, 166, 0.45)';
-      ctx.fill();
-
-      // Goal arcs
-      ctx.beginPath();
-      ctx.arc(RALLY_TABLE_W / 2, RALLY_WALL_PAD, 88, 0, Math.PI);
-      ctx.strokeStyle = 'rgba(180, 52, 67, 0.45)';
       ctx.stroke();
 
       ctx.beginPath();
-      ctx.arc(RALLY_TABLE_W / 2, RALLY_TABLE_H - RALLY_WALL_PAD, 88, Math.PI, Math.PI * 2);
-      ctx.strokeStyle = 'rgba(223, 200, 166, 0.42)';
+      ctx.arc(RALLY_TABLE_W - RALLY_WALL_PAD, RALLY_TABLE_H / 2, 96, Math.PI / 2, (3 * Math.PI) / 2);
+      ctx.strokeStyle = 'rgba(199, 61, 77, 0.45)';
       ctx.stroke();
 
-      // Outer Rails (with open goal mouths)
-      ctx.strokeStyle = 'rgba(223, 200, 166, 0.55)';
+      // 3. Octagonal Stadium Rails (Leaving Goal Mouths & 45-deg Corners Clear)
+      const C = RALLY_CORNER_CHAMFER;
+      const P = RALLY_WALL_PAD;
+      ctx.strokeStyle = 'rgba(223, 200, 166, 0.56)';
       ctx.lineWidth = 5;
       ctx.lineCap = 'round';
-
-      // Left & Right rails
       ctx.beginPath();
-      ctx.moveTo(RALLY_WALL_PAD, RALLY_WALL_PAD);
-      ctx.lineTo(RALLY_WALL_PAD, RALLY_TABLE_H - RALLY_WALL_PAD);
-      ctx.moveTo(RALLY_TABLE_W - RALLY_WALL_PAD, RALLY_WALL_PAD);
-      ctx.lineTo(RALLY_TABLE_W - RALLY_WALL_PAD, RALLY_TABLE_H - RALLY_WALL_PAD);
-      // Top side segments
-      ctx.moveTo(RALLY_WALL_PAD, RALLY_WALL_PAD);
-      ctx.lineTo(RALLY_GOAL_MIN_X, RALLY_WALL_PAD);
-      ctx.moveTo(RALLY_GOAL_MAX_X, RALLY_WALL_PAD);
-      ctx.lineTo(RALLY_TABLE_W - RALLY_WALL_PAD, RALLY_WALL_PAD);
-      // Bottom side segments
-      ctx.moveTo(RALLY_WALL_PAD, RALLY_TABLE_H - RALLY_WALL_PAD);
-      ctx.lineTo(RALLY_GOAL_MIN_X, RALLY_TABLE_H - RALLY_WALL_PAD);
-      ctx.moveTo(RALLY_GOAL_MAX_X, RALLY_TABLE_H - RALLY_WALL_PAD);
-      ctx.lineTo(RALLY_TABLE_W - RALLY_WALL_PAD, RALLY_TABLE_H - RALLY_WALL_PAD);
+      // Top & Bottom horizontal rails
+      ctx.moveTo(P + C, P);
+      ctx.lineTo(RALLY_TABLE_W - P - C, P);
+      ctx.moveTo(P + C, RALLY_TABLE_H - P);
+      ctx.lineTo(RALLY_TABLE_W - P - C, RALLY_TABLE_H - P);
+      // Left vertical segments
+      ctx.moveTo(P, P + C);
+      ctx.lineTo(P, RALLY_GOAL_MIN_Y);
+      ctx.moveTo(P, RALLY_GOAL_MAX_Y);
+      ctx.lineTo(P, RALLY_TABLE_H - P - C);
+      // Right vertical segments
+      ctx.moveTo(RALLY_TABLE_W - P, P + C);
+      ctx.lineTo(RALLY_TABLE_W - P, RALLY_GOAL_MIN_Y);
+      ctx.moveTo(RALLY_TABLE_W - P, RALLY_GOAL_MAX_Y);
+      ctx.lineTo(RALLY_TABLE_W - P, RALLY_TABLE_H - P - C);
       ctx.stroke();
 
-      // Goal Mouth Glows
-      ctx.strokeStyle = 'rgba(199, 61, 77, 0.85)';
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.moveTo(RALLY_GOAL_MIN_X, 3);
-      ctx.lineTo(RALLY_GOAL_MAX_X, 3);
-      ctx.stroke();
+      // 4. Four Active 45-Degree Champagne Corner Bumpers (Flash on Hit!)
+      CORNER_SEGMENTS.forEach(([x1, y1, x2, y2], idx) => {
+        const flash = bumperFlashRef.current[idx];
+        ctx.save();
+        ctx.strokeStyle =
+          flash > 0.05
+            ? `rgba(255, 250, 238, ${0.7 + flash * 0.3})`
+            : 'rgba(223, 200, 166, 0.72)';
+        ctx.lineWidth = 6 + flash * 3;
+        ctx.lineCap = 'round';
+        if (flash > 0.05) {
+          ctx.shadowColor = '#DFC8A6';
+          ctx.shadowBlur = 16 * flash;
+        }
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+        ctx.restore();
+      });
 
-      ctx.strokeStyle = 'rgba(232, 210, 174, 0.85)';
+      // 5. Luminous Goal Gates + Goal Flash
+      const gf = goalFlashRef.current;
+      ctx.save();
+      ctx.lineWidth = 4 + (gf.side === 'right' ? gf.alpha * 4 : 0);
+      ctx.strokeStyle = 'rgba(235, 214, 182, 0.88)';
+      ctx.shadowColor = '#DFC8A6';
+      ctx.shadowBlur = 10 + (gf.side === 'right' ? gf.alpha * 18 : 0);
       ctx.beginPath();
-      ctx.moveTo(RALLY_GOAL_MIN_X, RALLY_TABLE_H - 3);
-      ctx.lineTo(RALLY_GOAL_MAX_X, RALLY_TABLE_H - 3);
+      ctx.moveTo(4, RALLY_GOAL_MIN_Y);
+      ctx.lineTo(4, RALLY_GOAL_MAX_Y);
       ctx.stroke();
+      ctx.restore();
 
-      // Puck Motion Trail
+      ctx.save();
+      ctx.lineWidth = 4 + (gf.side === 'left' ? gf.alpha * 4 : 0);
+      ctx.strokeStyle = 'rgba(217, 89, 103, 0.92)';
+      ctx.shadowColor = '#C73D4D';
+      ctx.shadowBlur = 10 + (gf.side === 'left' ? gf.alpha * 18 : 0);
+      ctx.beginPath();
+      ctx.moveTo(RALLY_TABLE_W - 4, RALLY_GOAL_MIN_Y);
+      ctx.lineTo(RALLY_TABLE_W - 4, RALLY_GOAL_MAX_Y);
+      ctx.stroke();
+      ctx.restore();
+
+      if (gf.alpha > 0.02) {
+        ctx.fillStyle =
+          gf.side === 'left'
+            ? `rgba(223, 200, 166, ${gf.alpha * 0.16})`
+            : `rgba(199, 61, 77, ${gf.alpha * 0.18})`;
+        ctx.fillRect(0, 0, RALLY_TABLE_W, RALLY_TABLE_H);
+      }
+
+      // 6. Shockwave Rings
+      for (const sw of shockwavesRef.current) {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, sw.life);
+        ctx.strokeStyle = sw.color;
+        ctx.lineWidth = 2 * sw.life + 0.6;
+        ctx.beginPath();
+        ctx.arc(sw.x, sw.y, sw.radius, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // 7. Dynamic Comet Puck Trail
       trailRef.current.forEach((pt, idx) => {
         const ratio = (idx + 1) / trailRef.current.length;
         ctx.beginPath();
-        ctx.arc(pt.x, pt.y, RALLY_PUCK_R * (0.45 + ratio * 0.52), 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(223, 200, 166, ${ratio * 0.22})`;
+        ctx.arc(pt.x, pt.y, RALLY_PUCK_R * (0.35 + ratio * 0.62), 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(235, 214, 182, ${ratio * (0.18 + Math.min(0.24, puckSpeed / 2600))})`;
         ctx.fill();
       });
 
-      // Puck
+      // 8. Sculpted Luminous Puck
+      ctx.save();
+      ctx.shadowColor = 'rgba(235, 214, 182, 0.55)';
+      ctx.shadowBlur = 14;
       const puckGrad = ctx.createRadialGradient(
         s.puck.x - 5,
         s.puck.y - 5,
@@ -454,8 +747,8 @@ export const VelvetRallyGame: React.FC<VelvetRallyGameProps> = ({
         s.puck.y,
         RALLY_PUCK_R,
       );
-      puckGrad.addColorStop(0, '#FFFDF8');
-      puckGrad.addColorStop(0.55, '#DFC8A6');
+      puckGrad.addColorStop(0, '#FFFDF9');
+      puckGrad.addColorStop(0.55, '#E5CEA8');
       puckGrad.addColorStop(1, '#9E7347');
       ctx.beginPath();
       ctx.arc(s.puck.x, s.puck.y, RALLY_PUCK_R, 0, Math.PI * 2);
@@ -464,41 +757,59 @@ export const VelvetRallyGame: React.FC<VelvetRallyGameProps> = ({
       ctx.lineWidth = 2;
       ctx.strokeStyle = '#241711';
       ctx.stroke();
+      ctx.restore();
 
-      // Draw Mallets Helper
+      // 9. 3D Glass-Metal Double-Ring Mallets
       const drawMallet = (x: number, y: number, isChampagne: boolean) => {
-        const grad = ctx.createRadialGradient(x - 8, y - 8, 4, x, y, RALLY_MALLET_R);
+        ctx.save();
+        ctx.shadowColor = isChampagne
+          ? 'rgba(223, 200, 166, 0.42)'
+          : 'rgba(199, 61, 77, 0.48)';
+        ctx.shadowBlur = 16;
+
+        const grad = ctx.createRadialGradient(x - 8, y - 8, 3, x, y, RALLY_MALLET_R);
         if (isChampagne) {
-          grad.addColorStop(0, '#FFFDF8');
-          grad.addColorStop(0.55, '#E2C8A0');
-          grad.addColorStop(1, '#A67A4B');
+          grad.addColorStop(0, '#FFFDF9');
+          grad.addColorStop(0.52, '#E6CFA8');
+          grad.addColorStop(1, '#A37748');
         } else {
-          grad.addColorStop(0, '#C73D4D');
-          grad.addColorStop(0.6, '#7E1E29');
-          grad.addColorStop(1, '#330A0F');
+          grad.addColorStop(0, '#D44656');
+          grad.addColorStop(0.55, '#821F2B');
+          grad.addColorStop(1, '#300A0F');
         }
+
         ctx.beginPath();
         ctx.arc(x, y, RALLY_MALLET_R, 0, Math.PI * 2);
         ctx.fillStyle = grad;
         ctx.fill();
-        ctx.lineWidth = 2.5;
-        ctx.strokeStyle = isChampagne ? '#261812' : '#E8D2AE';
+        ctx.lineWidth = 2.6;
+        ctx.strokeStyle = isChampagne ? '#261812' : '#ECD7B5';
+        ctx.stroke();
+        ctx.restore();
+
+        // Outer metallic bevel ring
+        ctx.beginPath();
+        ctx.arc(x, y, RALLY_MALLET_R * 0.7, 0, Math.PI * 2);
+        ctx.strokeStyle = isChampagne
+          ? 'rgba(255, 252, 245, 0.55)'
+          : 'rgba(236, 215, 181, 0.38)';
+        ctx.lineWidth = 1.2;
         ctx.stroke();
 
-        // Inner glass handle ring
+        // Center glass handle knob
         ctx.beginPath();
-        ctx.arc(x, y, RALLY_MALLET_R * 0.45, 0, Math.PI * 2);
-        ctx.strokeStyle = isChampagne
-          ? 'rgba(38, 24, 18, 0.45)'
-          : 'rgba(232, 210, 174, 0.72)';
-        ctx.lineWidth = 1.6;
+        ctx.arc(x, y, RALLY_MALLET_R * 0.38, 0, Math.PI * 2);
+        ctx.fillStyle = isChampagne ? 'rgba(67, 47, 36, 0.28)' : 'rgba(236, 215, 181, 0.25)';
+        ctx.fill();
+        ctx.strokeStyle = isChampagne ? '#5E422C' : '#ECD7B5';
+        ctx.lineWidth = 1.5;
         ctx.stroke();
       };
 
-      drawMallet(s.top.x, s.top.y, false);
-      drawMallet(s.bottom.x, s.bottom.y, true);
+      drawMallet(s.left.x, s.left.y, true);
+      drawMallet(s.right.x, s.right.y, false);
 
-      // Sparks
+      // 10. Impact Sparks
       for (const sp of sparksRef.current) {
         ctx.globalAlpha = Math.max(0, sp.life);
         ctx.fillStyle = sp.color;
@@ -514,7 +825,7 @@ export const VelvetRallyGame: React.FC<VelvetRallyGameProps> = ({
 
     rafId = window.requestAnimationFrame(renderFrame);
     return () => window.cancelAnimationFrame(rafId);
-  }, [spawnSparks]);
+  }, [spawnShockwave, spawnSparks]);
 
   const mapPointerToTable = (clientX: number, clientY: number): Vec2 | null => {
     const canvas = canvasRef.current;
@@ -522,16 +833,23 @@ export const VelvetRallyGame: React.FC<VelvetRallyGameProps> = ({
     const rect = canvas.getBoundingClientRect();
     if (rect.width <= 0 || rect.height <= 0) return null;
 
-    let x = ((clientX - rect.left) / rect.width) * RALLY_TABLE_W;
-    let y = ((clientY - rect.top) / rect.height) * RALLY_TABLE_H;
+    const portrait = isPortraitRef.current;
+    const isGuest = mode === 'online' && onlineRoom.role === 'guest';
 
-    // Guest renders rotated 180deg, so invert input back into Host's logical top half
-    if (mode === 'online' && onlineRoom.role === 'guest') {
-      x = RALLY_TABLE_W - x;
-      y = RALLY_TABLE_H - y;
+    const sx = ((clientX - rect.left) / rect.width) * (portrait ? RALLY_TABLE_H : RALLY_TABLE_W);
+    const sy = ((clientY - rect.top) / rect.height) * (portrait ? RALLY_TABLE_W : RALLY_TABLE_H);
+
+    if (portrait) {
+      if (isGuest) {
+        return { x: sy, y: RALLY_TABLE_H - sx };
+      }
+      return { x: RALLY_TABLE_W - sy, y: sx };
     }
 
-    return { x, y };
+    if (isGuest) {
+      return { x: RALLY_TABLE_W - sx, y: RALLY_TABLE_H - sy };
+    }
+    return { x: sx, y: sy };
   };
 
   const handleCanvasPointer = (e: React.PointerEvent<HTMLCanvasElement>) => {
@@ -539,31 +857,30 @@ export const VelvetRallyGame: React.FC<VelvetRallyGameProps> = ({
     if (!pt) return;
 
     if (mode === 'online' && onlineRoom.role === 'guest') {
-      const clamped = clampMalletTarget('top', pt.x, pt.y);
-      topTargetRef.current = clamped;
+      const clamped = clampMalletTarget('right', pt.x, pt.y);
+      rightTargetRef.current = clamped;
       const now = performance.now();
       if (onlineRoom.status === 'connected' && now - lastNetSendRef.current >= 24) {
         lastNetSendRef.current = now;
         onlineRoom.sendAction({
           kind: 'guest_target',
-          x: Math.round(clamped.x),
-          y: Math.round(clamped.y),
+          nx: Number((clamped.x / RALLY_TABLE_W).toFixed(4)),
+          ny: Number((clamped.y / RALLY_TABLE_H).toFixed(4)),
         });
       }
       return;
     }
 
     if (mode === 'pvp') {
-      // Split-screen touch / pointer support
-      if (pt.y < RALLY_TABLE_H / 2) {
-        topTargetRef.current = clampMalletTarget('top', pt.x, pt.y);
+      if (pt.x > RALLY_TABLE_W / 2) {
+        rightTargetRef.current = clampMalletTarget('right', pt.x, pt.y);
       } else {
-        bottomTargetRef.current = clampMalletTarget('bottom', pt.x, pt.y);
+        leftTargetRef.current = clampMalletTarget('left', pt.x, pt.y);
       }
       return;
     }
 
-    bottomTargetRef.current = clampMalletTarget('bottom', pt.x, pt.y);
+    leftTargetRef.current = clampMalletTarget('left', pt.x, pt.y);
   };
 
   const handleSwitchMode = (nextMode: RallyPlayMode) => {
@@ -581,14 +898,14 @@ export const VelvetRallyGame: React.FC<VelvetRallyGameProps> = ({
     }
   };
 
-  const bottomName =
+  const leftName =
     mode === 'online'
       ? onlineRoom.role === 'guest'
         ? onlineRoom.opponentName
         : player1Name.trim() || 'Aflan'
       : player1Name.trim() || 'Aflan';
 
-  const topName =
+  const rightName =
     mode === 'ai'
       ? `AMDZ AI (${aiDifficulty === 'hard' ? 'Hard' : 'Normal'})`
       : mode === 'online'
@@ -598,42 +915,72 @@ export const VelvetRallyGame: React.FC<VelvetRallyGameProps> = ({
         : player2Name.trim() || 'Ata';
 
   const isGuestView = mode === 'online' && onlineRoom.role === 'guest';
+  const hudLeftLabel = isGuestView ? rightName : leftName;
+  const hudRightLabel = isGuestView ? leftName : rightName;
+  const hudLeftVal = isGuestView ? hudScore.right : hudScore.left;
+  const hudRightVal = isGuestView ? hudScore.left : hudScore.right;
 
   return (
     <div className="relative max-w-[1380px] mx-auto w-full">
-      <div className="relative z-10 grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_340px] xl:grid-cols-[minmax(0,1fr)_370px] gap-6 xl:gap-8 items-start">
-        {/* LEFT COLUMN — 60fps Velvet Rally Canvas Arena */}
+      <div className="relative z-10 grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_330px] xl:grid-cols-[minmax(0,1fr)_360px] gap-5 xl:gap-7 items-start">
+        {/* LEFT COLUMN — Widescreen Luxury Stadium (Desktop) / Portrait Arena (Mobile) */}
         <div className="flex flex-col items-center min-w-0 w-full">
-          <div className="w-full max-w-[min(92vw,440px)] sm:max-w-[min(86vw,460px)] lg:max-w-[min(52vh,460px)] flex flex-col gap-2.5 min-w-0">
-            {/* Live Scoreboard Header */}
-            <div className="rounded-xl border border-champagne/22 bg-obsidian/80 px-4 py-2.5 flex items-center justify-between gap-3">
-              <div className="min-w-0">
-                <span className="block font-mono text-[9px] tracking-[0.14em] uppercase text-taupe truncate">
-                  {isGuestView ? bottomName : topName}
-                </span>
-                <span className="font-serif text-2xl text-[#E49AA2] tabular-nums">
-                  {isGuestView ? hudScore.bottom : hudScore.top}
+          <div
+            className={`w-full flex flex-col gap-2.5 min-w-0 ${
+              isPortrait ? 'max-w-[min(94vw,430px)]' : 'max-w-[860px]'
+            }`}
+          >
+            {/* Integrated Stadium Scoreboard Bar */}
+            <div className="rounded-xl border border-champagne/24 bg-obsidian/82 px-4 py-2.5 flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <span
+                  aria-hidden="true"
+                  className={`size-3 rounded-full shrink-0 ${
+                    isGuestView
+                      ? 'bg-[#C73D4D] border border-champagne/60'
+                      : 'bg-[#DFC8A6] border border-[#241711]'
+                  }`}
+                />
+                <span className="font-serif text-sm sm:text-base text-ivory truncate">
+                  {hudLeftLabel}
                 </span>
               </div>
-              <div className="text-center">
-                <span className="block font-mono text-[9px] tracking-[0.18em] uppercase text-champagne">
-                  FIRST TO {RALLY_WIN_SCORE}
+
+              <div className="flex items-center gap-3 sm:gap-4 shrink-0">
+                <span className="font-serif text-2xl sm:text-3xl text-champagne tabular-nums">
+                  {hudLeftVal}
                 </span>
-                <span className="font-mono text-[10px] text-taupe">60FPS KINETIC</span>
+                <div className="text-center">
+                  <span className="block font-mono text-[9px] tracking-[0.18em] uppercase text-taupe">
+                    FIRST TO {RALLY_WIN_SCORE}
+                  </span>
+                  <span className="block font-mono text-[9px] tracking-[0.16em] uppercase text-champagne/75">
+                    45° BUMPERS
+                  </span>
+                </div>
+                <span className="font-serif text-2xl sm:text-3xl text-[#E49AA2] tabular-nums">
+                  {hudRightVal}
+                </span>
               </div>
-              <div className="min-w-0 text-right">
-                <span className="block font-mono text-[9px] tracking-[0.14em] uppercase text-taupe truncate">
-                  {isGuestView ? topName : bottomName}
+
+              <div className="flex items-center gap-2.5 min-w-0 justify-end">
+                <span className="font-serif text-sm sm:text-base text-ivory truncate">
+                  {hudRightLabel}
                 </span>
-                <span className="font-serif text-2xl text-champagne tabular-nums">
-                  {isGuestView ? hudScore.top : hudScore.bottom}
-                </span>
+                <span
+                  aria-hidden="true"
+                  className={`size-3 rounded-full shrink-0 ${
+                    isGuestView
+                      ? 'bg-[#DFC8A6] border border-[#241711]'
+                      : 'bg-[#C73D4D] border border-champagne/60'
+                  }`}
+                />
               </div>
             </div>
 
-            {/* Canvas Stage */}
-            <div className="glass-prism-card relative rounded-2xl p-2 sm:p-2.5 select-none">
-              <div className="relative z-10 rounded-xl overflow-hidden border border-champagne/30 bg-[#1A120E] shadow-[0_22px_54px_rgba(8,5,4,0.62)]">
+            {/* Stadium Frame & Canvas */}
+            <div className="glass-prism-card relative rounded-2xl p-2 sm:p-3 select-none">
+              <div className="relative z-10 rounded-xl overflow-hidden border border-champagne/35 bg-[#140E0B] shadow-[inset_0_1px_0_rgba(235,214,182,0.20),0_24px_60px_rgba(8,5,4,0.65)]">
                 <canvas
                   ref={canvasRef}
                   data-cursor-native="true"
@@ -644,8 +991,10 @@ export const VelvetRallyGame: React.FC<VelvetRallyGameProps> = ({
                     }
                   }}
                   style={{ touchAction: 'none' }}
-                  aria-label="Arena Velvet Rally 60fps"
-                  className="block w-full aspect-[5/8] cursor-crosshair"
+                  aria-label="Stadion Velvet Rally 60fps"
+                  className={`block w-full cursor-crosshair ${
+                    isPortrait ? 'aspect-[5/8]' : 'aspect-[16/10]'
+                  }`}
                 />
               </div>
 
@@ -660,10 +1009,10 @@ export const VelvetRallyGame: React.FC<VelvetRallyGameProps> = ({
                     </div>
                     <div className="space-y-1">
                       <p className="font-mono text-[10px] tracking-[0.22em] uppercase text-champagne">
-                        MATCH COMPLETE · {hudScore.bottom} – {hudScore.top}
+                        MATCH COMPLETE · {hudScore.left} – {hudScore.right}
                       </p>
                       <h4 className="font-serif text-2xl font-light text-ivory">
-                        {winner === 'bottom' ? bottomName : topName} Menang
+                        {winner === 'left' ? leftName : rightName} Menang
                       </h4>
                     </div>
                     <button
@@ -680,7 +1029,7 @@ export const VelvetRallyGame: React.FC<VelvetRallyGameProps> = ({
           </div>
         </div>
 
-        {/* RIGHT COLUMN — Controls & Mode */}
+        {/* RIGHT COLUMN — Compact Stadium Controls */}
         <aside className="glass-prism-card rounded-2xl p-4 sm:p-5 flex flex-col gap-4 w-full">
           <div className="flex items-center justify-between gap-2 pb-3 border-b border-champagne/15">
             <div>
@@ -688,11 +1037,11 @@ export const VelvetRallyGame: React.FC<VelvetRallyGameProps> = ({
                 VELVET RALLY
               </span>
               <h2 className="font-serif text-xl font-light text-ivory">
-                Kinetic Table Duel
+                Widescreen Stadium
               </h2>
             </div>
             <span className="font-mono text-[10px] tracking-[0.14em] uppercase text-taupe">
-              TARGET {RALLY_WIN_SCORE} POIN
+              60FPS
             </span>
           </div>
 
@@ -766,7 +1115,7 @@ export const VelvetRallyGame: React.FC<VelvetRallyGameProps> = ({
                 maxLength={16}
                 value={player1Name}
                 onChange={(e) => setPlayer1Name(e.target.value)}
-                aria-label="Nama Pemain Bawah"
+                aria-label="Nama Pemain Kiri"
                 placeholder="Aflan"
                 className="min-h-[40px] px-3 py-1.5 rounded-xl bg-obsidian/80 border border-champagne/25 text-xs text-ivory focus:outline-none focus:border-champagne"
               />
@@ -775,14 +1124,13 @@ export const VelvetRallyGame: React.FC<VelvetRallyGameProps> = ({
                 maxLength={16}
                 value={player2Name}
                 onChange={(e) => setPlayer2Name(e.target.value)}
-                aria-label="Nama Pemain Atas"
+                aria-label="Nama Pemain Kanan"
                 placeholder="Ata"
                 className="min-h-[40px] px-3 py-1.5 rounded-xl bg-obsidian/80 border border-[#9E2A37]/50 text-xs text-ivory focus:outline-none focus:border-champagne"
               />
             </div>
           )}
 
-          {/* Compact Action Toolbar */}
           <div className="grid grid-cols-3 gap-2">
             <button
               type="button"
@@ -826,12 +1174,12 @@ export const VelvetRallyGame: React.FC<VelvetRallyGameProps> = ({
 
           <div className="rounded-xl border border-champagne/16 bg-obsidian/60 p-3 space-y-1.5 font-sans text-xs text-taupe/90 leading-relaxed">
             <p className="font-mono text-[10px] tracking-[0.16em] uppercase text-champagne">
-              KONTROL
+              KONTROL &amp; FISIKA
             </p>
             <p>
               {mode === 'pvp'
-                ? 'Desktop: W/A/S/D (Atas) vs Panah (Bawah). Tablet/HP: sentuh langsung bagian atas & bawah meja.'
-                : 'Gerakkan pemukul memakai mouse/trackpad di Desktop atau geser langsung dengan jari di HP/Tablet.'}
+                ? 'Desktop: W/A/S/D (Kiri) vs Panah (Kanan). HP/Tablet: sentuh langsung sisi masing-masing.'
+                : 'Desktop: gerakkan mouse di sisi kiri (Champagne). HP: geser jari di sisi bawah. Keempat sudut 45° memantulkan puck aktif.'}
             </p>
           </div>
         </aside>

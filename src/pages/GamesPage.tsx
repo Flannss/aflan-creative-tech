@@ -38,11 +38,11 @@ const GAME_OPTIONS: ReadonlyArray<SegmentedOption<ArcadeGameId>> = [
 
 const GAME_SUBTITLES: Record<ArcadeGameId, string> = {
   chess:
-    'Catur editorial berbidak pahatan Champagne Ivory × Royal Burgundy dengan luncuran 60fps, AI Normal/Hard, Lokal 2P, dan Online 1v1 P2P.',
+    'Meja catur persegi panjang panoramik berbidak pahatan Champagne Ivory × Royal Burgundy dengan luncuran 60fps, AI Normal/Hard, Lokal 2P, dan Online 1v1 P2P.',
   corridor:
     'Duel strategi labirin 9×9 terinspirasi Quoridor dengan validasi jalur BFS anti-kurung, 10 dinding bercahaya per pemain, AI, Lokal, dan Online 1v1.',
   rally:
-    'Duel air-hockey 60fps berbasis HTML5 Canvas dengan pantulan fisika presisi, kontrol mouse/sentuhan langsung, AI, Lokal, dan Online 1v1.',
+    'Stadion air-hockey widescreen 60fps dengan 4 corner bumpers 45° anti-stuck, kontrol mouse/sentuhan presisi, AI Normal/Hard, Lokal 2P, dan Online 1v1.',
 };
 
 const GameStageFallback: React.FC = () => (
@@ -87,7 +87,7 @@ export const GamesPage: React.FC = () => {
   return (
     <div className="w-full overflow-x-clip">
       {/* Compact Warm Obsidian Studio Header + Hairline 3-Game Selector */}
-      <section className="relative bg-obsidian text-ivory pt-22 sm:pt-24 md:pt-26 pb-4 sm:pb-5 px-4 sm:px-6 lg:px-8 border-b border-brass/20">
+      <section className="relative bg-obsidian text-ivory pt-24 sm:pt-26 md:pt-28 pb-4 sm:pb-5 px-4 sm:px-6 lg:px-8 border-b border-brass/20">
         <div className="relative z-10 max-w-[1380px] mx-auto">
           <Reveal
             variant="up"

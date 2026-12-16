@@ -806,16 +806,26 @@ export const AtelierChessGame: React.FC<AtelierChessGameProps> = ({
         }}
       />
 
-      <div className="relative z-10 grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_340px] xl:grid-cols-[minmax(0,1fr)_370px] gap-6 xl:gap-8 items-start">
-        {/* LEFT COLUMN — Enlarged Locked 1:1 Board Stage */}
+      <div className="relative z-10 grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_330px] xl:grid-cols-[minmax(0,1fr)_360px] gap-5 xl:gap-7 items-start">
+        {/* LEFT COLUMN — Panoramic Rectangular Wideboard Stage */}
         <div className="flex flex-col items-center min-w-0 w-full">
-          <div className="w-full max-w-[min(94vw,660px)] lg:max-w-[min(74vh,680px)] xl:max-w-[min(78vh,740px)] flex flex-col gap-2.5 min-w-0">
+          <div className="w-full max-w-[min(94vw,760px)] lg:max-w-[min(86vh,780px)] xl:max-w-[min(92vh,840px)] flex flex-col gap-2.5 min-w-0">
             <PlayerBar {...getPlayerProps(topColor)} />
 
-            {/* Chamfered Atelier Gold-Inlay Frame */}
+            {/* Tiered Luxury Tabletop Frame with Dual Champagne Hairline & Corner Ticks */}
             <div className="glass-prism-card relative rounded-2xl p-2 sm:p-3 select-none">
-              <div className="relative z-10 rounded-xl border border-champagne/35 bg-linear-to-br from-[#231813] via-[#1B130F] to-[#150E0B] p-2 sm:p-2.5 shadow-[0_24px_60px_rgba(8,5,4,0.62)]">
-                <div className="grid grid-cols-[16px_minmax(0,1fr)] gap-1.5 sm:gap-2 items-stretch">
+              <div className="relative z-10 rounded-xl border border-champagne/38 bg-linear-to-br from-[#261A14] via-[#1C130F] to-[#140D0A] p-2.5 sm:p-3.5 shadow-[inset_0_1px_0_rgba(235,214,182,0.22),0_26px_64px_rgba(8,5,4,0.64)]">
+                {/* Architectural Double Hairline & Geometric Corner Ticks */}
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-[5px] rounded-[9px] border border-champagne/15"
+                />
+                <span aria-hidden="true" className="pointer-events-none absolute top-2 left-2 size-2.5 border-t border-l border-champagne/55" />
+                <span aria-hidden="true" className="pointer-events-none absolute top-2 right-2 size-2.5 border-t border-r border-champagne/55" />
+                <span aria-hidden="true" className="pointer-events-none absolute bottom-2 left-2 size-2.5 border-b border-l border-champagne/55" />
+                <span aria-hidden="true" className="pointer-events-none absolute bottom-2 right-2 size-2.5 border-b border-r border-champagne/55" />
+
+                <div className="relative z-10 grid grid-cols-[16px_minmax(0,1fr)] gap-1.5 sm:gap-2 items-stretch">
                   {/* Exterior Rank Labels (1–8) */}
                   <div
                     aria-hidden="true"
@@ -831,9 +841,9 @@ export const AtelierChessGame: React.FC<AtelierChessGameProps> = ({
                     ))}
                   </div>
 
-                  {/* LOCKED 1:1 BOARD CORE — Strictly Decoupled 2-Layer Architecture */}
-                  <div className="relative w-full aspect-square rounded-lg border border-champagne/38 shadow-[inset_0_0_0_1px_rgba(223,200,166,0.16),0_14px_34px_rgba(0,0,0,0.52)] overflow-hidden">
-                    {/* LAYER 1: Locked 8x8 Square Grid */}
+                  {/* LOCKED PANORAMIC WIDEBOARD CORE — Strictly Decoupled 2-Layer Zero-Collapse Grid */}
+                  <div className="relative w-full aspect-[1.08/1] sm:aspect-[5/4] rounded-lg border border-champagne/42 shadow-[inset_0_0_0_1px_rgba(223,200,166,0.18),0_14px_34px_rgba(0,0,0,0.54)] overflow-hidden">
+                    {/* LAYER 1: Locked 8x8 Rectangular Grid (Zero Piece SVGs inside) */}
                     <div className="grid grid-cols-[repeat(8,minmax(0,1fr))] grid-rows-[repeat(8,minmax(0,1fr))] w-full h-full">
                       {renderedRows.map((r) =>
                         renderedCols.map((c) => {
@@ -877,10 +887,10 @@ export const AtelierChessGame: React.FC<AtelierChessGameProps> = ({
                                     } ${piece.type}`
                                   : ''
                               }`}
-                              className={`group relative w-full h-full min-w-0 min-h-0 aspect-square overflow-hidden flex items-center justify-center transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-champagne ${
+                              className={`group relative w-full h-full min-w-0 min-h-0 overflow-hidden flex items-center justify-center transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-champagne ${
                                 isLightSq
-                                  ? 'bg-linear-to-br from-[#F1E7D5] via-[#EBE0CB] to-[#E2D2B8] shadow-[inset_0_0_0_0.5px_rgba(142,107,75,0.20)]'
-                                  : 'bg-linear-to-br from-[#30211A] via-[#281B15] to-[#201510] shadow-[inset_0_0_0_0.5px_rgba(223,200,166,0.08)]'
+                                  ? 'bg-linear-to-br from-[#F3E9D8] via-[#ECE0CC] to-[#E1D0B4] shadow-[inset_0_1px_0_rgba(255,252,246,0.5),inset_0_0_0_0.5px_rgba(142,107,75,0.20)]'
+                                  : 'bg-linear-to-br from-[#32221B] via-[#281B15] to-[#1F140F] shadow-[inset_0_1px_0_rgba(223,200,166,0.10),inset_0_0_0_0.5px_rgba(223,200,166,0.08)]'
                               } ${
                                 isSelected
                                   ? 'ring-2 ring-inset ring-[#DFC8A6] brightness-105'
@@ -1021,9 +1031,33 @@ export const AtelierChessGame: React.FC<AtelierChessGameProps> = ({
                                 isElevated ? 'z-30' : 'z-10'
                               }`}
                             >
-                              <div className="w-[84%] h-[84%] drop-shadow-[0_5px_9px_rgba(10,6,4,0.52)]">
+                              {/* Strictly 1:1 Aspect-Locked Sculpted Piece with Subtle Mid-Flight Lift */}
+                              <motion.div
+                                animate={
+                                  prefersReducedMotion
+                                    ? undefined
+                                    : {
+                                        scale: isSelected
+                                          ? 1.09
+                                          : isLastMoved
+                                            ? [1, 1.08, 1]
+                                            : 1,
+                                        y: isSelected ? -2 : 0,
+                                      }
+                                }
+                                transition={
+                                  prefersReducedMotion
+                                    ? { duration: 0.05 }
+                                    : { duration: 0.34, ease: EASE_LUXURY }
+                                }
+                                className={`h-[84%] aspect-square w-auto mx-auto transition-[filter] duration-200 ${
+                                  isSelected
+                                    ? 'drop-shadow-[0_10px_14px_rgba(8,5,4,0.68)]'
+                                    : 'drop-shadow-[0_5px_9px_rgba(10,6,4,0.52)]'
+                                }`}
+                              >
                                 <ChessPieceSvg type={piece.type} color={piece.color} />
-                              </div>
+                              </motion.div>
                             </motion.div>
                           );
                         })}
