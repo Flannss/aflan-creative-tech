@@ -91,14 +91,15 @@ export const KineticWaveField: React.FC<KineticWaveFieldProps> = ({
 
     const resize = () => {
       const rect = canvas.getBoundingClientRect();
-      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      const isMobile = rect.width < 768;
+      const dpr = Math.min(window.devicePixelRatio || 1, isMobile ? 1.35 : 1.5);
       width = rect.width;
       height = rect.height;
       canvas.width = Math.max(1, Math.floor(width * dpr));
       canvas.height = Math.max(1, Math.floor(height * dpr));
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-      const moteCount = width >= 768 ? 14 : 7;
+      const moteCount = !canHoverFine ? 5 : isMobile ? 6 : 12;
       if (motes.length !== moteCount) {
         motes = createWarmMotes(moteCount);
       }
@@ -114,12 +115,13 @@ export const KineticWaveField: React.FC<KineticWaveFieldProps> = ({
         performance.now() - pointer.lastMoveAt < 2600;
 
       if (pointerAlive) {
-        const nextY = pointer.y + (pointer.targetY - pointer.y) * 0.1;
-        pointer.vy = nextY - pointer.y;
-        pointer.x += (pointer.targetX - pointer.x) * 0.1;
+        const damp = 1 - Math.exp(-7.2 * dt);
+        const nextY = pointer.y + (pointer.targetY - pointer.y) * damp;
+        pointer.vy = dt > 0 ? (nextY - pointer.y) / (dt * 60) : 0;
+        pointer.x += (pointer.targetX - pointer.x) * damp;
         pointer.y = nextY;
       } else {
-        pointer.vy *= 0.9;
+        pointer.vy *= Math.exp(-6.5 * dt);
       }
 
       const contourCount = width >= 768 ? ARCHITECTURAL_CONTOURS.length : 3;
@@ -178,7 +180,7 @@ export const KineticWaveField: React.FC<KineticWaveFieldProps> = ({
       for (let m = 0; m < motes.length; m += 1) {
         const mote = motes[m];
         if (!prefersReducedMotion) {
-          const scaleStep = Math.max(0.5, dt * 60);
+          const scaleStep = dt * 60;
           mote.xFrac += mote.vx * scaleStep;
           mote.yFrac += mote.vy * scaleStep;
           if (mote.yFrac < -0.04) mote.yFrac = 1.04;

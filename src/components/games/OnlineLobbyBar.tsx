@@ -63,7 +63,7 @@ export function OnlineLobbyBar<TPayload>({
         <div className="flex items-center justify-between gap-2">
           <span className="inline-flex items-center gap-1.5 font-mono text-[10px] tracking-[0.16em] uppercase text-champagne">
             <Radio className="size-3.5" aria-hidden="true" />
-            ONLINE 1V1 · P2P LIVE
+            ONLINE 1V1 · WSS LIVE
           </span>
           <span className="font-mono text-[9px] tracking-[0.14em] uppercase text-taupe">
             2 KLIK MAIN
@@ -133,14 +133,16 @@ export function OnlineLobbyBar<TPayload>({
           {isConnected ? (
             <>
               <Wifi className="size-3.5 text-champagne" aria-hidden="true" />
-              <span className="text-champagne">Terhubung (Live P2P)</span>
+              <span className="text-champagne">
+                Terhubung ({room.transportLabel ?? 'WSS Live'})
+              </span>
             </>
           ) : isBusy ? (
             <>
               <Loader2 className="size-3.5 text-champagne animate-spin" aria-hidden="true" />
               <span className="text-champagne">
                 {room.status === 'waiting'
-                  ? 'Menunggu Lawan...'
+                  ? `Menunggu Lawan (${room.transportLabel ?? 'WSS Live'})`
                   : 'Menghubungkan...'}
               </span>
             </>

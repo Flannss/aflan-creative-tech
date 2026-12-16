@@ -1,7 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { useLocation } from 'react-router-dom';
-import { motion, useMotionValue, useReducedMotion, useSpring } from 'framer-motion';
+import { useReducedMotion } from 'framer-motion';
 import { useCanHoverFine } from '@/hooks/useMediaQuery';
 
 const CURSOR_LABEL_MAP: Record<string, string> = {
@@ -25,13 +25,11 @@ function resolveCursorLabel(rawValue: string): string {
 }
 
 /**
- * Signature Warm Burgundy × Espresso × Champagne Architectural Pointer Layer:
- * - Zero-lag architectural diamond reticle (`rawX`/`rawY`, Deep Burgundy Maroon `#962834` +
- *   Champagne `#DFC8A6` facet edge) guarantees razor-sharp click precision across buttons and chessboards.
- * - Outer Spring Halo (`smoothX`/`smoothY`) expands smoothly over interactive controls and reveals
- *   an editorial Burgundy-trimmed badge for annotated targets (`view`, `open`, `play`, `copy`, `zoom`).
- * - Strictly scoped to fine-pointer Desktop (`@media (hover: hover) and (pointer: fine)`): restores the
- *   native OS cursor instantaneously over inputs, textareas, selects, contenteditable nodes, and PDF iframes/objects.
+ * 120fps Delta-Time Architectural Pointer Layer (Fine-Pointer Desktop Only):
+ * - Zero-lag diamond core + exponentially damped spring halo (`1 - Math.exp(-speed * dt)`),
+ *   rendering identically smooth at 60Hz, 120Hz, and 144Hz+ with 0 idle rAF burn when stationary.
+ * - Restores native OS cursor instantaneously over inputs, textareas, selects, PDF embeds,
+ *   and `[data-cursor-native="true"]` precision canvases.
  */
 export const CustomCursor: React.FC = () => {
   const { pathname } = useLocation();
@@ -39,12 +37,8 @@ export const CustomCursor: React.FC = () => {
   const prefersReducedMotion = useReducedMotion();
   const enabled = canHoverFine && !prefersReducedMotion;
 
-  const rawX = useMotionValue(-180);
-  const rawY = useMotionValue(-180);
-  const springCfg = { stiffness: 360, damping: 28, mass: 0.45 };
-  const smoothX = useSpring(rawX, springCfg);
-  const smoothY = useSpring(rawY, springCfg);
-
+  const coreWrapRef = useRef<HTMLDivElement | null>(null);
+  const haloWrapRef = useRef<HTMLDivElement | null>(null);
   const coreRef = useRef<HTMLDivElement | null>(null);
   const haloRef = useRef<HTMLDivElement | null>(null);
   const pillRef = useRef<HTMLDivElement | null>(null);
@@ -67,14 +61,26 @@ export const CustomCursor: React.FC = () => {
     let isInteractive = false;
     let isPressed = false;
     let currentLabel = '';
+    let targetX = -180;
+    let targetY = -180;
+    let smoothX = -180;
+    let smoothY = -180;
+    let rafId = 0;
+    let lastTime = performance.now();
 
     const rootEl = document.documentElement;
 
     const setCursorActiveClass = (active: boolean) => {
-      if (active) {
-        rootEl.classList.add(CURSOR_CLASS);
-      } else {
-        rootEl.classList.remove(CURSOR_CLASS);
+      if (active) rootEl.classList.add(CURSOR_CLASS);
+      else rootEl.classList.remove(CURSOR_CLASS);
+    };
+
+    const applyPositions = () => {
+      if (coreWrapRef.current) {
+        coreWrapRef.current.style.transform = `translate3d(${targetX}px, ${targetY}px, 0)`;
+      }
+      if (haloWrapRef.current) {
+        haloWrapRef.current.style.transform = `translate3d(${smoothX}px, ${smoothY}px, 0)`;
       }
     };
 
@@ -117,19 +123,57 @@ export const CustomCursor: React.FC = () => {
       }
     };
 
+    const stopLoop = () => {
+      if (rafId) {
+        window.cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+    };
+
+    const tick = (now: number) => {
+      rafId = 0;
+      if (document.hidden || !isVisible) return;
+
+      const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
+      lastTime = now;
+
+      // Frame-rate independent exponential damping (identical feel across 60Hz/120Hz/144Hz+)
+      const alpha = 1 - Math.exp(-20 * dt);
+      smoothX += (targetX - smoothX) * alpha;
+      smoothY += (targetY - smoothY) * alpha;
+
+      const dx = targetX - smoothX;
+      const dy = targetY - smoothY;
+      if (Math.abs(dx) < 0.25 && Math.abs(dy) < 0.25) {
+        smoothX = targetX;
+        smoothY = targetY;
+        applyPositions();
+        return; // Sleep with 0 idle rAF burn once settled
+      }
+
+      applyPositions();
+      rafId = window.requestAnimationFrame(tick);
+    };
+
+    const startLoop = () => {
+      if (!rafId && isVisible && !document.hidden) {
+        lastTime = performance.now();
+        rafId = window.requestAnimationFrame(tick);
+      }
+    };
+
     const handlePointerMove = (e: PointerEvent) => {
       if (e.pointerType && e.pointerType !== 'mouse' && e.pointerType !== 'pen') {
         return;
       }
 
       const target = e.target as HTMLElement | null;
-      const nativeZone = Boolean(target?.closest(NATIVE_CURSOR_SELECTOR));
-
-      if (nativeZone) {
+      if (target?.closest(NATIVE_CURSOR_SELECTOR)) {
         setCursorActiveClass(false);
         isVisible = false;
         isInteractive = false;
         currentLabel = '';
+        stopLoop();
         syncVisualState();
         return;
       }
@@ -138,21 +182,25 @@ export const CustomCursor: React.FC = () => {
 
       const wasHidden = !isVisible;
       isVisible = true;
+      targetX = e.clientX;
+      targetY = e.clientY;
       if (wasHidden) {
-        rawX.jump(e.clientX);
-        rawY.jump(e.clientY);
-        smoothX.jump(e.clientX);
-        smoothY.jump(e.clientY);
-      } else {
-        rawX.set(e.clientX);
-        rawY.set(e.clientY);
+        smoothX = targetX;
+        smoothY = targetY;
       }
+      applyPositions();
+      startLoop();
 
       const labeledEl = target?.closest<HTMLElement>('[data-cursor], [data-cursor-label]');
       const rawAttr = labeledEl?.dataset.cursor || labeledEl?.dataset.cursorLabel || '';
-      currentLabel = resolveCursorLabel(rawAttr);
-      isInteractive = Boolean(target?.closest(INTERACTIVE_TARGET_SELECTOR));
-      syncVisualState();
+      const nextLabel = resolveCursorLabel(rawAttr);
+      const nextInteractive = Boolean(target?.closest(INTERACTIVE_TARGET_SELECTOR));
+
+      if (wasHidden || nextLabel !== currentLabel || nextInteractive !== isInteractive) {
+        currentLabel = nextLabel;
+        isInteractive = nextInteractive;
+        syncVisualState();
+      }
     };
 
     const handlePointerDown = (e: PointerEvent) => {
@@ -163,6 +211,7 @@ export const CustomCursor: React.FC = () => {
     };
 
     const handlePointerUp = () => {
+      if (!isPressed) return;
       isPressed = false;
       syncVisualState();
     };
@@ -173,19 +222,16 @@ export const CustomCursor: React.FC = () => {
       isInteractive = false;
       isPressed = false;
       currentLabel = '';
+      stopLoop();
       syncVisualState();
     };
 
     const handleMouseOut = (e: MouseEvent) => {
-      if (!e.relatedTarget) {
-        handleLeave();
-      }
+      if (!e.relatedTarget) handleLeave();
     };
 
     const handleVisibility = () => {
-      if (document.hidden) {
-        handleLeave();
-      }
+      if (document.hidden) handleLeave();
     };
 
     window.addEventListener('pointermove', handlePointerMove, { passive: true });
@@ -197,6 +243,7 @@ export const CustomCursor: React.FC = () => {
     document.addEventListener('visibilitychange', handleVisibility);
 
     return () => {
+      stopLoop();
       setCursorActiveClass(false);
       window.removeEventListener('pointermove', handlePointerMove);
       window.removeEventListener('pointerdown', handlePointerDown);
@@ -206,7 +253,7 @@ export const CustomCursor: React.FC = () => {
       document.removeEventListener('mouseout', handleMouseOut);
       document.removeEventListener('visibilitychange', handleVisibility);
     };
-  }, [enabled, rawX, rawY, smoothX, smoothY]);
+  }, [enabled]);
 
   if (!enabled || typeof document === 'undefined') {
     return null;
@@ -214,10 +261,10 @@ export const CustomCursor: React.FC = () => {
 
   return createPortal(
     <>
-      {/* Zero-Lag Architectural Diamond Core */}
-      <motion.div
+      <div
+        ref={coreWrapRef}
         aria-hidden="true"
-        style={{ x: rawX, y: rawY }}
+        style={{ transform: 'translate3d(-180px, -180px, 0)' }}
         className="pointer-events-none fixed top-0 left-0 z-[10000] will-change-transform"
       >
         <div
@@ -228,12 +275,12 @@ export const CustomCursor: React.FC = () => {
           }}
           className="relative size-[8px] rounded-[1.5px] bg-linear-to-br from-[#A82E3B] to-[#6B1922] border border-[#DFC8A6] shadow-[0_0_10px_rgba(33,24,20,0.65)] transition-[opacity,transform] duration-150 ease-out"
         />
-      </motion.div>
+      </div>
 
-      {/* Spring Trailing Ring Halo & Contextual Burgundy-Champagne Badge */}
-      <motion.div
+      <div
+        ref={haloWrapRef}
         aria-hidden="true"
-        style={{ x: smoothX, y: smoothY }}
+        style={{ transform: 'translate3d(-180px, -180px, 0)' }}
         className="pointer-events-none fixed top-0 left-0 z-[9999] will-change-transform"
       >
         <div
@@ -257,7 +304,7 @@ export const CustomCursor: React.FC = () => {
             className="font-mono text-[9px] font-medium tracking-[0.2em] uppercase text-[#F6F1E9] whitespace-nowrap"
           />
         </div>
-      </motion.div>
+      </div>
     </>,
     document.body,
   );

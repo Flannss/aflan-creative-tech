@@ -9,6 +9,7 @@ import {
   type OnlineConnectionStatus,
   type OnlineMessage,
   type OnlineRole,
+  type OnlineTransportLabel,
 } from '@/lib/games/onlineRoom';
 
 interface UseOnlineRoomOptions<TPayload> {
@@ -23,6 +24,7 @@ export interface OnlineRoomController<TPayload> {
   inviteUrl: string;
   opponentName: string;
   pingMs: number | null;
+  transportLabel: OnlineTransportLabel | null;
   errorMessage: string | null;
   createRoom: (localName: string) => string;
   joinRoom: (rawCode: string, localName: string) => boolean;
@@ -42,6 +44,7 @@ export function useOnlineRoom<TPayload>({
   const [roomCode, setRoomCode] = useState<string>('');
   const [opponentName, setOpponentName] = useState<string>('Lawan Online');
   const [pingMs, setPingMs] = useState<number | null>(null);
+  const [transportLabel, setTransportLabel] = useState<OnlineTransportLabel | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   const sessionRef = useRef<OnlineRoomSession<TPayload> | null>(null);
@@ -53,13 +56,15 @@ export function useOnlineRoom<TPayload>({
   }, [onMessage]);
 
   const disconnect = useCallback(() => {
-    sessionRef.current?.destroy(false);
+    const active = sessionRef.current;
     sessionRef.current = null;
     roleRef.current = null;
+    active?.destroy(false);
     setRole(null);
     setRoomCode('');
     setOpponentName('Lawan Online');
     setPingMs(null);
+    setTransportLabel(null);
     setErrorMessage(null);
     setStatus('idle');
   }, []);
@@ -80,16 +85,31 @@ export function useOnlineRoom<TPayload>({
       setRoomCode(nextCode);
       setOpponentName('Menunggu Lawan...');
       setPingMs(null);
+      setTransportLabel(null);
       setErrorMessage(null);
 
       const session = new OnlineRoomSession<TPayload>('host', localName, {
         onStatusChange: (nextStatus, err) => {
+          if (sessionRef.current !== session) return;
           setStatus(nextStatus);
           setErrorMessage(err ?? null);
         },
-        onOpponentName: (name) => setOpponentName(name),
-        onPingUpdate: (ms) => setPingMs(ms),
-        onMessage: (msg) => onMessageRef.current(msg),
+        onOpponentName: (name) => {
+          if (sessionRef.current !== session) return;
+          setOpponentName(name);
+        },
+        onPingUpdate: (ms) => {
+          if (sessionRef.current !== session) return;
+          setPingMs(ms);
+        },
+        onTransportChange: (label) => {
+          if (sessionRef.current !== session) return;
+          setTransportLabel(label);
+        },
+        onMessage: (msg) => {
+          if (sessionRef.current !== session) return;
+          onMessageRef.current(msg);
+        },
       });
 
       sessionRef.current = session;
@@ -114,16 +134,31 @@ export function useOnlineRoom<TPayload>({
       setRoomCode(normalized);
       setOpponentName('Host Room');
       setPingMs(null);
+      setTransportLabel(null);
       setErrorMessage(null);
 
       const session = new OnlineRoomSession<TPayload>('guest', localName, {
         onStatusChange: (nextStatus, err) => {
+          if (sessionRef.current !== session) return;
           setStatus(nextStatus);
           setErrorMessage(err ?? null);
         },
-        onOpponentName: (name) => setOpponentName(name),
-        onPingUpdate: (ms) => setPingMs(ms),
-        onMessage: (msg) => onMessageRef.current(msg),
+        onOpponentName: (name) => {
+          if (sessionRef.current !== session) return;
+          setOpponentName(name);
+        },
+        onPingUpdate: (ms) => {
+          if (sessionRef.current !== session) return;
+          setPingMs(ms);
+        },
+        onTransportChange: (label) => {
+          if (sessionRef.current !== session) return;
+          setTransportLabel(label);
+        },
+        onMessage: (msg) => {
+          if (sessionRef.current !== session) return;
+          onMessageRef.current(msg);
+        },
       });
 
       sessionRef.current = session;
@@ -160,6 +195,7 @@ export function useOnlineRoom<TPayload>({
     inviteUrl,
     opponentName,
     pingMs,
+    transportLabel,
     errorMessage,
     createRoom,
     joinRoom,

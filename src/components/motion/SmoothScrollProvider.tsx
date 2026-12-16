@@ -23,13 +23,17 @@ export const SmoothScrollProvider: React.FC<SmoothScrollProviderProps> = ({
   const prevBodyOverflowRef = useRef<string>('');
 
   useEffect(() => {
-    if (prefersReducedMotion) {
+    const isCoarseTouch =
+      typeof window !== 'undefined' &&
+      window.matchMedia('(pointer: coarse)').matches;
+
+    if (prefersReducedMotion || isCoarseTouch) {
       lenisRef.current = null;
       return;
     }
 
     const lenis = new Lenis({
-      lerp: 0.085,
+      lerp: 0.095,
       smoothWheel: true,
       wheelMultiplier: 0.95,
       syncTouch: false,

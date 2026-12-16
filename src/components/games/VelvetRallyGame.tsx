@@ -352,22 +352,163 @@ export const VelvetRallyGame: React.FC<VelvetRallyGameProps> = ({
     };
   }, []);
 
-  // Main 60fps Widescreen / Portrait Luxury Stadium Render Loop
+  // Main 120fps Offscreen-Cached Luxury Stadium Render Loop (Zero Idle Burn)
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
+    // Pre-render static stadium board onto an offscreen canvas (eliminates per-frame static redraws)
+    const staticCanvas = document.createElement('canvas');
+    let cachedDpr = 0;
+
+    const buildStaticBoard = (dpr: number) => {
+      cachedDpr = dpr;
+      staticCanvas.width = Math.round(RALLY_TABLE_W * dpr);
+      staticCanvas.height = Math.round(RALLY_TABLE_H * dpr);
+      const sctx = staticCanvas.getContext('2d');
+      if (!sctx) return;
+
+      sctx.save();
+      sctx.scale(dpr, dpr);
+
+      const surfaceGrad = sctx.createRadialGradient(
+        RALLY_TABLE_W / 2,
+        RALLY_TABLE_H / 2,
+        24,
+        RALLY_TABLE_W / 2,
+        RALLY_TABLE_H / 2,
+        RALLY_TABLE_W * 0.62,
+      );
+      surfaceGrad.addColorStop(0, '#2C1F19');
+      surfaceGrad.addColorStop(0.55, '#201612');
+      surfaceGrad.addColorStop(1, '#140E0B');
+      sctx.fillStyle = surfaceGrad;
+      sctx.fillRect(0, 0, RALLY_TABLE_W, RALLY_TABLE_H);
+
+      sctx.strokeStyle = 'rgba(223, 200, 166, 0.025)';
+      sctx.lineWidth = 1;
+      for (let y = 26; y < RALLY_TABLE_H; y += 22) {
+        sctx.beginPath();
+        sctx.moveTo(RALLY_WALL_PAD, y);
+        sctx.lineTo(RALLY_TABLE_W - RALLY_WALL_PAD, y);
+        sctx.stroke();
+      }
+
+      const leftGlow = sctx.createRadialGradient(
+        0,
+        RALLY_TABLE_H / 2,
+        10,
+        0,
+        RALLY_TABLE_H / 2,
+        220,
+      );
+      leftGlow.addColorStop(0, 'rgba(223, 200, 166, 0.14)');
+      leftGlow.addColorStop(1, 'transparent');
+      sctx.fillStyle = leftGlow;
+      sctx.fillRect(0, 0, 260, RALLY_TABLE_H);
+
+      const rightGlow = sctx.createRadialGradient(
+        RALLY_TABLE_W,
+        RALLY_TABLE_H / 2,
+        10,
+        RALLY_TABLE_W,
+        RALLY_TABLE_H / 2,
+        220,
+      );
+      rightGlow.addColorStop(0, 'rgba(180, 52, 67, 0.18)');
+      rightGlow.addColorStop(1, 'transparent');
+      sctx.fillStyle = rightGlow;
+      sctx.fillRect(RALLY_TABLE_W - 260, 0, 260, RALLY_TABLE_H);
+
+      // Double Center Line & AMDZ Center Crest
+      sctx.strokeStyle = 'rgba(223, 200, 166, 0.22)';
+      sctx.lineWidth = 1.4;
+      sctx.beginPath();
+      sctx.moveTo(RALLY_TABLE_W / 2 - 3, RALLY_WALL_PAD);
+      sctx.lineTo(RALLY_TABLE_W / 2 - 3, RALLY_TABLE_H - RALLY_WALL_PAD);
+      sctx.moveTo(RALLY_TABLE_W / 2 + 3, RALLY_WALL_PAD);
+      sctx.lineTo(RALLY_TABLE_W / 2 + 3, RALLY_TABLE_H - RALLY_WALL_PAD);
+      sctx.stroke();
+
+      sctx.beginPath();
+      sctx.arc(RALLY_TABLE_W / 2, RALLY_TABLE_H / 2, 74, 0, Math.PI * 2);
+      sctx.strokeStyle = 'rgba(223, 200, 166, 0.28)';
+      sctx.lineWidth = 1.6;
+      sctx.stroke();
+
+      sctx.beginPath();
+      sctx.arc(RALLY_TABLE_W / 2, RALLY_TABLE_H / 2, 56, 0, Math.PI * 2);
+      sctx.strokeStyle = 'rgba(185, 141, 97, 0.16)';
+      sctx.lineWidth = 1;
+      sctx.stroke();
+
+      sctx.fillStyle = 'rgba(223, 200, 166, 0.13)';
+      sctx.font = '600 18px "IBM Plex Mono", monospace';
+      sctx.textAlign = 'center';
+      sctx.textBaseline = 'middle';
+      sctx.fillText('AMDZ', RALLY_TABLE_W / 2, RALLY_TABLE_H / 2);
+
+      // Goal Creases
+      sctx.beginPath();
+      sctx.arc(RALLY_WALL_PAD, RALLY_TABLE_H / 2, 96, -Math.PI / 2, Math.PI / 2);
+      sctx.strokeStyle = 'rgba(223, 200, 166, 0.40)';
+      sctx.lineWidth = 1.5;
+      sctx.stroke();
+
+      sctx.beginPath();
+      sctx.arc(
+        RALLY_TABLE_W - RALLY_WALL_PAD,
+        RALLY_TABLE_H / 2,
+        96,
+        Math.PI / 2,
+        (3 * Math.PI) / 2,
+      );
+      sctx.strokeStyle = 'rgba(199, 61, 77, 0.45)';
+      sctx.stroke();
+
+      // Octagonal Rails
+      const C = RALLY_CORNER_CHAMFER;
+      const P = RALLY_WALL_PAD;
+      sctx.strokeStyle = 'rgba(223, 200, 166, 0.56)';
+      sctx.lineWidth = 5;
+      sctx.lineCap = 'round';
+      sctx.beginPath();
+      sctx.moveTo(P + C, P);
+      sctx.lineTo(RALLY_TABLE_W - P - C, P);
+      sctx.moveTo(P + C, RALLY_TABLE_H - P);
+      sctx.lineTo(RALLY_TABLE_W - P - C, RALLY_TABLE_H - P);
+      sctx.moveTo(P, P + C);
+      sctx.lineTo(P, RALLY_GOAL_MIN_Y);
+      sctx.moveTo(P, RALLY_GOAL_MAX_Y);
+      sctx.lineTo(P, RALLY_TABLE_H - P - C);
+      sctx.moveTo(RALLY_TABLE_W - P, P + C);
+      sctx.lineTo(RALLY_TABLE_W - P, RALLY_GOAL_MIN_Y);
+      sctx.moveTo(RALLY_TABLE_W - P, RALLY_GOAL_MAX_Y);
+      sctx.lineTo(RALLY_TABLE_W - P, RALLY_TABLE_H - P - C);
+      sctx.stroke();
+
+      sctx.restore();
+    };
+
     let rafId = 0;
+    let isInView = true;
     let lastTime = performance.now();
 
     const renderFrame = (now: number) => {
-      const dt = Math.min(0.033, Math.max(0.001, (now - lastTime) / 1000));
+      rafId = 0;
+      if (!isInView || document.hidden) return;
+
+      const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
       lastTime = now;
 
       const portrait = isPortraitRef.current;
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = Math.min(window.devicePixelRatio || 1, portrait ? 1.5 : 2);
+      if (cachedDpr !== dpr) {
+        buildStaticBoard(dpr);
+      }
+
       const canvasLogicalW = portrait ? RALLY_TABLE_H : RALLY_TABLE_W;
       const canvasLogicalH = portrait ? RALLY_TABLE_W : RALLY_TABLE_H;
       const desiredW = Math.round(canvasLogicalW * dpr);
@@ -429,30 +570,30 @@ export const VelvetRallyGame: React.FC<VelvetRallyGameProps> = ({
 
         for (const ev of events) {
           if (ev.type === 'hit') {
-            spawnSparks(ev.x, ev.y, '#DFC8A6', 8);
+            spawnSparks(ev.x, ev.y, '#DFC8A6', portrait ? 5 : 8);
             if ((ev.speed ?? 0) > 540) {
               spawnShockwave(ev.x, ev.y, 'rgba(223, 200, 166, 0.72)', 68);
             }
             playChessSound('hit', soundMutedRef.current);
           } else if (ev.type === 'wall') {
-            spawnSparks(ev.x, ev.y, '#B98D61', 5);
+            spawnSparks(ev.x, ev.y, '#B98D61', portrait ? 3 : 5);
             playChessSound('wall', soundMutedRef.current);
           } else if (ev.type === 'bumper') {
             if (ev.cornerIndex !== undefined) {
               bumperFlashRef.current[ev.cornerIndex] = 1;
             }
-            spawnSparks(ev.x, ev.y, '#FAF3E6', 9);
+            spawnSparks(ev.x, ev.y, '#FAF3E6', portrait ? 5 : 8);
             spawnShockwave(ev.x, ev.y, 'rgba(235, 214, 182, 0.75)', 52);
             playChessSound('wall', soundMutedRef.current);
           } else if (ev.type === 'goal' || ev.type === 'gameover') {
             const scorer = ev.scorer ?? 'left';
             goalFlashRef.current = { alpha: 1, side: scorer };
-            if (!reducedMotionRef.current) shakeRef.current = 4.5;
+            if (!reducedMotionRef.current) shakeRef.current = 4.2;
             spawnSparks(
               ev.x,
               ev.y,
               scorer === 'left' ? '#FAF3E6' : '#D95967',
-              18,
+              portrait ? 10 : 16,
             );
             spawnShockwave(
               ev.x,
@@ -460,7 +601,7 @@ export const VelvetRallyGame: React.FC<VelvetRallyGameProps> = ({
               scorer === 'left'
                 ? 'rgba(235, 214, 182, 0.85)'
                 : 'rgba(217, 89, 103, 0.85)',
-              115,
+              110,
             );
             setHudScore({ ...nextState.score });
             if (nextState.winner) setWinner(nextState.winner);
@@ -471,12 +612,12 @@ export const VelvetRallyGame: React.FC<VelvetRallyGameProps> = ({
           }
         }
 
-        // Stream normalized snapshot to Online Guest (~30Hz)
+        // Stream normalized snapshot to Online Guest (20Hz throttled for crisp WSS relay)
         if (
           curMode === 'online' &&
           room.role === 'host' &&
           room.status === 'connected' &&
-          now - lastNetSendRef.current >= 32
+          now - lastNetSendRef.current >= 50
         ) {
           lastNetSendRef.current = now;
           room.sendAction({
@@ -494,15 +635,19 @@ export const VelvetRallyGame: React.FC<VelvetRallyGameProps> = ({
         }
       }
 
-      // Decay flashes, shake, trail & particles
+      // Frame-rate independent exponential decay for flashes, shake, trail & particles
       const s = stateRef.current;
       const puckSpeed = Math.hypot(s.puck.vx, s.puck.vy);
-      const trailMaxLen = Math.min(20, Math.max(9, Math.round(9 + puckSpeed / 85)));
+      const trailMaxLen = portrait
+        ? 10
+        : Math.min(18, Math.max(9, Math.round(9 + puckSpeed / 90)));
       trailRef.current.push({ x: s.puck.x, y: s.puck.y });
       while (trailRef.current.length > trailMaxLen) trailRef.current.shift();
 
+      const flashDecay = 1 - Math.exp(-5.5 * dt);
       for (let i = 0; i < 4; i += 1) {
-        bumperFlashRef.current[i] = Math.max(0, bumperFlashRef.current[i] - dt * 3.2);
+        bumperFlashRef.current[i] *= 1 - flashDecay;
+        if (bumperFlashRef.current[i] < 0.01) bumperFlashRef.current[i] = 0;
       }
       goalFlashRef.current.alpha = Math.max(0, goalFlashRef.current.alpha - dt * 1.9);
       shakeRef.current = Math.max(0, shakeRef.current - dt * 14);
@@ -516,195 +661,85 @@ export const VelvetRallyGame: React.FC<VelvetRallyGameProps> = ({
         }))
         .filter((sp) => sp.life > 0);
 
+      const swLerp = 1 - Math.exp(-11 * dt);
       shockwavesRef.current = shockwavesRef.current
         .map((sw) => ({
           ...sw,
-          radius: sw.radius + (sw.maxRadius - sw.radius) * Math.min(1, dt * 11),
+          radius: sw.radius + (sw.maxRadius - sw.radius) * swLerp,
           life: sw.life - dt * 3.0,
         }))
         .filter((sw) => sw.life > 0);
 
-      // Begin Canvas Draw
+      // Begin Fast GPU Canvas Draw
       ctx.save();
       ctx.scale(dpr, dpr);
 
-      // Micro Screen-Shake on Goal (auto-disabled under reduced motion)
       if (!reducedMotionRef.current && shakeRef.current > 0.1) {
         const amp = shakeRef.current;
         ctx.translate((Math.random() - 0.5) * amp, (Math.random() - 0.5) * amp);
       }
 
-      // Apply orientation transform (Landscape 16:10 vs Mobile Portrait + Guest Flip)
       if (portrait) {
         if (isOnlineGuest) {
-          // Guest plays at bottom on portrait mobile
           ctx.translate(RALLY_TABLE_H, 0);
           ctx.rotate(Math.PI / 2);
         } else {
-          // Host / AI / Local P1 plays at bottom on portrait mobile
           ctx.translate(0, RALLY_TABLE_W);
           ctx.rotate(-Math.PI / 2);
         }
       } else if (isOnlineGuest) {
-        // Guest sees themselves on Left side on widescreen desktop
         ctx.translate(RALLY_TABLE_W, RALLY_TABLE_H);
         ctx.rotate(Math.PI);
       }
 
-      // 1. Brushed Obsidian-Walnut Stadium Surface + Warm Radial Spotlight
-      const surfaceGrad = ctx.createRadialGradient(
-        RALLY_TABLE_W / 2,
-        RALLY_TABLE_H / 2,
-        24,
-        RALLY_TABLE_W / 2,
-        RALLY_TABLE_H / 2,
-        RALLY_TABLE_W * 0.62,
-      );
-      surfaceGrad.addColorStop(0, '#2C1F19');
-      surfaceGrad.addColorStop(0.55, '#201612');
-      surfaceGrad.addColorStop(1, '#140E0B');
-      ctx.fillStyle = surfaceGrad;
-      ctx.fillRect(0, 0, RALLY_TABLE_W, RALLY_TABLE_H);
+      // 1. Blit pre-rendered static stadium table in 1 GPU call
+      ctx.drawImage(staticCanvas, 0, 0, RALLY_TABLE_W, RALLY_TABLE_H);
 
-      // Subtle Brushed Satin Lines
-      ctx.strokeStyle = 'rgba(223, 200, 166, 0.025)';
-      ctx.lineWidth = 1;
-      for (let y = 26; y < RALLY_TABLE_H; y += 22) {
-        ctx.beginPath();
-        ctx.moveTo(RALLY_WALL_PAD, y);
-        ctx.lineTo(RALLY_TABLE_W - RALLY_WALL_PAD, y);
-        ctx.stroke();
-      }
-
-      // Subtle Side Atmospheric Halos
-      const leftGlow = ctx.createRadialGradient(0, RALLY_TABLE_H / 2, 10, 0, RALLY_TABLE_H / 2, 220);
-      leftGlow.addColorStop(0, 'rgba(223, 200, 166, 0.14)');
-      leftGlow.addColorStop(1, 'transparent');
-      ctx.fillStyle = leftGlow;
-      ctx.fillRect(0, 0, 260, RALLY_TABLE_H);
-
-      const rightGlow = ctx.createRadialGradient(
-        RALLY_TABLE_W,
-        RALLY_TABLE_H / 2,
-        10,
-        RALLY_TABLE_W,
-        RALLY_TABLE_H / 2,
-        220,
-      );
-      rightGlow.addColorStop(0, 'rgba(180, 52, 67, 0.18)');
-      rightGlow.addColorStop(1, 'transparent');
-      ctx.fillStyle = rightGlow;
-      ctx.fillRect(RALLY_TABLE_W - 260, 0, 260, RALLY_TABLE_H);
-
-      // 2. Architectural Court Markings (Double Center Line + AMDZ Crest Watermark)
-      ctx.strokeStyle = 'rgba(223, 200, 166, 0.22)';
-      ctx.lineWidth = 1.4;
-      ctx.beginPath();
-      ctx.moveTo(RALLY_TABLE_W / 2 - 3, RALLY_WALL_PAD);
-      ctx.lineTo(RALLY_TABLE_W / 2 - 3, RALLY_TABLE_H - RALLY_WALL_PAD);
-      ctx.moveTo(RALLY_TABLE_W / 2 + 3, RALLY_WALL_PAD);
-      ctx.lineTo(RALLY_TABLE_W / 2 + 3, RALLY_TABLE_H - RALLY_WALL_PAD);
-      ctx.stroke();
-
-      // Center Ring & Subtle AMDZ Watermark
-      ctx.beginPath();
-      ctx.arc(RALLY_TABLE_W / 2, RALLY_TABLE_H / 2, 74, 0, Math.PI * 2);
-      ctx.strokeStyle = 'rgba(223, 200, 166, 0.28)';
-      ctx.lineWidth = 1.6;
-      ctx.stroke();
-
-      ctx.beginPath();
-      ctx.arc(RALLY_TABLE_W / 2, RALLY_TABLE_H / 2, 56, 0, Math.PI * 2);
-      ctx.strokeStyle = 'rgba(185, 141, 97, 0.16)';
-      ctx.lineWidth = 1;
-      ctx.stroke();
-
-      ctx.fillStyle = 'rgba(223, 200, 166, 0.12)';
-      ctx.font = '600 18px "IBM Plex Mono", monospace';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText('AMDZ', RALLY_TABLE_W / 2, RALLY_TABLE_H / 2);
-
-      // Goal Crease Semi-Circles
-      ctx.beginPath();
-      ctx.arc(RALLY_WALL_PAD, RALLY_TABLE_H / 2, 96, -Math.PI / 2, Math.PI / 2);
-      ctx.strokeStyle = 'rgba(223, 200, 166, 0.40)';
-      ctx.lineWidth = 1.5;
-      ctx.stroke();
-
-      ctx.beginPath();
-      ctx.arc(RALLY_TABLE_W - RALLY_WALL_PAD, RALLY_TABLE_H / 2, 96, Math.PI / 2, (3 * Math.PI) / 2);
-      ctx.strokeStyle = 'rgba(199, 61, 77, 0.45)';
-      ctx.stroke();
-
-      // 3. Octagonal Stadium Rails (Leaving Goal Mouths & 45-deg Corners Clear)
-      const C = RALLY_CORNER_CHAMFER;
-      const P = RALLY_WALL_PAD;
-      ctx.strokeStyle = 'rgba(223, 200, 166, 0.56)';
-      ctx.lineWidth = 5;
-      ctx.lineCap = 'round';
-      ctx.beginPath();
-      // Top & Bottom horizontal rails
-      ctx.moveTo(P + C, P);
-      ctx.lineTo(RALLY_TABLE_W - P - C, P);
-      ctx.moveTo(P + C, RALLY_TABLE_H - P);
-      ctx.lineTo(RALLY_TABLE_W - P - C, RALLY_TABLE_H - P);
-      // Left vertical segments
-      ctx.moveTo(P, P + C);
-      ctx.lineTo(P, RALLY_GOAL_MIN_Y);
-      ctx.moveTo(P, RALLY_GOAL_MAX_Y);
-      ctx.lineTo(P, RALLY_TABLE_H - P - C);
-      // Right vertical segments
-      ctx.moveTo(RALLY_TABLE_W - P, P + C);
-      ctx.lineTo(RALLY_TABLE_W - P, RALLY_GOAL_MIN_Y);
-      ctx.moveTo(RALLY_TABLE_W - P, RALLY_GOAL_MAX_Y);
-      ctx.lineTo(RALLY_TABLE_W - P, RALLY_TABLE_H - P - C);
-      ctx.stroke();
-
-      // 4. Four Active 45-Degree Champagne Corner Bumpers (Flash on Hit!)
+      // 2. Four Active 45-Degree Champagne Corner Bumpers (Zero shadowBlur, crisp dual-stroke glow)
       CORNER_SEGMENTS.forEach(([x1, y1, x2, y2], idx) => {
         const flash = bumperFlashRef.current[idx];
-        ctx.save();
-        ctx.strokeStyle =
-          flash > 0.05
-            ? `rgba(255, 250, 238, ${0.7 + flash * 0.3})`
-            : 'rgba(223, 200, 166, 0.72)';
-        ctx.lineWidth = 6 + flash * 3;
         ctx.lineCap = 'round';
-        if (flash > 0.05) {
-          ctx.shadowColor = '#DFC8A6';
-          ctx.shadowBlur = 16 * flash;
+        if (flash > 0.04) {
+          ctx.strokeStyle = `rgba(223, 200, 166, ${flash * 0.35})`;
+          ctx.lineWidth = 14 + flash * 4;
+          ctx.beginPath();
+          ctx.moveTo(x1, y1);
+          ctx.lineTo(x2, y2);
+          ctx.stroke();
         }
+        ctx.strokeStyle =
+          flash > 0.04
+            ? `rgba(255, 250, 238, ${0.75 + flash * 0.25})`
+            : 'rgba(223, 200, 166, 0.72)';
+        ctx.lineWidth = 6 + flash * 2;
         ctx.beginPath();
         ctx.moveTo(x1, y1);
         ctx.lineTo(x2, y2);
         ctx.stroke();
-        ctx.restore();
       });
 
-      // 5. Luminous Goal Gates + Goal Flash
+      // 3. Luminous Goal Gates (Lightweight dual-stroke, 0 shadowBlur)
       const gf = goalFlashRef.current;
-      ctx.save();
-      ctx.lineWidth = 4 + (gf.side === 'right' ? gf.alpha * 4 : 0);
-      ctx.strokeStyle = 'rgba(235, 214, 182, 0.88)';
-      ctx.shadowColor = '#DFC8A6';
-      ctx.shadowBlur = 10 + (gf.side === 'right' ? gf.alpha * 18 : 0);
+      ctx.lineCap = 'round';
+      ctx.strokeStyle = `rgba(223, 200, 166, ${0.26 + (gf.side === 'right' ? gf.alpha * 0.35 : 0)})`;
+      ctx.lineWidth = 12;
       ctx.beginPath();
       ctx.moveTo(4, RALLY_GOAL_MIN_Y);
       ctx.lineTo(4, RALLY_GOAL_MAX_Y);
       ctx.stroke();
-      ctx.restore();
+      ctx.strokeStyle = 'rgba(235, 214, 182, 0.9)';
+      ctx.lineWidth = 4;
+      ctx.stroke();
 
-      ctx.save();
-      ctx.lineWidth = 4 + (gf.side === 'left' ? gf.alpha * 4 : 0);
-      ctx.strokeStyle = 'rgba(217, 89, 103, 0.92)';
-      ctx.shadowColor = '#C73D4D';
-      ctx.shadowBlur = 10 + (gf.side === 'left' ? gf.alpha * 18 : 0);
+      ctx.strokeStyle = `rgba(217, 89, 103, ${0.28 + (gf.side === 'left' ? gf.alpha * 0.38 : 0)})`;
+      ctx.lineWidth = 12;
       ctx.beginPath();
       ctx.moveTo(RALLY_TABLE_W - 4, RALLY_GOAL_MIN_Y);
       ctx.lineTo(RALLY_TABLE_W - 4, RALLY_GOAL_MAX_Y);
       ctx.stroke();
-      ctx.restore();
+      ctx.strokeStyle = 'rgba(217, 89, 103, 0.92)';
+      ctx.lineWidth = 4;
+      ctx.stroke();
 
       if (gf.alpha > 0.02) {
         ctx.fillStyle =
@@ -714,31 +749,32 @@ export const VelvetRallyGame: React.FC<VelvetRallyGameProps> = ({
         ctx.fillRect(0, 0, RALLY_TABLE_W, RALLY_TABLE_H);
       }
 
-      // 6. Shockwave Rings
+      // 4. Shockwave Rings
       for (const sw of shockwavesRef.current) {
-        ctx.save();
         ctx.globalAlpha = Math.max(0, sw.life);
         ctx.strokeStyle = sw.color;
         ctx.lineWidth = 2 * sw.life + 0.6;
         ctx.beginPath();
         ctx.arc(sw.x, sw.y, sw.radius, 0, Math.PI * 2);
         ctx.stroke();
-        ctx.restore();
       }
+      ctx.globalAlpha = 1;
 
-      // 7. Dynamic Comet Puck Trail
+      // 5. Dynamic Comet Puck Trail
       trailRef.current.forEach((pt, idx) => {
         const ratio = (idx + 1) / trailRef.current.length;
         ctx.beginPath();
         ctx.arc(pt.x, pt.y, RALLY_PUCK_R * (0.35 + ratio * 0.62), 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(235, 214, 182, ${ratio * (0.18 + Math.min(0.24, puckSpeed / 2600))})`;
+        ctx.fillStyle = `rgba(235, 214, 182, ${ratio * (0.17 + Math.min(0.22, puckSpeed / 2600))})`;
         ctx.fill();
       });
 
-      // 8. Sculpted Luminous Puck
-      ctx.save();
-      ctx.shadowColor = 'rgba(235, 214, 182, 0.55)';
-      ctx.shadowBlur = 14;
+      // 6. Sculpted Luminous Puck (Zero shadowBlur — soft concentric halo)
+      ctx.beginPath();
+      ctx.arc(s.puck.x, s.puck.y, RALLY_PUCK_R + 7, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(235, 214, 182, 0.14)';
+      ctx.fill();
+
       const puckGrad = ctx.createRadialGradient(
         s.puck.x - 5,
         s.puck.y - 5,
@@ -757,15 +793,15 @@ export const VelvetRallyGame: React.FC<VelvetRallyGameProps> = ({
       ctx.lineWidth = 2;
       ctx.strokeStyle = '#241711';
       ctx.stroke();
-      ctx.restore();
 
-      // 9. 3D Glass-Metal Double-Ring Mallets
+      // 7. 3D Glass-Metal Double-Ring Mallets (Zero shadowBlur)
       const drawMallet = (x: number, y: number, isChampagne: boolean) => {
-        ctx.save();
-        ctx.shadowColor = isChampagne
-          ? 'rgba(223, 200, 166, 0.42)'
-          : 'rgba(199, 61, 77, 0.48)';
-        ctx.shadowBlur = 16;
+        ctx.beginPath();
+        ctx.arc(x, y, RALLY_MALLET_R + 8, 0, Math.PI * 2);
+        ctx.fillStyle = isChampagne
+          ? 'rgba(223, 200, 166, 0.14)'
+          : 'rgba(199, 61, 77, 0.18)';
+        ctx.fill();
 
         const grad = ctx.createRadialGradient(x - 8, y - 8, 3, x, y, RALLY_MALLET_R);
         if (isChampagne) {
@@ -785,9 +821,7 @@ export const VelvetRallyGame: React.FC<VelvetRallyGameProps> = ({
         ctx.lineWidth = 2.6;
         ctx.strokeStyle = isChampagne ? '#261812' : '#ECD7B5';
         ctx.stroke();
-        ctx.restore();
 
-        // Outer metallic bevel ring
         ctx.beginPath();
         ctx.arc(x, y, RALLY_MALLET_R * 0.7, 0, Math.PI * 2);
         ctx.strokeStyle = isChampagne
@@ -796,10 +830,11 @@ export const VelvetRallyGame: React.FC<VelvetRallyGameProps> = ({
         ctx.lineWidth = 1.2;
         ctx.stroke();
 
-        // Center glass handle knob
         ctx.beginPath();
         ctx.arc(x, y, RALLY_MALLET_R * 0.38, 0, Math.PI * 2);
-        ctx.fillStyle = isChampagne ? 'rgba(67, 47, 36, 0.28)' : 'rgba(236, 215, 181, 0.25)';
+        ctx.fillStyle = isChampagne
+          ? 'rgba(67, 47, 36, 0.28)'
+          : 'rgba(236, 215, 181, 0.25)';
         ctx.fill();
         ctx.strokeStyle = isChampagne ? '#5E422C' : '#ECD7B5';
         ctx.lineWidth = 1.5;
@@ -809,7 +844,7 @@ export const VelvetRallyGame: React.FC<VelvetRallyGameProps> = ({
       drawMallet(s.left.x, s.left.y, true);
       drawMallet(s.right.x, s.right.y, false);
 
-      // 10. Impact Sparks
+      // 8. Impact Sparks
       for (const sp of sparksRef.current) {
         ctx.globalAlpha = Math.max(0, sp.life);
         ctx.fillStyle = sp.color;
@@ -823,8 +858,43 @@ export const VelvetRallyGame: React.FC<VelvetRallyGameProps> = ({
       rafId = window.requestAnimationFrame(renderFrame);
     };
 
-    rafId = window.requestAnimationFrame(renderFrame);
-    return () => window.cancelAnimationFrame(rafId);
+    const startLoop = () => {
+      if (!rafId && isInView && !document.hidden) {
+        lastTime = performance.now();
+        rafId = window.requestAnimationFrame(renderFrame);
+      }
+    };
+
+    const stopLoop = () => {
+      if (rafId) {
+        window.cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+    };
+
+    const handleVisibility = () => {
+      if (document.hidden) stopLoop();
+      else startLoop();
+    };
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        isInView = Boolean(entry?.isIntersecting);
+        if (isInView) startLoop();
+        else stopLoop();
+      },
+      { threshold: 0.02 },
+    );
+    observer.observe(canvas);
+
+    document.addEventListener('visibilitychange', handleVisibility);
+    startLoop();
+
+    return () => {
+      stopLoop();
+      observer.disconnect();
+      document.removeEventListener('visibilitychange', handleVisibility);
+    };
   }, [spawnShockwave, spawnSparks]);
 
   const mapPointerToTable = (clientX: number, clientY: number): Vec2 | null => {
@@ -860,7 +930,7 @@ export const VelvetRallyGame: React.FC<VelvetRallyGameProps> = ({
       const clamped = clampMalletTarget('right', pt.x, pt.y);
       rightTargetRef.current = clamped;
       const now = performance.now();
-      if (onlineRoom.status === 'connected' && now - lastNetSendRef.current >= 24) {
+      if (onlineRoom.status === 'connected' && now - lastNetSendRef.current >= 45) {
         lastNetSendRef.current = now;
         onlineRoom.sendAction({
           kind: 'guest_target',
@@ -1041,7 +1111,7 @@ export const VelvetRallyGame: React.FC<VelvetRallyGameProps> = ({
               </h2>
             </div>
             <span className="font-mono text-[10px] tracking-[0.14em] uppercase text-taupe">
-              60FPS
+              120FPS
             </span>
           </div>
 

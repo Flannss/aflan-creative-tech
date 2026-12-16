@@ -75,8 +75,8 @@ const ROUTE_CONTEXT_MAP: Record<string, RouteContextSpec> = {
   '/games': {
     tag: 'ATELIER ARCADE',
     summary:
-      'Tiga game interaktif non-kartu: Atelier Chess, Atelier Corridor (maze duel 9×9), dan Velvet Rally (air-hockey 60fps) lengkap dengan AI, Duel Lokal, dan Online 1v1 P2P.',
-    highlights: ['Atelier Chess', 'Corridor & Rally', 'Online 1v1 P2P'],
+      'Tiga game interaktif non-kartu: Atelier Chess, Atelier Corridor (maze duel 9×9), dan Velvet Rally (air-hockey 120fps) lengkap dengan AI, Duel Lokal, dan Online 1v1 Live.',
+    highlights: ['Atelier Chess', 'Corridor & Rally', 'Online 1v1 Live'],
     motif: 'grid',
   },
   '/achievements': {

@@ -60,7 +60,7 @@ export const RALLY_WIN_SCORE = 7;
 export const RALLY_MAX_PUCK_SPEED = 1060;
 
 const SUBSTEPS = 4;
-const PUCK_FRICTION_PER_FRAME = 0.9945;
+const PUCK_DRAG_RATE = 0.33; // Frame-rate independent exponential drag (~0.9945/frame at 60Hz)
 const INV_SQRT2 = Math.SQRT1_2;
 const INNER_L = RALLY_WALL_PAD;
 const INNER_R = RALLY_TABLE_W - RALLY_WALL_PAD;
@@ -427,7 +427,7 @@ export function stepRallyPhysics(
   rightMaxSpeed = 1650,
   leftMaxSpeed = 1850,
 ): { nextState: RallyState; events: RallyImpactEvent[] } {
-  const dt = Math.min(0.033, Math.max(0.001, rawDt));
+  const dt = Math.min(0.05, Math.max(0.001, rawDt));
   const events: RallyImpactEvent[] = [];
 
   const next: RallyState = {
@@ -467,7 +467,7 @@ export function stepRallyPhysics(
   }
 
   const subDt = dt / SUBSTEPS;
-  const subFriction = Math.pow(PUCK_FRICTION_PER_FRAME, subDt * 60);
+  const subFriction = Math.exp(-PUCK_DRAG_RATE * subDt);
 
   for (let step = 0; step < SUBSTEPS; step += 1) {
     moveMalletTowards(next.left, 'left', leftTarget, leftMaxSpeed, subDt);

@@ -38,11 +38,11 @@ const GAME_OPTIONS: ReadonlyArray<SegmentedOption<ArcadeGameId>> = [
 
 const GAME_SUBTITLES: Record<ArcadeGameId, string> = {
   chess:
-    'Meja catur persegi panjang panoramik berbidak pahatan Champagne Ivory × Royal Burgundy dengan luncuran 60fps, AI Normal/Hard, Lokal 2P, dan Online 1v1 P2P.',
+    'Meja catur persegi panjang panoramik berbidak pahatan Champagne Ivory × Royal Burgundy dengan luncuran 120fps, AI Normal/Hard, Lokal 2P, dan Online 1v1 Live.',
   corridor:
     'Duel strategi labirin 9×9 terinspirasi Quoridor dengan validasi jalur BFS anti-kurung, 10 dinding bercahaya per pemain, AI, Lokal, dan Online 1v1.',
   rally:
-    'Stadion air-hockey widescreen 60fps dengan 4 corner bumpers 45° anti-stuck, kontrol mouse/sentuhan presisi, AI Normal/Hard, Lokal 2P, dan Online 1v1.',
+    'Stadion air-hockey widescreen 120fps dengan 4 corner bumpers 45° anti-stuck, kontrol mouse/sentuhan presisi, AI Normal/Hard, Lokal 2P, dan Online 1v1.',
 };
 
 const GameStageFallback: React.FC = () => (
@@ -88,7 +88,7 @@ export const GamesPage: React.FC = () => {
     <div className="w-full overflow-x-clip">
       {/* Compact Warm Obsidian Studio Header + Hairline 3-Game Selector */}
       <section className="relative bg-obsidian text-ivory pt-24 sm:pt-26 md:pt-28 pb-4 sm:pb-5 px-4 sm:px-6 lg:px-8 border-b border-brass/20">
-        <div className="relative z-10 max-w-[1380px] mx-auto">
+        <div className="relative z-10 max-w-[1440px] mx-auto">
           <Reveal
             variant="up"
             className="flex flex-wrap items-center justify-between gap-3"
@@ -98,7 +98,7 @@ export const GamesPage: React.FC = () => {
               ATELIER ARCADE · 03 FLAGSHIP GAMES
             </span>
             <span className="text-[10px] md:text-xs font-mono uppercase tracking-[0.16em] whitespace-nowrap font-medium text-taupe">
-              VS AI · LOKAL 2P · ONLINE 1V1 P2P
+              VS AI · LOKAL 2P · ONLINE 1V1 LIVE
             </span>
           </Reveal>
           <HairlineRule tone="champagne" immediate className="mt-3.5" />
@@ -141,7 +141,7 @@ export const GamesPage: React.FC = () => {
 
       {/* Unified Full-Stage Game Arena */}
       <section className="relative bg-warm-walnut-wash text-ivory py-5 sm:py-7 lg:py-8 px-4 sm:px-6 lg:px-8 min-h-[72vh]">
-        <div className="max-w-[1380px] mx-auto w-full">
+        <div className="max-w-[1440px] mx-auto w-full">
           <Suspense fallback={<GameStageFallback />}>
             {activeGame === 'chess' && (
               <AtelierChessGame

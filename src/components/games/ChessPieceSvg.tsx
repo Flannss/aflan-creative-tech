@@ -8,11 +8,11 @@ interface ChessPieceSvgProps {
 }
 
 /**
- * Museum-Grade Sculpted Atelier SVG Chess Pieces:
- * - Champagne Ivory (`'w'`): Multi-stop porcelain ivory -> warm champagne -> antique gold
- *   with crisp espresso contour, beveled plinths, and dual studio rim highlights.
- * - Royal Burgundy (`'b'`): Multi-stop ruby burgundy -> deep claret -> obsidian bronze
- *   with luminous champagne-gold filigree and warm crown edge highlights.
+ * Bespoke Architectural Collector Chess Pieces (AMDZ Signature Edition):
+ * - Faceted geometric silhouettes with tapered octagonal pedestals, sharp specular
+ *   inlays, and diamond-crest accents echoing the AMDZ monogram identity.
+ * - Light side (`'w'`): Champagne Ivory × Warm Gold with Espresso architectural contour.
+ * - Dark side (`'b'`): Deep Burgundy Maroon × Smoked Bronze with Champagne Gold filigree.
  */
 export const ChessPieceSvg: React.FC<ChessPieceSvgProps> = ({
   type,
@@ -20,30 +20,29 @@ export const ChessPieceSvg: React.FC<ChessPieceSvgProps> = ({
   className = 'w-full h-full',
 }) => {
   const uid = useId().replace(/:/g, '');
-  const bodyGradId = `ac-body-${color}-${type}-${uid}`;
-  const baseGradId = `ac-base-${color}-${type}-${uid}`;
-  const sheenGradId = `ac-sheen-${color}-${type}-${uid}`;
-  const crownGradId = `ac-crown-${color}-${type}-${uid}`;
+  const bodyGradId = `amdz-b-${color}-${type}-${uid}`;
+  const facetGradId = `amdz-f-${color}-${type}-${uid}`;
+  const baseGradId = `amdz-p-${color}-${type}-${uid}`;
+  const sheenGradId = `amdz-s-${color}-${type}-${uid}`;
 
   const isWhite = color === 'w';
 
-  const strokeOuter = isWhite ? '#241711' : '#EAD5B3';
-  const strokeFine = isWhite ? '#6E4E33' : '#DFC8A6';
-  const accentJewel = isWhite ? '#9B7046' : '#F3DFBE';
+  const strokeOuter = isWhite ? '#231610' : '#EAD4B0';
+  const strokeInlay = isWhite ? '#7A5636' : '#DFC8A6';
+  const diamondFill = isWhite ? '#9A6F44' : '#F3DFBF';
 
-  const stopTop = isWhite ? '#FFFDF9' : '#BD3847';
-  const stopMid = isWhite ? '#EAD5B4' : '#7B1D28';
-  const stopLow = isWhite ? '#B38554' : '#310B10';
+  const bodyTop = isWhite ? '#FFFDF9' : '#C13848';
+  const bodyMid = isWhite ? '#EBD6B6' : '#781B26';
+  const bodyLow = isWhite ? '#B48653' : '#2C0A0F';
 
-  const baseTop = isWhite ? '#E5CCA4' : '#781D28';
-  const baseMid = isWhite ? '#C59969' : '#4E1118';
-  const baseLow = isWhite ? '#8E643B' : '#24070B';
+  const facetTop = isWhite ? '#F7EBD6' : '#9B2735';
+  const facetLow = isWhite ? '#C99E6B' : '#430E15';
 
-  const crownTop = isWhite ? '#FFFDF8' : '#D64858';
-  const crownLow = isWhite ? '#D6B688' : '#5E151E';
+  const baseTop = isWhite ? '#E4CAA2' : '#731A24';
+  const baseLow = isWhite ? '#8A613A' : '#22060A';
 
-  const sheenStart = isWhite ? 'rgba(255, 253, 248, 0.90)' : 'rgba(246, 228, 198, 0.44)';
-  const sheenEnd = isWhite ? 'rgba(255, 253, 248, 0.0)' : 'rgba(246, 228, 198, 0.0)';
+  const sheenTop = isWhite ? 'rgba(255, 253, 248, 0.92)' : 'rgba(248, 232, 204, 0.45)';
+  const sheenLow = isWhite ? 'rgba(255, 253, 248, 0)' : 'rgba(248, 232, 204, 0)';
 
   return (
     <svg
@@ -54,335 +53,309 @@ export const ChessPieceSvg: React.FC<ChessPieceSvgProps> = ({
       aria-hidden="true"
     >
       <defs>
-        <linearGradient id={bodyGradId} x1="11" y1="6" x2="38" y2="41" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor={stopTop} />
-          <stop offset="48%" stopColor={stopMid} />
-          <stop offset="100%" stopColor={stopLow} />
+        <linearGradient id={bodyGradId} x1="12" y1="5" x2="36" y2="42" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor={bodyTop} />
+          <stop offset="50%" stopColor={bodyMid} />
+          <stop offset="100%" stopColor={bodyLow} />
         </linearGradient>
-        <linearGradient id={baseGradId} x1="10" y1="33" x2="38" y2="44" gradientUnits="userSpaceOnUse">
+        <linearGradient id={facetGradId} x1="24" y1="8" x2="36" y2="38" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor={facetTop} />
+          <stop offset="100%" stopColor={facetLow} />
+        </linearGradient>
+        <linearGradient id={baseGradId} x1="10" y1="35" x2="38" y2="44" gradientUnits="userSpaceOnUse">
           <stop offset="0%" stopColor={baseTop} />
-          <stop offset="52%" stopColor={baseMid} />
           <stop offset="100%" stopColor={baseLow} />
         </linearGradient>
-        <linearGradient id={crownGradId} x1="14" y1="4" x2="34" y2="22" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor={crownTop} />
-          <stop offset="100%" stopColor={crownLow} />
-        </linearGradient>
-        <linearGradient id={sheenGradId} x1="13" y1="8" x2="26" y2="36" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor={sheenStart} />
-          <stop offset="100%" stopColor={sheenEnd} />
+        <linearGradient id={sheenGradId} x1="14" y1="8" x2="25" y2="36" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor={sheenTop} />
+          <stop offset="100%" stopColor={sheenLow} />
         </linearGradient>
       </defs>
 
-      {/* Grounded Sculptural Contact Shadow */}
-      <ellipse cx="24" cy="43.6" rx="14.2" ry="2.4" fill="rgba(10, 6, 4, 0.48)" />
-      <ellipse cx="24" cy="43.2" rx="10.8" ry="1.3" fill="rgba(10, 6, 4, 0.34)" />
+      {/* Architectural Contact Shadow */}
+      <ellipse cx="24" cy="43.8" rx="14.5" ry="2.2" fill="rgba(9, 5, 4, 0.5)" />
 
-      {/* PAWN — Tall Sculpted Chalice Pedestal + Fluted Collar + Crowned Pearl Finial */}
+      {/* PAWN — Faceted Obelisk Stem + Geometric Diamond Crest Finial */}
       {type === 'p' && (
         <g>
           <path
-            d="M11.6 42.2H36.4L34.6 37.6H13.4L11.6 42.2Z"
+            d="M11.8 42.4L13.8 38H34.2L36.2 42.4H11.8Z"
             fill={`url(#${baseGradId})`}
             stroke={strokeOuter}
             strokeWidth="1.35"
             strokeLinejoin="round"
           />
           <path
-            d="M14.2 37.6L15.6 34.6H32.4L33.8 37.6H14.2Z"
+            d="M14.8 38L16.4 35.2H31.6L33.2 38H14.8Z"
             fill={`url(#${bodyGradId})`}
             stroke={strokeOuter}
             strokeWidth="1.2"
             strokeLinejoin="round"
           />
-          {/* Sculpted Fluted Stem */}
+          {/* Faceted Tapered Tower Body */}
           <path
-            d="M16.8 34.6C18.8 30.2 19.9 25.8 20.2 21.4H27.8C28.1 25.8 29.2 30.2 31.2 34.6H16.8Z"
+            d="M17.2 35.2L20.4 20.6H27.6L30.8 35.2H17.2Z"
             fill={`url(#${bodyGradId})`}
             stroke={strokeOuter}
             strokeWidth="1.35"
             strokeLinejoin="round"
           />
+          <path d="M24 20.6H27.6L30.8 35.2H24V20.6Z" fill={`url(#${facetGradId})`} opacity="0.55" />
+          <path d="M18.6 34.2L21.2 21.6H23.5L22 34.2H18.6Z" fill={`url(#${sheenGradId})`} />
+          {/* Sharp Collar Bevel */}
           <path
-            d="M18.6 33.4C20.1 29.6 21 25.9 21.3 22.3H23.6C23.1 26.2 22.1 29.8 20.9 33.4H18.6Z"
-            fill={`url(#${sheenGradId})`}
-          />
-          {/* Beveled Neck Collar */}
-          <path
-            d="M17.4 21.4C17.4 19.9 18.6 18.8 20.1 18.8H27.9C29.4 18.8 30.6 19.9 30.6 21.4H17.4Z"
+            d="M17.4 20.6L19.4 18.2H28.6L30.6 20.6H17.4Z"
             fill={`url(#${baseGradId})`}
             stroke={strokeOuter}
             strokeWidth="1.2"
             strokeLinejoin="round"
           />
-          {/* Crowned Head Orb */}
-          <circle
-            cx="24"
-            cy="13.2"
-            r="5.8"
-            fill={`url(#${crownGradId})`}
+          {/* Octagonal Faceted Head */}
+          <path
+            d="M24 6.6L30 11.4L28.2 18.2H19.8L18 11.4L24 6.6Z"
+            fill={`url(#${bodyGradId})`}
             stroke={strokeOuter}
             strokeWidth="1.35"
+            strokeLinejoin="round"
           />
+          <path d="M24 6.6L18 11.4L19.8 18.2H24V6.6Z" fill={`url(#${sheenGradId})`} opacity="0.65" />
+          {/* AMDZ Diamond Crest Inlay */}
           <path
-            d="M19.8 12.6C20.4 9.8 22.5 8.5 24.9 8.6C23.1 9.6 21.9 11.4 21.5 14C20.5 13.7 19.9 13.2 19.8 12.6Z"
-            fill={`url(#${sheenGradId})`}
-          />
-          {/* Top Finial Bead & Engraved Crest */}
-          <circle cx="24" cy="6.4" r="1.45" fill={accentJewel} stroke={strokeOuter} strokeWidth="0.9" />
-          <line x1="20.4" y1="31.8" x2="27.6" y2="31.8" stroke={strokeFine} strokeWidth="1" strokeLinecap="round" />
-          <path
-            d="M22.2 13.2L24 11.4L25.8 13.2L24 15Z"
-            fill={accentJewel}
-            fillOpacity="0.45"
-            stroke={strokeFine}
+            d="M24 10L26.4 12.8L24 15.6L21.6 12.8Z"
+            fill={diamondFill}
+            stroke={strokeOuter}
             strokeWidth="0.9"
           />
+          <line x1="24" y1="22.8" x2="24" y2="33" stroke={strokeInlay} strokeWidth="1" />
         </g>
       )}
 
-      {/* ROOK — Architectural Watchtower Bastion */}
+      {/* ROOK — Monolithic Chamfered Citadel Keep */}
       {type === 'r' && (
         <g>
           <path
-            d="M11 42.2H37L35 37.4H13L11 42.2Z"
+            d="M10.8 42.4L13 37.8H35L37.2 42.4H10.8Z"
             fill={`url(#${baseGradId})`}
             stroke={strokeOuter}
             strokeWidth="1.35"
             strokeLinejoin="round"
           />
-          <rect
-            x="13.8"
-            y="34.2"
-            width="20.4"
-            height="3.2"
-            rx="1.1"
+          <path
+            d="M14 37.8L15.4 34.8H32.6L34 37.8H14Z"
             fill={`url(#${bodyGradId})`}
             stroke={strokeOuter}
             strokeWidth="1.2"
+            strokeLinejoin="round"
           />
           <path
-            d="M15.6 34.2L17 18.2H31L32.4 34.2H15.6Z"
+            d="M16 34.8L17.4 17.6H30.6L32 34.8H16Z"
             fill={`url(#${bodyGradId})`}
             stroke={strokeOuter}
             strokeWidth="1.35"
             strokeLinejoin="round"
           />
-          <path d="M17.2 33L18.2 19.2H22.2L21.4 33H17.2Z" fill={`url(#${sheenGradId})`} />
-          {/* Crenellated Crown */}
+          <path d="M24 17.6H30.6L32 34.8H24V17.6Z" fill={`url(#${facetGradId})`} opacity="0.52" />
+          <path d="M17.4 33.8L18.5 18.8H22.2L21.4 33.8H17.4Z" fill={`url(#${sheenGradId})`} />
+          {/* Geometric Slotted Parapet */}
           <path
-            d="M12.6 18.2V8.6H17.8V12.4H21.4V8.6H26.6V12.4H30.2V8.6H35.4V18.2H12.6Z"
-            fill={`url(#${crownGradId})`}
+            d="M12.4 17.6V8.2H17.8V12.2H21.2V8.2H26.8V12.2H30.2V8.2H35.6V17.6L32.8 19.6H15.2L12.4 17.6Z"
+            fill={`url(#${bodyGradId})`}
             stroke={strokeOuter}
             strokeWidth="1.35"
             strokeLinejoin="round"
           />
-          {/* Cornice & Fluting */}
-          <line x1="15.2" y1="20.8" x2="32.8" y2="20.8" stroke={strokeFine} strokeWidth="1.2" />
-          <line x1="20.2" y1="23.4" x2="20.2" y2="31.4" stroke={strokeFine} strokeWidth="1.1" strokeLinecap="round" />
-          <line x1="24" y1="22.8" x2="24" y2="31.4" stroke={strokeFine} strokeWidth="1.1" strokeLinecap="round" />
-          <line x1="27.8" y1="23.4" x2="27.8" y2="31.4" stroke={strokeFine} strokeWidth="1.1" strokeLinecap="round" />
+          <path d="M24 22.2L26.2 25.4L24 28.6L21.8 25.4Z" fill={diamondFill} stroke={strokeInlay} strokeWidth="0.95" />
+          <line x1="19.6" y1="22.4" x2="19.6" y2="32.2" stroke={strokeInlay} strokeWidth="1" />
+          <line x1="28.4" y1="22.4" x2="28.4" y2="32.2" stroke={strokeInlay} strokeWidth="1" />
         </g>
       )}
 
-      {/* KNIGHT — Sculpted Crested Warhorse Bust */}
+      {/* KNIGHT — Angular Sculpted Architectural Charger */}
       {type === 'n' && (
         <g>
           <path
-            d="M11 42.2H37L35 37.4H13L11 42.2Z"
+            d="M10.8 42.4L13 37.8H35L37.2 42.4H10.8Z"
             fill={`url(#${baseGradId})`}
             stroke={strokeOuter}
             strokeWidth="1.35"
             strokeLinejoin="round"
           />
-          <rect
-            x="13.8"
-            y="34.2"
-            width="20.4"
-            height="3.2"
-            rx="1.1"
+          <path
+            d="M14 37.8L15.4 34.8H32.6L34 37.8H14Z"
             fill={`url(#${bodyGradId})`}
             stroke={strokeOuter}
             strokeWidth="1.2"
+            strokeLinejoin="round"
           />
-          {/* Noble Horse Head & Arched Neck */}
+          {/* Sharp Faceted Horse Silhouette */}
           <path
-            d="M15 34.2C15.5 28.4 18.4 25.4 22.1 22.8L14.8 22.2L12.1 17.8L17.8 11.8L19.8 6.4L25.4 9.8L29.6 7.4L33.8 13.2C36.8 18 35.9 27.6 33.2 34.2H15Z"
+            d="M15 34.8L16.4 26.8L22.2 22.6L14.4 22L11.4 17.6L18.2 11.2L20.4 5.8L25.6 9.6L30.2 6.8L34.4 13.4L35.4 24.4L33 34.8H15Z"
             fill={`url(#${bodyGradId})`}
             stroke={strokeOuter}
             strokeWidth="1.35"
             strokeLinejoin="round"
           />
-          {/* Cheek & Forehead Highlight */}
+          {/* Side Armor Facet */}
           <path
-            d="M14 17.8L19 12.7L20.8 8.6L24.2 10.4C22 13.8 20.1 17.4 19.6 21.1L15.6 20.6L14 17.8Z"
+            d="M25.6 9.6L30.2 6.8L34.4 13.4L35.4 24.4L33 34.8H25.8L28.4 22.8L25.6 9.6Z"
+            fill={`url(#${facetGradId})`}
+            opacity="0.58"
+          />
+          <path
+            d="M13.2 17.6L19.2 12L21 8L24.2 10.2L19.8 20.6L15.4 20.2L13.2 17.6Z"
             fill={`url(#${sheenGradId})`}
           />
-          {/* Carved Mane & Bridle */}
-          <path
-            d="M28.4 11.4C31.8 16.2 32.6 24.2 30.6 31.8"
-            stroke={strokeFine}
-            strokeWidth="1.35"
-            strokeLinecap="round"
-          />
-          <path
-            d="M25.8 14.6C28.4 18.8 29 24.8 27.5 31.8"
-            stroke={strokeFine}
-            strokeWidth="1.05"
-            strokeLinecap="round"
-          />
-          <path d="M14.2 19.2L19.6 18.6" stroke={strokeFine} strokeWidth="1" strokeLinecap="round" />
-          <circle cx="20.4" cy="14.2" r="1.45" fill={accentJewel} stroke={strokeOuter} strokeWidth="0.75" />
+          {/* Geometric Mane Chevrons & Diamond Eye */}
+          <path d="M29.2 11.2L32.2 16.4L30.8 24.6L28.6 32.4" stroke={strokeInlay} strokeWidth="1.3" strokeLinecap="round" />
+          <path d="M13.8 19.2L20.2 18.4" stroke={strokeInlay} strokeWidth="1" strokeLinecap="round" />
+          <path d="M20.2 12.6L22 14.2L20.2 15.8L18.4 14.2Z" fill={diamondFill} stroke={strokeOuter} strokeWidth="0.8" />
         </g>
       )}
 
-      {/* BISHOP — Sculpted Mitre & Ribbon Finial */}
+      {/* BISHOP — Spire Mitre with Diagonal Architectural Slit */}
       {type === 'b' && (
         <g>
           <path
-            d="M11.4 42.2H36.6L34.6 37.4H13.4L11.4 42.2Z"
+            d="M11.2 42.4L13.4 37.8H34.6L36.8 42.4H11.2Z"
             fill={`url(#${baseGradId})`}
             stroke={strokeOuter}
             strokeWidth="1.35"
             strokeLinejoin="round"
           />
-          <rect
-            x="14.2"
-            y="34.2"
-            width="19.6"
-            height="3.2"
-            rx="1.1"
+          <path
+            d="M14.4 37.8L15.8 34.8H32.2L33.6 37.8H14.4Z"
             fill={`url(#${bodyGradId})`}
             stroke={strokeOuter}
             strokeWidth="1.2"
+            strokeLinejoin="round"
           />
+          {/* Faceted Mitre Spire */}
           <path
-            d="M15.6 34.2C16.8 27.2 18.2 23.4 18.2 19.2C18.2 14 21 10.4 24 8.6C27 10.4 29.8 14 29.8 19.2C29.8 23.4 31.2 27.2 32.4 34.2H15.6Z"
+            d="M16 34.8L18.2 22.4L17.6 15.8L24 8.2L30.4 15.8L29.8 22.4L32 34.8H16Z"
             fill={`url(#${bodyGradId})`}
             stroke={strokeOuter}
             strokeWidth="1.35"
             strokeLinejoin="round"
           />
+          <path d="M24 8.2L30.4 15.8L29.8 22.4L32 34.8H24V8.2Z" fill={`url(#${facetGradId})`} opacity="0.54" />
+          <path d="M17.8 33.6L19.4 22.4L19 16.4L23.5 10.6L21.5 33.6H17.8Z" fill={`url(#${sheenGradId})`} />
+          {/* Top Diamond Finial */}
           <path
-            d="M17.8 33.1C18.9 26.8 19.6 23 19.6 19.2C19.6 15.2 21.4 12 23.6 10.4C22.4 14.5 21.9 23.8 20.8 33.1H17.8Z"
-            fill={`url(#${sheenGradId})`}
-          />
-          <circle
-            cx="24"
-            cy="6.1"
-            r="2.45"
-            fill={`url(#${crownGradId})`}
+            d="M24 3.8L26.6 6.4L24 9L21.4 6.4Z"
+            fill={diamondFill}
             stroke={strokeOuter}
-            strokeWidth="1.25"
+            strokeWidth="1.1"
           />
-          <path d="M20.8 18.6L27.2 13.4" stroke={strokeFine} strokeWidth="1.55" strokeLinecap="round" />
-          <line x1="17.8" y1="30.2" x2="30.2" y2="30.2" stroke={strokeFine} strokeWidth="1.15" />
-          <line x1="18.8" y1="26.8" x2="29.2" y2="26.8" stroke={strokeFine} strokeWidth="1" />
+          {/* Diagonal Cut & Collar Band */}
+          <path d="M20.2 18.6L27.8 12.8" stroke={strokeInlay} strokeWidth="1.65" strokeLinecap="round" />
+          <line x1="18" y1="29.4" x2="30" y2="29.4" stroke={strokeInlay} strokeWidth="1.15" />
+          <line x1="18.8" y1="25.6" x2="29.2" y2="25.6" stroke={strokeInlay} strokeWidth="1" />
         </g>
       )}
 
-      {/* QUEEN — Five-Spire Imperial Diadem & Faceted Crest */}
+      {/* QUEEN — Five-Peak Geometric Atelier Crown */}
       {type === 'q' && (
         <g>
           <path
-            d="M10.8 42.2H37.2L35 37.4H13L10.8 42.2Z"
+            d="M10.4 42.4L12.8 37.8H35.2L37.6 42.4H10.4Z"
             fill={`url(#${baseGradId})`}
             stroke={strokeOuter}
             strokeWidth="1.35"
             strokeLinejoin="round"
           />
-          <rect
-            x="13.8"
-            y="34.2"
-            width="20.4"
-            height="3.2"
-            rx="1.1"
+          <path
+            d="M13.6 37.8L15 34.8H33L34.4 37.8H13.6Z"
             fill={`url(#${bodyGradId})`}
             stroke={strokeOuter}
             strokeWidth="1.2"
+            strokeLinejoin="round"
           />
+          {/* Sharp Architectural Crown Spires */}
           <path
-            d="M14.6 34.2L9.6 14.6L16.8 20.8L20.4 11L24 18.6L27.6 11L31.2 20.8L38.4 14.6L33.4 34.2H14.6Z"
+            d="M14.8 34.8L9.6 13.8L17 20.6L20.4 9.6L24 18.4L27.6 9.6L31 20.6L38.4 13.8L33.2 34.8H14.8Z"
             fill={`url(#${bodyGradId})`}
             stroke={strokeOuter}
             strokeWidth="1.35"
             strokeLinejoin="round"
           />
           <path
-            d="M16 33L11.8 17.2L17.6 22.2L20.5 13.8L23 19.8L21.4 33H16Z"
+            d="M24 18.4L27.6 9.6L31 20.6L38.4 13.8L33.2 34.8H24V18.4Z"
+            fill={`url(#${facetGradId})`}
+            opacity="0.52"
+          />
+          <path
+            d="M16.2 33.4L11.8 16.6L17.8 22.2L20.5 12.6L23 19.6L21.6 33.4H16.2Z"
             fill={`url(#${sheenGradId})`}
           />
-          {/* Pearl Tip Orbs */}
-          <circle cx="9.4" cy="12.6" r="1.95" fill={`url(#${crownGradId})`} stroke={strokeOuter} strokeWidth="1.2" />
-          <circle cx="20.2" cy="9" r="2.05" fill={`url(#${crownGradId})`} stroke={strokeOuter} strokeWidth="1.2" />
-          <circle cx="27.8" cy="9" r="2.05" fill={`url(#${crownGradId})`} stroke={strokeOuter} strokeWidth="1.2" />
-          <circle cx="38.6" cy="12.6" r="1.95" fill={`url(#${crownGradId})`} stroke={strokeOuter} strokeWidth="1.2" />
-          <circle cx="24" cy="6.4" r="2.05" fill={accentJewel} stroke={strokeOuter} strokeWidth="1.15" />
-          {/* Diadem Band & Diamond Medallion */}
-          <line x1="15.8" y1="30.8" x2="32.2" y2="30.8" stroke={strokeFine} strokeWidth="1.25" />
-          <path
-            d="M21.6 25.6L24 22.2L26.4 25.6L24 28.8Z"
-            fill={accentJewel}
-            stroke={strokeFine}
-            strokeWidth="0.95"
-          />
+          {/* Diamond Crown Finials */}
+          <path d="M9.4 10.6L11 12.2L9.4 13.8L7.8 12.2Z" fill={diamondFill} stroke={strokeOuter} strokeWidth="0.95" />
+          <path d="M20.2 6.4L22 8.2L20.2 10L18.4 8.2Z" fill={diamondFill} stroke={strokeOuter} strokeWidth="0.95" />
+          <path d="M27.8 6.4L29.6 8.2L27.8 10L26 8.2Z" fill={diamondFill} stroke={strokeOuter} strokeWidth="0.95" />
+          <path d="M38.6 10.6L40.2 12.2L38.6 13.8L37 12.2Z" fill={diamondFill} stroke={strokeOuter} strokeWidth="0.95" />
+          <path d="M24 4.2L26 6.4L24 8.6L22 6.4Z" fill={diamondFill} stroke={strokeOuter} strokeWidth="1" />
+          {/* Imperial Waist Crest */}
+          <line x1="15.8" y1="30.6" x2="32.2" y2="30.6" stroke={strokeInlay} strokeWidth="1.2" />
+          <path d="M24 21.8L26.8 25.4L24 29L21.2 25.4Z" fill={diamondFill} stroke={strokeInlay} strokeWidth="0.95" />
         </g>
       )}
 
-      {/* KING — Sovereign Crown Mantle & Beveled Imperial Cross */}
+      {/* KING — Sovereign Architectural Monolith + Beveled Cross */}
       {type === 'k' && (
         <g>
           <path
-            d="M10.6 42.2H37.4L35.2 37.4H12.8L10.6 42.2Z"
+            d="M10.2 42.4L12.6 37.8H35.4L37.8 42.4H10.2Z"
             fill={`url(#${baseGradId})`}
             stroke={strokeOuter}
             strokeWidth="1.35"
             strokeLinejoin="round"
           />
-          <rect
-            x="13.6"
-            y="34.2"
-            width="20.8"
-            height="3.2"
-            rx="1.1"
+          <path
+            d="M13.4 37.8L14.8 34.8H33.2L34.6 37.8H13.4Z"
             fill={`url(#${bodyGradId})`}
             stroke={strokeOuter}
             strokeWidth="1.2"
+            strokeLinejoin="round"
           />
+          {/* Architectural Mantle Shoulders */}
           <path
-            d="M14.4 34.2L12.2 19.2C12.2 15.2 16.4 13.2 20.4 15.4L24 17.8L27.6 15.4C31.6 13.2 35.8 15.2 35.8 19.2L33.6 34.2H14.4Z"
+            d="M14.6 34.8L11.8 18.2L17.4 14.2L24 17.6L30.6 14.2L36.2 18.2L33.4 34.8H14.6Z"
             fill={`url(#${bodyGradId})`}
             stroke={strokeOuter}
             strokeWidth="1.35"
             strokeLinejoin="round"
           />
           <path
-            d="M16 33L14.1 19.6C14.2 16.9 17.2 15.6 20 17.2L23 19.2L21.7 33H16Z"
+            d="M24 17.6L30.6 14.2L36.2 18.2L33.4 34.8H24V17.6Z"
+            fill={`url(#${facetGradId})`}
+            opacity="0.54"
+          />
+          <path
+            d="M16 33.4L13.6 19.2L18 16L23 18.8L21.8 33.4H16Z"
             fill={`url(#${sheenGradId})`}
           />
-          {/* Sovereign Cross Finial */}
+          {/* Beveled Architectural Cross Finial */}
           <path
-            d="M24 4.8V15.6M19.4 9.2H28.6"
+            d="M24 4.2V15.8M19 8.8H29"
             stroke={strokeOuter}
-            strokeWidth="3.5"
-            strokeLinecap="round"
+            strokeWidth="3.6"
+            strokeLinecap="square"
           />
           <path
-            d="M24 5.4V15M20 9.2H28"
-            stroke={isWhite ? '#FFFDF8' : '#C93F4F'}
-            strokeWidth="1.55"
-            strokeLinecap="round"
+            d="M24 4.8V15.2M19.6 8.8H28.4"
+            stroke={isWhite ? '#FFFDF8' : '#D04252'}
+            strokeWidth="1.5"
+            strokeLinecap="square"
           />
-          {/* Imperial Collar & Rib */}
-          <line x1="24" y1="19.2" x2="24" y2="29" stroke={strokeFine} strokeWidth="1.2" />
+          {/* Center Diamond Crest & Sovereign Collar */}
+          <path d="M24 20.6L26.6 24.4L24 28.2L21.4 24.4Z" fill={diamondFill} stroke={strokeInlay} strokeWidth="0.95" />
           <rect
-            x="16.8"
-            y="29.6"
-            width="14.4"
+            x="16.4"
+            y="29.8"
+            width="15.2"
             height="2.5"
-            rx="1"
+            rx="0.8"
             fill={`url(#${baseGradId})`}
-            stroke={strokeFine}
+            stroke={strokeInlay}
             strokeWidth="1"
           />
         </g>

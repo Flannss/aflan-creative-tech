@@ -87,9 +87,9 @@ const PIECE_SORT_WEIGHT: Record<PieceType, number> = {
 
 const PIECE_GLIDE_SPRING = {
   type: 'spring' as const,
-  stiffness: 330,
-  damping: 29,
-  mass: 0.78,
+  stiffness: 240,
+  damping: 26,
+  mass: 0.95,
 };
 
 function boardToDisplay(
@@ -515,7 +515,7 @@ export const AtelierChessGame: React.FC<AtelierChessGameProps> = ({
     if (currentState.turn !== aiSide) return;
 
     setAiThinking(true);
-    const delayMs = prefersReducedMotion ? 160 : aiDifficulty === 'hard' ? 320 : 280;
+    const delayMs = prefersReducedMotion ? 160 : 320;
 
     aiTimerRef.current = window.setTimeout(() => {
       const chosen = chooseChessAIMove(currentState, aiDifficulty);
@@ -796,7 +796,7 @@ export const AtelierChessGame: React.FC<AtelierChessGameProps> = ({
       : historyStates.length > 1);
 
   return (
-    <div className="relative max-w-[1380px] mx-auto w-full">
+    <div className="relative max-w-[1440px] mx-auto w-full">
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 z-0"
@@ -806,10 +806,10 @@ export const AtelierChessGame: React.FC<AtelierChessGameProps> = ({
         }}
       />
 
-      <div className="relative z-10 grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_330px] xl:grid-cols-[minmax(0,1fr)_360px] gap-5 xl:gap-7 items-start">
-        {/* LEFT COLUMN — Panoramic Rectangular Wideboard Stage */}
+      <div className="relative z-10 grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_320px] xl:grid-cols-[minmax(0,1fr)_340px] gap-5 xl:gap-6 items-start">
+        {/* LEFT COLUMN — Commanding Panoramic Wideboard Stage */}
         <div className="flex flex-col items-center min-w-0 w-full">
-          <div className="w-full max-w-[min(94vw,760px)] lg:max-w-[min(86vh,780px)] xl:max-w-[min(92vh,840px)] flex flex-col gap-2.5 min-w-0">
+          <div className="w-full max-w-[min(96vw,860px)] lg:max-w-[min(92vh,880px)] xl:max-w-[min(96vh,940px)] flex flex-col gap-2.5 min-w-0">
             <PlayerBar {...getPlayerProps(topColor)} />
 
             {/* Tiered Luxury Tabletop Frame with Dual Champagne Hairline & Corner Ticks */}
@@ -842,7 +842,7 @@ export const AtelierChessGame: React.FC<AtelierChessGameProps> = ({
                   </div>
 
                   {/* LOCKED PANORAMIC WIDEBOARD CORE — Strictly Decoupled 2-Layer Zero-Collapse Grid */}
-                  <div className="relative w-full aspect-[1.08/1] sm:aspect-[5/4] rounded-lg border border-champagne/42 shadow-[inset_0_0_0_1px_rgba(223,200,166,0.18),0_14px_34px_rgba(0,0,0,0.54)] overflow-hidden">
+                  <div className="relative w-full aspect-[1.06/1] sm:aspect-[1.18/1] rounded-lg border border-champagne/42 shadow-[inset_0_0_0_1px_rgba(223,200,166,0.18),0_14px_34px_rgba(0,0,0,0.54)] overflow-hidden">
                     {/* LAYER 1: Locked 8x8 Rectangular Grid (Zero Piece SVGs inside) */}
                     <div className="grid grid-cols-[repeat(8,minmax(0,1fr))] grid-rows-[repeat(8,minmax(0,1fr))] w-full h-full">
                       {renderedRows.map((r) =>
@@ -972,7 +972,7 @@ export const AtelierChessGame: React.FC<AtelierChessGameProps> = ({
                       )}
                     </div>
 
-                    {/* LAYER 2: Decoupled GPU Lift-and-Glide Pieces */}
+                    {/* LAYER 2: Decoupled GPU Smooth-Glide Pieces (Pure x/y transform keyed by persistent piece.id) */}
                     <div
                       key={`pieces-stage-${matchKey}`}
                       className="pointer-events-none absolute inset-0"
@@ -996,29 +996,17 @@ export const AtelierChessGame: React.FC<AtelierChessGameProps> = ({
                           return (
                             <motion.div
                               key={piece.id}
-                              initial={
-                                prefersReducedMotion
-                                  ? false
-                                  : {
-                                      x: `${displayCol * 100}%`,
-                                      y: `${displayRow * 100}%`,
-                                      scale: 0.72,
-                                      opacity: 0,
-                                    }
-                              }
+                              initial={false}
                               animate={{
                                 x: `${displayCol * 100}%`,
                                 y: `${displayRow * 100}%`,
-                                scale: isSelected ? 1.1 : 1,
-                                opacity: 1,
                               }}
                               exit={
                                 prefersReducedMotion
                                   ? { opacity: 0 }
                                   : {
-                                      scale: 0.3,
                                       opacity: 0,
-                                      transition: { duration: 0.22, ease: EASE_LUXURY },
+                                      transition: { duration: 0.2, ease: EASE_LUXURY },
                                     }
                               }
                               transition={
@@ -1027,30 +1015,22 @@ export const AtelierChessGame: React.FC<AtelierChessGameProps> = ({
                                   : PIECE_GLIDE_SPRING
                               }
                               style={{ width: '12.5%', height: '12.5%' }}
-                              className={`absolute top-0 left-0 flex items-center justify-center ${
+                              className={`absolute top-0 left-0 flex items-center justify-center will-change-transform ${
                                 isElevated ? 'z-30' : 'z-10'
                               }`}
                             >
-                              {/* Strictly 1:1 Aspect-Locked Sculpted Piece with Subtle Mid-Flight Lift */}
+                              {/* Strictly 1:1 Aspect-Locked Collector Piece (inner scale never interrupts x/y glide) */}
                               <motion.div
                                 animate={
                                   prefersReducedMotion
                                     ? undefined
                                     : {
-                                        scale: isSelected
-                                          ? 1.09
-                                          : isLastMoved
-                                            ? [1, 1.08, 1]
-                                            : 1,
+                                        scale: isSelected ? 1.09 : 1,
                                         y: isSelected ? -2 : 0,
                                       }
                                 }
-                                transition={
-                                  prefersReducedMotion
-                                    ? { duration: 0.05 }
-                                    : { duration: 0.34, ease: EASE_LUXURY }
-                                }
-                                className={`h-[84%] aspect-square w-auto mx-auto transition-[filter] duration-200 ${
+                                transition={{ duration: 0.2, ease: EASE_LUXURY }}
+                                className={`h-[86%] aspect-square w-auto mx-auto transition-[filter] duration-200 ${
                                   isSelected
                                     ? 'drop-shadow-[0_10px_14px_rgba(8,5,4,0.68)]'
                                     : 'drop-shadow-[0_5px_9px_rgba(10,6,4,0.52)]'
