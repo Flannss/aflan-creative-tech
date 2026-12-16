@@ -14,7 +14,7 @@ const CURSOR_LABEL_MAP: Record<string, string> = {
 
 const CURSOR_CLASS = 'aflan-cursor-active';
 const NATIVE_CURSOR_SELECTOR =
-  'input, textarea, select, [contenteditable="true"], iframe, object, embed';
+  'input, textarea, select, [contenteditable="true"], [data-cursor-native="true"], iframe, object, embed';
 const INTERACTIVE_TARGET_SELECTOR =
   'a, button, [role="button"], label[for], [tabindex]:not([tabindex="-1"]), [data-cursor], [data-cursor-label]';
 

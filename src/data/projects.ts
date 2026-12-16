@@ -399,7 +399,7 @@ export const projectsData: ProjectEntry[] = [
       {
         label: 'Arsitektur 9 Rute Terpusat',
         detail:
-          'Data profil, proyek, keahlian, linimasa, galeri, dan pencapaian dipisahkan ke modul TypeScript terstruktur agar mudah diaudit tanpa duplikasi.',
+          'Data profil, proyek, keahlian, linimasa, arena game, dan pencapaian dipisahkan ke modul TypeScript terstruktur agar mudah diaudit tanpa duplikasi.',
       },
       {
         label: 'Koreografi Motion & Creative Lab',
@@ -412,7 +412,7 @@ export const projectsData: ProjectEntry[] = [
         step: '01 · DATA',
         stage: 'Modul Konten TypeScript Terpusat',
         detail:
-          'Seluruh data profil, proyek, keahlian, linimasa, galeri, dan pencapaian dikelola pada modul TypeScript terpisah agar mudah diaudit.',
+          'Seluruh data profil, proyek, keahlian, linimasa, arena game, dan pencapaian dikelola pada modul TypeScript terpisah agar mudah diaudit.',
       },
       {
         step: '02 · SYSTEM',

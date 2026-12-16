@@ -181,7 +181,7 @@ export const skillDomains: SkillDomain[] = [
         tier: 'Hands-on Experience',
         context: 'Adaptasi layout, skala huruf, dan interaksi touch-friendly lintas 3 breakpoint utama.',
         proofProjects: [
-          { slug: 'kompresor-media', label: 'KompresorMedia' },
+          { slug: 'kompresor-media', label: 'Kompresor Media' },
           { slug: 'aflan-digital-identity', label: 'AFLAN DOSSIER' },
         ],
       },
@@ -190,7 +190,7 @@ export const skillDomains: SkillDomain[] = [
         tier: 'Hands-on Experience',
         context: 'Memecah tampilan kompleks menjadi komponen reusable yang rapi dan konsisten.',
         proofProjects: [
-          { slug: 'kompresor-media', label: 'KompresorMedia' },
+          { slug: 'kompresor-media', label: 'Kompresor Media' },
           { slug: 'aflan-digital-identity', label: 'AFLAN DOSSIER' },
         ],
       },
@@ -233,7 +233,7 @@ export const skillDomains: SkillDomain[] = [
         tier: 'Hands-on Experience',
         context: 'Menelusuri akar masalah pada interaksi frontend, layout, maupun state aplikasi.',
         proofProjects: [
-          { slug: 'kompresor-media', label: 'KompresorMedia' },
+          { slug: 'kompresor-media', label: 'Kompresor Media' },
         ],
       },
       {

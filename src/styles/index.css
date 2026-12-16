@@ -149,28 +149,48 @@
 
 .bg-warm-atelier {
   background: radial-gradient(
-    ellipse 88% 68% at 50% 16%,
-    rgba(142, 107, 75, 0.30) 0%,
-    rgba(110, 79, 58, 0.32) 30%,
-    rgba(42, 30, 24, 0.88) 64%,
+    ellipse 86% 64% at 50% 18%,
+    rgba(164, 126, 89, 0.24) 0%,
+    rgba(110, 79, 58, 0.26) 32%,
+    rgba(39, 28, 22, 0.90) 68%,
     #211814 100%
   );
 }
 
 .bg-warm-walnut-wash {
-  background-color: #2B1D17;
+  background: linear-gradient(
+    180deg,
+    #251B16 0%,
+    #2B1D17 50%,
+    #241A15 100%
+  );
 }
 
 .bg-warm-almond {
-  background-color: #EAE0D0;
+  background: linear-gradient(
+    180deg,
+    #EFE7DA 0%,
+    #EAE0D0 16%,
+    #EAE0D0 86%,
+    #E6DAC7 100%
+  );
 }
 
 .bg-warm-closing {
-  background-color: #EAE0D0;
+  background: linear-gradient(
+    180deg,
+    #EFE7DA 0%,
+    #EAE0D0 55%,
+    #E4D7C3 100%
+  );
 }
 
 .bg-warm-paper {
-  background-color: #F3ECE1;
+  background: linear-gradient(
+    180deg,
+    #F6F1E9 0%,
+    #F3ECE1 100%
+  );
 }
 
 /* Selective Warm Champagne Crystal Glass System (Pure CSS GPU, Layered Under Utilities) */
@@ -825,6 +845,7 @@ html.lenis body {
   html.aflan-cursor-active textarea,
   html.aflan-cursor-active select,
   html.aflan-cursor-active [contenteditable="true"],
+  html.aflan-cursor-active [data-cursor-native="true"],
   html.aflan-cursor-active iframe,
   html.aflan-cursor-active object,
   html.aflan-cursor-active embed {

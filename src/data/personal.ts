@@ -55,13 +55,13 @@ export const personalData = {
   },
   portraitPath: '/images/aflan.jpeg',
   headlineDescriptor:
-    'Mahasiswa S1 Teknologi Informasi (TI24A) Universitas Amikom Purwokerto dan alumni SMK Wiworotomo. Berfokus pada frontend React/TypeScript, Kompresor Media · BY AMDZ, Flutter SOMASII, dan pengujian QA di PT Puskomedia Indonesia Kreatif.',
+    'Mahasiswa S1 Teknologi Informasi (TI24A) Universitas Amikom Purwokerto dan alumni SMK Wiworotomo. Berfokus pada frontend React/TypeScript, studio web Kompresor Media · BY AMDZ, aplikasi mobile SOMASII, serta evaluasi Software QA di PT Puskomedia Indonesia Kreatif.',
   shortBio:
-    'Lahir di Tangerang dan berdomisili di Purwokerto, saya menempuh studi S1 Teknologi Informasi (TI24A) di Universitas Amikom Purwokerto. Selain membangun aplikasi web seperti Kompresor Media · BY AMDZ dan SatuRuangCreative serta aplikasi mobile Flutter SOMASII, saya aktif sebagai Programmer Intern di PT Puskomedia Indonesia Kreatif untuk menguji sistem ASIS Builder.',
+    'Lahir di Tangerang dan menetap di Purwokerto, saya menempuh S1 Teknologi Informasi (TI24A) di Universitas Amikom Purwokerto. Selain merancang produk web seperti Kompresor Media · BY AMDZ dan SatuRuangCreative, saya aktif sebagai Programmer Intern di PT Puskomedia Indonesia Kreatif untuk menguji sistem ASIS Builder.',
   extendedStory: [
-    'Latar belakang teknis saya berawal dari praktik diagnostik serta perbaikan perangkat keras saat PKL 3 bulan di GT Computer Purwokerto ketika duduk di kelas XI SMK Wiworotomo Purwokerto, sebelum berlanjut ke Program Studi S1 Teknologi Informasi (TI24A) Universitas Amikom Purwokerto.',
-    'Di ranah pengembangan produk, saya membangun studio pemrosesan foto dan video lokal browser Kompresor Media · BY AMDZ, merancang AFLAN DOSSIER dengan React, TypeScript, dan Tailwind CSS, berkolaborasi di SatuRuangCreative, serta mengembangkan aplikasi Lost & Found SOMASII berbasis Flutter, Dart, dan Firebase.',
-    'Sejak September 2026 hingga sekarang, saya menjalani magang sebagai Programmer Intern di PT Puskomedia Indonesia Kreatif untuk Software Evaluation, Functional Testing, pelacakan bug, dan System Requirement Analysis pada ASIS Builder. Dalam pekerjaan sehari-hari, saya juga memadukan Gemini, ChatGPT, Muse.ai, Antigravity, dan Lunyzz untuk mengawal mutu antarmuka dan kestabilan rilis.',
+    'Ketertarikan teknis saya bermula dari praktik diagnostik dan perbaikan perangkat keras selama PKL 3 bulan di GT Computer Purwokerto saat duduk di kelas XI SMK Wiworotomo Purwokerto, sebelum berlanjut ke Program Studi S1 Teknologi Informasi (TI24A) Universitas Amikom Purwokerto.',
+    'Di pengembangan produk, saya membangun studio kompresi foto dan video lokal browser Kompresor Media · BY AMDZ, menyusun portofolio AFLAN DOSSIER dengan React, TypeScript, dan Tailwind CSS, turut mendirikan SatuRuangCreative, serta mengembangkan aplikasi Lost & Found kampus SOMASII berbasis Flutter, Dart, dan Firebase.',
+    'Sejak September 2026 hingga kini, saya menjalani magang Programmer Intern di PT Puskomedia Indonesia Kreatif untuk Software Evaluation, Functional Testing, pelacakan bug, dan System Requirement Analysis pada ASIS Builder. Dalam alur kerja harian, saya memadukan Gemini, ChatGPT, Muse.ai, Antigravity, dan Lunyzz guna menjaga mutu antarmuka dan kestabilan rilis.',
   ],
   traits: [
     'Web Developer',
@@ -152,7 +152,7 @@ export const navigationRoutes: NavRoute[] = [
     label: 'Games',
     shortLabel: 'GAMES',
     path: '/games',
-    subtitle: 'Atelier Chess · AI & Duel 2P',
+    subtitle: 'Chess, Corridor & Rally · Online 1v1',
   },
   {
     index: '08',

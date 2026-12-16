@@ -194,45 +194,76 @@ export const SplashIntro: React.FC<SplashIntroProps> = ({ onEnter }) => {
         <div
           style={{
             background:
-              'radial-gradient(ellipse 90% 82% at 50% 48%, rgba(74,52,38,0.68) 0%, rgba(39,27,21,0.84) 54%, rgba(26,18,14,0.92) 100%)',
+              'radial-gradient(ellipse 92% 84% at 50% 44%, rgba(62,44,34,0.74) 0%, rgba(35,25,19,0.90) 56%, rgba(27,19,15,0.96) 100%)',
           }}
           className="absolute inset-0"
         />
-        <div
-          style={{
-            background:
-              'radial-gradient(circle 460px at 14% 16%, rgba(110,79,58,0.44) 0%, rgba(67,47,36,0.18) 50%, transparent 78%)',
+        {/* Split-Curtain Silk Veil Halves — gently part horizontally on exit */}
+        <motion.div
+          variants={{
+            initial: { x: '0%', opacity: 0.72 },
+            animate: { x: '0%', opacity: 0.72 },
+            exit: (kind: SplashExitKind = 'auto') =>
+              prefersReducedMotion
+                ? { opacity: 0, transition: { duration: 0.16 } }
+                : {
+                    x: '-14%',
+                    opacity: 0,
+                    transition: {
+                      duration: kind === 'skip' ? 0.34 : 0.64,
+                      ease: EASE_LUXURY,
+                    },
+                  },
           }}
-          className="absolute inset-0"
-        />
-        <div
           style={{
             background:
-              'radial-gradient(circle 480px at 86% 84%, rgba(92,65,48,0.48) 0%, rgba(67,47,36,0.2) 48%, transparent 78%)',
+              'linear-gradient(90deg, rgba(33,24,20,0.88) 0%, rgba(44,31,24,0.52) 78%, transparent 100%)',
           }}
-          className="absolute inset-0"
+          className="absolute inset-y-0 left-0 w-1/2 will-change-[transform,opacity]"
         />
-        {/* Moving Light A — Caramel Bronze (#B98D61) */}
+        <motion.div
+          variants={{
+            initial: { x: '0%', opacity: 0.72 },
+            animate: { x: '0%', opacity: 0.72 },
+            exit: (kind: SplashExitKind = 'auto') =>
+              prefersReducedMotion
+                ? { opacity: 0, transition: { duration: 0.16 } }
+                : {
+                    x: '14%',
+                    opacity: 0,
+                    transition: {
+                      duration: kind === 'skip' ? 0.34 : 0.64,
+                      ease: EASE_LUXURY,
+                    },
+                  },
+          }}
+          style={{
+            background:
+              'linear-gradient(270deg, rgba(33,24,20,0.88) 0%, rgba(44,31,24,0.52) 78%, transparent 100%)',
+          }}
+          className="absolute inset-y-0 right-0 w-1/2 will-change-[transform,opacity]"
+        />
+        {/* Moving Light A — Soft Caramel Bronze (#B98D61) */}
         <div
           style={{
             background:
-              'radial-gradient(ellipse 68% 50% at 30% 38%, rgba(185,141,97,0.64) 0%, rgba(185,141,97,0.28) 46%, transparent 74%)',
+              'radial-gradient(ellipse 68% 50% at 30% 38%, rgba(185,141,97,0.42) 0%, rgba(185,141,97,0.18) 48%, transparent 74%)',
           }}
           className="absolute -inset-12 aflan-aurora-a will-change-transform"
         />
-        {/* Moving Light B — Warm Champagne (#DFC8A6) */}
+        {/* Moving Light B — Warm Champagne Silk (#DFC8A6) */}
         <div
           style={{
             background:
-              'radial-gradient(ellipse 64% 48% at 70% 60%, rgba(223,200,166,0.52) 0%, rgba(185,141,97,0.24) 46%, transparent 74%)',
+              'radial-gradient(ellipse 64% 48% at 70% 60%, rgba(223,200,166,0.36) 0%, rgba(185,141,97,0.16) 48%, transparent 74%)',
           }}
           className="absolute -inset-12 aflan-aurora-b will-change-transform"
         />
-        {/* Warm Horizon Ribbon behind center to accentuate optical glass refraction */}
+        {/* Soft Warm Silk Horizon Band */}
         <div
           style={{
             background:
-              'linear-gradient(118deg, transparent 16%, rgba(223,200,166,0.20) 45%, rgba(185,141,97,0.24) 55%, transparent 84%)',
+              'linear-gradient(118deg, transparent 18%, rgba(223,200,166,0.14) 46%, rgba(185,141,97,0.16) 54%, transparent 82%)',
           }}
           className="absolute inset-0"
         />
@@ -376,6 +407,18 @@ export const SplashIntro: React.FC<SplashIntroProps> = ({ onEnter }) => {
             </svg>
           </motion.div>
 
+          {/* Engraved AMDZ Monogram Crest */}
+          <motion.div
+            initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.9 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.48, delay: 0.04, ease: EASE_LUXURY }}
+            className="relative z-10 mb-3 sm:mb-4 flex items-center gap-3"
+          >
+            <span aria-hidden="true" className="w-8 sm:w-10 h-px bg-linear-to-r from-transparent to-champagne/55" />
+            <MonogramMark size={34} className="text-champagne/95 drop-shadow-[0_4px_14px_rgba(223,200,166,0.26)]" />
+            <span aria-hidden="true" className="w-8 sm:w-10 h-px bg-linear-to-l from-transparent to-champagne/55" />
+          </motion.div>
+
           <h1
             aria-label="Portfolio by AMDZ"
             className="relative z-10 flex flex-col items-center max-w-full"
@@ -486,14 +529,16 @@ export const SplashIntro: React.FC<SplashIntroProps> = ({ onEnter }) => {
           </div>
         </div>
 
-        {/* Calm Atelier Micro-Signature */}
+        {/* Calm Atelier Micro-Signature & Geographic Coordinates */}
         <motion.div
           initial={prefersReducedMotion ? false : { opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ duration: 0.44, delay: 0.28, ease: EASE_LUXURY }}
-          className="relative z-10 font-mono text-[10px] tracking-[0.28em] uppercase text-taupe/90"
+          className="relative z-10 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 font-mono text-[10px] tracking-[0.24em] uppercase text-taupe/90"
         >
-          AFLAN · DOSSIER
+          <span>AFLAN · DOSSIER</span>
+          <span aria-hidden="true" className="text-champagne/35">·</span>
+          <span className="text-champagne/80 tabular-nums">PURWOKERTO · 7.42°S 109.23°E</span>
         </motion.div>
         </motion.div>
       </motion.div>

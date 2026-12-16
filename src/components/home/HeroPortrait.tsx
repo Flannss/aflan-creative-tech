@@ -159,7 +159,7 @@ export const HeroPortrait: React.FC<HeroPortraitProps> = ({
         onMouseEnter={handleMouseEnter}
         onMouseLeave={handleMouseLeave}
         data-cursor-label="DOSSIER"
-        className="group relative z-10 w-full max-w-[285px] sm:max-w-[310px] md:max-w-[330px] lg:max-w-[340px] xl:max-w-[400px] aspect-[4/5] rounded-t-[195px] rounded-b-[24px] border border-champagne/35 hover:border-champagne/70 bg-[#211814]/75 p-3 sm:p-3.5 transition-colors duration-500 overflow-hidden will-change-transform shadow-[0_24px_64px_rgba(0,0,0,0.42)]"
+        className="group relative z-10 w-full max-w-[255px] sm:max-w-[285px] md:max-w-[300px] lg:max-w-[min(320px,36vh)] xl:max-w-[min(365px,42vh)] aspect-[4/5] rounded-t-[195px] rounded-b-[24px] border border-champagne/32 hover:border-champagne/65 bg-[#231914]/82 p-2.5 sm:p-3 transition-colors duration-500 overflow-hidden will-change-transform shadow-[0_22px_56px_rgba(12,8,6,0.42)]"
       >
         {/* Subtle Champagne-to-Caramel Bronze Rim Wash */}
         <div
@@ -268,21 +268,21 @@ export const HeroPortrait: React.FC<HeroPortraitProps> = ({
           />
         </div>
 
-        {/* Authoritative 1-Line Dual-Tone Engraved Signature */}
+        {/* Authoritative 1-Line Dual-Tone Satin Signature */}
         <motion.div
           style={
             enablePointerParallax
               ? { x: signatureShiftX, y: signatureShiftY }
               : undefined
           }
-          className="pointer-events-none absolute inset-x-0 bottom-3.5 sm:bottom-4 z-30 px-3 flex justify-center will-change-transform"
+          className="pointer-events-none absolute inset-x-0 bottom-3 sm:bottom-3.5 z-30 px-3 flex justify-center will-change-transform"
         >
           <p
             aria-label="Mu'afa Dzulfiqar"
-            className="select-none flex items-baseline justify-center gap-x-2 whitespace-nowrap text-[1rem] sm:text-lg lg:text-[1.35rem] tracking-[0.08em] leading-none font-serif italic font-medium"
+            className="select-none flex items-baseline justify-center gap-x-2 whitespace-nowrap text-[0.95rem] sm:text-[1.08rem] lg:text-[1.18rem] xl:text-[1.3rem] tracking-[0.09em] leading-none font-serif italic font-medium drop-shadow-[0_2px_10px_rgba(20,13,10,0.85)]"
           >
-            <span className="text-engraved-brown">MU&apos;AFA</span>{' '}
-            <span className="text-engraved-ivory">DZULFIQAR</span>
+            <span className="text-champagne/95">MU&apos;AFA</span>{' '}
+            <span className="text-ivory/95">DZULFIQAR</span>
           </p>
         </motion.div>
       </motion.div>

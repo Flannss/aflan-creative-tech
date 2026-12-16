@@ -1,4 +1,12 @@
-export type ChessSoundEvent = 'move' | 'capture' | 'castle' | 'check' | 'gameover';
+export type ChessSoundEvent =
+  | 'move'
+  | 'capture'
+  | 'castle'
+  | 'check'
+  | 'gameover'
+  | 'wall'
+  | 'hit'
+  | 'goal';
 
 interface AudioWindow extends Window {
   webkitAudioContext?: typeof AudioContext;
@@ -131,6 +139,35 @@ export function playChessSound(event: ChessSoundEvent, muted: boolean): void {
         toneB.start(now);
         toneA.stop(now + 0.25);
         toneB.stop(now + 0.25);
+        break;
+      }
+
+      case 'wall': {
+        playSoftTap(ctx, now, 168, 0.072);
+        break;
+      }
+
+      case 'hit': {
+        playSoftTap(ctx, now, 320, 0.055);
+        break;
+      }
+
+      case 'goal': {
+        const notes = [329.63, 440.0];
+        notes.forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          const t = now + idx * 0.06;
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, t);
+          gain.gain.setValueAtTime(0.0001, t);
+          gain.gain.linearRampToValueAtTime(0.06, t + 0.012);
+          gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.24);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(t);
+          osc.stop(t + 0.26);
+        });
         break;
       }
 

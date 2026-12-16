@@ -68,8 +68,8 @@ const EDITORIAL_FOCUS_ITEMS = [
   },
   {
     code: '02',
-    title: 'Atelier Chess',
-    summary: 'Mainkan catur editorial Champagne × Burgundy (AI Normal/Hard & Duel 2P).',
+    title: 'Atelier Arcade',
+    summary: 'Mainkan Atelier Chess, Atelier Corridor & Velvet Rally (AI, Lokal & Online 1v1).',
     to: '/games',
     tag: 'GAMES',
   },
@@ -151,7 +151,7 @@ export const HomePage: React.FC<HomePageProps> = ({ introReady = true }) => {
       ====================================================================== */}
       <section
         ref={heroRef}
-        className="bg-warm-atelier relative min-h-[calc(100svh-1rem)] text-ivory flex flex-col justify-between pt-24 sm:pt-28 md:pt-32 pb-8 sm:pb-10 px-5 sm:px-7 md:px-10 lg:px-12 overflow-hidden"
+        className="bg-warm-atelier relative min-h-[100svh] text-ivory flex flex-col justify-between pt-[76px] sm:pt-[84px] lg:pt-[88px] pb-5 sm:pb-6 px-5 sm:px-7 md:px-10 lg:px-12 overflow-hidden"
       >
         <div
           aria-hidden="true"
@@ -173,7 +173,7 @@ export const HomePage: React.FC<HomePageProps> = ({ introReady = true }) => {
           initial={disableMotion ? false : { opacity: 0, y: -6 }}
           animate={introReady ? { opacity: 1, y: 0 } : { opacity: 0, y: -6 }}
           transition={{ duration: disableMotion ? 0 : 0.48, ease: EASE_LUXURY }}
-          className="relative z-20 max-w-[1440px] w-full mx-auto flex items-center justify-between gap-4 border-b border-champagne/25 pb-3.5 font-mono text-[10px] sm:text-[11px] tracking-[0.22em] uppercase"
+          className="relative z-20 max-w-[1440px] w-full mx-auto flex items-center justify-between gap-4 border-b border-champagne/20 pb-2.5 font-mono text-[10px] sm:text-[11px] tracking-[0.22em] uppercase"
         >
           <span className="text-champagne">PURWOKERTO · ID</span>
           <span className="text-taupe">AFLAN · DOSSIER</span>
@@ -186,14 +186,14 @@ export const HomePage: React.FC<HomePageProps> = ({ introReady = true }) => {
             opacity: heroStageOpacity,
             y: heroStageY,
           }}
-          className="relative z-10 max-w-[1440px] w-full mx-auto my-auto py-7 sm:py-9 lg:py-10 will-change-[transform,opacity]"
+          className="relative z-10 max-w-[1440px] w-full mx-auto my-auto py-3 sm:py-4 lg:py-3 will-change-[transform,opacity]"
         >
           <motion.div
-            initial={disableMotion ? false : { opacity: 0, scale: 0.98, y: 16 }}
+            initial={disableMotion ? false : { opacity: 0, scale: 0.985, y: 12 }}
             animate={
               introReady
                 ? { opacity: 1, scale: 1, y: 0 }
-                : { opacity: 0, scale: 0.98, y: 16 }
+                : { opacity: 0, scale: 0.985, y: 12 }
             }
             transition={{
               duration: disableMotion ? 0 : 0.62,
@@ -204,7 +204,7 @@ export const HomePage: React.FC<HomePageProps> = ({ introReady = true }) => {
             {/* Monumental Centered Playfair Display Masthead + Clean Academic Subtitle */}
             <motion.div
               style={{ y: wordmarkY }}
-              className="w-full text-center mb-8 sm:mb-10 will-change-transform"
+              className="w-full text-center mb-4 sm:mb-5 lg:mb-5 will-change-transform"
             >
               <KineticDisplayWord
                 word="AFLAN"
@@ -219,14 +219,14 @@ export const HomePage: React.FC<HomePageProps> = ({ introReady = true }) => {
                   delay: disableMotion ? 0 : 0.08,
                   ease: EASE_LUXURY,
                 }}
-                className="mt-3.5 sm:mt-4 font-mono text-[10px] sm:text-[11px] tracking-[0.22em] uppercase text-linen/90 px-2"
+                className="mt-2 sm:mt-2.5 font-mono text-[10px] sm:text-[11px] tracking-[0.22em] uppercase text-linen/85 px-2"
               >
                 {personalData.university} · Teknologi Informasi
               </motion.p>
             </motion.div>
 
             {/* 3-Column Center-Stage Grid: Left Action | Center Sculpted Portrait | Right Dossier */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_minmax(320px,365px)_minmax(0,1fr)] xl:grid-cols-[minmax(0,1fr)_minmax(385px,440px)_minmax(0,1fr)] gap-8 sm:gap-10 lg:gap-7 xl:gap-10 items-center">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_minmax(280px,335px)_minmax(0,1fr)] xl:grid-cols-[minmax(0,1fr)_minmax(330px,380px)_minmax(0,1fr)] gap-6 sm:gap-7 lg:gap-7 xl:gap-10 items-center">
               {/* CENTER ANCHOR: Sculpted Atelier Double-Contour Portrait */}
               <div className="col-span-1 sm:col-span-2 lg:col-span-1 order-1 lg:order-2 flex justify-center">
                 <HeroPortrait
@@ -350,7 +350,7 @@ export const HomePage: React.FC<HomePageProps> = ({ introReady = true }) => {
           initial={disableMotion ? false : { opacity: 0 }}
           animate={introReady ? { opacity: 1 } : { opacity: 0 }}
           transition={{ duration: disableMotion ? 0 : 0.48, delay: disableMotion ? 0 : 0.16, ease: EASE_LUXURY }}
-          className="relative z-20 max-w-[1440px] w-full mx-auto pt-4 flex items-center justify-between gap-4"
+          className="relative z-20 max-w-[1440px] w-full mx-auto pt-2 flex items-center justify-between gap-4"
         >
           <span className="font-mono text-[10px] tracking-[0.22em] uppercase text-taupe">
             {personalData.coordinates}
@@ -360,7 +360,7 @@ export const HomePage: React.FC<HomePageProps> = ({ introReady = true }) => {
               Gulir
             </span>
             <span
-              className="relative block w-px h-7 bg-champagne/25 overflow-hidden"
+              className="relative block w-px h-6 bg-champagne/25 overflow-hidden"
               aria-hidden="true"
             >
               <span className="aflan-scroll-line absolute inset-0 bg-champagne" />

@@ -1,13 +1,13 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import {
   ArrowLeftRight,
   Cpu,
   Flag,
   Play,
+  Radio,
   RotateCcw,
   Settings2,
-  Sparkles,
   Trophy,
   Undo2,
   Users,
@@ -15,6 +15,8 @@ import {
   VolumeX,
 } from 'lucide-react';
 import { ChessPieceSvg } from '@/components/games/ChessPieceSvg';
+import { OnlineLobbyBar } from '@/components/games/OnlineLobbyBar';
+import { useOnlineRoom } from '@/hooks/useOnlineRoom';
 import {
   chooseChessAIMove,
   evaluateChessState,
@@ -37,10 +39,17 @@ import {
   type SquareCoord,
 } from '@/lib/games/chessEngine';
 import { playChessSound } from '@/lib/games/chessSound';
+import type { OnlineMessage } from '@/lib/games/onlineRoom';
 import { EASE_LUXURY } from '@/utils/motion';
 
-type ChessPlayMode = 'ai' | 'pvp';
+type ChessPlayMode = 'ai' | 'pvp' | 'online';
 type MatchPhase = 'setup' | 'playing';
+
+interface ChessOnlineAction {
+  from: SquareCoord;
+  to: SquareCoord;
+  promotion?: PromotionType;
+}
 
 interface SeriesScore {
   p1Wins: number;
@@ -52,6 +61,10 @@ interface PositionedPiece {
   piece: ChessPiece;
   r: number;
   c: number;
+}
+
+interface AtelierChessGameProps {
+  initialRoomCode?: string | null;
 }
 
 const FILES_UPPER = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'] as const;
@@ -74,9 +87,9 @@ const PIECE_SORT_WEIGHT: Record<PieceType, number> = {
 
 const PIECE_GLIDE_SPRING = {
   type: 'spring' as const,
-  stiffness: 320,
-  damping: 28,
-  mass: 0.8,
+  stiffness: 330,
+  damping: 29,
+  mass: 0.78,
 };
 
 function boardToDisplay(
@@ -118,7 +131,7 @@ interface PlayerBarProps {
   isAiThinking: boolean;
   isInCheck: boolean;
   isGameOver: boolean;
-  isHumanTurn: boolean;
+  isLocalTurn: boolean;
   capturedPieces: ChessPiece[];
   materialAdvantage: number;
   seriesWins: number;
@@ -132,7 +145,7 @@ const PlayerBar: React.FC<PlayerBarProps> = ({
   isAiThinking,
   isInCheck,
   isGameOver,
-  isHumanTurn,
+  isLocalTurn,
   capturedPieces,
   materialAdvantage,
   seriesWins,
@@ -140,7 +153,7 @@ const PlayerBar: React.FC<PlayerBarProps> = ({
   const isChampagne = color === 'w';
   const sortedCaps = useMemo(() => sortCapturedPieces(capturedPieces), [capturedPieces]);
 
-  let statusText = phase === 'setup' ? 'Siap Main' : 'Menunggu';
+  let statusText = phase === 'setup' ? 'Siap' : 'Menunggu';
   let statusTone = 'border-champagne/18 bg-obsidian/60 text-taupe/80';
 
   if (phase === 'playing') {
@@ -148,18 +161,18 @@ const PlayerBar: React.FC<PlayerBarProps> = ({
       statusText = 'Selesai';
     } else if (isInCheck) {
       statusText = 'SKAK!';
-      statusTone = 'border-champagne/50 bg-[#7A2029] text-ivory font-medium';
+      statusTone = 'border-champagne/55 bg-[#7A2029] text-ivory font-medium';
     } else if (isActiveTurn) {
       if (isAiThinking) {
         statusText = 'AI Berpikir...';
         statusTone = 'border-champagne/45 bg-champagne/15 text-champagne';
       } else {
-        statusText = isHumanTurn ? 'Giliran Anda' : 'Giliran Jalan';
+        statusText = isLocalTurn ? 'Giliran Anda' : 'Giliran Lawan';
         statusTone = 'border-champagne/50 bg-champagne text-obsidian font-medium';
       }
     }
   } else if (isActiveTurn) {
-    statusText = isChampagne ? 'Jalan Pertama' : 'Siap';
+    statusText = isChampagne ? 'Jalan 1' : 'Jalan 2';
     statusTone = isChampagne
       ? 'border-champagne/40 bg-champagne/15 text-champagne'
       : 'border-champagne/18 bg-obsidian/60 text-taupe/80';
@@ -167,10 +180,10 @@ const PlayerBar: React.FC<PlayerBarProps> = ({
 
   return (
     <div
-      className={`w-full rounded-xl border px-3 sm:px-3.5 py-2 sm:py-2.5 flex items-center justify-between gap-2.5 transition-colors duration-200 ${
+      className={`w-full rounded-xl border px-3 sm:px-3.5 py-2 flex items-center justify-between gap-2.5 transition-colors duration-200 ${
         phase === 'playing' && isActiveTurn && !isGameOver
-          ? 'bg-espresso/95 border-champagne/45 shadow-[0_10px_24px_rgba(10,7,5,0.35)]'
-          : 'bg-obsidian/75 border-champagne/18'
+          ? 'bg-espresso/95 border-champagne/45 shadow-[0_8px_20px_rgba(10,7,5,0.32)]'
+          : 'bg-obsidian/75 border-champagne/16'
       }`}
     >
       <div className="flex items-center gap-2.5 min-w-0">
@@ -183,7 +196,7 @@ const PlayerBar: React.FC<PlayerBarProps> = ({
               ? isChampagne
                 ? 'shadow-[0_0_10px_rgba(223,200,166,0.85)] scale-110'
                 : 'shadow-[0_0_10px_rgba(158,42,55,0.9)] scale-110'
-              : 'opacity-55'
+              : 'opacity-50'
           }`}
         />
         <span className="size-6 shrink-0" aria-hidden="true">
@@ -200,10 +213,10 @@ const PlayerBar: React.FC<PlayerBarProps> = ({
             </span>
           </div>
 
-          <div className="flex items-center gap-1 min-h-[16px] mt-0.5 flex-wrap">
+          <div className="flex items-center gap-1 min-h-[16px] flex-wrap">
             {sortedCaps.length === 0 ? (
               <span className="font-mono text-[9px] tracking-[0.12em] uppercase text-taupe/55">
-                {isChampagne ? 'Champagne Ivory' : 'Deep Burgundy'}
+                {isChampagne ? 'Champagne Ivory' : 'Royal Burgundy'}
               </span>
             ) : (
               <>
@@ -226,7 +239,7 @@ const PlayerBar: React.FC<PlayerBarProps> = ({
       </div>
 
       <span
-        className={`px-2.5 py-1 rounded-full border font-mono text-[9px] sm:text-[10px] tracking-[0.15em] uppercase shrink-0 ${statusTone}`}
+        className={`px-2.5 py-1 rounded-full border font-mono text-[9px] sm:text-[10px] tracking-[0.14em] uppercase shrink-0 ${statusTone}`}
       >
         {statusText}
       </span>
@@ -234,11 +247,15 @@ const PlayerBar: React.FC<PlayerBarProps> = ({
   );
 };
 
-export const AtelierChessGame: React.FC = () => {
+export const AtelierChessGame: React.FC<AtelierChessGameProps> = ({
+  initialRoomCode = null,
+}) => {
   const prefersReducedMotion = useReducedMotion();
 
   const [phase, setPhase] = useState<MatchPhase>('setup');
-  const [mode, setMode] = useState<ChessPlayMode>('ai');
+  const [mode, setMode] = useState<ChessPlayMode>(() =>
+    initialRoomCode ? 'online' : 'ai',
+  );
   const [aiDifficulty, setAiDifficulty] = useState<ChessAIDifficulty>('normal');
   const [humanSide, setHumanSide] = useState<PieceColor>('w');
   const [player1Name, setPlayer1Name] = useState('Aflan');
@@ -264,29 +281,159 @@ export const AtelierChessGame: React.FC = () => {
   const aiTimerRef = useRef<number | null>(null);
   const moveLogRef = useRef<HTMLDivElement | null>(null);
   const soundMutedRef = useRef<boolean>(soundMuted);
+  const historyRef = useRef<ChessState[]>(historyStates);
 
   useEffect(() => {
     soundMutedRef.current = soundMuted;
   }, [soundMuted]);
 
+  useEffect(() => {
+    historyRef.current = historyStates;
+  }, [historyStates]);
+
   const currentState = historyStates[historyStates.length - 1];
   const aiSide: PieceColor = oppositeColor(humanSide);
+
+  const clearAITimer = useCallback(() => {
+    if (aiTimerRef.current !== null) {
+      window.clearTimeout(aiTimerRef.current);
+      aiTimerRef.current = null;
+    }
+    setAiThinking(false);
+  }, []);
+
+  const resetBoardInternal = useCallback(
+    (flipOverride?: boolean) => {
+      clearAITimer();
+      matchIdRef.current += 1;
+      setMatchKey((k) => k + 1);
+      if (flipOverride !== undefined) {
+        setBoardFlipped(flipOverride);
+      }
+      setHistoryStates([createInitialChessState()]);
+      setSelectedSquare(null);
+      setPendingPromotionMoves(null);
+      setResignedWinner(null);
+    },
+    [clearAITimer],
+  );
+
+  const handleOnlineMessage = useCallback(
+    (msg: OnlineMessage<ChessOnlineAction>) => {
+      if (msg.type === 'action') {
+        const latest = historyRef.current[historyRef.current.length - 1];
+        const legal = getLegalMovesFromSquare(
+          latest,
+          msg.payload.from.r,
+          msg.payload.from.c,
+        );
+        const match = legal.find(
+          (m) =>
+            m.to.r === msg.payload.to.r &&
+            m.to.c === msg.payload.to.c &&
+            (msg.payload.promotion ? m.promotion === msg.payload.promotion : true),
+        );
+        if (match) {
+          const nextState = makeChessMove(latest, match);
+          setHistoryStates((prev) => [...prev, nextState]);
+          setSelectedSquare(null);
+          setPendingPromotionMoves(null);
+          playChessSound(resolveSoundForState(nextState), soundMutedRef.current);
+        }
+      } else if (msg.type === 'resign') {
+        const winner: PieceColor = msg.by === 'host' ? 'b' : 'w';
+        setResignedWinner(winner);
+        playChessSound('gameover', soundMutedRef.current);
+      } else if (msg.type === 'rematch' || msg.type === 'reset') {
+        resetBoardInternal();
+        setPhase('playing');
+      }
+    },
+    [resetBoardInternal],
+  );
+
+  const onlineRoom = useOnlineRoom<ChessOnlineAction>({
+    game: 'chess',
+    onMessage: handleOnlineMessage,
+  });
+
+  // When Online P2P connects, enter playing phase & orient board by role
+  useEffect(() => {
+    if (mode === 'online' && onlineRoom.status === 'connected') {
+      const isGuest = onlineRoom.role === 'guest';
+      resetBoardInternal(isGuest);
+      setPhase('playing');
+    }
+  }, [mode, onlineRoom.role, onlineRoom.status, resetBoardInternal]);
+
+  // Switch to online mode automatically if an invite room code arrives
+  useEffect(() => {
+    if (initialRoomCode) {
+      setMode('online');
+      setPhase('setup');
+    }
+  }, [initialRoomCode]);
+
+  const localOnlineColor: PieceColor | null =
+    mode === 'online'
+      ? onlineRoom.role === 'host'
+        ? 'w'
+        : onlineRoom.role === 'guest'
+          ? 'b'
+          : null
+      : null;
 
   const p1Display = player1Name.trim() || 'Aflan';
   const p2Display =
     mode === 'ai'
       ? `AMDZ AI (${aiDifficulty === 'hard' ? 'Hard' : 'Normal'})`
-      : player2Name.trim() || 'Ata';
+      : mode === 'online'
+        ? onlineRoom.opponentName
+        : player2Name.trim() || 'Ata';
 
   const whiteOwnerName =
-    mode === 'ai' ? (humanSide === 'w' ? p1Display : p2Display) : p1Display;
+    mode === 'online'
+      ? onlineRoom.role === 'guest'
+        ? onlineRoom.opponentName
+        : p1Display
+      : mode === 'ai'
+        ? humanSide === 'w'
+          ? p1Display
+          : p2Display
+        : p1Display;
+
   const blackOwnerName =
-    mode === 'ai' ? (humanSide === 'b' ? p1Display : p2Display) : p2Display;
+    mode === 'online'
+      ? onlineRoom.role === 'guest'
+        ? p1Display
+        : onlineRoom.opponentName
+      : mode === 'ai'
+        ? humanSide === 'b'
+          ? p1Display
+          : p2Display
+        : p2Display;
 
   const whiteSeriesWins =
-    mode === 'ai' ? (humanSide === 'w' ? score.p1Wins : score.p2Wins) : score.p1Wins;
+    mode === 'online'
+      ? onlineRoom.role === 'guest'
+        ? score.p2Wins
+        : score.p1Wins
+      : mode === 'ai'
+        ? humanSide === 'w'
+          ? score.p1Wins
+          : score.p2Wins
+        : score.p1Wins;
+
   const blackSeriesWins =
-    mode === 'ai' ? (humanSide === 'b' ? score.p1Wins : score.p2Wins) : score.p2Wins;
+    mode === 'online'
+      ? onlineRoom.role === 'guest'
+        ? score.p1Wins
+        : score.p2Wins
+      : mode === 'ai'
+        ? humanSide === 'b'
+          ? score.p1Wins
+          : score.p2Wins
+        : score.p2Wins;
 
   const isGameOver =
     resignedWinner !== null ||
@@ -296,7 +443,6 @@ export const AtelierChessGame: React.FC = () => {
 
   const effectiveWinner: PieceColor | null = resignedWinner ?? currentState.winner;
 
-  // Flatten and ID-sort active pieces for stable decoupled Layer 2 DOM rendering
   const activePieces = useMemo<PositionedPiece[]>(() => {
     const items: PositionedPiece[] = [];
     for (let r = 0; r < 8; r += 1) {
@@ -311,7 +457,6 @@ export const AtelierChessGame: React.FC = () => {
     return items;
   }, [currentState.board]);
 
-  // Real-time evaluation score from White (Champagne) perspective for Advantage Bar
   const evalTelemetry = useMemo(() => {
     if (resignedWinner) {
       const champPct = resignedWinner === 'w' ? 100 : 0;
@@ -335,14 +480,12 @@ export const AtelierChessGame: React.FC = () => {
     return { champPct, label };
   }, [currentState, resignedWinner]);
 
-  // Keep notation book scrolled to latest move
   useEffect(() => {
     const el = moveLogRef.current;
     if (!el) return;
     el.scrollTop = el.scrollHeight;
   }, [currentState.moveHistory.length]);
 
-  // Record series point exactly once per completed match
   useEffect(() => {
     if (phase !== 'playing' || !isGameOver) return;
     if (scoredMatchIdRef.current === matchIdRef.current) return;
@@ -353,21 +496,26 @@ export const AtelierChessGame: React.FC = () => {
       return;
     }
 
-    const p1Color: PieceColor = mode === 'ai' ? humanSide : 'w';
-    if (effectiveWinner === p1Color) {
+    const localColor: PieceColor =
+      mode === 'online'
+        ? localOnlineColor ?? 'w'
+        : mode === 'ai'
+          ? humanSide
+          : 'w';
+
+    if (effectiveWinner === localColor) {
       setScore((s) => ({ ...s, p1Wins: s.p1Wins + 1 }));
     } else {
       setScore((s) => ({ ...s, p2Wins: s.p2Wins + 1 }));
     }
-  }, [effectiveWinner, humanSide, isGameOver, mode, phase]);
+  }, [effectiveWinner, humanSide, isGameOver, localOnlineColor, mode, phase]);
 
-  // Execute AI turn asynchronously after human piece glide completes
   useEffect(() => {
     if (phase !== 'playing' || mode !== 'ai' || isGameOver) return;
     if (currentState.turn !== aiSide) return;
 
     setAiThinking(true);
-    const delayMs = prefersReducedMotion ? 160 : aiDifficulty === 'hard' ? 320 : 290;
+    const delayMs = prefersReducedMotion ? 160 : aiDifficulty === 'hard' ? 320 : 280;
 
     aiTimerRef.current = window.setTimeout(() => {
       const chosen = chooseChessAIMove(currentState, aiDifficulty);
@@ -398,11 +546,21 @@ export const AtelierChessGame: React.FC = () => {
     prefersReducedMotion,
   ]);
 
+  const canLocalActNow =
+    phase === 'playing' &&
+    !isGameOver &&
+    !aiThinking &&
+    (mode === 'pvp' ||
+      (mode === 'ai' && currentState.turn === humanSide) ||
+      (mode === 'online' &&
+        onlineRoom.status === 'connected' &&
+        localOnlineColor === currentState.turn));
+
   const legalMovesForSelected = useMemo(() => {
     if (!selectedSquare || isGameOver) return [];
-    if (phase === 'playing' && mode === 'ai' && currentState.turn === aiSide) return [];
+    if (phase === 'playing' && !canLocalActNow) return [];
     return getLegalMovesFromSquare(currentState, selectedSquare.r, selectedSquare.c);
-  }, [aiSide, currentState, isGameOver, mode, phase, selectedSquare]);
+  }, [canLocalActNow, currentState, isGameOver, phase, selectedSquare]);
 
   const checkedKingSquare = useMemo(() => {
     if (currentState.status !== 'check' && currentState.status !== 'checkmate') {
@@ -428,30 +586,20 @@ export const AtelierChessGame: React.FC = () => {
     return pairs;
   }, [currentState.moveHistory]);
 
-  const clearAITimer = () => {
-    if (aiTimerRef.current !== null) {
-      window.clearTimeout(aiTimerRef.current);
-      aiTimerRef.current = null;
-    }
-    setAiThinking(false);
-  };
-
   const resetBoardForMatch = (nextHumanSide?: PieceColor, nextMode?: ChessPlayMode) => {
-    clearAITimer();
     const resolvedSide = nextHumanSide ?? humanSide;
     const resolvedMode = nextMode ?? mode;
-    matchIdRef.current += 1;
-    setMatchKey((k) => k + 1);
     if (nextHumanSide) setHumanSide(nextHumanSide);
-    setBoardFlipped(resolvedMode === 'ai' && resolvedSide === 'b');
-    setHistoryStates([createInitialChessState()]);
-    setSelectedSquare(null);
-    setPendingPromotionMoves(null);
-    setResignedWinner(null);
+    const shouldFlip =
+      resolvedMode === 'online'
+        ? onlineRoom.role === 'guest'
+        : resolvedMode === 'ai' && resolvedSide === 'b';
+    resetBoardInternal(shouldFlip);
   };
 
   const handleStartMatch = (e?: React.FormEvent) => {
     e?.preventDefault();
+    if (mode === 'online' && onlineRoom.status !== 'connected') return;
     resetBoardForMatch();
     setPhase('playing');
   };
@@ -463,10 +611,16 @@ export const AtelierChessGame: React.FC = () => {
   };
 
   const handleSwitchMode = (nextMode: ChessPlayMode) => {
+    if (mode === 'online' && nextMode !== 'online') {
+      onlineRoom.disconnect();
+    }
     setMode(nextMode);
     setScore({ p1Wins: 0, draws: 0, p2Wins: 0 });
     setBoardFlipped(nextMode === 'ai' && humanSide === 'b');
     setSelectedSquare(null);
+    if (nextMode === 'online') {
+      setPhase('setup');
+    }
   };
 
   const commitMove = (move: ChessMove) => {
@@ -475,13 +629,21 @@ export const AtelierChessGame: React.FC = () => {
     setSelectedSquare(null);
     setPendingPromotionMoves(null);
     playChessSound(resolveSoundForState(nextState), soundMuted);
+
+    if (mode === 'online' && onlineRoom.status === 'connected') {
+      onlineRoom.sendAction({
+        from: move.from,
+        to: move.to,
+        promotion: move.promotion,
+      });
+    }
   };
 
   const handleSquareClick = (r: number, c: number) => {
     if (pendingPromotionMoves) return;
 
-    // Instant Play directly from Setup phase by interacting with the live 8x8 board
     if (phase === 'setup') {
+      if (mode === 'online') return;
       const needsFreshReset = historyStates.length > 1 || isGameOver;
       const clicked = currentState.board[r][c];
       if (needsFreshReset) {
@@ -506,8 +668,7 @@ export const AtelierChessGame: React.FC = () => {
       return;
     }
 
-    if (isGameOver) return;
-    if (mode === 'ai' && (currentState.turn === aiSide || aiThinking)) return;
+    if (!canLocalActNow) return;
 
     const clickedPiece = currentState.board[r][c];
 
@@ -539,7 +700,7 @@ export const AtelierChessGame: React.FC = () => {
   };
 
   const handleUndo = () => {
-    if (aiThinking || pendingPromotionMoves || resignedWinner) return;
+    if (mode === 'online' || aiThinking || pendingPromotionMoves || resignedWinner) return;
     if (mode === 'ai') {
       const stepsToPop = currentState.turn === humanSide ? 2 : 1;
       if (historyStates.length <= stepsToPop) return;
@@ -553,9 +714,24 @@ export const AtelierChessGame: React.FC = () => {
 
   const handleResign = () => {
     if (aiThinking || isGameOver) return;
+    if (mode === 'online') {
+      if (onlineRoom.status !== 'connected' || !localOnlineColor) return;
+      setResignedWinner(oppositeColor(localOnlineColor));
+      onlineRoom.sendResign();
+      playChessSound('gameover', soundMuted);
+      return;
+    }
     const winner = oppositeColor(currentState.turn);
     setResignedWinner(winner);
     playChessSound('gameover', soundMuted);
+  };
+
+  const handleRematch = () => {
+    resetBoardForMatch();
+    setPhase('playing');
+    if (mode === 'online' && onlineRoom.status === 'connected') {
+      onlineRoom.sendRematch(p1Display);
+    }
   };
 
   const renderedRows = boardFlipped ? [7, 6, 5, 4, 3, 2, 1, 0] : [0, 1, 2, 3, 4, 5, 6, 7];
@@ -579,6 +755,13 @@ export const AtelierChessGame: React.FC = () => {
         ? Math.abs(materialBalance.whiteAdvantage)
         : 0;
 
+    const isLocalTurn =
+      mode === 'online'
+        ? localOnlineColor === sideColor && isActiveTurn
+        : mode === 'ai'
+          ? sideColor === humanSide
+          : isActiveTurn;
+
     return {
       color: sideColor,
       name: isWhite ? whiteOwnerName : blackOwnerName,
@@ -589,62 +772,51 @@ export const AtelierChessGame: React.FC = () => {
         isActiveTurn &&
         (currentState.status === 'check' || currentState.status === 'checkmate'),
       isGameOver,
-      isHumanTurn: mode === 'ai' ? sideColor === humanSide : isActiveTurn,
+      isLocalTurn,
       capturedPieces,
       materialAdvantage: advantage,
       seriesWins: isWhite ? whiteSeriesWins : blackSeriesWins,
     };
   };
 
+  const modeBadgeLabel =
+    mode === 'online'
+      ? 'Online 1v1'
+      : mode === 'pvp'
+        ? 'Lokal 2P'
+        : `VS AI · ${aiDifficulty === 'hard' ? 'Hard' : 'Normal'}`;
+
+  const canUndo =
+    mode !== 'online' &&
+    !aiThinking &&
+    resignedWinner === null &&
+    !pendingPromotionMoves &&
+    (mode === 'ai'
+      ? historyStates.length > (currentState.turn === humanSide ? 2 : 1)
+      : historyStates.length > 1);
+
   return (
-    <div className="relative max-w-[1360px] mx-auto w-full">
-      {/* Ambient Warm Studio Spotlight behind full arena (radial gradient only, non-negative z) */}
+    <div className="relative max-w-[1380px] mx-auto w-full">
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 z-0"
         style={{
           background:
-            'radial-gradient(62% 58% at 36% 48%, rgba(185,141,97,0.14) 0%, rgba(122,32,41,0.06) 52%, transparent 82%)',
+            'radial-gradient(62% 58% at 36% 48%, rgba(185,141,97,0.13) 0%, rgba(122,32,41,0.06) 52%, transparent 82%)',
         }}
       />
 
-      <div className="relative z-10 grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_380px] xl:grid-cols-[minmax(0,1.3fr)_420px] gap-6 xl:gap-8 items-stretch">
-        {/* LEFT COLUMN — Full-Stage 8x8 Board + Eval Bar + Top/Bottom Tournament Bars */}
-        <div className="flex items-stretch justify-center gap-2.5 sm:gap-3.5 min-w-0">
-          {/* Real-Time Material & Positional Evaluation Bar (Desktop/Tablet) */}
-          <div
-            className="hidden sm:flex flex-col items-center justify-between py-2 select-none shrink-0"
-            title={`Evaluasi Posisi: ${evalTelemetry.label}`}
-          >
-            <span className="font-mono text-[9px] tracking-wider uppercase text-taupe tabular-nums">
-              {boardFlipped ? 'W' : 'B'}
-            </span>
-            <div
-              className={`relative w-2.5 flex-1 my-2 rounded-full overflow-hidden border border-champagne/28 bg-[#3D0D13] flex flex-col ${
-                boardFlipped ? 'justify-start' : 'justify-end'
-              }`}
-              aria-label={`Balance Evaluasi: ${evalTelemetry.label}`}
-            >
-              <motion.div
-                animate={{ height: `${evalTelemetry.champPct}%` }}
-                transition={{ duration: prefersReducedMotion ? 0.1 : 0.45, ease: EASE_LUXURY }}
-                className="w-full bg-gradient-to-t from-[#DFC8A6] to-[#FAF5EC]"
-              />
-            </div>
-            <span className="font-mono text-[10px] tracking-wider text-champagne tabular-nums">
-              {evalTelemetry.label}
-            </span>
-          </div>
-
-          {/* Board Column Pinned to Board Width */}
-          <div className="w-full max-w-[min(92vw,620px)] lg:max-w-[min(68vh,640px)] xl:max-w-[min(72vh,680px)] flex flex-col gap-2.5 min-w-0">
+      <div className="relative z-10 grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_340px] xl:grid-cols-[minmax(0,1fr)_370px] gap-6 xl:gap-8 items-start">
+        {/* LEFT COLUMN — Enlarged Locked 1:1 Board Stage */}
+        <div className="flex flex-col items-center min-w-0 w-full">
+          <div className="w-full max-w-[min(94vw,660px)] lg:max-w-[min(74vh,680px)] xl:max-w-[min(78vh,740px)] flex flex-col gap-2.5 min-w-0">
             <PlayerBar {...getPlayerProps(topColor)} />
 
-            {/* Chamfered Luxury Architectural Frame */}
-            <div className="glass-prism-card relative rounded-2xl p-2 sm:p-3.5 select-none">
-              <div className="relative z-10 rounded-xl border border-champagne/30 bg-[#18110D]/95 p-2 sm:p-2.5 shadow-[0_22px_54px_rgba(8,5,4,0.62)]">
-                <div className="grid grid-cols-[18px_minmax(0,1fr)] gap-1.5 sm:gap-2 items-stretch">
-                  {/* Exterior Rank Labels (1-8) */}
+            {/* Chamfered Atelier Gold-Inlay Frame */}
+            <div className="glass-prism-card relative rounded-2xl p-2 sm:p-3 select-none">
+              <div className="relative z-10 rounded-xl border border-champagne/35 bg-linear-to-br from-[#231813] via-[#1B130F] to-[#150E0B] p-2 sm:p-2.5 shadow-[0_24px_60px_rgba(8,5,4,0.62)]">
+                <div className="grid grid-cols-[16px_minmax(0,1fr)] gap-1.5 sm:gap-2 items-stretch">
+                  {/* Exterior Rank Labels (1–8) */}
                   <div
                     aria-hidden="true"
                     className="grid grid-rows-[repeat(8,minmax(0,1fr))] h-full select-none"
@@ -652,7 +824,7 @@ export const AtelierChessGame: React.FC = () => {
                     {renderedRows.map((r) => (
                       <span
                         key={`rank-${r}`}
-                        className="flex items-center justify-center font-mono text-[9px] sm:text-[10px] tracking-wider text-champagne/70"
+                        className="flex items-center justify-center font-mono text-[9px] sm:text-[10px] tracking-wider text-champagne/72"
                       >
                         {8 - r}
                       </span>
@@ -660,8 +832,8 @@ export const AtelierChessGame: React.FC = () => {
                   </div>
 
                   {/* LOCKED 1:1 BOARD CORE — Strictly Decoupled 2-Layer Architecture */}
-                  <div className="relative w-full aspect-square rounded-lg border border-champagne/32 shadow-[0_12px_32px_rgba(0,0,0,0.48)] overflow-hidden">
-                    {/* LAYER 1: Locked 8x8 Square Grid (Zero Piece SVGs inside) */}
+                  <div className="relative w-full aspect-square rounded-lg border border-champagne/38 shadow-[inset_0_0_0_1px_rgba(223,200,166,0.16),0_14px_34px_rgba(0,0,0,0.52)] overflow-hidden">
+                    {/* LAYER 1: Locked 8x8 Square Grid */}
                     <div className="grid grid-cols-[repeat(8,minmax(0,1fr))] grid-rows-[repeat(8,minmax(0,1fr))] w-full h-full">
                       {renderedRows.map((r) =>
                         renderedCols.map((c) => {
@@ -686,10 +858,9 @@ export const AtelierChessGame: React.FC = () => {
                           );
                           const canInteract =
                             (phase === 'setup' &&
+                              mode !== 'online' &&
                               Boolean(piece && (piece.color === 'w' || mode === 'pvp'))) ||
-                            (phase === 'playing' &&
-                              !isGameOver &&
-                              !aiThinking &&
+                            (canLocalActNow &&
                               (isLegalTarget ||
                                 Boolean(piece && piece.color === currentState.turn)));
 
@@ -708,31 +879,28 @@ export const AtelierChessGame: React.FC = () => {
                               }`}
                               className={`group relative w-full h-full min-w-0 min-h-0 aspect-square overflow-hidden flex items-center justify-center transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-champagne ${
                                 isLightSq
-                                  ? 'bg-gradient-to-br from-[#EDE2CE] to-[#E4D6BE] shadow-[inset_0_0_0_0.5px_rgba(142,107,75,0.22)]'
-                                  : 'bg-gradient-to-br from-[#2A1D17] to-[#211611] shadow-[inset_0_0_0_0.5px_rgba(223,200,166,0.08)]'
+                                  ? 'bg-linear-to-br from-[#F1E7D5] via-[#EBE0CB] to-[#E2D2B8] shadow-[inset_0_0_0_0.5px_rgba(142,107,75,0.20)]'
+                                  : 'bg-linear-to-br from-[#30211A] via-[#281B15] to-[#201510] shadow-[inset_0_0_0_0.5px_rgba(223,200,166,0.08)]'
                               } ${
                                 isSelected
                                   ? 'ring-2 ring-inset ring-[#DFC8A6] brightness-105'
                                   : ''
                               } ${canInteract ? 'cursor-pointer' : 'cursor-default'}`}
                             >
-                              {/* Selected Square Subtle Champagne Wash */}
                               {isSelected && (
                                 <span
                                   aria-hidden="true"
-                                  className="pointer-events-none absolute inset-0 z-[3] bg-[#DFC8A6]/24"
+                                  className="pointer-events-none absolute inset-0 z-[3] bg-[#DFC8A6]/26"
                                 />
                               )}
 
-                              {/* Last Move Caramel Bronze Translucent Wash */}
                               {(isLastFrom || isLastTo) && (
                                 <span
                                   aria-hidden="true"
-                                  className="pointer-events-none absolute inset-0 z-[4] bg-[#B98D61]/32 shadow-[inset_0_0_0_1px_rgba(223,200,166,0.42)]"
+                                  className="pointer-events-none absolute inset-0 z-[4] bg-[#B98D61]/30 shadow-[inset_0_0_0_1px_rgba(223,200,166,0.44)]"
                                 />
                               )}
 
-                              {/* Checked King Pulsing Deep Burgundy Maroon Halo */}
                               {isCheckedKing && (
                                 <motion.span
                                   aria-hidden="true"
@@ -740,50 +908,52 @@ export const AtelierChessGame: React.FC = () => {
                                   animate={
                                     prefersReducedMotion
                                       ? { opacity: 0.85 }
-                                      : { opacity: [0.55, 0.96, 0.55] }
+                                      : { opacity: [0.58, 0.96, 0.58] }
                                   }
                                   transition={{
-                                    duration: 1.5,
+                                    duration: 1.4,
                                     repeat: Infinity,
                                     ease: 'easeInOut',
                                   }}
-                                  className="pointer-events-none absolute inset-0 z-[5] bg-radial from-[#9E2A37]/92 via-[#6B1923]/65 to-transparent"
+                                  className="pointer-events-none absolute inset-0 z-[5] bg-radial from-[#A62C39]/92 via-[#6B1923]/68 to-transparent"
                                 />
                               )}
 
-                              {/* Champagne Landing Pulse Ring */}
+                              {/* Landing Pulse & Subtle Capture Spark Burst */}
                               <AnimatePresence>
                                 {isLastTo && !prefersReducedMotion && (
                                   <motion.span
                                     key={`pulse-${currentState.moveHistory.length}`}
                                     aria-hidden="true"
-                                    initial={{ scale: 0.45, opacity: 0.85 }}
-                                    animate={{ scale: 1.15, opacity: 0 }}
+                                    initial={{ scale: 0.4, opacity: 0.9 }}
+                                    animate={{ scale: 1.22, opacity: 0 }}
                                     exit={{ opacity: 0 }}
-                                    transition={{ duration: 0.48, ease: EASE_LUXURY }}
-                                    className="pointer-events-none absolute inset-[12%] z-[6] rounded-full border border-[#DFC8A6]"
+                                    transition={{ duration: 0.52, ease: EASE_LUXURY }}
+                                    className={`pointer-events-none absolute inset-[10%] z-[6] rounded-full border-2 ${
+                                      currentState.lastMove?.captured
+                                        ? 'border-[#D95967]'
+                                        : 'border-[#DFC8A6]'
+                                    }`}
                                   />
                                 )}
                               </AnimatePresence>
 
-                              {/* Legal Empty Target Crystal Dot */}
                               {isLegalTarget && !isLegalCapture && (
                                 <span
                                   aria-hidden="true"
-                                  className="pointer-events-none relative z-20 size-2.5 sm:size-3 rounded-full bg-[#DFC8A6]/88 border border-[#261B16]/55 shadow-[0_0_8px_rgba(223,200,166,0.55)] transition-transform duration-150 group-hover:scale-125"
+                                  className="pointer-events-none relative z-20 size-2.5 sm:size-3 rounded-full bg-[#DFC8A6]/90 border border-[#261B16]/55 shadow-[0_0_10px_rgba(223,200,166,0.62)] transition-transform duration-150 group-hover:scale-125"
                                 />
                               )}
 
-                              {/* Legal Capture Target 4-Corner Reticle Brackets */}
                               {isLegalCapture && (
                                 <span
                                   aria-hidden="true"
                                   className="pointer-events-none absolute inset-1.5 z-20 transition-transform duration-150 group-hover:scale-95"
                                 >
-                                  <span className="absolute top-0 left-0 size-2.5 border-t-2 border-l-2 border-[#9E2A37]" />
-                                  <span className="absolute top-0 right-0 size-2.5 border-t-2 border-r-2 border-[#9E2A37]" />
-                                  <span className="absolute bottom-0 left-0 size-2.5 border-b-2 border-l-2 border-[#9E2A37]" />
-                                  <span className="absolute bottom-0 right-0 size-2.5 border-b-2 border-r-2 border-[#9E2A37]" />
+                                  <span className="absolute top-0 left-0 size-2.5 border-t-2 border-l-2 border-[#B43443]" />
+                                  <span className="absolute top-0 right-0 size-2.5 border-t-2 border-r-2 border-[#B43443]" />
+                                  <span className="absolute bottom-0 left-0 size-2.5 border-b-2 border-l-2 border-[#B43443]" />
+                                  <span className="absolute bottom-0 right-0 size-2.5 border-b-2 border-r-2 border-[#B43443]" />
                                 </span>
                               )}
                             </button>
@@ -792,7 +962,7 @@ export const AtelierChessGame: React.FC = () => {
                       )}
                     </div>
 
-                    {/* LAYER 2: Decoupled GPU Animated Chess Pieces Layer */}
+                    {/* LAYER 2: Decoupled GPU Lift-and-Glide Pieces */}
                     <div
                       key={`pieces-stage-${matchKey}`}
                       className="pointer-events-none absolute inset-0"
@@ -829,14 +999,14 @@ export const AtelierChessGame: React.FC = () => {
                               animate={{
                                 x: `${displayCol * 100}%`,
                                 y: `${displayRow * 100}%`,
-                                scale: isSelected ? 1.08 : 1,
+                                scale: isSelected ? 1.1 : 1,
                                 opacity: 1,
                               }}
                               exit={
                                 prefersReducedMotion
                                   ? { opacity: 0 }
                                   : {
-                                      scale: 0.35,
+                                      scale: 0.3,
                                       opacity: 0,
                                       transition: { duration: 0.22, ease: EASE_LUXURY },
                                     }
@@ -851,7 +1021,7 @@ export const AtelierChessGame: React.FC = () => {
                                 isElevated ? 'z-30' : 'z-10'
                               }`}
                             >
-                              <div className="w-[78%] h-[78%] drop-shadow-[0_4px_7px_rgba(12,8,6,0.46)]">
+                              <div className="w-[84%] h-[84%] drop-shadow-[0_5px_9px_rgba(10,6,4,0.52)]">
                                 <ChessPieceSvg type={piece.type} color={piece.color} />
                               </div>
                             </motion.div>
@@ -861,7 +1031,7 @@ export const AtelierChessGame: React.FC = () => {
                     </div>
                   </div>
 
-                  {/* Exterior File Labels (A-H) */}
+                  {/* Exterior File Labels (A–H) */}
                   <div aria-hidden="true" />
                   <div
                     aria-hidden="true"
@@ -870,7 +1040,7 @@ export const AtelierChessGame: React.FC = () => {
                     {renderedCols.map((c) => (
                       <span
                         key={`file-${c}`}
-                        className="flex items-center justify-center font-mono text-[9px] sm:text-[10px] tracking-wider uppercase text-champagne/70"
+                        className="flex items-center justify-center font-mono text-[9px] sm:text-[10px] tracking-wider uppercase text-champagne/72"
                       >
                         {FILES_UPPER[c]}
                       </span>
@@ -879,7 +1049,7 @@ export const AtelierChessGame: React.FC = () => {
                 </div>
               </div>
 
-              {/* Pawn Promotion Modal Overlay (solid obsidian veil, zero nested filter) */}
+              {/* Pawn Promotion Modal Overlay */}
               {pendingPromotionMoves && (
                 <div
                   role="dialog"
@@ -925,13 +1095,13 @@ export const AtelierChessGame: React.FC = () => {
                 </div>
               )}
 
-              {/* End-of-Match Result Overlay (solid obsidian veil, zero nested filter) */}
+              {/* End-of-Match Overlay */}
               {isGameOver && (
                 <div
                   role="status"
                   className="absolute inset-0 z-40 flex items-center justify-center rounded-2xl bg-[#160F0C]/88 p-5"
                 >
-                  <div className="rounded-2xl border border-champagne/45 bg-obsidian p-6 sm:p-7 text-center space-y-4 max-w-sm w-full shadow-2xl">
+                  <div className="rounded-2xl border border-champagne/45 bg-obsidian p-6 text-center space-y-4 max-w-sm w-full shadow-2xl">
                     <div className="mx-auto size-11 rounded-full bg-[#7A2029]/85 border border-champagne/45 flex items-center justify-center text-champagne">
                       <Trophy className="size-5" aria-hidden="true" />
                     </div>
@@ -963,28 +1133,27 @@ export const AtelierChessGame: React.FC = () => {
                     <div className="flex flex-wrap items-center justify-center gap-2.5 pt-2">
                       <button
                         type="button"
-                        onClick={() => {
-                          resetBoardForMatch();
-                          setPhase('playing');
-                        }}
+                        onClick={handleRematch}
                         className="min-h-[44px] px-5 py-2.5 rounded-full bg-champagne text-obsidian font-mono text-[11px] tracking-[0.16em] uppercase font-medium hover:bg-ivory cursor-pointer transition-colors"
                       >
                         Tanding Ulang
                       </button>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          if (mode === 'ai') {
-                            resetBoardForMatch(oppositeColor(humanSide));
-                          } else {
-                            setBoardFlipped((prev) => !prev);
-                          }
-                        }}
-                        className="inline-flex items-center gap-1.5 min-h-[44px] px-4 py-2.5 rounded-full border border-champagne/35 text-champagne font-mono text-[11px] tracking-[0.15em] uppercase hover:border-champagne hover:text-ivory cursor-pointer transition-colors"
-                      >
-                        <ArrowLeftRight className="size-3.5" aria-hidden="true" />
-                        <span>{mode === 'ai' ? 'Tukar Sisi' : 'Putar Papan'}</span>
-                      </button>
+                      {mode !== 'online' && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            if (mode === 'ai') {
+                              resetBoardForMatch(oppositeColor(humanSide));
+                            } else {
+                              setBoardFlipped((prev) => !prev);
+                            }
+                          }}
+                          className="inline-flex items-center gap-1.5 min-h-[44px] px-4 py-2.5 rounded-full border border-champagne/35 text-champagne font-mono text-[11px] tracking-[0.15em] uppercase hover:border-champagne hover:text-ivory cursor-pointer transition-colors"
+                        >
+                          <ArrowLeftRight className="size-3.5" aria-hidden="true" />
+                          <span>{mode === 'ai' ? 'Tukar Sisi' : 'Putar'}</span>
+                        </button>
+                      )}
                     </div>
                   </div>
                 </div>
@@ -995,304 +1164,248 @@ export const AtelierChessGame: React.FC = () => {
           </div>
         </div>
 
-        {/* RIGHT COLUMN — Dynamic Studio Panel (Setup <-> Live Match Dossier) */}
-        <aside className="glass-prism-card rounded-2xl p-5 sm:p-6 flex flex-col w-full h-full">
+        {/* RIGHT COLUMN — Clean Simplified Studio Panel (Setup <-> Match Dossier) */}
+        <aside className="glass-prism-card rounded-2xl p-4 sm:p-5 flex flex-col w-full">
           <AnimatePresence mode="wait">
             {phase === 'setup' ? (
               <motion.form
-                key="studio-setup"
+                key="chess-setup"
                 onSubmit={handleStartMatch}
-                initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 8 }}
+                initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 6 }}
                 animate={{ opacity: 1, y: 0 }}
-                exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -8 }}
-                transition={{ duration: prefersReducedMotion ? 0.1 : 0.24, ease: EASE_LUXURY }}
-                className="relative z-10 flex flex-col justify-between gap-5 h-full"
+                exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -6 }}
+                transition={{ duration: prefersReducedMotion ? 0.1 : 0.22, ease: EASE_LUXURY }}
+                className="relative z-10 flex flex-col gap-4"
               >
-                <div className="space-y-5">
-                  {/* Panel Header */}
-                  <div className="space-y-1 pb-3.5 border-b border-champagne/15">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="font-mono text-[10px] tracking-[0.2em] uppercase text-champagne">
-                        STUDIO SETUP
-                      </span>
-                      <span className="inline-flex items-center gap-1 font-mono text-[9px] tracking-[0.14em] uppercase text-taupe">
-                        <Sparkles className="size-3 text-champagne" aria-hidden="true" />
-                        Live Board
-                      </span>
-                    </div>
-                    <h2 className="font-serif text-xl sm:text-2xl font-light text-ivory">
-                      Siapkan Pertandingan
+                <div className="flex items-center justify-between gap-2 pb-3 border-b border-champagne/15">
+                  <div>
+                    <span className="font-mono text-[10px] tracking-[0.2em] uppercase text-champagne">
+                      ATELIER CHESS
+                    </span>
+                    <h2 className="font-serif text-xl font-light text-ivory">
+                      Pengaturan Laga
                     </h2>
                   </div>
+                  <button
+                    type="button"
+                    onClick={() => setSoundMuted((m) => !m)}
+                    aria-label={soundMuted ? 'Aktifkan suara' : 'Bisukan suara'}
+                    title={soundMuted ? 'Suara Mati' : 'Suara Aktif'}
+                    className="size-10 rounded-lg border border-champagne/20 bg-obsidian/60 flex items-center justify-center text-champagne hover:border-champagne cursor-pointer transition-colors"
+                  >
+                    {soundMuted ? (
+                      <VolumeX className="size-4" aria-hidden="true" />
+                    ) : (
+                      <Volume2 className="size-4" aria-hidden="true" />
+                    )}
+                  </button>
+                </div>
 
-                  {/* Mode Segmented Picker */}
-                  <div className="space-y-2">
-                    <p className="font-mono text-[10px] tracking-[0.18em] uppercase text-taupe">
-                      01 · MODE PERMAINAN
-                    </p>
+                {/* 3-Way Mode Selector: VS AI | Lokal | Online */}
+                <div className="grid grid-cols-3 gap-1.5">
+                  {(
+                    [
+                      { id: 'ai', label: 'VS AI', icon: Cpu },
+                      { id: 'pvp', label: 'Lokal', icon: Users },
+                      { id: 'online', label: 'Online', icon: Radio },
+                    ] as const
+                  ).map(({ id, label, icon: Icon }) => {
+                    const active = mode === id;
+                    return (
+                      <button
+                        key={id}
+                        type="button"
+                        onClick={() => handleSwitchMode(id)}
+                        aria-pressed={active}
+                        className={`min-h-[44px] px-2.5 py-2 rounded-xl border font-mono text-[10px] tracking-[0.12em] uppercase flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
+                          active
+                            ? id === 'online'
+                              ? 'bg-[#7A2029] border-champagne/55 text-ivory font-medium'
+                              : 'bg-champagne border-champagne text-obsidian font-medium'
+                            : 'bg-obsidian/60 border-champagne/18 text-ivory/80 hover:border-champagne/45'
+                        }`}
+                      >
+                        <Icon className="size-3.5 shrink-0" aria-hidden="true" />
+                        <span>{label}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {mode === 'online' ? (
+                  <OnlineLobbyBar
+                    room={onlineRoom}
+                    localName={player1Name}
+                    onLocalNameChange={setPlayer1Name}
+                    initialRoomCode={initialRoomCode}
+                    onFallbackLocal={() => handleSwitchMode('pvp')}
+                    onFallbackAI={() => handleSwitchMode('ai')}
+                  />
+                ) : mode === 'ai' ? (
+                  <div className="space-y-3.5">
+                    <div className="grid grid-cols-2 gap-2">
+                      {(['normal', 'hard'] as const).map((level) => {
+                        const active = aiDifficulty === level;
+                        return (
+                          <button
+                            key={level}
+                            type="button"
+                            onClick={() => setAiDifficulty(level)}
+                            aria-pressed={active}
+                            className={`min-h-[44px] px-3 py-2 rounded-xl border font-mono text-[10px] tracking-[0.14em] uppercase transition-colors cursor-pointer ${
+                              active
+                                ? level === 'hard'
+                                  ? 'bg-[#7A2029] border-champagne/55 text-ivory font-medium'
+                                  : 'bg-champagne border-champagne text-obsidian font-medium'
+                                : 'bg-obsidian/60 border-champagne/20 text-champagne hover:border-champagne/50'
+                            }`}
+                          >
+                            {level === 'hard' ? 'AI Hard' : 'AI Normal'}
+                          </button>
+                        );
+                      })}
+                    </div>
+
                     <div className="grid grid-cols-2 gap-2">
                       <button
                         type="button"
-                        onClick={() => handleSwitchMode('ai')}
-                        aria-pressed={mode === 'ai'}
-                        className={`min-h-[46px] px-3 py-2 rounded-xl border text-left transition-all cursor-pointer flex items-center gap-2 ${
-                          mode === 'ai'
-                            ? 'bg-espresso/95 border-champagne text-ivory shadow-[0_8px_18px_rgba(10,7,5,0.28)]'
-                            : 'bg-obsidian/60 border-champagne/18 text-ivory/75 hover:border-champagne/45'
+                        onClick={() => handleSelectHumanSide('w')}
+                        aria-pressed={humanSide === 'w'}
+                        className={`min-h-[44px] px-2.5 py-2 rounded-xl border font-mono text-[10px] tracking-[0.1em] uppercase flex items-center justify-center gap-1.5 cursor-pointer transition-colors ${
+                          humanSide === 'w'
+                            ? 'bg-champagne border-champagne text-obsidian font-medium'
+                            : 'bg-obsidian/60 border-champagne/20 text-champagne hover:border-champagne/50'
                         }`}
                       >
-                        <Cpu
-                          className={`size-4 shrink-0 ${
-                            mode === 'ai' ? 'text-champagne' : 'text-brass'
-                          }`}
-                          aria-hidden="true"
-                        />
-                        <div className="min-w-0">
-                          <span className="block font-mono text-[10px] tracking-[0.14em] uppercase font-medium truncate">
-                            VS AI
-                          </span>
-                          <span className="block font-sans text-[11px] text-taupe truncate">
-                            Solo Engine
-                          </span>
-                        </div>
+                        <span className="size-4 shrink-0">
+                          <ChessPieceSvg type="k" color="w" />
+                        </span>
+                        <span>Champagne</span>
                       </button>
-
                       <button
                         type="button"
-                        onClick={() => handleSwitchMode('pvp')}
-                        aria-pressed={mode === 'pvp'}
-                        className={`min-h-[46px] px-3 py-2 rounded-xl border text-left transition-all cursor-pointer flex items-center gap-2 ${
-                          mode === 'pvp'
-                            ? 'bg-espresso/95 border-[#9E2A37] text-ivory shadow-[0_8px_18px_rgba(10,7,5,0.28)]'
-                            : 'bg-obsidian/60 border-champagne/18 text-ivory/75 hover:border-champagne/45'
+                        onClick={() => handleSelectHumanSide('b')}
+                        aria-pressed={humanSide === 'b'}
+                        className={`min-h-[44px] px-2.5 py-2 rounded-xl border font-mono text-[10px] tracking-[0.1em] uppercase flex items-center justify-center gap-1.5 cursor-pointer transition-colors ${
+                          humanSide === 'b'
+                            ? 'bg-[#7A2029] border-champagne/55 text-ivory font-medium'
+                            : 'bg-obsidian/60 border-champagne/20 text-champagne hover:border-champagne/50'
                         }`}
                       >
-                        <Users
-                          className={`size-4 shrink-0 ${
-                            mode === 'pvp' ? 'text-champagne' : 'text-brass'
-                          }`}
-                          aria-hidden="true"
-                        />
-                        <div className="min-w-0">
-                          <span className="block font-mono text-[10px] tracking-[0.14em] uppercase font-medium truncate">
-                            Duel 2P
-                          </span>
-                          <span className="block font-sans text-[11px] text-taupe truncate">
-                            Satu Layar
-                          </span>
-                        </div>
+                        <span className="size-4 shrink-0">
+                          <ChessPieceSvg type="k" color="b" />
+                        </span>
+                        <span>Burgundy</span>
                       </button>
                     </div>
-                  </div>
 
-                  {/* Mode Specific Options */}
-                  {mode === 'ai' ? (
-                    <>
-                      <div className="space-y-2">
-                        <p className="font-mono text-[10px] tracking-[0.18em] uppercase text-taupe">
-                          02 · KESULITAN AI &amp; SISI
-                        </p>
-                        <div className="grid grid-cols-2 gap-2">
-                          {(['normal', 'hard'] as const).map((level) => {
-                            const active = aiDifficulty === level;
-                            return (
-                              <button
-                                key={level}
-                                type="button"
-                                onClick={() => setAiDifficulty(level)}
-                                aria-pressed={active}
-                                className={`min-h-[44px] px-3 py-2 rounded-xl border font-mono text-[10px] tracking-[0.14em] uppercase transition-colors cursor-pointer ${
-                                  active
-                                    ? level === 'hard'
-                                      ? 'bg-[#7A2029] border-champagne/55 text-ivory font-medium'
-                                      : 'bg-champagne border-champagne text-obsidian font-medium'
-                                    : 'bg-obsidian/60 border-champagne/20 text-champagne hover:border-champagne/50'
-                                }`}
-                              >
-                                {level === 'hard' ? 'Hard · Taktis' : 'Normal'}
-                              </button>
-                            );
-                          })}
-                        </div>
-                        <p className="font-sans text-xs text-taupe/90 leading-relaxed">
-                          {aiDifficulty === 'hard'
-                            ? 'Evaluasi posisi lebih dalam dengan Alpha-Beta & Quiescence tajam.'
-                            : 'Tempo permainan alami dengan variasi pembukaan untuk latihan taktik.'}
-                        </p>
+                    <label className="block space-y-1">
+                      <span className="font-mono text-[9px] tracking-[0.16em] uppercase text-taupe">
+                        Nama Pemain
+                      </span>
+                      <input
+                        type="text"
+                        maxLength={20}
+                        value={player1Name}
+                        onChange={(e) => setPlayer1Name(e.target.value)}
+                        placeholder="Aflan"
+                        className="w-full min-h-[44px] px-3 py-2 rounded-xl bg-obsidian/80 border border-champagne/25 text-sm text-ivory placeholder:text-taupe/55 focus:outline-none focus:border-champagne"
+                      />
+                    </label>
 
-                        <div className="grid grid-cols-2 gap-2 pt-1">
-                          <button
-                            type="button"
-                            onClick={() => handleSelectHumanSide('w')}
-                            aria-pressed={humanSide === 'w'}
-                            className={`min-h-[44px] px-2.5 py-2 rounded-xl border font-mono text-[10px] tracking-[0.1em] uppercase flex items-center justify-center gap-1.5 cursor-pointer transition-colors ${
-                              humanSide === 'w'
-                                ? 'bg-champagne border-champagne text-obsidian font-medium'
-                                : 'bg-obsidian/60 border-champagne/20 text-champagne hover:border-champagne/50'
-                            }`}
-                          >
-                            <span className="size-4 shrink-0">
-                              <ChessPieceSvg type="k" color="w" />
-                            </span>
-                            <span>Champagne</span>
-                          </button>
-
-                          <button
-                            type="button"
-                            onClick={() => handleSelectHumanSide('b')}
-                            aria-pressed={humanSide === 'b'}
-                            className={`min-h-[44px] px-2.5 py-2 rounded-xl border font-mono text-[10px] tracking-[0.1em] uppercase flex items-center justify-center gap-1.5 cursor-pointer transition-colors ${
-                              humanSide === 'b'
-                                ? 'bg-[#7A2029] border-champagne/55 text-ivory font-medium'
-                                : 'bg-obsidian/60 border-champagne/20 text-champagne hover:border-champagne/50'
-                            }`}
-                          >
-                            <span className="size-4 shrink-0">
-                              <ChessPieceSvg type="k" color="b" />
-                            </span>
-                            <span>Burgundy</span>
-                          </button>
-                        </div>
-                      </div>
-
-                      <div className="space-y-2">
-                        <p className="font-mono text-[10px] tracking-[0.18em] uppercase text-taupe">
-                          03 · NAMA PEMAIN
-                        </p>
-                        <div className="grid grid-cols-2 gap-2">
-                          <label className="block">
-                            <span className="sr-only">Nama Pemain</span>
-                            <input
-                              type="text"
-                              maxLength={20}
-                              value={player1Name}
-                              onChange={(e) => setPlayer1Name(e.target.value)}
-                              placeholder="Aflan"
-                              className="w-full min-h-[44px] px-3 py-2 rounded-xl bg-obsidian/80 border border-champagne/25 text-sm text-ivory placeholder:text-taupe/55 focus:outline-none focus:border-champagne"
-                            />
-                          </label>
-                          <div className="min-h-[44px] px-3 py-2 rounded-xl bg-obsidian/45 border border-champagne/14 flex items-center justify-between text-xs">
-                            <span className="font-mono text-[9px] uppercase tracking-[0.14em] text-taupe">
-                              vs
-                            </span>
-                            <span className="font-mono text-[10px] tracking-[0.12em] uppercase text-champagne">
-                              AMDZ AI
-                            </span>
-                          </div>
-                        </div>
-                      </div>
-                    </>
-                  ) : (
-                    <div className="space-y-3">
-                      <p className="font-mono text-[10px] tracking-[0.18em] uppercase text-taupe">
-                        02 · NAMA PEMAIN DUEL
-                      </p>
-                      <label className="block space-y-1">
-                        <span className="flex items-center gap-1.5 font-mono text-[10px] tracking-[0.15em] uppercase text-champagne">
-                          <span className="size-3.5">
-                            <ChessPieceSvg type="k" color="w" />
-                          </span>
-                          Champagne (Jalan 1)
-                        </span>
-                        <input
-                          type="text"
-                          maxLength={20}
-                          value={player1Name}
-                          onChange={(e) => setPlayer1Name(e.target.value)}
-                          placeholder="Aflan"
-                          className="w-full min-h-[44px] px-3.5 py-2 rounded-xl bg-obsidian/80 border border-champagne/25 text-sm text-ivory placeholder:text-taupe/55 focus:outline-none focus:border-champagne"
-                        />
-                      </label>
-
-                      <label className="block space-y-1">
-                        <span className="flex items-center gap-1.5 font-mono text-[10px] tracking-[0.15em] uppercase text-champagne">
-                          <span className="size-3.5">
-                            <ChessPieceSvg type="k" color="b" />
-                          </span>
-                          Burgundy (Jalan 2)
-                        </span>
-                        <input
-                          type="text"
-                          maxLength={20}
-                          value={player2Name}
-                          onChange={(e) => setPlayer2Name(e.target.value)}
-                          placeholder="Ata"
-                          className="w-full min-h-[44px] px-3.5 py-2 rounded-xl bg-obsidian/80 border border-[#9E2A37]/55 text-sm text-ivory placeholder:text-taupe/55 focus:outline-none focus:border-champagne"
-                        />
-                      </label>
-                    </div>
-                  )}
-                </div>
-
-                {/* Primary CTA + Quick Action Footer */}
-                <div className="space-y-2.5 pt-4 border-t border-champagne/15">
-                  <button
-                    type="submit"
-                    data-cursor="play"
-                    className="w-full inline-flex items-center justify-center gap-2.5 min-h-[46px] px-6 py-3 rounded-full bg-champagne text-obsidian font-mono text-xs tracking-[0.16em] uppercase font-medium hover:bg-ivory active:scale-[0.98] transition-all cursor-pointer shadow-[0_10px_24px_rgba(10,7,5,0.35)]"
-                  >
-                    <Play className="size-3.5 fill-current" aria-hidden="true" />
-                    <span>Mulai Pertandingan</span>
-                  </button>
-
-                  <div className="flex items-center justify-between gap-2 text-[11px] text-taupe/85">
-                    <span>
-                      Atau klik langsung bidak Champagne di papan untuk mulai instan.
-                    </span>
                     <button
-                      type="button"
-                      onClick={() => setSoundMuted((m) => !m)}
-                      aria-label={soundMuted ? 'Aktifkan suara' : 'Bisukan suara'}
-                      className="min-h-[36px] min-w-[36px] shrink-0 rounded-lg border border-champagne/20 bg-obsidian/55 flex items-center justify-center text-champagne hover:border-champagne cursor-pointer transition-colors"
+                      type="submit"
+                      data-cursor="play"
+                      className="w-full inline-flex items-center justify-center gap-2 min-h-[46px] px-5 py-3 rounded-full bg-champagne text-obsidian font-mono text-xs tracking-[0.16em] uppercase font-medium hover:bg-ivory active:scale-[0.98] transition-all cursor-pointer shadow-[0_10px_24px_rgba(10,7,5,0.32)]"
                     >
-                      {soundMuted ? (
-                        <VolumeX className="size-3.5" aria-hidden="true" />
-                      ) : (
-                        <Volume2 className="size-3.5" aria-hidden="true" />
-                      )}
+                      <Play className="size-3.5 fill-current" aria-hidden="true" />
+                      <span>Mulai Pertandingan</span>
                     </button>
                   </div>
-                </div>
+                ) : (
+                  <div className="space-y-3">
+                    <label className="block space-y-1">
+                      <span className="font-mono text-[9px] tracking-[0.16em] uppercase text-champagne">
+                        Champagne (Pemain 1)
+                      </span>
+                      <input
+                        type="text"
+                        maxLength={20}
+                        value={player1Name}
+                        onChange={(e) => setPlayer1Name(e.target.value)}
+                        placeholder="Aflan"
+                        className="w-full min-h-[44px] px-3 py-2 rounded-xl bg-obsidian/80 border border-champagne/25 text-sm text-ivory placeholder:text-taupe/55 focus:outline-none focus:border-champagne"
+                      />
+                    </label>
+                    <label className="block space-y-1">
+                      <span className="font-mono text-[9px] tracking-[0.16em] uppercase text-taupe">
+                        Burgundy (Pemain 2)
+                      </span>
+                      <input
+                        type="text"
+                        maxLength={20}
+                        value={player2Name}
+                        onChange={(e) => setPlayer2Name(e.target.value)}
+                        placeholder="Ata"
+                        className="w-full min-h-[44px] px-3 py-2 rounded-xl bg-obsidian/80 border border-[#9E2A37]/55 text-sm text-ivory placeholder:text-taupe/55 focus:outline-none focus:border-champagne"
+                      />
+                    </label>
+                    <button
+                      type="submit"
+                      data-cursor="play"
+                      className="w-full inline-flex items-center justify-center gap-2 min-h-[46px] px-5 py-3 rounded-full bg-champagne text-obsidian font-mono text-xs tracking-[0.16em] uppercase font-medium hover:bg-ivory active:scale-[0.98] transition-all cursor-pointer shadow-[0_10px_24px_rgba(10,7,5,0.32)]"
+                    >
+                      <Play className="size-3.5 fill-current" aria-hidden="true" />
+                      <span>Mulai Duel Lokal</span>
+                    </button>
+                  </div>
+                )}
+
+                {mode !== 'online' && (
+                  <p className="text-[11px] text-taupe/80 leading-relaxed">
+                    Sentuh langsung bidak di papan untuk langsung memulai permainan.
+                  </p>
+                )}
               </motion.form>
             ) : (
               <motion.div
-                key="studio-dossier"
-                initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 8 }}
+                key="chess-dossier"
+                initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 6 }}
                 animate={{ opacity: 1, y: 0 }}
-                exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -8 }}
-                transition={{ duration: prefersReducedMotion ? 0.1 : 0.24, ease: EASE_LUXURY }}
-                className="relative z-10 flex flex-col gap-4 h-full"
+                exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -6 }}
+                transition={{ duration: prefersReducedMotion ? 0.1 : 0.22, ease: EASE_LUXURY }}
+                className="relative z-10 flex flex-col gap-4"
               >
-                {/* Live Match Dossier Header & Series Tally */}
-                <div className="space-y-3 pb-3.5 border-b border-champagne/15">
+                {/* BLOK 1 — Compact Scoreboard + Mode Strip + Slim Eval Bar */}
+                <div className="space-y-3 pb-3 border-b border-champagne/15">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="font-mono text-[10px] tracking-[0.2em] uppercase text-champagne">
-                      LIVE MATCH DOSSIER
+                    <span className="px-2.5 py-0.5 rounded-full border border-champagne/25 bg-obsidian/70 font-mono text-[9px] tracking-[0.16em] uppercase text-champagne">
+                      {modeBadgeLabel}
                     </span>
-                    <span className="font-mono text-[10px] tracking-[0.15em] uppercase text-taupe tabular-nums">
-                      {currentState.moveHistory.length} PLY · BABAK {currentState.fullMoveNumber}
+                    <span className="font-mono text-[10px] tracking-[0.14em] uppercase text-taupe tabular-nums">
+                      BABAK {currentState.fullMoveNumber} · EVAL {evalTelemetry.label}
                     </span>
                   </div>
 
-                  <div className="grid grid-cols-3 gap-2 rounded-xl border border-champagne/18 bg-obsidian/65 p-2.5 text-center">
-                    <div>
-                      <span className="block font-mono text-[9px] tracking-[0.14em] uppercase text-taupe truncate">
+                  <div className="grid grid-cols-3 rounded-xl border border-champagne/18 bg-obsidian/70 py-2 px-1 text-center">
+                    <div className="min-w-0 px-1">
+                      <span className="block font-mono text-[9px] tracking-[0.12em] uppercase text-taupe truncate">
                         {p1Display}
                       </span>
                       <span className="font-serif text-xl text-champagne tabular-nums">
                         {score.p1Wins}
                       </span>
                     </div>
-                    <div className="border-x border-champagne/12">
-                      <span className="block font-mono text-[9px] tracking-[0.14em] uppercase text-taupe">
+                    <div className="border-x border-champagne/12 px-1">
+                      <span className="block font-mono text-[9px] tracking-[0.12em] uppercase text-taupe">
                         Seri
                       </span>
                       <span className="font-serif text-xl text-ivory/80 tabular-nums">
                         {score.draws}
                       </span>
                     </div>
-                    <div>
-                      <span className="block font-mono text-[9px] tracking-[0.14em] uppercase text-taupe truncate">
+                    <div className="min-w-0 px-1">
+                      <span className="block font-mono text-[9px] tracking-[0.12em] uppercase text-taupe truncate">
                         {mode === 'ai' ? 'AMDZ AI' : p2Display}
                       </span>
                       <span className="font-serif text-xl text-champagne tabular-nums">
@@ -1300,110 +1413,140 @@ export const AtelierChessGame: React.FC = () => {
                       </span>
                     </div>
                   </div>
+
+                  {/* Integrated Slim Horizontal Evaluation Bar */}
+                  <div
+                    className="h-1.5 w-full rounded-full overflow-hidden bg-[#4C1219] border border-champagne/20"
+                    aria-label={`Evaluasi posisi ${evalTelemetry.label}`}
+                  >
+                    <motion.div
+                      animate={{ width: `${evalTelemetry.champPct}%` }}
+                      transition={{
+                        duration: prefersReducedMotion ? 0.1 : 0.4,
+                        ease: EASE_LUXURY,
+                      }}
+                      className="h-full bg-linear-to-r from-[#DFC8A6] to-[#FAF5EC]"
+                    />
+                  </div>
                 </div>
 
-                {/* 2x3 Precision Toolbar */}
-                <div className="grid grid-cols-2 gap-2">
+                {mode === 'online' && (
+                  <OnlineLobbyBar
+                    room={onlineRoom}
+                    localName={player1Name}
+                    onLocalNameChange={setPlayer1Name}
+                    initialRoomCode={initialRoomCode}
+                    onFallbackLocal={() => {
+                      handleSwitchMode('pvp');
+                      setPhase('playing');
+                    }}
+                    onFallbackAI={() => {
+                      handleSwitchMode('ai');
+                      setPhase('playing');
+                    }}
+                  />
+                )}
+
+                {/* BLOK 2 — Clean Single-Row 6-Icon Precision Toolbar */}
+                <div
+                  role="toolbar"
+                  aria-label="Kontrol pertandingan catur"
+                  className="grid grid-cols-6 gap-1.5"
+                >
                   <button
                     type="button"
                     onClick={handleUndo}
-                    disabled={
-                      aiThinking ||
-                      resignedWinner !== null ||
-                      Boolean(pendingPromotionMoves) ||
-                      (mode === 'ai'
-                        ? historyStates.length <= (currentState.turn === humanSide ? 2 : 1)
-                        : historyStates.length <= 1)
-                    }
-                    className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3 py-2 rounded-xl border border-champagne/25 bg-obsidian/60 text-champagne font-mono text-[10px] tracking-[0.14em] uppercase hover:border-champagne hover:text-ivory disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer transition-colors"
+                    disabled={!canUndo}
+                    title="Undo langkah"
+                    aria-label="Undo langkah"
+                    className="min-h-[44px] rounded-xl border border-champagne/22 bg-obsidian/65 flex items-center justify-center text-champagne hover:border-champagne hover:text-ivory disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer transition-colors"
                   >
-                    <Undo2 className="size-3.5 shrink-0" aria-hidden="true" />
-                    <span>Undo</span>
+                    <Undo2 className="size-4" aria-hidden="true" />
                   </button>
-
                   <button
                     type="button"
                     onClick={() => setBoardFlipped((prev) => !prev)}
                     aria-pressed={boardFlipped}
-                    className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3 py-2 rounded-xl border border-champagne/25 bg-obsidian/60 text-champagne font-mono text-[10px] tracking-[0.14em] uppercase hover:border-champagne hover:text-ivory cursor-pointer transition-colors"
+                    title="Putar papan"
+                    aria-label="Putar papan"
+                    className="min-h-[44px] rounded-xl border border-champagne/22 bg-obsidian/65 flex items-center justify-center text-champagne hover:border-champagne hover:text-ivory cursor-pointer transition-colors"
                   >
-                    <ArrowLeftRight className="size-3.5 shrink-0" aria-hidden="true" />
-                    <span>Putar Papan</span>
+                    <ArrowLeftRight className="size-4" aria-hidden="true" />
                   </button>
-
                   <button
                     type="button"
                     onClick={() => setSoundMuted((prev) => !prev)}
                     aria-pressed={!soundMuted}
-                    className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3 py-2 rounded-xl border border-champagne/25 bg-obsidian/60 text-champagne font-mono text-[10px] tracking-[0.14em] uppercase hover:border-champagne hover:text-ivory cursor-pointer transition-colors"
+                    title={soundMuted ? 'Aktifkan suara' : 'Bisukan suara'}
+                    aria-label={soundMuted ? 'Aktifkan suara' : 'Bisukan suara'}
+                    className="min-h-[44px] rounded-xl border border-champagne/22 bg-obsidian/65 flex items-center justify-center text-champagne hover:border-champagne hover:text-ivory cursor-pointer transition-colors"
                   >
                     {soundMuted ? (
-                      <VolumeX className="size-3.5 shrink-0" aria-hidden="true" />
+                      <VolumeX className="size-4" aria-hidden="true" />
                     ) : (
-                      <Volume2 className="size-3.5 shrink-0" aria-hidden="true" />
+                      <Volume2 className="size-4" aria-hidden="true" />
                     )}
-                    <span>{soundMuted ? 'Suara Mati' : 'Suara Aktif'}</span>
                   </button>
-
+                  <button
+                    type="button"
+                    onClick={handleRematch}
+                    title="Tanding ulang"
+                    aria-label="Tanding ulang"
+                    className="min-h-[44px] rounded-xl border border-champagne/22 bg-obsidian/65 flex items-center justify-center text-champagne hover:border-champagne hover:text-ivory cursor-pointer transition-colors"
+                  >
+                    <RotateCcw className="size-4" aria-hidden="true" />
+                  </button>
                   <button
                     type="button"
                     onClick={handleResign}
                     disabled={aiThinking || isGameOver}
-                    className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3 py-2 rounded-xl border border-[#9E2A37]/60 bg-obsidian/60 text-ivory/90 font-mono text-[10px] tracking-[0.14em] uppercase hover:bg-[#7A2029] hover:border-champagne/40 disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer transition-colors"
+                    title="Menyerah"
+                    aria-label="Menyerah"
+                    className="min-h-[44px] rounded-xl border border-[#9E2A37]/60 bg-obsidian/65 flex items-center justify-center text-[#E49AA2] hover:bg-[#7A2029] hover:text-ivory disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer transition-colors"
                   >
-                    <Flag className="size-3.5 shrink-0" aria-hidden="true" />
-                    <span>Menyerah</span>
+                    <Flag className="size-4" aria-hidden="true" />
                   </button>
-
-                  <button
-                    type="button"
-                    onClick={() => resetBoardForMatch()}
-                    className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3 py-2 rounded-xl border border-champagne/25 bg-obsidian/60 text-champagne font-mono text-[10px] tracking-[0.14em] uppercase hover:border-champagne hover:text-ivory cursor-pointer transition-colors"
-                  >
-                    <RotateCcw className="size-3.5 shrink-0" aria-hidden="true" />
-                    <span>Tanding Ulang</span>
-                  </button>
-
                   <button
                     type="button"
                     onClick={() => {
                       clearAITimer();
                       setPhase('setup');
                     }}
-                    className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3 py-2 rounded-xl bg-espresso border border-champagne/30 text-ivory font-mono text-[10px] tracking-[0.14em] uppercase hover:border-champagne cursor-pointer transition-colors"
+                    title="Pengaturan mode"
+                    aria-label="Pengaturan mode"
+                    className="min-h-[44px] rounded-xl border border-champagne/30 bg-espresso flex items-center justify-center text-ivory hover:border-champagne cursor-pointer transition-colors"
                   >
-                    <Settings2 className="size-3.5 shrink-0" aria-hidden="true" />
-                    <span>Ubah Mode</span>
+                    <Settings2 className="size-4" aria-hidden="true" />
                   </button>
                 </div>
 
-                {/* 2-Column Algebraic Move Notation Book */}
-                <div className="flex-1 flex flex-col min-h-0 space-y-2">
+                {/* BLOK 3 — Clean 2-Column Move History */}
+                <div className="space-y-2">
                   <div className="flex items-center justify-between">
                     <p className="font-mono text-[10px] tracking-[0.18em] uppercase text-taupe">
-                      NOTASI ALJABAR
+                      RIWAYAT LANGKAH
                     </p>
-                    <span className="font-mono text-[9px] tracking-[0.14em] uppercase text-bronze">
-                      {currentState.turn === 'w' ? 'Champagne' : 'Burgundy'} Turn
+                    <span className="font-mono text-[9px] tracking-[0.14em] uppercase text-champagne/80">
+                      {currentState.turn === 'w' ? 'Champagne' : 'Burgundy'}
                     </span>
                   </div>
                   <div
                     ref={moveLogRef}
                     data-lenis-prevent
-                    className="flex-1 min-h-[210px] max-h-[340px] lg:max-h-[360px] overflow-y-auto overscroll-contain rounded-xl border border-champagne/18 bg-obsidian/70 p-3 font-mono text-xs tabular-nums space-y-1"
+                    className="min-h-[210px] max-h-[340px] lg:max-h-[400px] overflow-y-auto overscroll-contain rounded-xl border border-champagne/18 bg-obsidian/70 p-3 font-mono text-xs tabular-nums space-y-1"
                   >
                     {movePairs.length === 0 ? (
                       <p className="text-taupe/70 text-[11px] leading-relaxed">
-                        Sentuh bidak Champagne pada papan untuk memulai pembukaan.
+                        Belum ada langkah. Sentuh bidak Champagne untuk membuka permainan.
                       </p>
                     ) : (
                       movePairs.map((pair, idx) => {
-                        const isLatestPair = idx === movePairs.length - 1;
+                        const isLatest = idx === movePairs.length - 1;
                         return (
                           <div
                             key={pair.moveNum}
                             className={`grid grid-cols-[2.2rem_1fr_1fr] gap-2 px-1.5 py-1 rounded border-b border-champagne/8 last:border-b-0 ${
-                              isLatestPair ? 'bg-champagne/10' : ''
+                              isLatest ? 'bg-champagne/10' : ''
                             }`}
                           >
                             <span className="text-bronze">{pair.moveNum}.</span>

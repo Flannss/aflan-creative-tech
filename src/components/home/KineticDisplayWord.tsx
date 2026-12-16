@@ -32,7 +32,7 @@ export const KineticDisplayWord: React.FC<KineticDisplayWordProps> = ({
   return (
     <h1
       aria-label={ariaLabel ?? word}
-      className={`font-masthead font-semibold uppercase text-center select-none text-[clamp(3.6rem,11vw,8.6rem)] leading-[0.9] tracking-[0.04em] sm:tracking-[0.06em] py-2 -my-2 ${className}`}
+      className={`font-masthead font-semibold uppercase text-center select-none text-[clamp(2.85rem,min(9.6vw,10.2vh),7.4rem)] leading-[0.92] tracking-[0.04em] sm:tracking-[0.06em] py-1.5 -my-1.5 ${className}`}
     >
       <span aria-hidden="true" className="inline-flex items-baseline justify-center">
         {letters.map((char, idx) =>
