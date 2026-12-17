@@ -1,62 +1,49 @@
 import { achievementsData } from '@/data/achievements';
 import { contactData } from '@/data/contact';
-import { journeyMilestones } from '@/data/journey';
 import { personalData } from '@/data/personal';
-import { projectsData } from '@/data/projects';
 
 export interface CvExperienceItem {
   id: string;
   role: string;
   organization: string;
   period: string;
-  location: string;
-  summary: string;
   highlights: readonly string[];
 }
 
 export interface CvEducationItem {
   id: string;
   institution: string;
-  program: string;
-  faculty?: string;
+  detail: string;
   period: string;
-  location: string;
-  notes: readonly string[];
 }
 
 export interface CvProjectItem {
   slug: string;
   title: string;
-  role: string;
-  status: string;
-  summary: string;
-  stack: readonly string[];
+  meta: string;
   url?: string;
+  summary: string;
+  stack: string;
 }
 
 export interface CvOrganizationItem {
   id: string;
-  role: string;
   organization: string;
-  period: string;
+  rolePeriod: string;
   summary: string;
-  highlights: readonly string[];
 }
 
 export interface CvCredentialItem {
   id: string;
-  type: 'Sertifikasi' | 'Publikasi';
   title: string;
-  issuer: string;
-  dateLabel: string;
-  summary: string;
-  url?: string;
+  meta: string;
+  detail?: string;
 }
 
-export interface CvSkillGroup {
+export interface CvSkillLine {
   id: string;
-  title: string;
-  items: readonly string[];
+  label: string;
+  items: string;
 }
 
 export const CV_PDF_PATH = '/cv/CV-Aflan-Muafa-Dzulfiqar.pdf';
@@ -69,18 +56,8 @@ export function openCvModal(): void {
   }
 }
 
-const puskomediaMilestone = journeyMilestones.find((m) => m.id === 'intern-puskomedia');
-const satuRuangMilestone = journeyMilestones.find((m) => m.id === 'satu-ruang-creative');
-const gtComputerMilestone = journeyMilestones.find((m) => m.id === 'pkl-gt-computer');
 const ccnaEntry = achievementsData.find((a) => a.id === 'cisco-ccna-intro-networks');
 const jpmbaEntry = achievementsData.find((a) => a.id === 'publikasi-pengabdian-garuda');
-
-const CV_PROJECT_ORDER = [
-  'asis-builder-page-generator',
-  'kompresor-media',
-  'somasii-lost-and-found',
-  'aflan-digital-identity',
-] as const;
 
 export const cvData = {
   pdfPath: CV_PDF_PATH,
@@ -98,160 +75,142 @@ export const cvData = {
     portfolioLabel: personalData.siteDomain,
     portfolioUrl: personalData.siteUrl,
   },
-  aboutSummary:
-    'Mahasiswa S1 Teknologi Informasi (TI24A, Semester 5) Universitas Amikom Purwokerto yang berfokus pada pengembangan web modern, aplikasi mobile Flutter, dan Software QA berbasis bukti. Berpengalaman pada ASIS Builder di PT Puskomedia Indonesia Kreatif serta aktif memimpin Bidang Kaderisasi HMPSTI.',
+  profileSummary:
+    'Mahasiswa S1 Teknologi Informasi (TI24A, Semester 5) Universitas Amikom Purwokerto yang berfokus pada pengembangan web frontend, aplikasi mobile Flutter, serta pengujian Software QA berbasis bukti.',
   education: [
     {
       id: 'edu-amikom',
-      institution: personalData.university,
-      program: personalData.studyProgram,
-      faculty: personalData.faculty,
-      period: personalData.studyPeriod,
-      location: 'Purwokerto, Jawa Tengah',
-      notes: [
-        'Fokus pada Web Development, Mobile Application (Flutter & Firebase), basis data MySQL, Software QA, Jaringan Komputer, Cybersecurity, dan Kriptografi.',
-      ],
+      institution: 'Universitas Amikom Purwokerto',
+      detail: 'S1 Teknologi Informasi TI24A · Fakultas Ilmu Komputer',
+      period: '2024 – Sekarang · Sem 5',
     },
     {
       id: 'edu-smk',
-      institution: personalData.vocationalSchool,
-      program: 'Alumni · Pendidikan Menengah Kejuruan',
-      period: 'PKL 3 Bulan · GT Computer Purwokerto',
-      location: 'Purwokerto, Jawa Tengah',
-      notes: [
-        'Menyelesaikan Praktik Kerja Lapangan 3 bulan pada kelas XI di bidang diagnostik & perbaikan perangkat keras/lunak PC dan laptop.',
-      ],
+      institution: 'SMK Wiworotomo Purwokerto',
+      detail: 'Alumni · PKL 3 Bulan (GT Computer Purwokerto)',
+      period: 'Lulus',
     },
   ] satisfies CvEducationItem[],
+  skillLines: [
+    {
+      id: 'sk-web',
+      label: 'Web',
+      items:
+        'HTML/CSS · JavaScript · TypeScript · React.js · Tailwind CSS · PHP · Laravel · Java · Python',
+    },
+    {
+      id: 'sk-mobile',
+      label: 'Mobile & Data',
+      items: 'Flutter · Dart · MySQL · Firebase (Auth, Firestore, Storage)',
+    },
+    {
+      id: 'sk-qa',
+      label: 'QA & UI/UX',
+      items: 'Functional Testing · QA Audit · System Analysis · Responsive UI/UX',
+    },
+    {
+      id: 'sk-net',
+      label: 'Jaringan & Tools',
+      items: 'CCNA · Cybersecurity · Kriptografi · VS Code · Git/GitHub · Framer',
+    },
+  ] satisfies CvSkillLine[],
+  credentials: [
+    {
+      id: 'cred-ccna',
+      title: ccnaEntry?.title ?? 'CCNA: Introduction to Networks',
+      meta: 'Cisco Networking Academy · Jul 2026',
+    },
+    {
+      id: 'cred-jpmba',
+      title:
+        jpmbaEntry?.title ??
+        'Pelatihan Dasar Pemrograman Bahasa Python untuk Siswa SMP Muhammadiyah 1 Purwokerto',
+      meta: 'JPMBA Vol. 3 No. 11 (2026) · Corresponding Author',
+      detail: 'Hal. 6496–6500 · e-ISSN 2987-0135 · Terindeks Garuda',
+    },
+  ] satisfies CvCredentialItem[],
   experience: [
     {
       id: 'exp-puskomedia',
-      role: 'Programmer Intern · Software QA',
-      organization: personalData.internship.company,
+      role: 'Programmer Intern',
+      organization: 'PT Puskomedia Indonesia Kreatif',
       period: 'Magang Kampus Berdampak',
-      location: 'Purwokerto, Jawa Tengah',
-      summary: puskomediaMilestone?.summary ?? personalData.internship.focus,
       highlights: [
-        'Merancang alur penerapan templat (profil, kabar, kontak, dan halaman lembaga) pada ASIS Builder untuk website sekolah & yayasan tanpa menulis kode.',
-        'Mengembangkan pengisian data otomatis dari akun lembaga (identitas, kontak, statistik) agar halaman langsung terisi dan rapi lintas ukuran perangkat.',
-        'Mengevaluasi 1.950 komponen Builder secara sistematis: 769 komponen terverifikasi sesuai standar (39.4%) dan 1.181 komponen lainnya didokumentasikan dengan bukti visual & rekomendasi tindak lanjut.',
+        'Merancang alur penerapan templat ASIS Builder (profil, kabar, kontak, dan halaman lembaga) untuk membantu sekolah & yayasan membangun situs tanpa menulis kode.',
+        'Mengembangkan pengisian data otomatis akun lembaga (identitas, kontak, statistik) agar halaman langsung terisi dan konsisten lintas ukuran perangkat.',
+        'Mengevaluasi 1.950 komponen Builder secara sistematis: 769 terverifikasi standar (39.4%) dan 1.181 didokumentasikan lengkap dengan bukti visual & rekomendasi perbaikan.',
       ],
     },
     {
       id: 'exp-saturuang',
-      role: 'Co-Founder & Web Developer',
-      organization: 'SatuRuangCreative',
-      period: satuRuangMilestone?.periodLabel ?? 'Studio Aktif',
-      location: 'Student-Built Creative & Digital Studio',
-      summary:
-        'Mendirikan studio kreatif digital mahasiswa bersama tim untuk perancangan UI/UX, tata letak responsif, dan implementasi frontend.',
+      role: 'Co-Founder, Developer & Visual Designer',
+      organization: 'SatuRuang Creative',
+      period: 'Studio Aktif · Purwokerto',
       highlights: [
-        'Membangun platform edukasi lingkungan RuangHijau Nusantara lengkap dengan kalkulator dampak interaktif dan showcase saturuangcreative.framer.website.',
+        'Merancang antarmuka responsif dan showcase studio (saturuangcreative.framer.website) bersama platform edukasi lingkungan RuangHijau Nusantara.',
+        'Menangani pengiriman proyek klien end-to-end (Bapak Indra Nurseto, Sokaraja) dalam 3 hari kerja (Mapping 1 desain + maks. 3 revisi; Mapping 2 pra-cetak CMYK 150–300 DPI, margin 3 cm & QC) lengkap dengan Quotation, SPK, PRD, Form Revisi, Lisensi Eksklusif, Invoice, dan BAST.',
       ],
     },
     {
       id: 'exp-gtcomputer',
-      role: 'Technical Support & Hardware PKL',
-      organization: personalData.vocationalInternship.company,
-      period: personalData.vocationalInternship.period,
-      location: 'Purwokerto, Jawa Tengah',
-      summary:
-        gtComputerMilestone?.summary ?? personalData.vocationalInternship.focus,
+      role: 'Technical Support & Hardware (PKL)',
+      organization: 'GT Computer Purwokerto',
+      period: 'PKL 3 Bulan · Kelas XI',
       highlights: [
-        'Diagnostik & reparasi hardware/software PC dan laptop, manajemen inventaris suku cadang (spare parts), serta konsultasi pengadaan unit pelanggan.',
+        'Menangani diagnostik dan reparasi hardware/software PC & laptop, pencatatan inventaris suku cadang (spare parts), serta konsultasi teknis pengadaan unit pelanggan.',
       ],
     },
   ] satisfies CvExperienceItem[],
-  featuredProjects: CV_PROJECT_ORDER.map((slug) =>
-    projectsData.find((p) => p.slug === slug),
-  )
-    .filter((p): p is (typeof projectsData)[number] => Boolean(p))
-    .map(
-      (project): CvProjectItem => ({
-        slug: project.slug,
-        title: project.title,
-        role: project.role,
-        status: project.verificationState,
-        summary: project.summary,
-        stack: project.stack,
-        url: project.liveUrl,
-      }),
-    ),
-  organizations: personalData.organizations.map(
-    (org): CvOrganizationItem => ({
-      id: org.id,
-      role: org.role,
-      organization: org.organization,
-      period: org.period,
-      summary: org.summary,
-      highlights: org.highlights,
-    }),
-  ),
-  credentials: [
+  featuredProjects: [
     {
-      id: 'cred-ccna',
-      type: 'Sertifikasi',
-      title: ccnaEntry?.title ?? 'CCNA: Introduction to Networks',
-      issuer: ccnaEntry?.issuer ?? 'Cisco Networking Academy',
-      dateLabel: ccnaEntry?.dateLabel ?? 'Jul 2026',
+      slug: 'asis-builder-page-generator',
+      title: 'ASIS Builder',
+      meta: 'Internal NDA',
       summary:
-        'Arsitektur jaringan komputer, protokol TCP/IP, IPv4/IPv6, dan konfigurasi perangkat dasar.',
-      url: ccnaEntry?.certificateUrl,
+        'Alur penerapan templat, institutional auto-hydration, serta audit sistematis 1.950 komponen (769 standar, 1.181 catatan perbaikan beserta bukti visual).',
+      stack: 'Laravel · PHP · Tailwind CSS · Alpine.js · Software QA',
     },
     {
-      id: 'cred-jpmba',
-      type: 'Publikasi',
-      title:
-        jpmbaEntry?.title ??
-        'Pelatihan Dasar Pemrograman Bahasa Python untuk Siswa SMP Muhammadiyah 1 Purwokerto',
-      issuer: 'JPMBA · Vol. 3 No. 11 (2026) · Hal. 6496–6500 · Garuda',
-      dateLabel: 'e-ISSN 2987-0135',
+      slug: 'kompresor-media',
+      title: 'Kompresor Media · BY AMDZ',
+      meta: 'kompresor-media.vercel.app',
+      url: 'https://kompresor-media.vercel.app/',
       summary:
-        'Corresponding Author bersama tim Universitas Amikom Purwokerto; praktik Python & IDE Thonny untuk ~15 siswa kelas VII.',
-      url: jpmbaEntry?.externalUrl,
-    },
-  ] satisfies CvCredentialItem[],
-  skillGroups: [
-    {
-      id: 'prog-web',
-      title: 'Programming & Web',
-      items: [
-        'HTML & CSS',
-        'JavaScript',
-        'TypeScript',
-        'React.js',
-        'Tailwind CSS',
-        'PHP',
-        'Laravel',
-        'Java',
-        'Python',
-      ],
+        'Studio kompresi & peningkatan kualitas foto (RealPhoto 2K–8K) dan video (1080p HD BT.709) 100% lokal di browser tanpa unggah server maupun watermark.',
+      stack: 'Client-Side Media · Hardware Acceleration · Before/After UI · Vercel',
     },
     {
-      id: 'mobile-db',
-      title: 'Mobile & Database',
-      items: ['Flutter', 'Dart', 'MySQL', 'Firebase Auth', 'Cloud Firestore', 'Firebase Storage'],
+      slug: 'somasii-lost-and-found',
+      title: 'SOMASII',
+      meta: 'Flutter + Firebase',
+      summary:
+        'Aplikasi mobile Lost & Found kampus dengan real-time CRUD Cloud Firestore, penyimpanan foto Firebase Storage, koordinasi WhatsApp, dan verifikasi klaim admin.',
+      stack: 'Flutter · Dart · Firebase Auth · Cloud Firestore · Firebase Storage',
     },
     {
-      id: 'qa-eng',
-      title: 'QA & Engineering',
-      items: [
-        'Software Evaluation',
-        'Functional Testing',
-        'Requirement Analysis',
-        'QA Documentation',
-        'Responsive UI/UX',
-      ],
+      slug: 'aflan-digital-identity',
+      title: 'AFLAN DOSSIER',
+      meta: 'aflandossier.vercel.app',
+      url: 'https://aflandossier.vercel.app/',
+      summary:
+        'Portofolio editorial 9 rute dengan arsitektur data terpusat, 9 modul Creative Lab interaktif, dan Atelier Arcade (AI, Lokal 2P & Online 1v1).',
+      stack: 'React.js · TypeScript · Tailwind CSS · Framer Motion · Vite',
+    },
+  ] satisfies CvProjectItem[],
+  organizations: [
+    {
+      id: 'org-hmpsti',
+      organization: 'HMPSTI — Universitas Amikom Purwokerto',
+      rolePeriod: 'Kepala Bidang Kaderisasi · 2025 – Sekarang',
+      summary:
+        'Mengoordinasikan program kaderisasi & kolaborasi lintas pengurus: Bonding & Upgrading, Evaluasi Kinerja berkala, serta Malam Keakraban (Makrab TI).',
     },
     {
-      id: 'net-sec',
-      title: 'Network & Security',
-      items: ['Jaringan Komputer (CCNA)', 'Cybersecurity', 'Kriptografi'],
+      id: 'org-tech4fest',
+      organization: 'TECH4FEST',
+      rolePeriod: 'Panitia',
+      summary:
+        'Mendukung persiapan teknis, koordinasi operasional, dan kelancaran pelaksanaan kegiatan bersama tim panitia lintas divisi.',
     },
-    {
-      id: 'tools',
-      title: 'Tools',
-      items: ['Visual Studio Code', 'Git & GitHub', 'Framer', 'Microsoft Office'],
-    },
-  ] satisfies CvSkillGroup[],
+  ] satisfies CvOrganizationItem[],
 } as const;

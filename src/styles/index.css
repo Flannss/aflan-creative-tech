@@ -166,36 +166,36 @@
 .bg-warm-walnut-wash {
   background: linear-gradient(
     180deg,
-    #251B16 0%,
-    #2B1D17 50%,
-    #241A15 100%
+    #221915 0%,
+    #2B211C 52%,
+    #241B17 100%
   );
 }
 
 .bg-warm-almond {
   background: linear-gradient(
     180deg,
-    #EFE7DA 0%,
-    #EAE0D0 16%,
-    #EAE0D0 86%,
-    #E6DAC7 100%
+    #F3ECE1 0%,
+    #EFE8DD 22%,
+    #EFE8DD 84%,
+    #EAE1D4 100%
   );
 }
 
 .bg-warm-closing {
   background: linear-gradient(
     180deg,
-    #EFE7DA 0%,
-    #EAE0D0 55%,
-    #E4D7C3 100%
+    #F7F2EA 0%,
+    #EFE8DD 58%,
+    #EAE0D2 100%
   );
 }
 
 .bg-warm-paper {
   background: linear-gradient(
     180deg,
-    #F6F1E9 0%,
-    #F3ECE1 100%
+    #F7F2EA 0%,
+    #F4EDE2 100%
   );
 }
 

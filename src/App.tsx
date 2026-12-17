@@ -254,7 +254,7 @@ const AppShell: React.FC = () => {
     const reduced =
       typeof window !== 'undefined' &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const handOffDelay = reduced ? 40 : splashExitKind === 'skip' ? 140 : 500;
+    const handOffDelay = reduced ? 30 : splashExitKind === 'skip' ? 70 : 240;
     const timerId = window.setTimeout(() => {
       setIntroReady(true);
     }, handOffDelay);

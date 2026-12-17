@@ -63,14 +63,15 @@ export const journeyMilestones: JourneyMilestone[] = [
     chapter: '03',
     periodLabel: 'Studio Aktif',
     category: 'Proyek & Studio',
-    title: 'Co-Founder & Web Developer · SatuRuangCreative',
-    location: 'Student-Built Creative & Digital Studio',
+    title: 'Co-Founder, Developer & Visual Designer · SatuRuang Creative',
+    location: 'Purwokerto · Digital & Visual Studio',
     summary:
-      'Mendirikan studio kreatif digital mahasiswa ("Satu Ruang, Banyak Ide, Satu Cerita") sekaligus menangani perancangan UI/UX, tata letak responsif, dan implementasi frontend.',
+      'Membangun studio kreatif digital SatuRuang Creative untuk perancangan antarmuka web (RuangHijau Nusantara & saturuangcreative.framer.website) sekaligus menangani pengiriman proyek klien end-to-end dengan tata kelola dokumen profesional.',
     highlights: [
-      'Peran: Co-Founder & Web Developer untuk kolaborasi desain antarmuka dan implementasi web',
-      'Karya utama: Platform web "RuangHijau Nusantara" (edukasi lingkungan & kalkulator dampak interaktif)',
-      'Showcase resmi studio tersedia live di saturuangcreative.framer.website',
+      'Digital & Web Studio: Merancang sistem antarmuka, tata letak responsif, showcase saturuangcreative.framer.website, dan platform edukasi lingkungan RuangHijau Nusantara',
+      'End-to-End Client Delivery: Mengerjakan proyek klien Bapak Indra Nurseto (Desa Jompo Kulon, Sokaraja) bersama tim lintas peran (Project Manager, Account Manager, Business Analyst, & Developer/Visual Designer)',
+      'Disiplin Produksi 3 Hari Kerja: Mapping 1 (2 hari perancangan visual & maksimal 3 revisi minor berbasis PRD) dan Mapping 2 (1 hari pra-cetak CMYK 150–300 DPI, margin aman 3 cm, pencetakan fisik & QC)',
+      'Tata Kelola Dokumen Penuh: Quotation, SPK, PRD, Form Revisi, Lisensi Eksklusif, Invoice, dan BAST',
     ],
   },
   {

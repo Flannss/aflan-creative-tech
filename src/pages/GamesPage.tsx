@@ -87,7 +87,7 @@ export const GamesPage: React.FC = () => {
   return (
     <div className="w-full overflow-x-clip">
       {/* Compact Warm Obsidian Studio Header + Hairline 3-Game Selector */}
-      <section className="relative bg-obsidian text-ivory pt-24 sm:pt-26 md:pt-28 pb-5 sm:pb-6 px-4 sm:px-6 lg:px-10 border-b border-champagne/20">
+      <section className="relative bg-obsidian text-ivory pt-28 sm:pt-32 md:pt-34 pb-5 sm:pb-6 px-4 sm:px-6 lg:px-10 border-b border-champagne/20">
         <div className="relative z-10 max-w-[1520px] mx-auto">
           <Reveal
             variant="up"

@@ -12,9 +12,8 @@ interface KineticDisplayWordProps {
 
 /**
  * Monumental Editorial Masthead rendered in Playfair Display (`500/600`):
- * - Centered magazine-cover lockup with Warm Ivory -> Champagne -> Caramel Bronze
- *   metallic gradient per letter and fluid spring lift on fine-pointer hover.
- * - Keeps staggered entrance synchronized with `introReady` without text clipping.
+ * - Rises cleanly through an `overflow-hidden` baseline mask (`y: 100% -> 0%`)
+ *   synchronised with Phase C Hero settle, then rests quietly in crisp editorial stasis.
  */
 export const KineticDisplayWord: React.FC<KineticDisplayWordProps> = ({
   word,
@@ -32,9 +31,12 @@ export const KineticDisplayWord: React.FC<KineticDisplayWordProps> = ({
   return (
     <h1
       aria-label={ariaLabel ?? word}
-      className={`font-masthead font-semibold uppercase text-center select-none text-[clamp(2.85rem,min(9.6vw,10.2vh),7.4rem)] leading-[0.92] tracking-[0.04em] sm:tracking-[0.06em] py-1.5 -my-1.5 ${className}`}
+      className={`font-masthead font-semibold uppercase text-center select-none text-[clamp(2.85rem,min(9.6vw,10.2vh),7.4rem)] leading-[0.94] tracking-[0.04em] sm:tracking-[0.06em] ${className}`}
     >
-      <span aria-hidden="true" className="inline-flex items-baseline justify-center">
+      <span
+        aria-hidden="true"
+        className="inline-flex items-baseline justify-center overflow-hidden py-2 -my-2"
+      >
         {letters.map((char, idx) =>
           disableMotion ? (
             <span
@@ -46,18 +48,17 @@ export const KineticDisplayWord: React.FC<KineticDisplayWordProps> = ({
           ) : (
             <motion.span
               key={`${char}-${idx}`}
-              initial={{ opacity: 0, y: 14 }}
+              initial={{ opacity: 0, y: '100%' }}
               animate={
-                introReady ? { opacity: 1, y: 0 } : { opacity: 0, y: 14 }
+                introReady ? { opacity: 1, y: '0%' } : { opacity: 0, y: '100%' }
               }
               whileHover={
                 enableInteractiveLetters
                   ? {
-                      y: -6,
-                      scale: 1.04,
+                      y: -5,
                       transition: {
                         type: 'spring',
-                        stiffness: 340,
+                        stiffness: 320,
                         damping: 22,
                         mass: 0.45,
                       },
@@ -65,13 +66,13 @@ export const KineticDisplayWord: React.FC<KineticDisplayWordProps> = ({
                   : undefined
               }
               transition={{
-                duration: 0.48,
-                delay: 0.03 + idx * 0.035,
+                duration: 0.54,
+                delay: 0.02 + idx * 0.032,
                 ease: EASE_LUXURY,
               }}
               className={`inline-block cursor-default will-change-transform bg-linear-to-b from-[#F4EEE4] via-[#DFC9A8] to-[#B0875E] bg-clip-text text-transparent px-[0.015em] ${
                 enableInteractiveLetters
-                  ? 'transition-[filter] duration-300 hover:brightness-125 hover:drop-shadow-[0_6px_18px_rgba(223,201,168,0.28)]'
+                  ? 'transition-[filter] duration-300 hover:brightness-115'
                   : ''
               }`}
             >

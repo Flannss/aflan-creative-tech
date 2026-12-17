@@ -150,73 +150,85 @@ export const projectsData: ProjectEntry[] = [
   {
     slug: 'satu-ruang-creative',
     index: '02',
-    title: 'SatuRuangCreative',
-    subtitle: 'Student-Built Creative & Digital Studio · "Satu Ruang, Banyak Ide, Satu Cerita"',
-    platform: 'Web & Creative Studio',
+    title: 'SatuRuang Creative',
+    subtitle:
+      'Digital & Visual Studio · Web Showcase & End-to-End Client Delivery (Purwokerto)',
+    platform: 'Web & Visual Studio',
     category: 'Web Development',
     yearLabel: 'Studio Aktif',
     verificationState: 'Live Studio Initiative',
-    role: 'Co-Founder & Web Developer',
+    role: 'Co-Founder · Developer & Visual Designer',
     contributionScope:
-      'Merancang struktur UI/UX, tata letak responsif, serta implementasi kode frontend bersama tim kreatif dan teknis studio.',
+      'Merancang antarmuka web dan showcase studio (saturuangcreative.framer.website & RuangHijau Nusantara), sekaligus mengeksekusi proyek klien end-to-end dengan alur Mapping 3 hari kerja, standar pra-cetak CMYK 150–300 DPI, dan tata kelola dokumen penuh.',
     notableWork:
-      'RuangHijau Nusantara: platform web edukasi lingkungan dan kalkulator dampak interaktif.',
+      'Showcase studio & RuangHijau Nusantara, serta delivery proyek klien Bapak Indra Nurseto (Desa Jompo Kulon, Sokaraja) dengan dokumen lengkap Quotation–SPK–PRD–BAST.',
     summary:
-      'Studio kreatif dan digital mahasiswa dengan slogan "Satu Ruang, Banyak Ide, Satu Cerita" untuk mengerjakan desain antarmuka, visual, dan kode frontend.',
+      'Studio digital & visual di Purwokerto yang menangani perancangan antarmuka web (RuangHijau Nusantara) dan proyek klien end-to-end dengan disiplin Mapping 3 hari kerja, standar pra-cetak CMYK, serta dokumentasi profesional.',
     overview: [
-      'SatuRuangCreative dibentuk bersama tim kecil mahasiswa untuk mengerjakan desain dan produk web secara kolaboratif. Studio ini berpegang pada slogan "Satu Ruang, Banyak Ide, Satu Cerita" dalam menjaga kejelasan struktur produk.',
-      'Sebagai Co-Founder & Web Developer, saya menyusun struktur UI/UX, tata letak responsif di desktop maupun ponsel, serta implementasi frontend agar rancangan visual berjalan ringan saat dibuka.',
-      'Salah satu proyek utamanya adalah platform web "RuangHijau Nusantara", situs edukasi lingkungan berisi kalkulator dampak interaktif yang disusun ringkas agar mudah dipahami pembaca.',
+      'SatuRuang Creative adalah studio kreatif dan digital di Purwokerto tempat saya berperan sebagai Co-Founder, Developer & Visual Designer. Di ranah web, kami membangun showcase resmi di saturuangcreative.framer.website serta platform edukasi lingkungan RuangHijau Nusantara dengan tata letak responsif dan kalkulator dampak interaktif.',
+      'Pada proyek klien nyata untuk Bapak Indra Nurseto (Desa Jompo Kulon, Sokaraja), kami menjalankan alur pengiriman end-to-end bersama tim lintas peran: Project Manager, Account Manager, Business Analyst, serta sesama Developer & Visual Designer.',
+      'Pelaksanaan produksi dibagi disiplin dalam tenggat 3 hari kerja—Mapping 1 (2 hari perancangan visual & maksimal 3 revisi minor berbasis PRD) dan Mapping 2 (1 hari persiapan pra-cetak CMYK 150–300 DPI, margin aman 3 cm, pencetakan fisik, serta quality control)—didukung dokumentasi lengkap mulai dari Quotation, SPK, PRD, Form Revisi, Lisensi Eksklusif, Invoice, hingga BAST.',
     ],
-    stack: ['UI/UX Architecture', 'Responsive Web Design', 'Frontend Implementation', 'Framer', 'Component-Based UI'],
+    stack: [
+      'UI/UX & Visual Design',
+      'Responsive Web',
+      'Framer',
+      'CMYK 150–300 DPI Pre-Press',
+      'PRD & BAST Governance',
+    ],
     architectureFocus: [
       {
-        label: 'Jembatan UI/UX ke Frontend',
+        label: 'Digital & Web Studio (RuangHijau Nusantara)',
         detail:
-          'Menyusun struktur informasi, tata letak responsif desktop hingga ponsel, serta implementasi kode frontend agar rancangan visual studio tetap ringan dan konsisten.',
+          'Merancang sistem antarmuka, tata letak responsif desktop hingga ponsel, serta implementasi web studio di saturuangcreative.framer.website bersama platform edukasi lingkungan RuangHijau Nusantara.',
       },
       {
-        label: 'Proyek Utama RuangHijau Nusantara',
+        label: 'End-to-End Client Delivery & Kolaborasi Lintas Peran',
         detail:
-          'Membangun platform edukasi lingkungan beserta kalkulator dampak interaktif yang dirancang ringkas agar mudah dipahami dan diuji oleh pengunjung.',
+          'Menangani proyek klien Bapak Indra Nurseto (Desa Jompo Kulon, Sokaraja) secara terstruktur bersama Project Manager, Account Manager, Business Analyst, dan tim desain/developer.',
+      },
+      {
+        label: 'Disiplin Mapping 3 Hari Kerja & Tata Kelola Dokumen',
+        detail:
+          'Mapping 1 (2 hari desain visual + maksimal 3 revisi minor berbasis PRD) dan Mapping 2 (1 hari pra-cetak CMYK 150–300 DPI, margin aman 3 cm, cetak fisik & QC) dilengkapi Quotation, SPK, PRD, Form Revisi, Lisensi Eksklusif, Invoice, dan BAST.',
       },
     ],
     blueprintStages: [
       {
-        step: '01 · DIRECTION',
-        stage: 'Visual System & Brand Direction',
+        step: '01 · SCOPE',
+        stage: 'Quotation, SPK & PRD',
         detail:
-          'Merumuskan arah visual studio bersama identitas "Satu Ruang, Banyak Ide, Satu Cerita" yang konsisten antarhalaman.',
+          'Penyelarasan kebutuhan klien lintas Project Manager, Account Manager, dan Business Analyst ke dalam Quotation, SPK, dan PRD.',
       },
       {
-        step: '02 · DESIGN',
-        stage: 'UI/UX Architecture',
+        step: '02 · MAPPING 1',
+        stage: '2 Hari Desain & Maks. 3 Revisi',
         detail:
-          'Menyusun hierarki informasi, struktur komponen antarmuka, dan alur navigasi agar konten studio mudah ditelusuri.',
+          'Perancangan visual dan sistem antarmuka berbasis PRD dengan kontrol hingga 3 revisi minor terdokumentasi pada Form Revisi.',
       },
       {
-        step: '03 · BUILD',
-        stage: 'Responsive Frontend Build',
+        step: '03 · MAPPING 2',
+        stage: 'Pra-Cetak CMYK & QC Fisik',
         detail:
-          'Mengimplementasikan tata letak responsif desktop hingga ponsel termasuk kalkulator dampak interaktif RuangHijau Nusantara.',
+          'Persiapan berkas pra-cetak CMYK 150–300 DPI dengan margin aman 3 cm, pencetakan fisik, dan pemeriksaan mutu akhir dalam 1 hari kerja.',
       },
       {
-        step: '04 · RELEASE',
-        stage: 'Live Studio Presence',
+        step: '04 · HANDOVER',
+        stage: 'Lisensi, Invoice & BAST',
         detail:
-          'Publikasi portofolio resmi studio di saturuangcreative.framer.website dengan pengalaman baca yang ringan.',
+          'Serah terima resmi beserta dokumen Lisensi Eksklusif, Invoice, dan Berita Acara Serah Terima (BAST) di samping showcase live studio.',
       },
     ],
     outcomes: [
-      'Merilis profil resmi dan halaman karya studio secara live di saturuangcreative.framer.website.',
-      'Membangun platform web "RuangHijau Nusantara" berisi materi edukasi lingkungan dan kalkulator dampak interaktif.',
-      'Menjaga alur kerja desain ke kode frontend di tim mahasiswa dengan standar visual yang konsisten.',
+      'Merilis showcase resmi studio di saturuangcreative.framer.website dan platform web RuangHijau Nusantara.',
+      'Menyelesaikan proyek klien Bapak Indra Nurseto (Desa Jompo Kulon, Sokaraja) tepat dalam 3 hari kerja lewat alur Mapping 1 & Mapping 2.',
+      'Menegakkan standar teknis pra-cetak CMYK 150–300 DPI (margin aman 3 cm, QC fisik) serta tata kelola lengkap Quotation, SPK, PRD, Form Revisi, Lisensi Eksklusif, Invoice, dan BAST.',
     ],
     previewImage: '/images/satu-ruang-creative.png',
     previewImageFit: 'contain',
     previewObjectPosition: 'center',
     previewBg: '#33241C',
-    previewCaption: 'SatuRuangCreative · Emblem visual resmi studio digital mahasiswa.',
+    previewCaption: 'SatuRuang Creative · Emblem resmi studio digital & visual Purwokerto.',
     featuredOnHome: true,
     liveUrl: 'https://saturuangcreative.framer.website/',
     liveUrlLabel: 'Live App',

@@ -10,7 +10,7 @@ import { ArrowRight, ArrowUpRight, FileText } from 'lucide-react';
 import { personalData } from '@/data/personal';
 import { contactData } from '@/data/contact';
 import { projectsData } from '@/data/projects';
-import { EASE_LUXURY, MOTION_DURATION } from '@/utils/motion';
+import { EASE_LUXURY } from '@/utils/motion';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { AmdzBrandPhilosophy } from '@/components/home/AmdzBrandPhilosophy';
 import { HeroOrbitField } from '@/components/home/HeroOrbitField';
@@ -152,7 +152,7 @@ export const HomePage: React.FC<HomePageProps> = ({ introReady = true }) => {
       ====================================================================== */}
       <section
         ref={heroRef}
-        className="bg-warm-atelier relative min-h-[100svh] text-ivory flex flex-col justify-between pt-[76px] sm:pt-[84px] lg:pt-[88px] pb-5 sm:pb-6 px-5 sm:px-7 md:px-10 lg:px-12 overflow-hidden"
+        className="bg-warm-atelier relative min-h-[100svh] text-ivory flex flex-col justify-between pt-[82px] sm:pt-[90px] lg:pt-[94px] pb-5 sm:pb-6 px-5 sm:px-7 md:px-10 lg:px-12 overflow-hidden"
       >
         <div
           aria-hidden="true"
@@ -162,32 +162,21 @@ export const HomePage: React.FC<HomePageProps> = ({ introReady = true }) => {
           aria-hidden="true"
           style={{
             background:
-              'radial-gradient(ellipse 64% 52% at 50% 42%, rgba(223,200,166,0.12) 0%, rgba(185,141,97,0.08) 44%, transparent 74%)',
+              'radial-gradient(ellipse 64% 52% at 50% 42%, rgba(223,200,166,0.11) 0%, rgba(185,141,97,0.07) 44%, transparent 74%)',
           }}
           className="pointer-events-none absolute inset-0 z-[1] aflan-studio-warmth will-change-[transform,opacity]"
         />
         <KineticWaveField active={introReady} className="z-[2]" />
         <HeroOrbitField scrollProgress={scrollYProgress} active={introReady} />
 
-        {/* Subtle Top Editorial Folio */}
-        <motion.div
-          initial={disableMotion ? false : { opacity: 0, y: -6 }}
-          animate={introReady ? { opacity: 1, y: 0 } : { opacity: 0, y: -6 }}
-          transition={{ duration: disableMotion ? 0 : 0.48, ease: EASE_LUXURY }}
-          className="relative z-20 max-w-[1440px] w-full mx-auto flex items-center justify-between gap-4 border-b border-champagne/20 pb-2.5 font-mono text-[10px] sm:text-[11px] tracking-[0.22em] uppercase"
-        >
-          <span className="text-champagne">PURWOKERTO · ID</span>
-          <span className="text-taupe">AFLAN · DOSSIER</span>
-        </motion.div>
-
-        {/* Cover Stage: Overlapping Hand-Off Entrance + Layered Scroll Recession */}
+        {/* Cover Stage: Phase C Staggered Editorial Settle + Layered Scroll Recession */}
         <motion.div
           style={{
             scale: heroStageScale,
             opacity: heroStageOpacity,
             y: heroStageY,
           }}
-          className="relative z-10 max-w-[1440px] w-full mx-auto my-auto py-3 sm:py-4 lg:py-3 will-change-[transform,opacity]"
+          className="relative z-10 max-w-[1440px] w-full mx-auto my-auto py-2 sm:py-3 lg:py-2 will-change-[transform,opacity]"
         >
           <motion.div
             initial={disableMotion ? false : { opacity: 0, scale: 0.985, y: 12 }}
@@ -237,26 +226,22 @@ export const HomePage: React.FC<HomePageProps> = ({ introReady = true }) => {
                 />
               </div>
 
-              {/* LEFT COLUMN: Symmetrical Inward Drift on Desktop / Quiet Rise on Small Screens */}
+              {/* LEFT COLUMN: Phase C Staggered Settle (`80ms` offset) */}
               <motion.div
                 style={{ y: leftColumnY }}
                 initial={
                   disableMotion
                     ? false
-                    : isDesktopLayout
-                      ? { opacity: 0, x: -16 }
-                      : { opacity: 0, y: 14 }
+                    : { opacity: 0, y: 12 }
                 }
                 animate={
                   introReady
-                    ? { opacity: 1, x: 0, y: 0 }
-                    : isDesktopLayout
-                      ? { opacity: 0, x: -16 }
-                      : { opacity: 0, y: 14 }
+                    ? { opacity: 1, y: 0 }
+                    : { opacity: 0, y: 12 }
                 }
                 transition={{
-                  duration: disableMotion ? 0 : MOTION_DURATION,
-                  delay: disableMotion ? 0 : 0.12,
+                  duration: disableMotion ? 0 : 0.56,
+                  delay: disableMotion ? 0 : 0.14,
                   ease: EASE_LUXURY,
                 }}
                 className="col-span-1 lg:col-span-1 order-2 lg:order-1 flex flex-col items-center sm:items-start text-center sm:text-left gap-4 sm:gap-5 will-change-transform"
@@ -290,31 +275,27 @@ export const HomePage: React.FC<HomePageProps> = ({ introReady = true }) => {
                 </div>
               </motion.div>
 
-              {/* RIGHT COLUMN: Compact Dossier Credentials & Read Dossier CTA */}
+              {/* RIGHT COLUMN: Phase C Staggered Settle (`+80ms` after Left Column) */}
               <motion.div
                 style={{ y: rightColumnY }}
                 initial={
                   disableMotion
                     ? false
-                    : isDesktopLayout
-                      ? { opacity: 0, x: 16 }
-                      : { opacity: 0, y: 14 }
+                    : { opacity: 0, y: 12 }
                 }
                 animate={
                   introReady
-                    ? { opacity: 1, x: 0, y: 0 }
-                    : isDesktopLayout
-                      ? { opacity: 0, x: 16 }
-                      : { opacity: 0, y: 14 }
+                    ? { opacity: 1, y: 0 }
+                    : { opacity: 0, y: 12 }
                 }
                 transition={{
-                  duration: disableMotion ? 0 : MOTION_DURATION,
-                  delay: disableMotion ? 0 : 0.18,
+                  duration: disableMotion ? 0 : 0.56,
+                  delay: disableMotion ? 0 : 0.22,
                   ease: EASE_LUXURY,
                 }}
                 className="col-span-1 lg:col-span-1 order-3 lg:order-3 flex flex-col items-center sm:items-end text-center sm:text-right gap-5 will-change-transform"
               >
-                <dl className="w-full max-w-xs space-y-2.5 border-y border-champagne/25 py-3.5 font-mono text-[10px] xl:text-[11px] tracking-[0.14em] xl:tracking-[0.18em] uppercase">
+                <dl className="w-full max-w-xs space-y-2.5 border-y border-champagne/20 py-3.5 font-mono text-[10px] xl:text-[11px] tracking-[0.14em] xl:tracking-[0.18em] uppercase">
                   <div className="flex items-center justify-between sm:justify-end gap-3">
                     <dt className="text-taupe shrink-0">PRODI</dt>
                     <dd className="text-ivory">TI24A · AMIKOM PURWOKERTO</dd>
@@ -325,7 +306,7 @@ export const HomePage: React.FC<HomePageProps> = ({ introReady = true }) => {
                   </div>
                   <div className="flex items-center justify-between sm:justify-end gap-3">
                     <dt className="text-taupe shrink-0">ROLE</dt>
-                    <dd className="text-ivory">SOFTWARE QA · PUSKOMEDIA</dd>
+                    <dd className="text-ivory">INTERN · PUSKOMEDIA</dd>
                   </div>
                 </dl>
 
