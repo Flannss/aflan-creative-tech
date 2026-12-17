@@ -70,13 +70,15 @@ export const cvData = {
     location: personalData.currentLocation,
     email: contactData.email,
     phone: contactData.whatsappNumber,
+    linkedinLabel: contactData.linkedinLabel,
+    linkedinUrl: contactData.linkedinHref,
     githubLabel: `github.com/${contactData.githubHandle}`,
     githubUrl: contactData.githubHref,
     portfolioLabel: personalData.siteDomain,
     portfolioUrl: personalData.siteUrl,
   },
   profileSummary:
-    'Mahasiswa S1 Teknologi Informasi (TI24A, Semester 5) Universitas Amikom Purwokerto yang berfokus pada pengembangan web frontend, aplikasi mobile Flutter, serta pengujian Software QA berbasis bukti.',
+    'Mahasiswa S1 Teknologi Informasi (TI24A, Semester 5) Universitas Amikom Purwokerto yang terbiasa membangun web frontend, aplikasi Flutter, dan menguji Software QA dengan dokumentasi bukti visual.',
   education: [
     {
       id: 'edu-amikom',
@@ -141,9 +143,9 @@ export const cvData = {
       organization: 'PT Puskomedia Indonesia Kreatif',
       period: 'Magang Kampus Berdampak',
       highlights: [
-        'Merancang alur penerapan templat ASIS Builder (profil, kabar, kontak, dan halaman lembaga) untuk membantu sekolah & yayasan membangun situs tanpa menulis kode.',
-        'Mengembangkan pengisian data otomatis akun lembaga (identitas, kontak, statistik) agar halaman langsung terisi dan konsisten lintas ukuran perangkat.',
-        'Mengevaluasi 1.950 komponen Builder secara sistematis: 769 terverifikasi standar (39.4%) dan 1.181 didokumentasikan lengkap dengan bukti visual & rekomendasi perbaikan.',
+        'Merancang alur penerapan templat ASIS Builder (profil, kabar, kontak, halaman lembaga) supaya sekolah & yayasan bisa membuat situs tanpa ngoding.',
+        'Membangun pengisian data otomatis dari akun lembaga (identitas, kontak, statistik) agar halaman langsung terisi rapi di desktop, tablet, dan ponsel.',
+        'Mengaudit 1.950 komponen Builder satu per satu: 769 lolos standar (39.4%) dan 1.181 dicatat dengan bukti visual serta langkah perbaikan untuk tim dev.',
       ],
     },
     {
@@ -152,8 +154,8 @@ export const cvData = {
       organization: 'SatuRuang Creative',
       period: 'Studio Aktif · Purwokerto',
       highlights: [
-        'Merancang antarmuka responsif dan showcase studio (saturuangcreative.framer.website) bersama platform edukasi lingkungan RuangHijau Nusantara.',
-        'Menangani pengiriman proyek klien end-to-end (Bapak Indra Nurseto, Sokaraja) dalam 3 hari kerja (Mapping 1 desain + maks. 3 revisi; Mapping 2 pra-cetak CMYK 150–300 DPI, margin 3 cm & QC) lengkap dengan Quotation, SPK, PRD, Form Revisi, Lisensi Eksklusif, Invoice, dan BAST.',
+        'Membangun antarmuka responsif dan showcase studio (saturuangcreative.framer.website) bersama situs edukasi lingkungan RuangHijau Nusantara.',
+        'Menyelesaikan proyek klien Bapak Indra Nurseto (Sokaraja) dalam 3 hari kerja (2 hari desain + maks. 3 revisi; 1 hari pra-cetak CMYK 150–300 DPI, margin 3 cm & QC) lengkap dengan Quotation, SPK, PRD, Form Revisi, Lisensi, Invoice, dan BAST.',
       ],
     },
     {

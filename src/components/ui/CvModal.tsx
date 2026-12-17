@@ -164,7 +164,10 @@ export const CvModal: React.FC<CvModalProps> = ({ open, onClose }) => {
                       />
                     </div>
                     <div className="min-w-0 space-y-1">
-                      <h3 className="text-2xl sm:text-[1.9rem] font-bold tracking-[0.01em] leading-[1.1] text-[#1D1714]">
+                      <p className="font-mono text-[9px] tracking-[0.24em] uppercase text-[#8A6D4B]">
+                        CURRICULUM VITAE · {cvData.identity.monogram}
+                      </p>
+                      <h3 className="text-2xl sm:text-[1.85rem] font-bold tracking-[0.01em] leading-[1.08] text-[#1D1714]">
                         {cvData.identity.fullName.toUpperCase()}
                       </h3>
                       <p className="text-[13.5px] italic text-[#5C4E42]">
@@ -173,7 +176,7 @@ export const CvModal: React.FC<CvModalProps> = ({ open, onClose }) => {
                     </div>
                   </div>
 
-                  <address className="not-italic text-left sm:text-right text-[12.5px] leading-[1.6] text-[#352C26] space-y-0.5 shrink-0">
+                  <address className="not-italic text-left sm:text-right text-[12px] leading-[1.58] text-[#352C26] space-y-0.5 shrink-0">
                     <p>
                       <a
                         href={`tel:${cvData.identity.phone}`}
@@ -181,8 +184,7 @@ export const CvModal: React.FC<CvModalProps> = ({ open, onClose }) => {
                       >
                         {cvData.identity.phone}
                       </a>
-                    </p>
-                    <p>
+                      <span className="mx-1.5 text-[#C9B9A4]">·</span>
                       <a
                         href={`mailto:${cvData.identity.email}`}
                         className="hover:text-[#8A6D4B] transition-colors break-all"
@@ -191,6 +193,16 @@ export const CvModal: React.FC<CvModalProps> = ({ open, onClose }) => {
                       </a>
                     </p>
                     <p className="text-[#66594E]">{cvData.identity.location}</p>
+                    <p>
+                      <a
+                        href={cvData.identity.linkedinUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="hover:text-[#8A6D4B] transition-colors"
+                      >
+                        {cvData.identity.linkedinLabel}
+                      </a>
+                    </p>
                     <p>
                       <a
                         href={cvData.identity.githubUrl}

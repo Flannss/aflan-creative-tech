@@ -156,7 +156,7 @@ export const CertificatePreviewModal: React.FC<CertificatePreviewModalProps> = (
                   </span>
                 </div>
                 <p className="font-sans text-[11px] text-taupe sm:hidden">
-                  Jika browser mobile tidak menampilkan pratinjau inline, gunakan tombol Unduh atau Buka PDF.
+                  Jika browser ponsel belum bisa memuat pratinjau langsung, pakai tombol Unduh atau Buka PDF.
                 </p>
               </div>
 

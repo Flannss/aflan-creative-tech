@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { ArrowUpRight, Check, Copy, FileText, Github, Search } from 'lucide-react';
+import { ArrowUpRight, Check, Copy, FileText, Github, Linkedin, Search } from 'lucide-react';
 import { BrandSignature } from '@/components/brand/Monogram';
 import { KineticLabel } from '@/components/motion/KineticLabel';
 import { navigationRoutes, personalData } from '@/data/personal';
@@ -144,6 +144,21 @@ const FooterComponent: React.FC<FooterProps> = ({ onOpenCommandPalette, onOpenCv
               {`${personalData.currentLocation} · ${personalData.coordinates}`}
             </p>
             <div className="flex flex-wrap items-center gap-3 pt-1">
+              <a
+                href={contactData.linkedinHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                data-cursor="open"
+                aria-label="LinkedIn Aflan Mu'afa Dzulfiqar"
+                className="group inline-flex items-center gap-2 min-h-[44px] sm:min-h-[38px] px-3.5 py-2 rounded-full border border-champagne/20 bg-espresso/50 text-[10px] md:text-xs font-mono uppercase tracking-[0.15em] whitespace-nowrap text-ivory/90 hover:border-champagne hover:text-champagne active:scale-[0.985] transition-all"
+              >
+                <Linkedin className="size-3.5" aria-hidden="true" />
+                <span>LinkedIn</span>
+                <ArrowUpRight
+                  className="size-3 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 motion-reduce:transform-none"
+                  aria-hidden="true"
+                />
+              </a>
               <a
                 href={contactData.githubHref}
                 target="_blank"

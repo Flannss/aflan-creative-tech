@@ -16,6 +16,7 @@ import {
   Github,
   Instagram,
   Link2,
+  Linkedin,
   Loader2,
   Mail,
   MapPin,
@@ -296,17 +297,17 @@ export const ContactPage: React.FC = () => {
                 immediate
                 className="font-serif text-3xl sm:text-4xl md:text-5xl leading-[1.08] font-light tracking-tight text-espresso/90"
                 lines={[
-                  <>Mari mulai</>,
+                  <>Ngobrol langsung</>,
                   <>
-                    <span className="italic text-bronze">Direct Correspondence</span>.
+                    <span className="italic text-bronze">soal proyek &amp; kolaborasi</span>.
                   </>,
                 ]}
               />
             </div>
 
             <Reveal variant="up" delay={0.12} className="lg:col-span-5">
-              <p className="font-sans text-sm md:text-base text-espresso/80 leading-relaxed max-w-prose">
-                {contactData.availabilityNote} Kirim pesan langsung melalui formulir atau kanal cepat di bawah.
+              <p className="font-sans text-sm md:text-base text-espresso/80 leading-[1.72] max-w-prose">
+                {contactData.availabilityNote} Pilih formulir pesan langsung atau hubungi lewat kanal cepat di bawah.
               </p>
             </Reveal>
           </div>
@@ -449,8 +450,34 @@ export const ContactPage: React.FC = () => {
                 </div>
               </div>
 
-              {/* Quick Channel Cards: WhatsApp, Instagram, GitHub */}
+              {/* Quick Channel Cards: LinkedIn, WhatsApp, GitHub, Instagram */}
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-3.5">
+                <a
+                  href={contactData.linkedinHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  data-cursor="open"
+                  className="glass-prism-card group rounded-xl p-5 hover:border-champagne/55 transition-colors flex items-center justify-between gap-4"
+                >
+                  <div className="relative z-10 flex items-center gap-3.5 min-w-0">
+                    <span className="shrink-0 size-10 rounded-full border border-champagne/25 bg-obsidian/60 flex items-center justify-center text-champagne">
+                      <Linkedin className="size-4" aria-hidden="true" />
+                    </span>
+                    <div className="min-w-0">
+                      <span className="block text-[10px] font-mono uppercase tracking-[0.15em] text-champagne">
+                        LINKEDIN
+                      </span>
+                      <span className="block font-serif text-base sm:text-lg text-ivory group-hover:text-champagne transition-colors truncate">
+                        {contactData.linkedinLabel}
+                      </span>
+                    </div>
+                  </div>
+                  <ArrowUpRight
+                    className="relative z-10 size-4 shrink-0 text-champagne/75 group-hover:text-champagne group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform"
+                    aria-hidden="true"
+                  />
+                </a>
+
                 <a
                   href={contactData.whatsappHref}
                   target="_blank"
@@ -508,7 +535,7 @@ export const ContactPage: React.FC = () => {
                   target="_blank"
                   rel="noopener noreferrer"
                   data-cursor="open"
-                  className="glass-prism-card group sm:col-span-2 lg:col-span-1 rounded-xl p-5 hover:border-champagne/55 transition-colors flex items-center justify-between gap-4"
+                  className="glass-prism-card group rounded-xl p-5 hover:border-champagne/55 transition-colors flex items-center justify-between gap-4"
                 >
                   <div className="relative z-10 flex items-center gap-3.5 min-w-0">
                     <span className="shrink-0 size-10 rounded-full border border-champagne/25 bg-obsidian/60 flex items-center justify-center text-champagne">
@@ -590,16 +617,14 @@ export const ContactPage: React.FC = () => {
           <Reveal variant="up" delay={0.1} className="lg:col-span-7 min-w-0">
             <div className="w-full max-w-full min-w-0 overflow-hidden rounded-2xl bg-ivory text-espresso border border-bronze/20 p-6 sm:p-8 md:p-10 lg:p-12 shadow-2xl">
               <div className="pb-6 mb-8 border-b border-espresso/15 space-y-2">
-                <p className="text-[10px] md:text-xs font-mono uppercase tracking-[0.25em] whitespace-nowrap font-medium text-cognac">
-                  DIRECT INBOX DISPATCH
+                <p className="text-[10px] md:text-xs font-mono uppercase tracking-[0.22em] whitespace-nowrap font-medium text-cognac">
+                  KIRIM PESAN
                 </p>
                 <h2 className="font-serif text-3xl md:text-4xl font-light tracking-tight text-espresso/95">
                   Langsung ke Inbox Aflan
                 </h2>
-                <p className="font-sans text-sm md:text-base text-espresso/80 leading-relaxed max-w-prose">
-                  Tulis pesan Anda di bawah ini. Pengiriman dilakukan langsung secara
-                  asinkron ke inbox email saya tanpa perlu membuka atau login ke aplikasi
-                  Gmail Anda.
+                <p className="font-sans text-sm md:text-base text-espresso/80 leading-[1.72] max-w-prose">
+                  Tulis pesan singkat di sini—langsung masuk ke email saya tanpa perlu buka aplikasi Gmail.
                 </p>
               </div>
 

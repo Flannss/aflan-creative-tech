@@ -1,4 +1,4 @@
-import React, { useMemo, useRef } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   motion,
@@ -44,20 +44,35 @@ const FLAGSHIP_SLUGS = [
 const DOSSIER_PILLARS = [
   {
     code: '01',
-    label: 'Tujuan',
-    text: 'Profil kerja dan arsip studi kasus agar mudah ditinjau oleh tim developer maupun mitra proyek.',
+    label: 'Ringkas & Jujur',
+    text: 'Isi proyek, magang, dan kuliah ditulis langsung ke intinya biar gampang dicek rekruter maupun teman tim.',
   },
   {
     code: '02',
-    label: 'Fokus',
-    text: 'Arsitektur frontend, desain sistem UI, performa layar 120fps, dan pengujian Software QA.',
+    label: 'Fokus Kerja',
+    text: 'Membangun antarmuka web yang rapi, menjaga animasi tetap halus 120fps, dan menguji QA pakai bukti visual.',
   },
   {
     code: '03',
-    label: 'Cakupan',
-    text: 'Proyek nyata terverifikasi, 9 modul Creative Lab, 3 game interaktif, serta catatan kuliah dan magang.',
+    label: 'Bisa Dicoba',
+    text: 'Ada studi kasus nyata, 9 eksperimen di Lab, 3 game Arcade online, dan CV formal yang siap diunduh.',
   },
 ] as const;
+
+function getLivePurwokertoWib(): string {
+  try {
+    return new Intl.DateTimeFormat('id-ID', {
+      timeZone: personalData.timezone,
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false,
+    })
+      .format(new Date())
+      .replace('.', ':');
+  } catch {
+    return '--:--';
+  }
+}
 
 const EDITORIAL_FOCUS_ITEMS = [
   {
@@ -89,6 +104,14 @@ export const HomePage: React.FC<HomePageProps> = ({ introReady = true }) => {
   const isDesktopLayout = useMediaQuery('(min-width: 1024px)');
   const disableMotion = Boolean(prefersReducedMotion);
   const enableHeroParallax = isTabletOrDesktop && !disableMotion;
+  const [liveWib, setLiveWib] = useState<string>(() => getLivePurwokertoWib());
+
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      setLiveWib(getLivePurwokertoWib());
+    }, 30000);
+    return () => window.clearInterval(timer);
+  }, []);
 
   const heroRef = useRef<HTMLElement | null>(null);
   const { scrollYProgress } = useScroll({
@@ -114,12 +137,22 @@ export const HomePage: React.FC<HomePageProps> = ({ introReady = true }) => {
   const leftColumnY = useTransform(
     scrollYProgress,
     [0, 1],
+    [0, enableHeroParallax && isDesktopLayout ? -12 : 0],
+  );
+  const leftColumnX = useTransform(
+    scrollYProgress,
+    [0, 1],
     [0, enableHeroParallax && isDesktopLayout ? -10 : 0],
   );
   const rightColumnY = useTransform(
     scrollYProgress,
     [0, 1],
-    [0, enableHeroParallax && isDesktopLayout ? -16 : 0],
+    [0, enableHeroParallax && isDesktopLayout ? -18 : 0],
+  );
+  const rightColumnX = useTransform(
+    scrollYProgress,
+    [0, 1],
+    [0, enableHeroParallax && isDesktopLayout ? 10 : 0],
   );
   const heroStageScale = useTransform(
     scrollYProgress,
@@ -201,7 +234,7 @@ export const HomePage: React.FC<HomePageProps> = ({ introReady = true }) => {
                 ariaLabel="AFLAN"
                 introReady={introReady}
               />
-              <motion.p
+              <motion.div
                 initial={disableMotion ? false : { opacity: 0, y: 8 }}
                 animate={introReady ? { opacity: 1, y: 0 } : { opacity: 0, y: 8 }}
                 transition={{
@@ -209,13 +242,19 @@ export const HomePage: React.FC<HomePageProps> = ({ introReady = true }) => {
                   delay: disableMotion ? 0 : 0.08,
                   ease: EASE_LUXURY,
                 }}
-                className="mt-2 sm:mt-2.5 font-mono text-[10px] sm:text-[11px] tracking-[0.22em] uppercase text-linen/85 px-2"
+                className="mt-2 sm:mt-2.5 flex flex-wrap items-center justify-center gap-2 sm:gap-3 px-2"
               >
-                {personalData.university} · Teknologi Informasi
-              </motion.p>
+                <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-champagne/22 bg-obsidian/55 font-mono text-[9.5px] sm:text-[10px] tracking-[0.16em] uppercase text-linen/90 tabular-nums">
+                  <span
+                    aria-hidden="true"
+                    className="size-1.5 rounded-full bg-champagne shadow-[0_0_8px_rgba(223,200,166,0.75)] animate-pulse motion-reduce:animate-none"
+                  />
+                  <span>Purwokerto · {liveWib} WIB · Aktif Kuliah &amp; Terbuka Kolaborasi</span>
+                </span>
+              </motion.div>
             </motion.div>
 
-            {/* 3-Column Center-Stage Grid: Left Action | Center Sculpted Portrait | Right Dossier */}
+            {/* 3-Column Center-Stage Grid: Relaxed Editorial Asymmetry (Left Offset | Center Portrait | Right Dossier) */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_minmax(280px,335px)_minmax(0,1fr)] xl:grid-cols-[minmax(0,1fr)_minmax(330px,380px)_minmax(0,1fr)] gap-6 sm:gap-7 lg:gap-7 xl:gap-10 items-center">
               {/* CENTER ANCHOR: Sculpted Atelier Double-Contour Portrait */}
               <div className="col-span-1 sm:col-span-2 lg:col-span-1 order-1 lg:order-2 flex justify-center">
@@ -226,9 +265,9 @@ export const HomePage: React.FC<HomePageProps> = ({ introReady = true }) => {
                 />
               </div>
 
-              {/* LEFT COLUMN: Phase C Staggered Settle (`80ms` offset) */}
+              {/* LEFT COLUMN: Phase C Staggered Settle + Relaxed Asymmetric Baseline */}
               <motion.div
-                style={{ y: leftColumnY }}
+                style={{ y: leftColumnY, x: leftColumnX }}
                 initial={
                   disableMotion
                     ? false
@@ -244,15 +283,15 @@ export const HomePage: React.FC<HomePageProps> = ({ introReady = true }) => {
                   delay: disableMotion ? 0 : 0.14,
                   ease: EASE_LUXURY,
                 }}
-                className="col-span-1 lg:col-span-1 order-2 lg:order-1 flex flex-col items-center sm:items-start text-center sm:text-left gap-4 sm:gap-5 will-change-transform"
+                className="col-span-1 lg:col-span-1 order-2 lg:order-1 lg:mt-5 flex flex-col items-center sm:items-start text-center sm:text-left gap-4 sm:gap-5 will-change-transform"
               >
-                <span className="inline-flex items-center gap-2 font-mono text-[10px] sm:text-[11px] tracking-[0.22em] uppercase text-champagne">
+                <span className="inline-flex items-center gap-2 font-mono text-[10px] sm:text-[11px] tracking-[0.2em] uppercase text-champagne">
                   <span aria-hidden="true" className="w-4 h-px bg-brass/70 hidden sm:inline-block" />
-                  FRONTEND &amp; UI/UX ENGINEER
+                  IT STUDENT · WEB &amp; SOFTWARE QA
                 </span>
 
                 <p className="font-serif text-lg sm:text-xl lg:text-[1.35rem] italic text-linen leading-snug max-w-sm">
-                  Merancang antarmuka web yang rapi dan cepat, dari sistem visual sampai pengujian QA.
+                  Ngoding antarmuka web yang rapi dan ringan, dari tata letak sampai uji QA di perangkat nyata.
                 </p>
 
                 <div className="pt-1">
@@ -277,7 +316,7 @@ export const HomePage: React.FC<HomePageProps> = ({ introReady = true }) => {
 
               {/* RIGHT COLUMN: Phase C Staggered Settle (`+80ms` after Left Column) */}
               <motion.div
-                style={{ y: rightColumnY }}
+                style={{ y: rightColumnY, x: rightColumnX }}
                 initial={
                   disableMotion
                     ? false
@@ -293,7 +332,7 @@ export const HomePage: React.FC<HomePageProps> = ({ introReady = true }) => {
                   delay: disableMotion ? 0 : 0.22,
                   ease: EASE_LUXURY,
                 }}
-                className="col-span-1 lg:col-span-1 order-3 lg:order-3 flex flex-col items-center sm:items-end text-center sm:text-right gap-5 will-change-transform"
+                className="col-span-1 lg:col-span-1 order-3 lg:order-3 lg:-mt-4 flex flex-col items-center sm:items-end text-center sm:text-right gap-5 will-change-transform"
               >
                 <dl className="w-full max-w-xs space-y-2.5 border-y border-champagne/20 py-3.5 font-mono text-[10px] xl:text-[11px] tracking-[0.14em] xl:tracking-[0.18em] uppercase">
                   <div className="flex items-center justify-between sm:justify-end gap-3">
@@ -402,15 +441,9 @@ export const HomePage: React.FC<HomePageProps> = ({ introReady = true }) => {
                   </>,
                 ]}
               />
-              <motion.p
-                initial={disableMotion ? false : { opacity: 0, y: 14 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.08, margin: '0px 0px -24px 0px' }}
-                transition={{ duration: disableMotion ? 0 : 0.5, delay: disableMotion ? 0 : 0.08, ease: EASE_LUXURY }}
-                className="font-sans text-sm sm:text-base text-obsidian/80 leading-[1.72] max-w-xl"
-              >
-                Situs ini memuat catatan kerja saya di bidang web frontend, desain antarmuka, dan pengujian perangkat lunak. Isinya mencakup proyek kuliah di Universitas Amikom Purwokerto, kolaborasi studio, serta pengalaman magang di industri.
-              </motion.p>
+                <p className="font-sans text-sm sm:text-base text-obsidian/80 leading-[1.72] max-w-xl">
+                  Catatan kerja saya selama kuliah di Universitas Amikom Purwokerto, magang di PT Puskomedia, dan bangun studio bareng teman di SatuRuang Creative—semua ditulis apa adanya.
+                </p>
             </div>
 
             <div className="lg:col-span-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
@@ -567,16 +600,16 @@ export const HomePage: React.FC<HomePageProps> = ({ introReady = true }) => {
           >
             <div className="lg:col-span-8 space-y-4">
               <p className="font-mono text-[10px] sm:text-xs tracking-[0.22em] uppercase font-medium text-cognac">
-                CORRESPONDENCE
+                KOLABORASI
               </p>
               <TextReveal
                 as="h2"
                 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-light tracking-tight leading-[1.1] text-obsidian"
                 lines={[
-                  <>Terbuka untuk proyek web frontend,</>,
+                  <>Lagi cari partner buat web frontend,</>,
                   <>
                     <span className="italic text-bronze">
-                      perancangan UI, dan pengujian Software QA.
+                      desain antarmuka, atau uji Software QA?
                     </span>
                   </>,
                 ]}

@@ -1,11 +1,19 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { AnimatePresence, motion, useReducedMotion, useScroll, useSpring } from 'framer-motion';
+import {
+  AnimatePresence,
+  motion,
+  useReducedMotion,
+  useScroll,
+  useSpring,
+  useTransform,
+} from 'framer-motion';
 import { ArrowRight, CheckCircle2, MapPin } from 'lucide-react';
 import {
   journeyCategories,
   journeyMilestones,
   type JourneyCategory,
+  type JourneyMilestone,
 } from '@/data/journey';
 import { HairlineRule, Reveal } from '@/components/motion/Reveal';
 import { TextReveal } from '@/components/motion/TextReveal';
@@ -20,6 +28,159 @@ const COMPACT_JOURNEY_LABELS: Record<'Semua' | JourneyCategory, string> = {
   Organisasi: 'Organisasi',
   'Proyek & Studio': 'Proyek & Studio',
   Pendidikan: 'Pendidikan',
+};
+
+interface JourneyMilestoneCardProps {
+  item: JourneyMilestone;
+  index: number;
+  total: number;
+  isNodeActive: boolean;
+  prefersReducedMotion: boolean;
+  registerRef: (el: HTMLElement | null) => void;
+}
+
+/**
+ * Per-card GPU-composited scroll presence (`scale` + `opacity` + subtle chapter numeral drift).
+ * Runs purely on transform/opacity at 120fps without clipping or sticky overlap.
+ */
+const JourneyMilestoneCard: React.FC<JourneyMilestoneCardProps> = ({
+  item,
+  index,
+  total,
+  isNodeActive,
+  prefersReducedMotion,
+  registerRef,
+}) => {
+  const localRef = useRef<HTMLElement | null>(null);
+  const { scrollYProgress } = useScroll({
+    target: localRef,
+    offset: ['start 92%', 'center center', 'end 8%'],
+  });
+
+  const cardScale = useTransform(
+    scrollYProgress,
+    [0, 0.5, 1],
+    prefersReducedMotion ? [1, 1, 1] : [0.985, 1, 0.992],
+  );
+  const cardOpacity = useTransform(
+    scrollYProgress,
+    [0, 0.25, 0.78, 1],
+    prefersReducedMotion ? [1, 1, 1, 1] : [0.76, 1, 1, 0.88],
+  );
+  const chapterY = useTransform(
+    scrollYProgress,
+    [0, 0.5, 1],
+    prefersReducedMotion ? [0, 0, 0] : [8, 0, -6],
+  );
+
+  return (
+    <motion.article
+      id={`journey-card-${item.id}`}
+      ref={(el) => {
+        localRef.current = el;
+        registerRef(el);
+      }}
+      style={{ scale: cardScale, opacity: cardOpacity }}
+      className={`relative rounded-2xl bg-[#FCF9F4] border p-5 sm:p-7 md:p-8 transition-[border-color,box-shadow] duration-300 will-change-[transform,opacity] ${
+        isNodeActive
+          ? 'border-[#8A6D4B]/60 shadow-[0_14px_34px_rgba(33,24,20,0.09)]'
+          : 'border-[#211814]/12 shadow-[0_6px_20px_rgba(33,24,20,0.04)]'
+      }`}
+    >
+      {/* Active Left Hairline Accent */}
+      <span
+        aria-hidden="true"
+        className={`pointer-events-none absolute left-0 top-5 bottom-5 w-[2px] rounded-full transition-colors duration-300 ${
+          isNodeActive ? 'bg-[#8A6D4B]' : 'bg-[#DFC8A6]/65'
+        }`}
+      />
+
+      {/* Milestone Phase Dot on Vertical Rail */}
+      <span
+        aria-hidden="true"
+        className={`hidden md:block pointer-events-none absolute -left-[29px] top-9 size-[9px] rounded-full border transition-all duration-300 ${
+          isNodeActive
+            ? 'scale-125 border-[#8A6D4B] bg-[#DFC8A6] shadow-[0_0_10px_rgba(185,141,97,0.55)]'
+            : 'border-[#8A6D4B]/50 bg-[#F5EFE6]'
+        }`}
+      />
+
+      {/* Header Metadata */}
+      <div className="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-[#211814]/10">
+        <div className="flex items-baseline gap-3.5 min-w-0">
+          <motion.span
+            style={{ y: chapterY }}
+            className={`font-serif italic text-2xl sm:text-3xl leading-none tabular-nums shrink-0 transition-colors duration-300 ${
+              isNodeActive ? 'text-[#8A6D4B]' : 'text-[#8A6D4B]/60'
+            }`}
+          >
+            {item.chapter}
+          </motion.span>
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 font-mono text-[10px] tracking-[0.16em] uppercase">
+              <span className="text-[#6E4F3A] font-medium">{item.category}</span>
+              <span aria-hidden="true" className="text-[#211814]/25">
+                ·
+              </span>
+              <span className="text-[#5F4E41]">{item.periodLabel}</span>
+              {item.isActive && (
+                <>
+                  <span aria-hidden="true" className="text-[#211814]/25">
+                    ·
+                  </span>
+                  <span className="text-[#8A6D4B] font-medium">Aktif</span>
+                </>
+              )}
+            </div>
+          </div>
+        </div>
+
+        <span className="inline-flex items-center gap-1.5 font-mono text-[10px] tracking-[0.14em] uppercase text-[#5F4E41]">
+          <MapPin className="size-3 text-[#8A6D4B] shrink-0" aria-hidden="true" />
+          <span>{item.location}</span>
+        </span>
+      </div>
+
+      {/* Title, Narrative & Full Uncropped Verified Highlights */}
+      <div className="pt-5 space-y-4">
+        <h2 className="font-serif text-2xl sm:text-3xl leading-[1.15] font-normal text-[#1E1714]">
+          {item.title}
+        </h2>
+
+        <p className="font-sans text-sm sm:text-[15px] leading-[1.72] text-[#3A312B]">
+          {item.summary}
+        </p>
+
+        <div className="pt-2 space-y-2.5">
+          <p className="font-mono text-[10px] tracking-[0.2em] uppercase text-[#8A6D4B] font-medium">
+            CATATAN UTAMA
+          </p>
+          <ul className="space-y-3">
+            {item.highlights.map((hl) => (
+              <li
+                key={hl}
+                className="flex items-start gap-2.5 font-sans text-sm text-[#2E231D] leading-[1.7]"
+              >
+                <CheckCircle2
+                  className="size-4 text-[#8A6D4B] shrink-0 mt-0.5"
+                  aria-hidden="true"
+                />
+                <span>{hl}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+
+      {/* Subtle Footer Counter */}
+      <div className="mt-5 pt-3.5 border-t border-[#211814]/10 flex items-center justify-between gap-3 font-mono text-[10px] tracking-[0.16em] uppercase text-[#6E6359] tabular-nums">
+        <span>
+          FASE {String(index + 1).padStart(2, '0')} / {String(total).padStart(2, '0')}
+        </span>
+        <span className="text-[#8A6D4B]">AMDZ · RECORD</span>
+      </div>
+    </motion.article>
+  );
 };
 
 /**
@@ -200,10 +361,28 @@ export const JourneyPage: React.FC = () => {
           {/* LEFT INDEX RAIL (Desktop Sticky Only; Hidden Duplication on Mobile) */}
           <aside className="hidden lg:block lg:sticky lg:top-28 self-start space-y-6">
             <div className="space-y-2.5 pb-4 border-b border-[#211814]/10">
-              <p className="font-mono text-[10px] tracking-[0.22em] uppercase text-[#8A6D4B] tabular-nums">
-                INDEKS FASE · {String(activeIndex + 1).padStart(2, '0')} /{' '}
-                {String(filteredMilestones.length).padStart(2, '0')}
-              </p>
+              <div className="flex items-baseline justify-between gap-2">
+                <p className="font-mono text-[10px] tracking-[0.22em] uppercase text-[#8A6D4B] tabular-nums">
+                  INDEKS FASE
+                </p>
+                <div className="flex items-baseline gap-1 font-serif italic text-xl text-[#1E1714] tabular-nums overflow-hidden h-7">
+                  <AnimatePresence mode="wait" initial={false}>
+                    <motion.span
+                      key={activeIndex}
+                      initial={prefersReducedMotion ? false : { y: 12, opacity: 0 }}
+                      animate={{ y: 0, opacity: 1 }}
+                      exit={prefersReducedMotion ? { opacity: 0 } : { y: -12, opacity: 0 }}
+                      transition={{ duration: 0.22, ease: EASE_LUXURY }}
+                      className="inline-block text-[#8A6D4B]"
+                    >
+                      {String(activeIndex + 1).padStart(2, '0')}
+                    </motion.span>
+                  </AnimatePresence>
+                  <span className="font-mono text-[10px] not-italic text-[#6E6359]">
+                    / {String(filteredMilestones.length).padStart(2, '0')}
+                  </span>
+                </div>
+              </div>
               <div
                 aria-hidden="true"
                 className="h-[2px] w-full bg-[#211814]/10 overflow-hidden rounded-full"
@@ -281,117 +460,19 @@ export const JourneyPage: React.FC = () => {
                 transition={{ duration: 0.28, ease: EASE_LUXURY }}
                 className="space-y-6 md:space-y-7"
               >
-              {filteredMilestones.map((item, idx) => {
-                const isNodeActive = activeMilestone?.id === item.id;
-                return (
-                  <motion.article
-                    key={`${selectedCategory}-${item.id}`}
-                    id={`journey-card-${item.id}`}
-                    ref={(el) => {
-                      cardRefs.current[item.id] = el;
-                    }}
-                    initial={prefersReducedMotion ? false : { opacity: 0, y: 14 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true, amount: 0.08, margin: '0px 0px -24px 0px' }}
-                    transition={{
-                      duration: prefersReducedMotion ? 0 : 0.48,
-                      ease: EASE_LUXURY,
-                    }}
-                    className={`relative rounded-2xl bg-[#FCF9F4] border p-5 sm:p-7 md:p-8 transition-[border-color,box-shadow] duration-300 ${
-                      isNodeActive
-                        ? 'border-[#8A6D4B]/55 shadow-[0_14px_34px_rgba(33,24,20,0.08)]'
-                        : 'border-[#211814]/12 shadow-[0_6px_20px_rgba(33,24,20,0.04)]'
-                    }`}
-                  >
-                    {/* Active Left Hairline Accent */}
-                    <span
-                      aria-hidden="true"
-                      className={`pointer-events-none absolute left-0 top-5 bottom-5 w-[2px] rounded-full transition-colors duration-300 ${
-                        isNodeActive ? 'bg-[#8A6D4B]' : 'bg-[#DFC8A6]/65'
-                      }`}
-                    />
-
-                    {/* Milestone Phase Dot on Vertical Rail */}
-                    <span
-                      aria-hidden="true"
-                      className={`hidden md:block pointer-events-none absolute -left-[29px] top-9 size-[9px] rounded-full border transition-all duration-300 ${
-                        isNodeActive
-                          ? 'scale-125 border-[#8A6D4B] bg-[#DFC8A6] shadow-[0_0_10px_rgba(185,141,97,0.55)]'
-                          : 'border-[#8A6D4B]/50 bg-[#F5EFE6]'
-                      }`}
-                    />
-
-                    {/* Header Metadata */}
-                    <div className="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-[#211814]/10">
-                      <div className="flex items-baseline gap-3.5 min-w-0">
-                        <span className="font-serif italic text-2xl sm:text-3xl text-[#8A6D4B] leading-none tabular-nums shrink-0">
-                          {item.chapter}
-                        </span>
-                        <div className="min-w-0">
-                          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 font-mono text-[10px] tracking-[0.16em] uppercase">
-                            <span className="text-[#6E4F3A] font-medium">
-                              {item.category}
-                            </span>
-                            <span aria-hidden="true" className="text-[#211814]/25">·</span>
-                            <span className="text-[#5F4E41]">{item.periodLabel}</span>
-                            {item.isActive && (
-                              <>
-                                <span aria-hidden="true" className="text-[#211814]/25">·</span>
-                                <span className="text-[#8A6D4B] font-medium">Aktif</span>
-                              </>
-                            )}
-                          </div>
-                        </div>
-                      </div>
-
-                      <span className="inline-flex items-center gap-1.5 font-mono text-[10px] tracking-[0.14em] uppercase text-[#5F4E41]">
-                        <MapPin className="size-3 text-[#8A6D4B] shrink-0" aria-hidden="true" />
-                        <span>{item.location}</span>
-                      </span>
-                    </div>
-
-                    {/* Title, Narrative & Full Uncropped Verified Highlights */}
-                    <div className="pt-5 space-y-4">
-                      <h2 className="font-serif text-2xl sm:text-3xl leading-[1.15] font-normal text-[#1E1714]">
-                        {item.title}
-                      </h2>
-
-                      <p className="font-sans text-sm sm:text-[15px] leading-[1.72] text-[#3A312B]">
-                        {item.summary}
-                      </p>
-
-                      <div className="pt-2 space-y-2.5">
-                        <p className="font-mono text-[10px] tracking-[0.2em] uppercase text-[#8A6D4B] font-medium">
-                          POIN TERVERIFIKASI
-                        </p>
-                        <ul className="space-y-3">
-                          {item.highlights.map((hl) => (
-                            <li
-                              key={hl}
-                              className="flex items-start gap-2.5 font-sans text-sm text-[#2E231D] leading-[1.7]"
-                            >
-                              <CheckCircle2
-                                className="size-4 text-[#8A6D4B] shrink-0 mt-0.5"
-                                aria-hidden="true"
-                              />
-                              <span>{hl}</span>
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                    </div>
-
-                    {/* Subtle Footer Counter */}
-                    <div className="mt-5 pt-3.5 border-t border-[#211814]/10 flex items-center justify-between gap-3 font-mono text-[10px] tracking-[0.16em] uppercase text-[#6E6359] tabular-nums">
-                      <span>
-                        FASE {String(idx + 1).padStart(2, '0')} /{' '}
-                        {String(filteredMilestones.length).padStart(2, '0')}
-                      </span>
-                      <span className="text-[#8A6D4B]">AMDZ · RECORD</span>
-                    </div>
-                  </motion.article>
-                );
-              })}
+              {filteredMilestones.map((item, idx) => (
+                <JourneyMilestoneCard
+                  key={`${selectedCategory}-${item.id}`}
+                  item={item}
+                  index={idx}
+                  total={filteredMilestones.length}
+                  isNodeActive={activeMilestone?.id === item.id}
+                  prefersReducedMotion={Boolean(prefersReducedMotion)}
+                  registerRef={(el) => {
+                    cardRefs.current[item.id] = el;
+                  }}
+                />
+              ))}
               </motion.div>
             </AnimatePresence>
           </div>

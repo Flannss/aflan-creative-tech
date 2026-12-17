@@ -1,12 +1,14 @@
-import React, { Suspense, lazy, useEffect, useState } from 'react';
+import React, { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Gamepad2 } from 'lucide-react';
+import { Flame, Gamepad2, Maximize2, Minimize2, Sparkles } from 'lucide-react';
 import { HairlineRule, Reveal } from '@/components/motion/Reveal';
 import { TextReveal } from '@/components/motion/TextReveal';
 import {
   SegmentedControl,
   type SegmentedOption,
 } from '@/components/ui/SegmentedControl';
+import { useSmoothScroll } from '@/hooks/useSmoothScroll';
+import { useArcadeScore } from '@/lib/games/arcadeScore';
 import {
   parseArcadeUrlParams,
   type ArcadeGameId,
@@ -38,11 +40,17 @@ const GAME_OPTIONS: ReadonlyArray<SegmentedOption<ArcadeGameId>> = [
 
 const GAME_SUBTITLES: Record<ArcadeGameId, string> = {
   chess:
-    'Papan catur panoramik lebar dengan bidak pahatan Staunton klasik, pilihan tekstur papan, luncuran 120fps, AI Normal/Hard, Lokal 2P, dan Online 1v1 Live.',
+    'Papan catur lebar dengan bidak Staunton pahatan, pilihan tekstur papan, AI Normal/Hard, Lokal 2P, dan Online 1v1.',
   quadra:
-    'Duel strategi 6×6 empat kuadran berputar (5-sejajar menang): letakkan orb lalu putar satu kuadran 90° untuk membalik keadaan, mendukung AI, Lokal 2P, dan Online 1v1.',
+    'Duel strategi 6×6 empat kuadran berputar: taruh bidak lalu putar satu kuadran 90° untuk susun 5 sejajar.',
   rally:
-    'Stadion air-hockey widescreen 120fps dengan 3 variasi arena (Classic, Twin Pillars, Overdrive), 4 corner bumpers 45° anti-stuck, AI Normal/Hard, Lokal 2P, dan Online 1v1.',
+    'Air-hockey widescreen 120fps dengan 3 arena (Classic, Twin Pillars, Overdrive), 4 bumper 45° anti-stuck, AI, Lokal 2P & Online 1v1.',
+};
+
+const GAME_QUICK_HINTS: Record<ArcadeGameId, string> = {
+  chess: 'Cara main: pilih bidak lalu klik petak tujuan — coba VS AI, Lokal 2P, atau ajak teman via kode room.',
+  quadra: 'Cara main: 1. Taruh 1 bidak di petak kosong → 2. Putar 1 kuadran 90° — susun 5 sejajar untuk menang.',
+  rally: 'Cara main: geser mallet dengan mouse atau sentuhan untuk cetak 7 gol duluan — ganti arena di panel kanan.',
 };
 
 const GameStageFallback: React.FC = () => (
@@ -57,6 +65,8 @@ const GameStageFallback: React.FC = () => (
 export const GamesPage: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const parsedInitial = parseArcadeUrlParams(searchParams.toString());
+  const { pauseScroll, resumeScroll } = useSmoothScroll();
+  const arcadeScore = useArcadeScore();
 
   const [activeGame, setActiveGame] = useState<ArcadeGameId>(
     parsedInitial.game ?? 'chess',
@@ -64,6 +74,57 @@ export const GamesPage: React.FC = () => {
   const [inviteRoomCode, setInviteRoomCode] = useState<string | null>(
     parsedInitial.room,
   );
+  const [isNativeFullscreen, setIsNativeFullscreen] = useState(false);
+  const [isTheaterMode, setIsTheaterMode] = useState(false);
+  const stageRef = useRef<HTMLDivElement | null>(null);
+
+  const isExpanded = isNativeFullscreen || isTheaterMode;
+
+  const exitExpandedMode = useCallback(() => {
+    setIsTheaterMode(false);
+    if (document.fullscreenElement) {
+      void document.exitFullscreen().catch(() => undefined);
+    }
+  }, []);
+
+  const toggleExpandedMode = useCallback(() => {
+    if (isExpanded) {
+      exitExpandedMode();
+      return;
+    }
+    const el = stageRef.current;
+    if (el && typeof el.requestFullscreen === 'function') {
+      void el.requestFullscreen().catch(() => {
+        setIsTheaterMode(true);
+      });
+    } else {
+      setIsTheaterMode(true);
+    }
+  }, [exitExpandedMode, isExpanded]);
+
+  useEffect(() => {
+    const onFullscreenChange = () => {
+      setIsNativeFullscreen(Boolean(document.fullscreenElement));
+    };
+    document.addEventListener('fullscreenchange', onFullscreenChange);
+    return () => document.removeEventListener('fullscreenchange', onFullscreenChange);
+  }, []);
+
+  useEffect(() => {
+    if (!isTheaterMode) return;
+    pauseScroll();
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        setIsTheaterMode(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      resumeScroll();
+    };
+  }, [isTheaterMode, pauseScroll, resumeScroll]);
 
   // Sync if user opens an invite link while already on /games
   useEffect(() => {
@@ -139,29 +200,88 @@ export const GamesPage: React.FC = () => {
         </div>
       </section>
 
-      {/* Unified Full-Stage Game Arena */}
-      <section className="relative bg-warm-walnut-wash text-ivory py-6 sm:py-8 lg:py-10 px-4 sm:px-6 lg:px-10 min-h-[76vh]">
-        <div className="max-w-[1520px] mx-auto w-full">
-          <Suspense fallback={<GameStageFallback />}>
-            {activeGame === 'chess' && (
-              <AtelierChessGame
-                key="chess-arena"
-                initialRoomCode={activeGame === 'chess' ? inviteRoomCode : null}
-              />
-            )}
-            {activeGame === 'quadra' && (
-              <AtelierQuadraGame
-                key="quadra-arena"
-                initialRoomCode={activeGame === 'quadra' ? inviteRoomCode : null}
-              />
-            )}
-            {activeGame === 'rally' && (
-              <VelvetRallyGame
-                key="rally-arena"
-                initialRoomCode={activeGame === 'rally' ? inviteRoomCode : null}
-              />
-            )}
-          </Suspense>
+      {/* Unified Full-Stage Game Arena + Dedicated Fullscreen / Theater Mode */}
+      <section className="relative bg-warm-walnut-wash text-ivory py-5 sm:py-7 lg:py-8 px-4 sm:px-6 lg:px-10 min-h-[76vh]">
+        <div
+          ref={stageRef}
+          data-lenis-prevent={isExpanded ? true : undefined}
+          className={
+            isExpanded
+              ? 'fixed inset-0 z-[75] h-[100dvh] w-full bg-[#1A130F] overflow-y-auto overscroll-contain px-3 sm:px-6 lg:px-8 py-3 sm:py-4 flex flex-col gap-3'
+              : 'max-w-[1520px] mx-auto w-full flex flex-col gap-4'
+          }
+        >
+          {/* Compact Arcade Stage Bar: Quick-Start Hint + Session Points/Streak + Fullscreen Toggle */}
+          <div className="w-full max-w-[1520px] mx-auto rounded-xl border border-champagne/20 bg-obsidian/78 px-3.5 sm:px-4 py-2.5 flex flex-wrap items-center justify-between gap-2.5 shrink-0">
+            <p className="font-sans text-xs sm:text-[13px] text-ivory/85 leading-snug min-w-0 flex-1">
+              {GAME_QUICK_HINTS[activeGame]}
+            </p>
+
+            <div className="flex flex-wrap items-center gap-2 shrink-0">
+              <div
+                aria-label={`Skor sesi arcade ${arcadeScore.points} poin`}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-champagne/25 bg-[#231914] font-mono text-[10px] tracking-[0.14em] uppercase text-champagne tabular-nums"
+              >
+                <Sparkles className="size-3 text-champagne" aria-hidden="true" />
+                <span>POIN {arcadeScore.points}</span>
+                {arcadeScore.streak >= 2 && (
+                  <span className="inline-flex items-center gap-0.5 pl-1.5 ml-1 border-l border-champagne/25 text-ivory">
+                    <Flame className="size-3 text-champagne" aria-hidden="true" />
+                    ×{arcadeScore.streak >= 3 ? '2' : '1.5'}
+                  </span>
+                )}
+              </div>
+
+              <button
+                type="button"
+                onClick={toggleExpandedMode}
+                aria-pressed={isExpanded}
+                aria-label={isExpanded ? 'Keluar dari Mode Penuh' : 'Buka Mode Penuh'}
+                className="inline-flex items-center gap-1.5 min-h-[38px] px-3.5 py-1.5 rounded-full border border-champagne/35 bg-obsidian/80 text-champagne hover:border-champagne hover:bg-champagne hover:text-obsidian font-mono text-[10px] tracking-[0.14em] uppercase font-medium transition-colors cursor-pointer"
+              >
+                {isExpanded ? (
+                  <>
+                    <Minimize2 className="size-3.5" aria-hidden="true" />
+                    <span>Keluar Penuh</span>
+                  </>
+                ) : (
+                  <>
+                    <Maximize2 className="size-3.5" aria-hidden="true" />
+                    <span>Mode Penuh</span>
+                  </>
+                )}
+              </button>
+            </div>
+          </div>
+
+          <div
+            className={
+              isExpanded
+                ? 'w-full max-w-[1520px] mx-auto flex-1 flex flex-col justify-center pb-2'
+                : 'w-full'
+            }
+          >
+            <Suspense fallback={<GameStageFallback />}>
+              {activeGame === 'chess' && (
+                <AtelierChessGame
+                  key="chess-arena"
+                  initialRoomCode={activeGame === 'chess' ? inviteRoomCode : null}
+                />
+              )}
+              {activeGame === 'quadra' && (
+                <AtelierQuadraGame
+                  key="quadra-arena"
+                  initialRoomCode={activeGame === 'quadra' ? inviteRoomCode : null}
+                />
+              )}
+              {activeGame === 'rally' && (
+                <VelvetRallyGame
+                  key="rally-arena"
+                  initialRoomCode={activeGame === 'rally' ? inviteRoomCode : null}
+                />
+              )}
+            </Suspense>
+          </div>
         </div>
       </section>
     </div>

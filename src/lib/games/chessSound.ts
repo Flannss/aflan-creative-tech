@@ -4,6 +4,7 @@ export type ChessSoundEvent =
   | 'castle'
   | 'check'
   | 'gameover'
+  | 'victory'
   | 'wall'
   | 'hit'
   | 'goal';
@@ -167,6 +168,25 @@ export function playChessSound(event: ChessSoundEvent, muted: boolean): void {
           gain.connect(ctx.destination);
           osc.start(t);
           osc.stop(t + 0.26);
+        });
+        break;
+      }
+
+      case 'victory': {
+        const chord = [523.25, 659.25, 783.99, 1046.5];
+        chord.forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          const t = now + idx * 0.075;
+          osc.type = idx === chord.length - 1 ? 'triangle' : 'sine';
+          osc.frequency.setValueAtTime(freq, t);
+          gain.gain.setValueAtTime(0.0001, t);
+          gain.gain.linearRampToValueAtTime(0.055, t + 0.018);
+          gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.42);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(t);
+          osc.stop(t + 0.45);
         });
         break;
       }

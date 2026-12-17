@@ -256,6 +256,19 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
         },
       },
       {
+        id: 'action-open-linkedin',
+        group: 'QUICK ACTIONS',
+        title: 'Open LinkedIn Profile',
+        subtitle: contactData.linkedinLabel,
+        badge: 'OPEN',
+        keywords: 'linkedin profil profesional koneksi karir network aflan',
+        external: true,
+        onSelect: () => {
+          closePalette(false);
+          window.open(contactData.linkedinHref, '_blank', 'noopener,noreferrer');
+        },
+      },
+      {
         id: 'action-open-github',
         group: 'QUICK ACTIONS',
         title: `Open GitHub · ${contactData.githubHandle}`,

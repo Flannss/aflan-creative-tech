@@ -6,14 +6,15 @@ import {
   Play,
   Radio,
   RotateCcw,
-  Trophy,
   Users,
   Volume2,
   VolumeX,
 } from 'lucide-react';
 import { OnlineLobbyBar } from '@/components/games/OnlineLobbyBar';
+import { VictoryCelebration } from '@/components/games/VictoryCelebration';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { useOnlineRoom } from '@/hooks/useOnlineRoom';
+import { recordArcadeResult } from '@/lib/games/arcadeScore';
 import { playChessSound } from '@/lib/games/chessSound';
 import type { OnlineMessage } from '@/lib/games/onlineRoom';
 import {
@@ -142,6 +143,9 @@ export const VelvetRallyGame: React.FC<VelvetRallyGameProps> = ({
   const [hudScore, setHudScore] = useState({ left: 0, right: 0 });
   const [hudCombo, setHudCombo] = useState(0);
   const [winner, setWinner] = useState<RallySide | null>(null);
+  const [bannerDismissed, setBannerDismissed] = useState(false);
+  const [victoryReward, setVictoryReward] = useState({ delta: 0, multiplier: 1 });
+  const scoredMatchRef = useRef(false);
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const stateRef = useRef<RallyState>(createInitialRallyState());
@@ -243,9 +247,12 @@ export const VelvetRallyGame: React.FC<VelvetRallyGameProps> = ({
     goalFlashRef.current = { alpha: 0, side: 'left' };
     shakeRef.current = 0;
     lastHudComboRef.current = 0;
+    scoredMatchRef.current = false;
     setHudScore({ left: 0, right: 0 });
     setHudCombo(0);
     setWinner(null);
+    setBannerDismissed(false);
+    setVictoryReward({ delta: 0, multiplier: 1 });
     setPaused(false);
   }, []);
 
@@ -348,6 +355,16 @@ export const VelvetRallyGame: React.FC<VelvetRallyGameProps> = ({
       setMode('online');
     }
   }, [initialRoomCode]);
+
+  useEffect(() => {
+    if (!winner || scoredMatchRef.current) return;
+    scoredMatchRef.current = true;
+    const localSide: RallySide =
+      mode === 'online' && onlineRoom.role === 'guest' ? 'right' : 'left';
+    const outcome = mode === 'pvp' || winner === localSide ? 'win' : 'loss';
+    const reward = recordArcadeResult(outcome);
+    setVictoryReward({ delta: reward.delta, multiplier: reward.multiplier });
+  }, [mode, onlineRoom.role, winner]);
 
   // Keyboard controls for Local 2P (WASD = Left Champagne, Arrows = Right Burgundy)
   useEffect(() => {
@@ -1210,33 +1227,23 @@ export const VelvetRallyGame: React.FC<VelvetRallyGameProps> = ({
                 />
               </div>
 
-              {winner && (
-                <div
-                  role="status"
-                  className="absolute inset-0 z-40 flex items-center justify-center rounded-2xl bg-[#160F0C]/88 p-5"
-                >
-                  <div className="rounded-2xl border border-champagne/45 bg-obsidian p-6 text-center space-y-4 max-w-xs w-full shadow-2xl">
-                    <div className="mx-auto size-11 rounded-full bg-[#7A2029]/85 border border-champagne/45 flex items-center justify-center text-champagne">
-                      <Trophy className="size-5" aria-hidden="true" />
-                    </div>
-                    <div className="space-y-1">
-                      <p className="font-mono text-[10px] tracking-[0.22em] uppercase text-champagne">
-                        MATCH COMPLETE · {hudScore.left} – {hudScore.right}
-                      </p>
-                      <h4 className="font-serif text-2xl font-light text-ivory">
-                        {winner === 'left' ? leftName : rightName} Menang
-                      </h4>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={handleRematch}
-                      className="min-h-[44px] px-6 py-2.5 rounded-full bg-champagne text-obsidian font-mono text-[11px] tracking-[0.16em] uppercase font-medium hover:bg-ivory cursor-pointer transition-colors"
-                    >
-                      Tanding Ulang
-                    </button>
-                  </div>
-                </div>
-              )}
+              <VictoryCelebration
+                open={Boolean(winner) && !bannerDismissed}
+                eyebrow={`KEMENANGAN · ${hudScore.left} – ${hudScore.right}`}
+                title={`${winner === 'left' ? leftName : rightName} Menang!`}
+                subtitle={
+                  arenaVariant === 'overdrive'
+                    ? 'Menuntaskan duel kecepatan tinggi di arena Overdrive.'
+                    : arenaVariant === 'pillars'
+                      ? 'Menaklukkan pantulan taktis arena Twin Pillars.'
+                      : `Mencapai ${RALLY_WIN_SCORE} gol pertama di Velvet Rally.`
+                }
+                pointsDelta={victoryReward.delta}
+                multiplier={victoryReward.multiplier}
+                soundMuted={soundMuted}
+                onRematch={handleRematch}
+                onDismiss={() => setBannerDismissed(true)}
+              />
             </div>
           </div>
         </div>

@@ -8,7 +8,6 @@ import {
   Radio,
   RotateCcw,
   Settings2,
-  Trophy,
   Undo2,
   Users,
   Volume2,
@@ -16,7 +15,9 @@ import {
 } from 'lucide-react';
 import { ChessPieceSvg } from '@/components/games/ChessPieceSvg';
 import { OnlineLobbyBar } from '@/components/games/OnlineLobbyBar';
+import { VictoryCelebration } from '@/components/games/VictoryCelebration';
 import { useOnlineRoom } from '@/hooks/useOnlineRoom';
+import { recordArcadeResult } from '@/lib/games/arcadeScore';
 import {
   chooseChessAIMove,
   evaluateChessState,
@@ -276,6 +277,8 @@ export const AtelierChessGame: React.FC<AtelierChessGameProps> = ({
     null,
   );
   const [resignedWinner, setResignedWinner] = useState<PieceColor | null>(null);
+  const [bannerDismissed, setBannerDismissed] = useState(false);
+  const [victoryReward, setVictoryReward] = useState({ delta: 0, multiplier: 1 });
   const [aiThinking, setAiThinking] = useState(false);
 
   const scoredMatchIdRef = useRef<number>(0);
@@ -321,6 +324,8 @@ export const AtelierChessGame: React.FC<AtelierChessGameProps> = ({
       setSelectedSquare(null);
       setPendingPromotionMoves(null);
       setResignedWinner(null);
+      setBannerDismissed(false);
+      setVictoryReward({ delta: 0, multiplier: 1 });
     },
     [clearAITimer],
   );
@@ -505,6 +510,8 @@ export const AtelierChessGame: React.FC<AtelierChessGameProps> = ({
 
     if (!effectiveWinner) {
       setScore((s) => ({ ...s, draws: s.draws + 1 }));
+      const reward = recordArcadeResult('draw');
+      setVictoryReward({ delta: reward.delta, multiplier: reward.multiplier });
       return;
     }
 
@@ -517,8 +524,12 @@ export const AtelierChessGame: React.FC<AtelierChessGameProps> = ({
 
     if (effectiveWinner === localColor) {
       setScore((s) => ({ ...s, p1Wins: s.p1Wins + 1 }));
+      const reward = recordArcadeResult('win');
+      setVictoryReward({ delta: reward.delta, multiplier: reward.multiplier });
     } else {
       setScore((s) => ({ ...s, p2Wins: s.p2Wins + 1 }));
+      const reward = recordArcadeResult(mode === 'pvp' ? 'win' : 'loss');
+      setVictoryReward({ delta: reward.delta, multiplier: reward.multiplier });
     }
   }, [effectiveWinner, humanSide, isGameOver, localOnlineColor, mode, phase]);
 
@@ -1171,69 +1182,57 @@ export const AtelierChessGame: React.FC<AtelierChessGameProps> = ({
                 </div>
               )}
 
-              {/* End-of-Match Overlay */}
-              {isGameOver && (
-                <div
-                  role="status"
-                  className="absolute inset-0 z-40 flex items-center justify-center rounded-2xl bg-[#160F0C]/88 p-5"
-                >
-                  <div className="rounded-2xl border border-champagne/45 bg-obsidian p-6 text-center space-y-4 max-w-sm w-full shadow-2xl">
-                    <div className="mx-auto size-11 rounded-full bg-[#7A2029]/85 border border-champagne/45 flex items-center justify-center text-champagne">
-                      <Trophy className="size-5" aria-hidden="true" />
-                    </div>
-                    <div className="space-y-1">
-                      <p className="font-mono text-[10px] tracking-[0.22em] uppercase text-champagne">
-                        {resignedWinner
-                          ? 'MATCH CONCEDED'
-                          : currentState.status === 'checkmate'
-                            ? 'CHECKMATE'
-                            : 'SERI / DRAW'}
-                      </p>
-                      <h4 className="font-serif text-2xl sm:text-3xl font-light text-ivory">
-                        {effectiveWinner
-                          ? `${
-                              effectiveWinner === 'w' ? whiteOwnerName : blackOwnerName
-                            } Menang`
-                          : 'Pertandingan Seri'}
-                      </h4>
-                      <p className="font-sans text-xs text-taupe">
-                        {resignedWinner
-                          ? 'Salah satu pihak menyatakan menyerah.'
-                          : currentState.status === 'stalemate'
-                            ? 'Tidak ada langkah legal tersisa tanpa status skak.'
-                            : currentState.status === 'draw_insufficient'
-                              ? 'Materi tidak mencukupi untuk skakmat.'
-                              : 'Raja lawan tidak memiliki petak pelarian yang aman.'}
-                      </p>
-                    </div>
-                    <div className="flex flex-wrap items-center justify-center gap-2.5 pt-2">
-                      <button
-                        type="button"
-                        onClick={handleRematch}
-                        className="min-h-[44px] px-5 py-2.5 rounded-full bg-champagne text-obsidian font-mono text-[11px] tracking-[0.16em] uppercase font-medium hover:bg-ivory cursor-pointer transition-colors"
-                      >
-                        Tanding Ulang
-                      </button>
-                      {mode !== 'online' && (
-                        <button
-                          type="button"
-                          onClick={() => {
-                            if (mode === 'ai') {
-                              resetBoardForMatch(oppositeColor(humanSide));
-                            } else {
-                              setBoardFlipped((prev) => !prev);
-                            }
-                          }}
-                          className="inline-flex items-center gap-1.5 min-h-[44px] px-4 py-2.5 rounded-full border border-champagne/35 text-champagne font-mono text-[11px] tracking-[0.15em] uppercase hover:border-champagne hover:text-ivory cursor-pointer transition-colors"
-                        >
-                          <ArrowLeftRight className="size-3.5" aria-hidden="true" />
-                          <span>{mode === 'ai' ? 'Tukar Sisi' : 'Putar'}</span>
-                        </button>
-                      )}
-                    </div>
-                  </div>
-                </div>
-              )}
+              {/* End-of-Match Victory Celebration + 120FPS Fireworks */}
+              <VictoryCelebration
+                open={isGameOver && !bannerDismissed}
+                eyebrow={
+                  resignedWinner
+                    ? 'MATCH CONCEDED'
+                    : currentState.status === 'checkmate'
+                      ? 'KEMENANGAN · SKAKMAT'
+                      : 'SERI / DRAW'
+                }
+                title={
+                  effectiveWinner
+                    ? `${
+                        effectiveWinner === 'w' ? whiteOwnerName : blackOwnerName
+                      } Menang`
+                    : 'Pertandingan Seri'
+                }
+                subtitle={
+                  resignedWinner
+                    ? 'Salah satu pemain menyatakan menyerah.'
+                    : currentState.status === 'stalemate'
+                      ? 'Tidak ada langkah legal tersisa tanpa skak.'
+                      : currentState.status === 'draw_insufficient'
+                        ? 'Materi di papan tidak cukup untuk skakmat.'
+                        : 'Raja lawan tidak punya petak aman tersisa.'
+                }
+                pointsDelta={victoryReward.delta}
+                multiplier={victoryReward.multiplier}
+                isDraw={!effectiveWinner}
+                soundMuted={soundMuted}
+                onRematch={handleRematch}
+                onDismiss={() => setBannerDismissed(true)}
+                secondaryAction={
+                  mode !== 'online' ? (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (mode === 'ai') {
+                          resetBoardForMatch(oppositeColor(humanSide));
+                        } else {
+                          setBoardFlipped((prev) => !prev);
+                        }
+                      }}
+                      className="inline-flex items-center gap-1.5 min-h-[42px] px-4 py-2 rounded-full border border-champagne/35 text-champagne font-mono text-[11px] tracking-[0.14em] uppercase hover:border-champagne hover:text-ivory cursor-pointer transition-colors"
+                    >
+                      <ArrowLeftRight className="size-3.5" aria-hidden="true" />
+                      <span>{mode === 'ai' ? 'Tukar Sisi' : 'Putar'}</span>
+                    </button>
+                  ) : undefined
+                }
+              />
             </div>
 
             <PlayerBar {...getPlayerProps(bottomColor)} />

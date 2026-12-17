@@ -5,14 +5,15 @@ import {
   Radio,
   RotateCcw,
   RotateCw,
-  Trophy,
   Undo2,
   Users,
   Volume2,
   VolumeX,
 } from 'lucide-react';
 import { OnlineLobbyBar } from '@/components/games/OnlineLobbyBar';
+import { VictoryCelebration } from '@/components/games/VictoryCelebration';
 import { useOnlineRoom } from '@/hooks/useOnlineRoom';
+import { recordArcadeResult } from '@/lib/games/arcadeScore';
 import { playChessSound } from '@/lib/games/chessSound';
 import type { OnlineMessage } from '@/lib/games/onlineRoom';
 import {
@@ -71,6 +72,8 @@ export const AtelierQuadraGame: React.FC<AtelierQuadraGameProps> = ({
 
   const [history, setHistory] = useState<QuadraState[]>([createInitialQuadraState()]);
   const [resignedWinner, setResignedWinner] = useState<QuadraPlayer | null>(null);
+  const [bannerDismissed, setBannerDismissed] = useState(false);
+  const [victoryReward, setVictoryReward] = useState({ delta: 0, multiplier: 1 });
   const [score, setScore] = useState({ p1: 0, draws: 0, p2: 0 });
   const [aiThinking, setAiThinking] = useState(false);
 
@@ -124,6 +127,8 @@ export const AtelierQuadraGame: React.FC<AtelierQuadraGameProps> = ({
     pendingPlacementRef.current = null;
     setHistory([createInitialQuadraState()]);
     setResignedWinner(null);
+    setBannerDismissed(false);
+    setVictoryReward({ delta: 0, multiplier: 1 });
   }, [clearTimers]);
 
   const animateAndCommitRotation = useCallback(
@@ -207,7 +212,7 @@ export const AtelierQuadraGame: React.FC<AtelierQuadraGameProps> = ({
     }
   }, [initialRoomCode]);
 
-  // Score tally once per completed match
+  // Score tally once per completed match + cross-game Arcade session score
   useEffect(() => {
     if (!isGameOver || !effectiveWinner) return;
     if (scoredMatchRef.current === matchIdRef.current) return;
@@ -218,7 +223,23 @@ export const AtelierQuadraGame: React.FC<AtelierQuadraGameProps> = ({
       draws: prev.draws + (effectiveWinner === 'draw' ? 1 : 0),
       p2: prev.p2 + (effectiveWinner === 'p2' ? 1 : 0),
     }));
-  }, [effectiveWinner, isGameOver]);
+
+    if (effectiveWinner === 'draw') {
+      const reward = recordArcadeResult('draw');
+      setVictoryReward({ delta: reward.delta, multiplier: reward.multiplier });
+    } else {
+      const localSide: QuadraPlayer =
+        mode === 'online'
+          ? onlineRoom.role === 'guest'
+            ? 'p2'
+            : 'p1'
+          : 'p1';
+      const outcome =
+        mode === 'pvp' || effectiveWinner === localSide ? 'win' : 'loss';
+      const reward = recordArcadeResult(outcome);
+      setVictoryReward({ delta: reward.delta, multiplier: reward.multiplier });
+    }
+  }, [effectiveWinner, isGameOver, mode, onlineRoom.role]);
 
   // Hard-guarded AI execution (100% impossible while in Online or Local mode)
   useEffect(() => {
@@ -623,26 +644,31 @@ export const AtelierQuadraGame: React.FC<AtelierQuadraGameProps> = ({
                   })}
                 </div>
 
-                {/* Victory Banner Overlay */}
-                {isGameOver && (
-                  <div className="mt-3 rounded-xl border border-champagne/35 bg-obsidian/92 px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-                    <div className="flex items-center gap-2.5">
-                      <Trophy className="size-4 text-champagne shrink-0" aria-hidden="true" />
-                      <span className="font-serif text-lg text-ivory">
-                        {effectiveWinner === 'draw'
-                          ? 'Pertandingan Seri!'
-                          : `${effectiveWinner === 'p1' ? p1Label : p2Label} Menang 5-in-a-Row!`}
-                      </span>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={handleRematch}
-                      className="min-h-[38px] px-4 py-1.5 rounded-full bg-champagne text-obsidian font-mono text-[10px] tracking-[0.15em] uppercase font-medium hover:bg-ivory cursor-pointer transition-colors"
-                    >
-                      Tanding Ulang
-                    </button>
-                  </div>
-                )}
+                {/* Victory Celebration + 120FPS Fireworks Overlay */}
+                <VictoryCelebration
+                  open={isGameOver && !bannerDismissed}
+                  eyebrow={
+                    effectiveWinner === 'draw'
+                      ? 'SERI / DRAW'
+                      : 'KEMENANGAN · 5-IN-A-ROW'
+                  }
+                  title={
+                    effectiveWinner === 'draw'
+                      ? 'Pertandingan Seri'
+                      : `${effectiveWinner === 'p1' ? p1Label : p2Label} Menang!`
+                  }
+                  subtitle={
+                    effectiveWinner === 'draw'
+                      ? 'Seluruh 36 petak terisi seimbang.'
+                      : 'Berhasil menyusun 5 bidak sejajar melewati putaran kuadran.'
+                  }
+                  pointsDelta={victoryReward.delta}
+                  multiplier={victoryReward.multiplier}
+                  isDraw={effectiveWinner === 'draw'}
+                  soundMuted={soundMuted}
+                  onRematch={handleRematch}
+                  onDismiss={() => setBannerDismissed(true)}
+                />
               </div>
             </div>
           </div>

@@ -1596,7 +1596,7 @@ export const CreativeLabPage: React.FC = () => {
             </div>
             <Reveal variant="up" delay={0.14} className="lg:col-span-5">
               <p className="font-sans text-sm md:text-base text-ivory/80 leading-relaxed">
-                Ruang eksperimen langsung untuk menguji sistem motion, optik warna, dan mikro-interaksi yang membangun AFLAN DOSSIER. Setiap modul di bawah menampilkan tujuan, cara coba singkat, dan parameter real-time.
+                Ruang coba langsung untuk menguji gerak, kontras warna, dan mikro-interaksi yang dipakai di situs ini. Tiap modul berisi tujuan singkat, cara coba, dan kontrol langsung.
               </p>
             </Reveal>
           </div>

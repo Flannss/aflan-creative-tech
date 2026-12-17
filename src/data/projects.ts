@@ -300,7 +300,7 @@ export const projectsData: ProjectEntry[] = [
     outcomes: [
       'Real-time CRUD pelaporan barang hilang & temuan terintegrasi langsung dengan Cloud Firestore dan Firebase Storage.',
       'Integrasi kontak langsung via WhatsApp untuk mempercepat koordinasi antara pelapor dan pemilik barang.',
-      'Sistem verifikasi klaim kepemilikan oleh admin guna memastikan validitas serah terima barang di lingkungan kampus.',
+      'Sistem verifikasi klaim kepemilikan oleh admin agar serah terima barang di kampus tetap akurat.',
     ],
     previewImage: '/images/somasii.jpg',
     previewImageFit: 'cover',

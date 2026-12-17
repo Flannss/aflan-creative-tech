@@ -11,6 +11,7 @@ import {
   FileText,
   Github,
   GraduationCap,
+  Linkedin,
   MapPin,
 } from 'lucide-react';
 import { personalData } from '@/data/personal';
@@ -28,6 +29,29 @@ import {
   EditorialAccordion,
   type EditorialAccordionItem,
 } from '@/components/ui/EditorialAccordion';
+
+const NOW_FOCUS_ITEMS = [
+  {
+    code: '01',
+    title: 'Kuliah TI24A & Fondasi Jaringan',
+    body: 'Menjalani Semester 5 S1 Teknologi Informasi di Universitas Amikom Purwokerto sambil memperdalam dasar jaringan (CCNA) dan berbagi materi dasar Python untuk siswa SMP (terbit di JPMBA).',
+  },
+  {
+    code: '02',
+    title: 'Frontend & Software QA Berbasis Bukti',
+    body: 'Terbiasa menulis antarmuka responsif sekaligus menguji secara teliti—berangkat dari audit 1.950 komponen ASIS Builder di PT Puskomedia dan proyek klien di SatuRuang Creative.',
+  },
+  {
+    code: '03',
+    title: 'Organisasi & Kerja Tim HMPSTI',
+    body: 'Mengawal program kaderisasi sebagai Kepala Bidang Kaderisasi HMPSTI (Bonding & Upgrading, Evaluasi Kinerja, Makrab TI) serta aktif mendukung agenda kampus seperti TECH4FEST.',
+  },
+  {
+    code: '04',
+    title: 'Belajar Cepat Lewat AI-Assisted Coding',
+    body: 'Memakai alur Vibe Coding secara sadar—menulis spesifikasi yang jelas, membaca ulang kode yang dihasilkan AI, lalu menguji sendiri di 3 ukuran layar sebelum dirilis.',
+  },
+] as const;
 
 export const AboutPage: React.FC = () => {
   const ageInfo = useMemo(() => calculateExactAge(personalData.birthDateISO), []);
@@ -146,8 +170,8 @@ export const AboutPage: React.FC = () => {
             </div>
 
             <Reveal variant="up" delay={0.14} className="lg:col-span-4 lg:pt-2 space-y-5">
-              <p className="font-sans text-sm md:text-base leading-relaxed text-espresso/80">
-                Merancang antarmuka web modern dan menjalankan evaluasi Software QA secara terstruktur.
+              <p className="font-sans text-sm md:text-base leading-[1.72] text-espresso/80">
+                Mahasiswa TI semester 5 yang senang membangun antarmuka web yang rapi dan nguji sistem pakai bukti nyata.
               </p>
               <div className="flex flex-wrap gap-3 font-mono text-[11px] uppercase tracking-[0.16em] text-mocha">
                 <span className="inline-flex items-center gap-1.5">
@@ -181,6 +205,16 @@ export const AboutPage: React.FC = () => {
                 >
                   <Download className="size-3.5" aria-hidden="true" />
                   <span>PDF</span>
+                </a>
+                <a
+                  href={contactData.linkedinHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  data-cursor="open"
+                  className="inline-flex items-center gap-1.5 min-h-[44px] px-4 py-2.5 rounded-full border border-espresso/25 text-espresso font-mono text-[11px] tracking-[0.15em] uppercase hover:border-espresso hover:bg-espresso/5 active:scale-[0.97] transition-all"
+                >
+                  <Linkedin className="size-3.5" aria-hidden="true" />
+                  <span>LinkedIn</span>
                 </a>
               </div>
             </Reveal>
@@ -219,14 +253,46 @@ export const AboutPage: React.FC = () => {
             <div className="md:col-span-7 md:pl-2 lg:pl-6 space-y-8">
               <Reveal variant="up" delay={0.08}>
                 <p className="font-mono text-[10px] md:text-xs tracking-[0.22em] uppercase text-bronze font-medium mb-4">
-                  NARASI PERSONAL &amp; TEKNIS
+                  CERITA SINGKAT
                 </p>
-                <div className="space-y-4 font-sans text-sm md:text-base leading-relaxed text-espresso/80">
+                <div className="space-y-4 font-sans text-sm md:text-base leading-[1.72] text-espresso/80">
                   {personalData.extendedStory.map((paragraph, idx) => (
                     <p key={`story-${idx}`}>{paragraph}</p>
                   ))}
                 </div>
               </Reveal>
+
+              {/* Sekarang Sedang Fokus & Cara Kerja — Authentic Student-Engineer Strip */}
+              <div className="pt-4 border-t border-espresso/15">
+                <div className="flex items-center justify-between gap-3 mb-4">
+                  <p className="font-mono text-[10px] md:text-[11px] tracking-[0.22em] uppercase text-bronze font-medium">
+                    SEKARANG SEDANG FOKUS · CARA KERJA
+                  </p>
+                  <span className="font-mono text-[10px] tracking-[0.16em] uppercase text-bronze/75 tabular-nums">
+                    04 POIN
+                  </span>
+                </div>
+                <StaggerGroup className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                  {NOW_FOCUS_ITEMS.map((item) => (
+                    <StaggerItem
+                      key={item.code}
+                      className="rounded-xl bg-offwhite hover:bg-ivory border border-bronze/18 hover:border-bronze/45 p-4 sm:p-5 space-y-2 transition-colors duration-300"
+                    >
+                      <div className="flex items-baseline justify-between gap-2">
+                        <h3 className="font-serif text-lg font-light text-espresso leading-snug">
+                          {item.title}
+                        </h3>
+                        <span className="font-mono text-[10px] tracking-[0.18em] text-bronze tabular-nums shrink-0">
+                          {item.code}
+                        </span>
+                      </div>
+                      <p className="font-sans text-xs sm:text-[13px] leading-[1.68] text-espresso/80">
+                        {item.body}
+                      </p>
+                    </StaggerItem>
+                  ))}
+                </StaggerGroup>
+              </div>
 
               <Reveal variant="up" delay={0.14} className="space-y-4">
                 <div className="bg-obsidian hover:bg-umber text-ivory p-6 sm:p-7 rounded-2xl border border-champagne/18 transition-colors duration-300 space-y-3.5">
@@ -514,11 +580,26 @@ export const AboutPage: React.FC = () => {
               </Link>
             </div>
 
-            <div className="flex flex-wrap items-center gap-4 pt-3 border-t border-espresso/15 font-mono text-[11px] tracking-[0.18em] uppercase text-espresso/80">
+            <div className="flex flex-wrap items-center gap-5 pt-3 border-t border-espresso/15 font-mono text-[11px] tracking-[0.18em] uppercase text-espresso/80">
+              <a
+                href={contactData.linkedinHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                data-cursor="open"
+                className="group inline-flex items-center gap-1.5 min-h-[44px] hover:text-mocha transition-colors"
+              >
+                <Linkedin className="size-3.5" aria-hidden="true" />
+                <span>LinkedIn</span>
+                <ArrowUpRight
+                  className="size-3.5 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 motion-reduce:transform-none"
+                  aria-hidden="true"
+                />
+              </a>
               <a
                 href={contactData.githubHref}
                 target="_blank"
                 rel="noopener noreferrer"
+                data-cursor="open"
                 className="group inline-flex items-center gap-1.5 min-h-[44px] hover:text-mocha transition-colors"
               >
                 <Github className="size-3.5" aria-hidden="true" />
