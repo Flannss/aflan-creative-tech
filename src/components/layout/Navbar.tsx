@@ -7,7 +7,7 @@ import {
   useMotionValue,
   useReducedMotion,
 } from 'framer-motion';
-import { ArrowUpRight, Github, Search, X } from 'lucide-react';
+import { ArrowUpRight, FileText, Github, Search, X } from 'lucide-react';
 import { BrandSignature, MonogramMark } from '@/components/brand/Monogram';
 import { CopyLinkButton } from '@/components/ui/CopyLinkButton';
 import { navigationRoutes, personalData } from '@/data/personal';
@@ -20,6 +20,7 @@ import { prefetchRoute } from '@/utils/routePrefetch';
 
 interface NavbarProps {
   onOpenCommandPalette?: () => void;
+  onOpenCv?: () => void;
 }
 
 interface RouteContextSpec {
@@ -170,7 +171,7 @@ function isRoutePathActive(routePath: string, currentPath: string): boolean {
   return currentPath === routePath;
 }
 
-const NavbarComponent: React.FC<NavbarProps> = ({ onOpenCommandPalette }) => {
+const NavbarComponent: React.FC<NavbarProps> = ({ onOpenCommandPalette, onOpenCv }) => {
   const location = useLocation();
   const [menuOpenPath, setMenuOpenPath] = useState<string | null>(null);
   const [scrolled, setScrolled] = useState(false);
@@ -525,6 +526,21 @@ const NavbarComponent: React.FC<NavbarProps> = ({ onOpenCommandPalette }) => {
                   <BrandSignature tone="light" />
                 </Link>
                 <div className="flex items-center gap-2 shrink-0">
+                  {onOpenCv && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        closeMenu();
+                        onOpenCv();
+                      }}
+                      data-cursor-label="CV"
+                      className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-full border border-champagne/40 bg-[#7A2029]/35 font-mono text-[10px] tracking-[0.16em] uppercase text-champagne hover:border-champagne hover:bg-[#7A2029]/50 hover:text-ivory transition-colors cursor-pointer"
+                    >
+                      <FileText className="size-3.5" aria-hidden="true" />
+                      <span>Lihat &amp; Unduh CV</span>
+                    </button>
+                  )}
+
                   {onOpenCommandPalette && (
                     <button
                       type="button"
@@ -754,6 +770,21 @@ const NavbarComponent: React.FC<NavbarProps> = ({ onOpenCommandPalette }) => {
                 </div>
 
                 <div className="flex flex-wrap items-center gap-3 w-full md:w-auto">
+                  {onOpenCv && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        closeMenu();
+                        onOpenCv();
+                      }}
+                      data-cursor-label="CV"
+                      className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-full border border-champagne/40 bg-[#7A2029]/35 font-mono text-[10px] tracking-[0.16em] uppercase text-champagne hover:border-champagne hover:bg-[#7A2029]/50 hover:text-ivory transition-colors cursor-pointer"
+                    >
+                      <FileText className="size-3.5" aria-hidden="true" />
+                      <span>Lihat &amp; Unduh CV</span>
+                    </button>
+                  )}
+
                   {onOpenCommandPalette && (
                     <button
                       type="button"

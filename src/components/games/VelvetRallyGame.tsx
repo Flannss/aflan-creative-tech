@@ -298,10 +298,14 @@ export const VelvetRallyGame: React.FC<VelvetRallyGameProps> = ({
     onlineRef.current = onlineRoom;
   }, [onlineRoom]);
 
+  const wasOnlineConnectedRef = useRef(false);
+
   useEffect(() => {
-    if (mode === 'online' && onlineRoom.status === 'connected') {
+    const isNowConnected = mode === 'online' && onlineRoom.status === 'connected';
+    if (isNowConnected && !wasOnlineConnectedRef.current) {
       resetMatch();
     }
+    wasOnlineConnectedRef.current = isNowConnected;
   }, [mode, onlineRoom.status, resetMatch]);
 
   useEffect(() => {
@@ -991,13 +995,21 @@ export const VelvetRallyGame: React.FC<VelvetRallyGameProps> = ({
   const hudRightVal = isGuestView ? hudScore.left : hudScore.right;
 
   return (
-    <div className="relative max-w-[1380px] mx-auto w-full">
-      <div className="relative z-10 grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_330px] xl:grid-cols-[minmax(0,1fr)_360px] gap-5 xl:gap-7 items-start">
+    <div className="relative max-w-[1520px] mx-auto w-full">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -inset-4 z-0 rounded-3xl"
+        style={{
+          background:
+            'radial-gradient(62% 58% at 36% 48%, rgba(223,200,166,0.13) 0%, rgba(158,42,55,0.08) 54%, transparent 82%)',
+        }}
+      />
+      <div className="relative z-10 grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_340px] xl:grid-cols-[minmax(0,1fr)_370px] gap-6 xl:gap-8 items-start">
         {/* LEFT COLUMN — Widescreen Luxury Stadium (Desktop) / Portrait Arena (Mobile) */}
         <div className="flex flex-col items-center min-w-0 w-full">
           <div
-            className={`w-full flex flex-col gap-2.5 min-w-0 ${
-              isPortrait ? 'max-w-[min(94vw,430px)]' : 'max-w-[860px]'
+            className={`w-full flex flex-col gap-3 min-w-0 ${
+              isPortrait ? 'max-w-[min(94vw,440px)]' : 'max-w-[960px]'
             }`}
           >
             {/* Integrated Stadium Scoreboard Bar */}

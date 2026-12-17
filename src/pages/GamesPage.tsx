@@ -87,8 +87,8 @@ export const GamesPage: React.FC = () => {
   return (
     <div className="w-full overflow-x-clip">
       {/* Compact Warm Obsidian Studio Header + Hairline 3-Game Selector */}
-      <section className="relative bg-obsidian text-ivory pt-24 sm:pt-26 md:pt-28 pb-4 sm:pb-5 px-4 sm:px-6 lg:px-8 border-b border-brass/20">
-        <div className="relative z-10 max-w-[1440px] mx-auto">
+      <section className="relative bg-obsidian text-ivory pt-24 sm:pt-26 md:pt-28 pb-5 sm:pb-6 px-4 sm:px-6 lg:px-10 border-b border-champagne/20">
+        <div className="relative z-10 max-w-[1520px] mx-auto">
           <Reveal
             variant="up"
             className="flex flex-wrap items-center justify-between gap-3"
@@ -140,8 +140,8 @@ export const GamesPage: React.FC = () => {
       </section>
 
       {/* Unified Full-Stage Game Arena */}
-      <section className="relative bg-warm-walnut-wash text-ivory py-5 sm:py-7 lg:py-8 px-4 sm:px-6 lg:px-8 min-h-[72vh]">
-        <div className="max-w-[1440px] mx-auto w-full">
+      <section className="relative bg-warm-walnut-wash text-ivory py-6 sm:py-8 lg:py-10 px-4 sm:px-6 lg:px-10 min-h-[76vh]">
+        <div className="max-w-[1520px] mx-auto w-full">
           <Suspense fallback={<GameStageFallback />}>
             {activeGame === 'chess' && (
               <AtelierChessGame

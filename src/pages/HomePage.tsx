@@ -6,7 +6,7 @@ import {
   useScroll,
   useTransform,
 } from 'framer-motion';
-import { ArrowRight, ArrowUpRight } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, FileText } from 'lucide-react';
 import { personalData } from '@/data/personal';
 import { contactData } from '@/data/contact';
 import { projectsData } from '@/data/projects';
@@ -27,6 +27,7 @@ import { MagneticButton } from '@/components/motion/MagneticButton';
 import { HairlineRule } from '@/components/motion/Reveal';
 import { TextReveal } from '@/components/motion/TextReveal';
 import { CopyLinkButton } from '@/components/ui/CopyLinkButton';
+import { openCvModal } from '@/data/cv';
 import { prefetchRoute } from '@/utils/routePrefetch';
 
 interface HomePageProps {
@@ -49,7 +50,7 @@ const DOSSIER_PILLARS = [
   {
     code: '02',
     label: 'Fokus',
-    text: 'Arsitektur frontend, desain sistem UI, performa layar 60fps, dan pengujian Software QA.',
+    text: 'Arsitektur frontend, desain sistem UI, performa layar 120fps, dan pengujian Software QA.',
   },
   {
     code: '03',
@@ -273,6 +274,7 @@ export const HomePage: React.FC<HomePageProps> = ({ introReady = true }) => {
                   <MagneticButton maxPull={6}>
                     <Link
                       to="/projects"
+                      data-cursor-label="VIEW"
                       onMouseEnter={() => prefetchRoute('/projects')}
                       onFocus={() => prefetchRoute('/projects')}
                       onTouchStart={() => prefetchRoute('/projects')}
@@ -327,19 +329,31 @@ export const HomePage: React.FC<HomePageProps> = ({ introReady = true }) => {
                   </div>
                 </dl>
 
-                <Link
-                  to="/about"
-                  onMouseEnter={() => prefetchRoute('/about')}
-                  onFocus={() => prefetchRoute('/about')}
-                  onTouchStart={() => prefetchRoute('/about')}
-                  className="glass-liquid-lens group inline-flex items-center gap-2 min-h-[48px] px-6 py-3 rounded-full text-ivory font-mono text-xs tracking-[0.16em] uppercase hover:text-champagne active:scale-[0.97] transition-all duration-300"
-                >
-                  <span className="relative z-10">Read Dossier</span>
-                  <ArrowRight
-                    className="relative z-10 size-4 text-champagne transition-transform duration-300 group-hover:translate-x-0.5"
-                    aria-hidden="true"
-                  />
-                </Link>
+                <div className="flex flex-wrap items-center justify-center sm:justify-end gap-2.5">
+                  <button
+                    type="button"
+                    onClick={openCvModal}
+                    data-cursor-label="CV"
+                    className="inline-flex items-center gap-1.5 min-h-[46px] px-4 py-2.5 rounded-full border border-champagne/30 bg-obsidian/55 text-champagne font-mono text-[11px] tracking-[0.15em] uppercase hover:border-champagne hover:bg-[#7A2029]/30 hover:text-ivory active:scale-[0.97] transition-all duration-300 cursor-pointer"
+                  >
+                    <FileText className="size-3.5" aria-hidden="true" />
+                    <span>CV / Resume</span>
+                  </button>
+                  <Link
+                    to="/about"
+                    data-cursor-label="VIEW"
+                    onMouseEnter={() => prefetchRoute('/about')}
+                    onFocus={() => prefetchRoute('/about')}
+                    onTouchStart={() => prefetchRoute('/about')}
+                    className="glass-liquid-lens group inline-flex items-center gap-2 min-h-[46px] px-5 py-2.5 rounded-full text-ivory font-mono text-xs tracking-[0.16em] uppercase hover:text-champagne active:scale-[0.97] transition-all duration-300"
+                  >
+                    <span className="relative z-10">Read Dossier</span>
+                    <ArrowRight
+                      className="relative z-10 size-4 text-champagne transition-transform duration-300 group-hover:translate-x-0.5"
+                      aria-hidden="true"
+                    />
+                  </Link>
+                </div>
               </motion.div>
             </div>
           </motion.div>
@@ -410,7 +424,7 @@ export const HomePage: React.FC<HomePageProps> = ({ introReady = true }) => {
               <motion.p
                 initial={disableMotion ? false : { opacity: 0, y: 14 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.2 }}
+                viewport={{ once: true, amount: 0.08, margin: '0px 0px -24px 0px' }}
                 transition={{ duration: disableMotion ? 0 : 0.5, delay: disableMotion ? 0 : 0.08, ease: EASE_LUXURY }}
                 className="font-sans text-sm sm:text-base text-obsidian/80 leading-relaxed max-w-xl"
               >
@@ -424,7 +438,7 @@ export const HomePage: React.FC<HomePageProps> = ({ introReady = true }) => {
                   key={pillar.code}
                   initial={disableMotion ? false : { opacity: 0, y: 16 }}
                   whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.2 }}
+                  viewport={{ once: true, amount: 0.08, margin: '0px 0px -24px 0px' }}
                   transition={{
                     duration: disableMotion ? 0 : 0.5,
                     delay: disableMotion ? 0 : idx * 0.08,
@@ -467,7 +481,7 @@ export const HomePage: React.FC<HomePageProps> = ({ introReady = true }) => {
               <motion.div
                 initial={disableMotion ? false : { opacity: 0, x: 12 }}
                 whileInView={{ opacity: 1, x: 0 }}
-                viewport={{ once: true, amount: 0.2 }}
+                viewport={{ once: true, amount: 0.08, margin: '0px 0px -24px 0px' }}
                 transition={{ duration: disableMotion ? 0 : 0.48, ease: EASE_LUXURY }}
                 className="self-start sm:self-auto"
               >
@@ -513,7 +527,8 @@ export const HomePage: React.FC<HomePageProps> = ({ introReady = true }) => {
                 key={item.to}
                 initial={disableMotion ? false : { opacity: 0, y: 16 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.2 }}
+                whileTap={disableMotion ? undefined : { scale: 0.985 }}
+                viewport={{ once: true, amount: 0.08, margin: '0px 0px -24px 0px' }}
                 transition={{
                   duration: disableMotion ? 0 : 0.5,
                   delay: disableMotion ? 0 : idx * 0.08,
@@ -523,7 +538,7 @@ export const HomePage: React.FC<HomePageProps> = ({ introReady = true }) => {
               >
                 <Link
                   to={item.to}
-                  data-cursor="view"
+                  data-cursor-label={item.to === '/games' ? 'PLAY' : 'VIEW'}
                   onMouseEnter={() => prefetchRoute(item.to)}
                   onFocus={() => prefetchRoute(item.to)}
                   onTouchStart={() => prefetchRoute(item.to)}
@@ -562,7 +577,7 @@ export const HomePage: React.FC<HomePageProps> = ({ introReady = true }) => {
           <motion.div
             initial={disableMotion ? false : { opacity: 0, y: 14 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.2 }}
+            viewport={{ once: true, amount: 0.08, margin: '0px 0px -24px 0px' }}
             transition={{
               duration: disableMotion ? 0 : 0.72,
               ease: EASE_LUXURY,

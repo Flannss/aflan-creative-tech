@@ -38,7 +38,7 @@ export const ApertureFrame: React.FC<ApertureFrameProps> = ({
         ? { animate: { opacity: 1, y: 0 } }
         : {
             whileInView: { opacity: 1, y: 0 },
-            viewport: { once: true, amount: 'some' },
+            viewport: { once: true, amount: 0.08, margin: '0px 0px -24px 0px' },
           })}
       transition={{ duration: 0.56, delay, ease: EASE_LUXURY }}
       className={`overflow-hidden will-change-[transform,opacity] ${className}`}
@@ -49,7 +49,7 @@ export const ApertureFrame: React.FC<ApertureFrameProps> = ({
           ? { animate: { scale: 1 } }
           : {
               whileInView: { scale: 1 },
-              viewport: { once: true, amount: 'some' },
+              viewport: { once: true, amount: 0.08, margin: '0px 0px -24px 0px' },
             })}
         transition={{ duration: 0.68, delay, ease: EASE_LUXURY }}
         className={`w-full h-full will-change-transform ${innerClassName}`}

@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { ArrowUpRight, Check, Copy, Github, Search } from 'lucide-react';
+import { ArrowUpRight, Check, Copy, FileText, Github, Search } from 'lucide-react';
 import { BrandSignature } from '@/components/brand/Monogram';
 import { KineticLabel } from '@/components/motion/KineticLabel';
 import { navigationRoutes, personalData } from '@/data/personal';
@@ -11,6 +11,7 @@ import { prefetchRoute } from '@/utils/routePrefetch';
 
 interface FooterProps {
   onOpenCommandPalette?: () => void;
+  onOpenCv?: () => void;
 }
 
 function getPurwokertoWibTime(): string {
@@ -28,7 +29,7 @@ function getPurwokertoWibTime(): string {
   }
 }
 
-const FooterComponent: React.FC<FooterProps> = ({ onOpenCommandPalette }) => {
+const FooterComponent: React.FC<FooterProps> = ({ onOpenCommandPalette, onOpenCv }) => {
   const location = useLocation();
   const isHomeRoute = location.pathname === '/';
   const [copied, setCopied] = useState(false);
@@ -158,6 +159,18 @@ const FooterComponent: React.FC<FooterProps> = ({ onOpenCommandPalette }) => {
                   aria-hidden="true"
                 />
               </a>
+              {onOpenCv && (
+                <button
+                  type="button"
+                  onClick={onOpenCv}
+                  data-cursor-label="CV"
+                  aria-label="Lihat dan unduh CV Aflan Mu'afa Dzulfiqar"
+                  className="inline-flex items-center gap-2 min-h-[44px] sm:min-h-[38px] px-3.5 py-2 rounded-full border border-champagne/35 bg-[#7A2029]/30 text-[10px] md:text-xs font-mono uppercase tracking-[0.15em] whitespace-nowrap text-champagne hover:border-champagne hover:bg-[#7A2029]/45 hover:text-ivory active:scale-[0.97] transition-all cursor-pointer"
+                >
+                  <FileText className="size-3.5" aria-hidden="true" />
+                  <span>CV / Resume</span>
+                </button>
+              )}
               {onOpenCommandPalette && (
                 <button
                   type="button"

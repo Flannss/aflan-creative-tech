@@ -10,6 +10,11 @@ const CURSOR_LABEL_MAP: Record<string, string> = {
   zoom: 'ZOOM',
   copy: 'COPY',
   play: 'PLAY',
+  cv: 'CV',
+  pdf: 'PDF',
+  archive: 'ARCHIVE',
+  dossier: 'DOSSIER',
+  contact: 'CONTACT',
 };
 
 const CURSOR_CLASS = 'aflan-cursor-active';
@@ -25,11 +30,14 @@ function resolveCursorLabel(rawValue: string): string {
 }
 
 /**
- * 120fps Delta-Time Architectural Pointer Layer (Fine-Pointer Desktop Only):
- * - Zero-lag diamond core + exponentially damped spring halo (`1 - Math.exp(-speed * dt)`),
- *   rendering identically smooth at 60Hz, 120Hz, and 144Hz+ with 0 idle rAF burn when stationary.
- * - Restores native OS cursor instantaneously over inputs, textareas, selects, PDF embeds,
- *   and `[data-cursor-native="true"]` precision canvases.
+ * 120fps Delta-Time AMDZ Precision Reticle (Fine-Pointer Desktop Only):
+ * - Zero-lag rotated Burgundy × Champagne diamond core + exponentially damped
+ *   Champagne hairline reticle halo with 4 corner calibration ticks (`0` idle rAF burn).
+ * - Context-aware morph into a refined Deep Burgundy × Champagne pill when hovering
+ *   `data-cursor-label` / `data-cursor` elements (`VIEW`, `OPEN`, `PLAY`, `CV`, `COPY`).
+ * - Brief GPU-only click shockwave ring on pointer down.
+ * - Restores native OS cursor instantaneously over inputs, textareas, selects,
+ *   PDF embeds, and `[data-cursor-native="true"]` canvases.
  */
 export const CustomCursor: React.FC = () => {
   const { pathname } = useLocation();
@@ -41,6 +49,7 @@ export const CustomCursor: React.FC = () => {
   const haloWrapRef = useRef<HTMLDivElement | null>(null);
   const coreRef = useRef<HTMLDivElement | null>(null);
   const haloRef = useRef<HTMLDivElement | null>(null);
+  const shockRef = useRef<HTMLDivElement | null>(null);
   const pillRef = useRef<HTMLDivElement | null>(null);
   const labelRef = useRef<HTMLSpanElement | null>(null);
 
@@ -84,6 +93,22 @@ export const CustomCursor: React.FC = () => {
       }
     };
 
+    const triggerShockwave = () => {
+      const el = shockRef.current;
+      if (!el || typeof el.animate !== 'function') return;
+      el.animate(
+        [
+          { opacity: 0.72, transform: 'translate(-50%, -50%) scale(0.55)' },
+          { opacity: 0, transform: 'translate(-50%, -50%) scale(2.35)' },
+        ],
+        {
+          duration: 380,
+          easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+          fill: 'forwards',
+        },
+      );
+    };
+
     const syncVisualState = () => {
       const core = coreRef.current;
       const halo = haloRef.current;
@@ -92,20 +117,22 @@ export const CustomCursor: React.FC = () => {
 
       if (core) {
         core.style.opacity = isVisible ? '1' : '0';
-        const coreScale = isPressed ? 0.78 : isInteractive ? 1.15 : 1;
-        core.style.transform = `translate(-50%, -50%) rotate(45deg) scale(${coreScale})`;
+        const coreScale = isPressed ? 0.72 : isInteractive ? 1.18 : 1;
+        const rot = isInteractive ? 135 : 45;
+        core.style.transform = `translate(-50%, -50%) rotate(${rot}deg) scale(${coreScale})`;
       }
 
       if (halo) {
         if (!isVisible) {
           halo.style.opacity = '0';
-          halo.style.transform = 'translate(-50%, -50%) scale(0.85)';
+          halo.style.transform = 'translate(-50%, -50%) scale(0.8)';
         } else if (currentLabel) {
-          halo.style.opacity = '0.28';
-          halo.style.transform = `translate(-50%, -50%) scale(${isPressed ? 0.85 : 1.25})`;
+          halo.style.opacity = '0.24';
+          halo.style.transform = `translate(-50%, -50%) scale(${isPressed ? 0.85 : 1.32})`;
+          halo.dataset.interactive = 'true';
         } else {
-          const haloScale = isPressed ? 0.84 : isInteractive ? 1.38 : 1;
-          halo.style.opacity = isInteractive ? '0.96' : '0.78';
+          const haloScale = isPressed ? 0.82 : isInteractive ? 1.4 : 1;
+          halo.style.opacity = isInteractive ? '0.96' : '0.82';
           halo.style.transform = `translate(-50%, -50%) scale(${haloScale})`;
           halo.dataset.interactive = isInteractive ? 'true' : 'false';
         }
@@ -115,10 +142,10 @@ export const CustomCursor: React.FC = () => {
         if (isVisible && currentLabel) {
           labelEl.textContent = currentLabel;
           pill.style.opacity = '1';
-          pill.style.transform = `translate(16px, 18px) scale(${isPressed ? 0.94 : 1})`;
+          pill.style.transform = `translate(16px, 16px) scale(${isPressed ? 0.93 : 1})`;
         } else {
           pill.style.opacity = '0';
-          pill.style.transform = 'translate(16px, 18px) scale(0.9)';
+          pill.style.transform = 'translate(16px, 16px) scale(0.88)';
         }
       }
     };
@@ -191,8 +218,8 @@ export const CustomCursor: React.FC = () => {
       applyPositions();
       startLoop();
 
-      const labeledEl = target?.closest<HTMLElement>('[data-cursor], [data-cursor-label]');
-      const rawAttr = labeledEl?.dataset.cursor || labeledEl?.dataset.cursorLabel || '';
+      const labeledEl = target?.closest<HTMLElement>('[data-cursor-label], [data-cursor]');
+      const rawAttr = labeledEl?.dataset.cursorLabel || labeledEl?.dataset.cursor || '';
       const nextLabel = resolveCursorLabel(rawAttr);
       const nextInteractive = Boolean(target?.closest(INTERACTIVE_TARGET_SELECTOR));
 
@@ -207,6 +234,7 @@ export const CustomCursor: React.FC = () => {
       const target = e.target as HTMLElement | null;
       if (target?.closest(NATIVE_CURSOR_SELECTOR)) return;
       isPressed = true;
+      triggerShockwave();
       syncVisualState();
     };
 
@@ -261,6 +289,7 @@ export const CustomCursor: React.FC = () => {
 
   return createPortal(
     <>
+      {/* Zero-lag Diamond Core + Click Shockwave */}
       <div
         ref={coreWrapRef}
         aria-hidden="true"
@@ -268,15 +297,24 @@ export const CustomCursor: React.FC = () => {
         className="pointer-events-none fixed top-0 left-0 z-[10000] will-change-transform"
       >
         <div
+          ref={shockRef}
+          style={{
+            opacity: 0,
+            transform: 'translate(-50%, -50%) scale(0.55)',
+          }}
+          className="absolute top-0 left-0 size-7 rounded-full border border-[#DFC8A6]/85 shadow-[0_0_14px_rgba(158,42,55,0.5)]"
+        />
+        <div
           ref={coreRef}
           style={{
             opacity: 0,
             transform: 'translate(-50%, -50%) rotate(45deg) scale(1)',
           }}
-          className="relative size-[8px] rounded-[1.5px] bg-linear-to-br from-[#A82E3B] to-[#6B1922] border border-[#DFC8A6] shadow-[0_0_10px_rgba(33,24,20,0.65)] transition-[opacity,transform] duration-150 ease-out"
+          className="relative size-[8px] rounded-[1.5px] bg-linear-to-br from-[#B53442] to-[#6B1922] border border-[#DFC8A6] shadow-[0_0_10px_rgba(33,24,20,0.72)] transition-[opacity,transform] duration-180 ease-[cubic-bezier(0.22,1,0.36,1)]"
         />
       </div>
 
+      {/* Lagging AMDZ Precision Reticle Halo with Corner Ticks + Context Pill */}
       <div
         ref={haloWrapRef}
         aria-hidden="true"
@@ -287,17 +325,23 @@ export const CustomCursor: React.FC = () => {
           ref={haloRef}
           data-interactive="false"
           style={{ opacity: 0, transform: 'translate(-50%, -50%) scale(1)' }}
-          className="size-7 rounded-full border border-[#DFC8A6]/75 bg-[#211814]/15 shadow-[0_0_0_1px_rgba(122,32,41,0.38),0_6px_18px_rgba(10,7,5,0.28)] data-[interactive=true]:border-[#DFC8A6] data-[interactive=true]:bg-[#7A2029]/22 transition-[opacity,transform,background-color,border-color] duration-200 ease-out"
-        />
+          className="relative size-8 rounded-full border border-[#DFC8A6]/75 bg-[#211814]/15 shadow-[0_0_0_1px_rgba(122,32,41,0.36),0_6px_18px_rgba(10,7,5,0.28)] data-[interactive=true]:border-[#DFC8A6] data-[interactive=true]:bg-[#7A2029]/28 transition-[opacity,transform,background-color,border-color] duration-200 ease-out"
+        >
+          {/* 4 Precision Architectural Reticle Ticks */}
+          <span className="absolute -top-[3px] left-1/2 -translate-x-1/2 w-px h-[5px] bg-[#DFC8A6]/85" />
+          <span className="absolute -bottom-[3px] left-1/2 -translate-x-1/2 w-px h-[5px] bg-[#DFC8A6]/85" />
+          <span className="absolute top-1/2 -left-[3px] -translate-y-1/2 h-px w-[5px] bg-[#DFC8A6]/85" />
+          <span className="absolute top-1/2 -right-[3px] -translate-y-1/2 h-px w-[5px] bg-[#DFC8A6]/85" />
+        </div>
 
         <div
           ref={pillRef}
-          style={{ opacity: 0, transform: 'translate(16px, 18px) scale(0.9)' }}
-          className="inline-flex items-center gap-1.5 rounded-full bg-[#211814]/94 border border-[#DFC8A6]/55 shadow-[inset_0_0_0_1px_rgba(150,40,52,0.45),0_12px_28px_rgba(10,7,5,0.52)] px-3 py-1 transition-[opacity,transform] duration-200 ease-out"
+          style={{ opacity: 0, transform: 'translate(16px, 16px) scale(0.88)' }}
+          className="inline-flex items-center gap-1.5 rounded-full bg-linear-to-r from-[#2A1718]/95 via-[#4A181F]/92 to-[#211814]/95 border border-[#DFC8A6]/65 shadow-[inset_0_1px_0_rgba(246,241,233,0.22),0_12px_28px_rgba(10,7,5,0.55)] px-3 py-1 transition-[opacity,transform] duration-200 ease-out"
         >
           <span
             aria-hidden="true"
-            className="size-1.5 rotate-45 bg-[#962834] border border-[#DFC8A6]/75 shrink-0"
+            className="size-1.5 rotate-45 bg-[#DFC8A6] shrink-0"
           />
           <span
             ref={labelRef}

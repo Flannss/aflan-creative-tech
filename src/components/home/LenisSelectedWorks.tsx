@@ -185,7 +185,8 @@ export const LenisSelectedWorks: React.FC<LenisSelectedWorksProps> = ({
             key={project.slug}
             initial={{ opacity: 0, y: 20, scale: 0.985 }}
             whileInView={{ opacity: 1, y: 0, scale: 1 }}
-            viewport={{ once: true, amount: 0.2 }}
+            whileTap={{ scale: 0.985 }}
+            viewport={{ once: true, amount: 0.08, margin: '0px 0px -24px 0px' }}
             transition={{
               duration: 0.56,
               delay: idx * 0.08,

@@ -133,10 +133,14 @@ export const AtelierCorridorGame: React.FC<AtelierCorridorGameProps> = ({
     onMessage: handleOnlineMessage,
   });
 
+  const wasOnlineConnectedRef = useRef(false);
+
   useEffect(() => {
-    if (mode === 'online' && onlineRoom.status === 'connected') {
+    const isNowConnected = mode === 'online' && onlineRoom.status === 'connected';
+    if (isNowConnected && !wasOnlineConnectedRef.current) {
       resetBoard();
     }
+    wasOnlineConnectedRef.current = isNowConnected;
   }, [mode, onlineRoom.status, resetBoard]);
 
   useEffect(() => {
@@ -324,11 +328,21 @@ export const AtelierCorridorGame: React.FC<AtelierCorridorGameProps> = ({
   const activePlayerWallsLeft = currentState.wallsLeft[currentState.turn];
 
   return (
-    <div className="relative max-w-[1380px] mx-auto w-full">
-      <div className="relative z-10 grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_330px] xl:grid-cols-[minmax(0,1fr)_360px] gap-5 xl:gap-7 items-start">
+    <div className="relative max-w-[1520px] mx-auto w-full">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -inset-4 z-0 rounded-3xl"
+        style={{
+          background:
+            currentState.turn === 'p1'
+              ? 'radial-gradient(62% 56% at 36% 48%, rgba(223,200,166,0.14) 0%, rgba(185,141,97,0.06) 52%, transparent 82%)'
+              : 'radial-gradient(62% 56% at 36% 48%, rgba(158,42,55,0.14) 0%, rgba(185,141,97,0.06) 52%, transparent 82%)',
+        }}
+      />
+      <div className="relative z-10 grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_340px] xl:grid-cols-[minmax(0,1fr)_370px] gap-6 xl:gap-8 items-start">
         {/* LEFT COLUMN — 9x9 Architectural Maze Board */}
         <div className="flex flex-col items-center min-w-0 w-full">
-          <div className="w-full max-w-[min(94vw,660px)] lg:max-w-[min(76vh,680px)] xl:max-w-[min(80vh,720px)] flex flex-col gap-2.5 min-w-0">
+          <div className="w-full max-w-[min(94vw,720px)] lg:max-w-[min(80vh,740px)] xl:max-w-[min(84vh,780px)] flex flex-col gap-3 min-w-0">
             {/* Top Status Bar */}
             <div className="rounded-xl border border-champagne/18 bg-obsidian/75 px-3.5 py-2 flex items-center justify-between gap-3">
               <div className="flex items-center gap-2.5 min-w-0">

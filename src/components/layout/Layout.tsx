@@ -5,6 +5,8 @@ import { ScrollProgress } from '@/components/motion/ScrollProgress';
 import { CustomCursor } from '@/components/motion/CustomCursor';
 import { BackToTop } from '@/components/ui/BackToTop';
 import { CommandPalette } from '@/components/ui/CommandPalette';
+import { CvModal } from '@/components/ui/CvModal';
+import { OPEN_CV_EVENT } from '@/data/cv';
 import { CertificatePreviewModal } from '@/components/achievements/CertificatePreviewModal';
 import { achievementsData, type AchievementEntry } from '@/data/achievements';
 import { useDocumentMeta } from '@/hooks/useDocumentMeta';
@@ -16,6 +18,7 @@ interface LayoutProps {
 
 export const Layout: React.FC<LayoutProps> = ({ children, splashActive = false }) => {
   const [commandOpen, setCommandOpen] = useState(false);
+  const [cvOpen, setCvOpen] = useState(false);
   const [previewDocEntry, setPreviewDocEntry] = useState<AchievementEntry | null>(null);
   const ciscoCertEntry =
     achievementsData.find((item) => item.id === 'cisco-ccna-intro-networks') ?? null;
@@ -30,9 +33,16 @@ export const Layout: React.FC<LayoutProps> = ({ children, splashActive = false }
         setCommandOpen(true);
       }
     };
+    const handleOpenCv = () => {
+      if (!splashActive) {
+        setCvOpen(true);
+      }
+    };
     window.addEventListener('aflan-open-command-palette', handleOpenCommand);
+    window.addEventListener(OPEN_CV_EVENT, handleOpenCv);
     return () => {
       window.removeEventListener('aflan-open-command-palette', handleOpenCommand);
+      window.removeEventListener(OPEN_CV_EVENT, handleOpenCv);
     };
   }, [splashActive]);
 
@@ -48,20 +58,28 @@ export const Layout: React.FC<LayoutProps> = ({ children, splashActive = false }
       <ScrollProgress />
       <BackToTop />
       <CustomCursor />
-      <Navbar onOpenCommandPalette={() => setCommandOpen(true)} />
+      <Navbar
+        onOpenCommandPalette={() => setCommandOpen(true)}
+        onOpenCv={() => setCvOpen(true)}
+      />
 
       <main id="main-content" className="flex-1 w-full">
         {children}
       </main>
 
-      <Footer onOpenCommandPalette={() => setCommandOpen(true)} />
+      <Footer
+        onOpenCommandPalette={() => setCommandOpen(true)}
+        onOpenCv={() => setCvOpen(true)}
+      />
       <CommandPalette
         open={commandOpen}
         onOpenChange={setCommandOpen}
+        onOpenCv={() => setCvOpen(true)}
         onOpenCertificate={() => setPreviewDocEntry(ciscoCertEntry)}
         onOpenPublication={() => setPreviewDocEntry(jpmbaPubEntry)}
         disabled={splashActive}
       />
+      <CvModal open={cvOpen} onClose={() => setCvOpen(false)} />
       <CertificatePreviewModal
         entry={previewDocEntry}
         onClose={() => setPreviewDocEntry(null)}

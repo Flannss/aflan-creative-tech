@@ -357,13 +357,17 @@ export const AtelierChessGame: React.FC<AtelierChessGameProps> = ({
     onMessage: handleOnlineMessage,
   });
 
-  // When Online P2P connects, enter playing phase & orient board by role
+  const wasOnlineConnectedRef = useRef(false);
+
+  // Rising-edge online handshake -> enter playing phase & orient board cleanly
   useEffect(() => {
-    if (mode === 'online' && onlineRoom.status === 'connected') {
+    const isNowConnected = mode === 'online' && onlineRoom.status === 'connected';
+    if (isNowConnected && !wasOnlineConnectedRef.current) {
       const isGuest = onlineRoom.role === 'guest';
       resetBoardInternal(isGuest);
       setPhase('playing');
     }
+    wasOnlineConnectedRef.current = isNowConnected;
   }, [mode, onlineRoom.role, onlineRoom.status, resetBoardInternal]);
 
   // Switch to online mode automatically if an invite room code arrives
@@ -796,25 +800,27 @@ export const AtelierChessGame: React.FC<AtelierChessGameProps> = ({
       : historyStates.length > 1);
 
   return (
-    <div className="relative max-w-[1440px] mx-auto w-full">
+    <div className="relative max-w-[1520px] mx-auto w-full">
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-0"
+        className="pointer-events-none absolute -inset-4 z-0 rounded-3xl"
         style={{
           background:
-            'radial-gradient(62% 58% at 36% 48%, rgba(185,141,97,0.13) 0%, rgba(122,32,41,0.06) 52%, transparent 82%)',
+            currentState.turn === 'w'
+              ? 'radial-gradient(64% 58% at 36% 48%, rgba(223,200,166,0.16) 0%, rgba(185,141,97,0.08) 52%, transparent 82%)'
+              : 'radial-gradient(64% 58% at 36% 48%, rgba(158,42,55,0.16) 0%, rgba(185,141,97,0.07) 52%, transparent 82%)',
         }}
       />
 
-      <div className="relative z-10 grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_320px] xl:grid-cols-[minmax(0,1fr)_340px] gap-5 xl:gap-6 items-start">
+      <div className="relative z-10 grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_330px] xl:grid-cols-[minmax(0,1fr)_360px] gap-6 xl:gap-8 items-start">
         {/* LEFT COLUMN — Commanding Panoramic Wideboard Stage */}
         <div className="flex flex-col items-center min-w-0 w-full">
-          <div className="w-full max-w-[min(96vw,860px)] lg:max-w-[min(92vh,880px)] xl:max-w-[min(96vh,940px)] flex flex-col gap-2.5 min-w-0">
+          <div className="w-full max-w-[min(96vw,900px)] lg:max-w-[min(92vh,920px)] xl:max-w-[min(96vh,980px)] flex flex-col gap-3 min-w-0">
             <PlayerBar {...getPlayerProps(topColor)} />
 
             {/* Tiered Luxury Tabletop Frame with Dual Champagne Hairline & Corner Ticks */}
-            <div className="glass-prism-card relative rounded-2xl p-2 sm:p-3 select-none">
-              <div className="relative z-10 rounded-xl border border-champagne/38 bg-linear-to-br from-[#261A14] via-[#1C130F] to-[#140D0A] p-2.5 sm:p-3.5 shadow-[inset_0_1px_0_rgba(235,214,182,0.22),0_26px_64px_rgba(8,5,4,0.64)]">
+            <div className="glass-prism-card relative rounded-2xl p-2.5 sm:p-3.5 select-none">
+              <div className="relative z-10 rounded-xl border border-champagne/42 bg-linear-to-br from-[#291C15] via-[#1D140F] to-[#130C09] p-3 sm:p-4 shadow-[inset_0_1px_0_rgba(235,214,182,0.26),0_28px_72px_rgba(8,5,4,0.68)]">
                 {/* Architectural Double Hairline & Geometric Corner Ticks */}
                 <span
                   aria-hidden="true"

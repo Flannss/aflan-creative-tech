@@ -78,7 +78,7 @@ export const TextReveal: React.FC<TextRevealProps> = ({
                 ? { animate: { y: 0, opacity: 1 } }
                 : {
                     whileInView: { y: 0, opacity: 1 },
-                    viewport: { once: true, amount: 'some' },
+                    viewport: { once: true, amount: 0.08, margin: '0px 0px -24px 0px' },
                   })}
               transition={{
                 duration: 0.56,

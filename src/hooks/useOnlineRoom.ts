@@ -8,13 +8,14 @@ import {
   type ArcadeGameId,
   type OnlineConnectionStatus,
   type OnlineMessage,
+  type OnlineRelayInfo,
   type OnlineRole,
-  type OnlineTransportLabel,
 } from '@/lib/games/onlineRoom';
 
 interface UseOnlineRoomOptions<TPayload> {
   game: ArcadeGameId;
   onMessage: (message: OnlineMessage<TPayload>) => void;
+  getHostSnapshot?: () => unknown;
 }
 
 export interface OnlineRoomController<TPayload> {
@@ -24,7 +25,7 @@ export interface OnlineRoomController<TPayload> {
   inviteUrl: string;
   opponentName: string;
   pingMs: number | null;
-  transportLabel: OnlineTransportLabel | null;
+  relayInfo: OnlineRelayInfo | null;
   errorMessage: string | null;
   createRoom: (localName: string) => string;
   joinRoom: (rawCode: string, localName: string) => boolean;
@@ -38,22 +39,28 @@ export interface OnlineRoomController<TPayload> {
 export function useOnlineRoom<TPayload>({
   game,
   onMessage,
+  getHostSnapshot,
 }: UseOnlineRoomOptions<TPayload>): OnlineRoomController<TPayload> {
   const [status, setStatus] = useState<OnlineConnectionStatus>('idle');
   const [role, setRole] = useState<OnlineRole | null>(null);
   const [roomCode, setRoomCode] = useState<string>('');
   const [opponentName, setOpponentName] = useState<string>('Lawan Online');
   const [pingMs, setPingMs] = useState<number | null>(null);
-  const [transportLabel, setTransportLabel] = useState<OnlineTransportLabel | null>(null);
+  const [relayInfo, setRelayInfo] = useState<OnlineRelayInfo | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   const sessionRef = useRef<OnlineRoomSession<TPayload> | null>(null);
   const roleRef = useRef<OnlineRole | null>(null);
   const onMessageRef = useRef(onMessage);
+  const getHostSnapshotRef = useRef(getHostSnapshot);
 
   useEffect(() => {
     onMessageRef.current = onMessage;
   }, [onMessage]);
+
+  useEffect(() => {
+    getHostSnapshotRef.current = getHostSnapshot;
+  }, [getHostSnapshot]);
 
   const disconnect = useCallback(() => {
     const active = sessionRef.current;
@@ -64,7 +71,7 @@ export function useOnlineRoom<TPayload>({
     setRoomCode('');
     setOpponentName('Lawan Online');
     setPingMs(null);
-    setTransportLabel(null);
+    setRelayInfo(null);
     setErrorMessage(null);
     setStatus('idle');
   }, []);
@@ -85,7 +92,7 @@ export function useOnlineRoom<TPayload>({
       setRoomCode(nextCode);
       setOpponentName('Menunggu Lawan...');
       setPingMs(null);
-      setTransportLabel(null);
+      setRelayInfo(null);
       setErrorMessage(null);
 
       const session = new OnlineRoomSession<TPayload>('host', localName, {
@@ -102,14 +109,15 @@ export function useOnlineRoom<TPayload>({
           if (sessionRef.current !== session) return;
           setPingMs(ms);
         },
-        onTransportChange: (label) => {
+        onRelayInfo: (info) => {
           if (sessionRef.current !== session) return;
-          setTransportLabel(label);
+          setRelayInfo(info);
         },
         onMessage: (msg) => {
           if (sessionRef.current !== session) return;
           onMessageRef.current(msg);
         },
+        getHostSnapshot: () => getHostSnapshotRef.current?.(),
       });
 
       sessionRef.current = session;
@@ -124,7 +132,9 @@ export function useOnlineRoom<TPayload>({
       const normalized = normalizeRoomCode(rawCode);
       if (!isValidRoomCode(normalized)) {
         setStatus('error');
-        setErrorMessage('Format kode room tidak valid. Contoh: AMDZ-7429.');
+        setErrorMessage(
+          'Kode room tidak valid. Masukkan 4 karakter (7429), AMDZ-7429, atau tempel link undangan penuh.',
+        );
         return false;
       }
 
@@ -134,7 +144,7 @@ export function useOnlineRoom<TPayload>({
       setRoomCode(normalized);
       setOpponentName('Host Room');
       setPingMs(null);
-      setTransportLabel(null);
+      setRelayInfo(null);
       setErrorMessage(null);
 
       const session = new OnlineRoomSession<TPayload>('guest', localName, {
@@ -151,9 +161,9 @@ export function useOnlineRoom<TPayload>({
           if (sessionRef.current !== session) return;
           setPingMs(ms);
         },
-        onTransportChange: (label) => {
+        onRelayInfo: (info) => {
           if (sessionRef.current !== session) return;
-          setTransportLabel(label);
+          setRelayInfo(info);
         },
         onMessage: (msg) => {
           if (sessionRef.current !== session) return;
@@ -195,7 +205,7 @@ export function useOnlineRoom<TPayload>({
     inviteUrl,
     opponentName,
     pingMs,
-    transportLabel,
+    relayInfo,
     errorMessage,
     createRoom,
     joinRoom,

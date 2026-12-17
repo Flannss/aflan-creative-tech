@@ -37,6 +37,7 @@ interface CommandItem {
 interface CommandPaletteProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  onOpenCv?: () => void;
   onOpenCertificate?: () => void;
   onOpenPublication?: () => void;
   disabled?: boolean;
@@ -63,6 +64,7 @@ const ROUTE_ENGLISH_ALIASES: Record<string, string> = {
 export const CommandPalette: React.FC<CommandPaletteProps> = ({
   open,
   onOpenChange,
+  onOpenCv,
   onOpenCertificate,
   onOpenPublication,
   disabled = false,
@@ -158,6 +160,23 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
         : `${personalData.siteUrl}${location.pathname}`;
 
     const quickActionItems: CommandItem[] = [
+      {
+        id: 'action-open-cv-modal',
+        group: 'QUICK ACTIONS',
+        title: 'Lihat & Unduh CV / Resume (PDF)',
+        subtitle: 'Curriculum Vitae Lengkap · CV-Aflan-Muafa-Dzulfiqar.pdf',
+        badge: 'CV · PDF',
+        keywords:
+          'cv resume curriculum vitae pdf unduh download profil pengalaman pendidikan biodata',
+        onSelect: () => {
+          closePalette(true);
+          if (onOpenCv) {
+            onOpenCv();
+          } else {
+            navigate('/about');
+          }
+        },
+      },
       {
         id: 'action-open-ccna-pdf',
         group: 'QUICK ACTIONS',
@@ -258,6 +277,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
     location.pathname,
     navigate,
     onOpenCertificate,
+    onOpenCv,
     onOpenPublication,
     prefersReducedMotion,
     scrollTo,

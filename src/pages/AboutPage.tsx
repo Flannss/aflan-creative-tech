@@ -6,7 +6,9 @@ import {
   Award,
   Briefcase,
   Calendar,
+  Download,
   ExternalLink,
+  FileText,
   Github,
   GraduationCap,
   MapPin,
@@ -21,6 +23,7 @@ import { TextReveal } from '@/components/motion/TextReveal';
 import { ParallaxFrame } from '@/components/motion/ParallaxFrame';
 import { MonogramMark } from '@/components/brand/Monogram';
 import { SmoothImage } from '@/components/ui/SmoothImage';
+import { cvData, openCvModal } from '@/data/cv';
 import {
   EditorialAccordion,
   type EditorialAccordionItem,
@@ -154,6 +157,26 @@ export const AboutPage: React.FC = () => {
                   <Calendar className="size-3.5" aria-hidden="true" />
                   Usia {ageInfo.age}
                 </span>
+              </div>
+              <div className="flex flex-wrap items-center gap-2.5 pt-1">
+                <button
+                  type="button"
+                  onClick={openCvModal}
+                  data-cursor-label="CV"
+                  className="inline-flex items-center gap-2 min-h-[44px] px-5 py-2.5 rounded-full bg-espresso text-ivory font-mono text-[11px] tracking-[0.16em] uppercase hover:bg-[#7A2029] active:scale-[0.97] transition-all cursor-pointer"
+                >
+                  <FileText className="size-3.5 text-champagne" aria-hidden="true" />
+                  <span>Lihat &amp; Unduh CV</span>
+                </button>
+                <a
+                  href={cvData.pdfPath}
+                  download={cvData.pdfFilename}
+                  data-cursor-label="PDF"
+                  className="inline-flex items-center gap-1.5 min-h-[44px] px-4 py-2.5 rounded-full border border-espresso/25 text-espresso font-mono text-[11px] tracking-[0.15em] uppercase hover:border-espresso hover:bg-espresso/5 active:scale-[0.97] transition-all"
+                >
+                  <Download className="size-3.5" aria-hidden="true" />
+                  <span>PDF</span>
+                </a>
               </div>
             </Reveal>
           </div>

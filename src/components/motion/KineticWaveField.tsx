@@ -29,22 +29,22 @@ interface WarmMote {
 }
 
 const ARCHITECTURAL_CONTOURS: readonly ContourSpec[] = [
-  { baseRatio: 0.18, tiltSlope: -0.08, amp: 24, freq: 1.35, speed: 0.26, phase: 0.4, stroke: 'rgba(223, 200, 166, 0.14)', width: 1.0 },
-  { baseRatio: 0.34, tiltSlope: 0.06, amp: 32, freq: 1.75, speed: -0.21, phase: 1.9, stroke: 'rgba(185, 141, 97, 0.16)', width: 1.05 },
-  { baseRatio: 0.51, tiltSlope: -0.05, amp: 22, freq: 2.1, speed: 0.31, phase: 3.1, stroke: 'rgba(142, 107, 75, 0.18)', width: 0.85 },
-  { baseRatio: 0.68, tiltSlope: 0.09, amp: 28, freq: 1.4, speed: -0.28, phase: 4.5, stroke: 'rgba(223, 200, 166, 0.11)', width: 0.9 },
-  { baseRatio: 0.84, tiltSlope: -0.04, amp: 20, freq: 1.95, speed: 0.22, phase: 5.4, stroke: 'rgba(185, 141, 97, 0.12)', width: 0.8 },
+  { baseRatio: 0.18, tiltSlope: -0.08, amp: 24, freq: 1.35, speed: 0.3, phase: 0.4, stroke: 'rgba(223, 200, 166, 0.19)', width: 1.05 },
+  { baseRatio: 0.34, tiltSlope: 0.06, amp: 32, freq: 1.75, speed: -0.24, phase: 1.9, stroke: 'rgba(185, 141, 97, 0.21)', width: 1.1 },
+  { baseRatio: 0.51, tiltSlope: -0.05, amp: 22, freq: 2.1, speed: 0.34, phase: 3.1, stroke: 'rgba(142, 107, 75, 0.22)', width: 0.9 },
+  { baseRatio: 0.68, tiltSlope: 0.09, amp: 28, freq: 1.4, speed: -0.3, phase: 4.5, stroke: 'rgba(223, 200, 166, 0.16)', width: 0.95 },
+  { baseRatio: 0.84, tiltSlope: -0.04, amp: 20, freq: 1.95, speed: 0.25, phase: 5.4, stroke: 'rgba(185, 141, 97, 0.16)', width: 0.85 },
 ] as const;
 
 function createWarmMotes(count: number): WarmMote[] {
   return Array.from({ length: count }, (_, idx) => ({
     xFrac: ((idx * 37 + 13) % 97) / 100,
     yFrac: ((idx * 53 + 29) % 97) / 100,
-    vx: (((idx % 5) - 2) * 0.00014) || 0.00012,
-    vy: -0.00016 - (idx % 4) * 0.00005,
-    radius: 1.2 + (idx % 3) * 0.65,
+    vx: (((idx % 5) - 2) * 0.00018) || 0.00015,
+    vy: -0.0002 - (idx % 4) * 0.00006,
+    radius: 1.35 + (idx % 3) * 0.7,
     isBurgundy: idx % 5 === 2,
-    alpha: 0.18 + (idx % 4) * 0.05,
+    alpha: 0.24 + (idx % 4) * 0.06,
   }));
 }
 
@@ -99,7 +99,7 @@ export const KineticWaveField: React.FC<KineticWaveFieldProps> = ({
       canvas.height = Math.max(1, Math.floor(height * dpr));
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-      const moteCount = !canHoverFine ? 5 : isMobile ? 6 : 12;
+      const moteCount = !canHoverFine ? (isMobile ? 8 : 10) : isMobile ? 8 : 13;
       if (motes.length !== moteCount) {
         motes = createWarmMotes(moteCount);
       }
@@ -124,8 +124,8 @@ export const KineticWaveField: React.FC<KineticWaveFieldProps> = ({
         pointer.vy *= Math.exp(-6.5 * dt);
       }
 
-      const contourCount = width >= 768 ? ARCHITECTURAL_CONTOURS.length : 3;
-      const segments = width >= 768 ? 20 : 12;
+      const contourCount = width >= 768 ? ARCHITECTURAL_CONTOURS.length : 4;
+      const segments = width >= 768 ? 20 : 14;
 
       // Layer 1: Asymmetric Architectural Topographic Contours
       for (let index = 0; index < contourCount; index += 1) {

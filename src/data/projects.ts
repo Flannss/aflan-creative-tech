@@ -404,7 +404,7 @@ export const projectsData: ProjectEntry[] = [
       {
         label: 'Koreografi Motion & Creative Lab',
         detail:
-          'Transisi rute berbasis Framer Motion, gulir Lenis 60fps, serta sembilan modul interaktif di Creative Lab yang menghormati prefers-reduced-motion.',
+          'Transisi rute berbasis Framer Motion, animasi delta-time hingga 120fps, serta sembilan modul interaktif di Creative Lab yang menghormati prefers-reduced-motion.',
       },
     ],
     blueprintStages: [

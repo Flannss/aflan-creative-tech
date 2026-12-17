@@ -11,6 +11,8 @@ import {
   Check,
   Clock,
   Copy,
+  Download,
+  FileText,
   Github,
   Instagram,
   Link2,
@@ -21,6 +23,7 @@ import {
   Send,
 } from 'lucide-react';
 import { contactData } from '@/data/contact';
+import { cvData, openCvModal } from '@/data/cv';
 import { personalData } from '@/data/personal';
 import { HairlineRule, Reveal } from '@/components/motion/Reveal';
 import { TextReveal } from '@/components/motion/TextReveal';
@@ -343,6 +346,27 @@ export const ContactPage: React.FC = () => {
                 </span>
                 <span className="text-taupe">·</span>
                 <span className="text-ivory/80">{personalData.studyProgram}</span>
+              </div>
+
+              <div className="relative z-10 flex flex-wrap items-center gap-2.5 pt-2 border-t border-champagne/15">
+                <button
+                  type="button"
+                  onClick={openCvModal}
+                  data-cursor-label="CV"
+                  className="inline-flex items-center gap-2 min-h-[44px] px-4 py-2 rounded-full bg-champagne text-obsidian font-mono text-[10px] tracking-[0.16em] uppercase font-medium hover:bg-ivory active:scale-[0.97] transition-all cursor-pointer"
+                >
+                  <FileText className="size-3.5" aria-hidden="true" />
+                  <span>Lihat &amp; Unduh CV</span>
+                </button>
+                <a
+                  href={cvData.pdfPath}
+                  download={cvData.pdfFilename}
+                  data-cursor-label="PDF"
+                  className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-full border border-champagne/30 bg-obsidian/60 text-champagne font-mono text-[10px] tracking-[0.15em] uppercase hover:border-champagne hover:text-ivory active:scale-[0.97] transition-all"
+                >
+                  <Download className="size-3.5" aria-hidden="true" />
+                  <span>Unduh PDF</span>
+                </a>
               </div>
             </div>
 
