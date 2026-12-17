@@ -36,6 +36,7 @@ type QuadraPlayMode = 'ai' | 'pvp' | 'online';
 
 interface AtelierQuadraGameProps {
   initialRoomCode?: string | null;
+  isFullscreen?: boolean;
 }
 
 const QUADRANT_META: ReadonlyArray<{
@@ -59,6 +60,7 @@ const QUADRANT_META: ReadonlyArray<{
  */
 export const AtelierQuadraGame: React.FC<AtelierQuadraGameProps> = ({
   initialRoomCode = null,
+  isFullscreen = false,
 }) => {
   const prefersReducedMotion = useReducedMotion();
 
@@ -448,10 +450,26 @@ export const AtelierQuadraGame: React.FC<AtelierQuadraGameProps> = ({
         }}
       />
 
-      <div className="relative z-10 grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_340px] gap-6 xl:gap-8 items-start">
+      <div
+        className={`relative z-10 grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_340px] items-start ${
+          isFullscreen ? 'gap-4 xl:gap-5' : 'gap-6 xl:gap-8'
+        }`}
+      >
         {/* LEFT COLUMN — 6x6 Four-Quadrant Architectural Marble Board */}
         <div className="flex flex-col items-center min-w-0 w-full">
-          <div className="w-full max-w-[min(95vw,700px)] flex flex-col gap-3 min-w-0">
+          <div
+            style={
+              isFullscreen
+                ? {
+                    maxWidth:
+                      'min(92vw, calc(100dvh - 185px), calc(100vw - 380px), 650px)',
+                  }
+                : undefined
+            }
+            className={`w-full flex flex-col min-w-0 ${
+              isFullscreen ? 'gap-2' : 'max-w-[min(95vw,700px)] gap-3'
+            }`}
+          >
             {/* Live Turn & Step Indicator Strip */}
             <div className="rounded-xl border border-champagne/22 bg-obsidian/80 px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-2.5 min-w-0">
@@ -675,7 +693,11 @@ export const AtelierQuadraGame: React.FC<AtelierQuadraGameProps> = ({
         </div>
 
         {/* RIGHT COLUMN — Compact Control & Telemetry Panel */}
-        <aside className="glass-prism-card rounded-2xl p-4 sm:p-5 space-y-4">
+        <aside
+          className={`glass-prism-card rounded-2xl p-4 sm:p-5 space-y-4 ${
+            isFullscreen ? 'xl:max-h-[calc(100dvh-92px)] xl:overflow-y-auto' : ''
+          }`}
+        >
           <div className="flex items-center justify-between gap-2 pb-3 border-b border-champagne/15">
             <div>
               <span className="font-mono text-[10px] tracking-[0.2em] uppercase text-champagne">

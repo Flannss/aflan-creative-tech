@@ -1,5 +1,6 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useRef } from 'react';
 import { Link } from 'react-router-dom';
+import { motion, useReducedMotion, useScroll, useSpring } from 'framer-motion';
 import {
   ArrowRight,
   ArrowUpRight,
@@ -55,6 +56,17 @@ const NOW_FOCUS_ITEMS = [
 
 export const AboutPage: React.FC = () => {
   const ageInfo = useMemo(() => calculateExactAge(personalData.birthDateISO), []);
+  const prefersReducedMotion = useReducedMotion();
+  const narrativeTrackRef = useRef<HTMLDivElement | null>(null);
+  const { scrollYProgress: storyProgress } = useScroll({
+    target: narrativeTrackRef,
+    offset: ['start 25%', 'end 85%'],
+  });
+  const smoothStoryProgress = useSpring(storyProgress, {
+    stiffness: 180,
+    damping: 30,
+    restDelta: 0.001,
+  });
   const satuRuangUrl =
     getProjectBySlug('satu-ruang-creative')?.liveUrl ??
     'https://saturuangcreative.framer.website/';
@@ -220,35 +232,64 @@ export const AboutPage: React.FC = () => {
             </Reveal>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-10 lg:gap-14 mt-12 sm:mt-16 lg:mt-20 items-start">
-            <Reveal variant="clip" className="md:col-span-5">
-              <figure className="group relative bg-obsidian p-4 sm:p-5 rounded-2xl border border-espresso/15 shadow-2xl">
-                <ParallaxFrame className="aspect-3/4 rounded-xl overflow-hidden bg-obsidian" offset={18}>
-                  <SmoothImage
-                    src={personalData.portraitPath}
-                    alt="Studi potret editorial Aflan Mu'afa Dzulfiqar"
-                    loading="lazy"
-                    decoding="async"
-                    className="w-full h-full object-cover object-[50%_14%] sepia-[22%] contrast-105 group-hover:sepia-0 group-hover:contrast-100 transition-all duration-700"
+          <div
+            ref={narrativeTrackRef}
+            className="grid grid-cols-1 md:grid-cols-12 gap-10 lg:gap-14 mt-12 sm:mt-16 lg:mt-20 items-start"
+          >
+            {/* Sticky Scroll-Following Portrait Column (0 empty whitespace on Desktop) */}
+            <div className="md:col-span-5 md:sticky md:top-28 self-start space-y-4">
+              <Reveal variant="clip">
+                <figure className="group relative bg-obsidian p-4 sm:p-5 rounded-2xl border border-espresso/15 shadow-2xl">
+                  <ParallaxFrame className="aspect-3/4 rounded-xl overflow-hidden bg-obsidian" offset={18}>
+                    <SmoothImage
+                      src={personalData.portraitPath}
+                      alt="Studi potret editorial Aflan Mu'afa Dzulfiqar"
+                      loading="lazy"
+                      decoding="async"
+                      className="w-full h-full object-cover object-[50%_14%] sepia-[22%] contrast-105 group-hover:sepia-0 group-hover:contrast-100 transition-all duration-700"
+                    />
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-0 bg-linear-to-tr from-obsidian/55 via-transparent to-transparent"
+                    />
+                  </ParallaxFrame>
+                  <figcaption className="pt-4 pb-1 px-1 flex items-center justify-between gap-4 text-ivory">
+                    <div>
+                      <p className="font-serif text-base leading-none">
+                        {personalData.fullName}
+                      </p>
+                      <p className="font-mono text-[10px] tracking-[0.2em] uppercase text-champagne/80 mt-1 tabular-nums">
+                        TANGERANG · PURWOKERTO · USIA {ageInfo.age}
+                      </p>
+                    </div>
+                    <MonogramMark size={28} className="text-champagne shrink-0" />
+                  </figcaption>
+                </figure>
+              </Reveal>
+
+              {/* Compact Editorial Reading Metadata Strip beneath Sticky Portrait */}
+              <div className="rounded-xl bg-offwhite border border-bronze/20 p-4 space-y-3">
+                <div className="flex items-center justify-between gap-2 font-mono text-[9.5px] tracking-[0.18em] uppercase text-bronze">
+                  <span>DOSSIER PROGRESS</span>
+                  <span className="tabular-nums text-espresso/80">
+                    {personalData.coordinates}
+                  </span>
+                </div>
+                <div
+                  aria-hidden="true"
+                  className="h-[2px] w-full bg-espresso/12 rounded-full overflow-hidden"
+                >
+                  <motion.div
+                    style={{ scaleX: prefersReducedMotion ? 1 : smoothStoryProgress }}
+                    className="h-full w-full origin-left bg-linear-to-r from-[#8A6D4B] to-[#B98D61] will-change-transform"
                   />
-                  <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-0 bg-linear-to-tr from-obsidian/55 via-transparent to-transparent"
-                  />
-                </ParallaxFrame>
-                <figcaption className="pt-4 pb-1 px-1 flex items-center justify-between gap-4 text-ivory">
-                  <div>
-                    <p className="font-serif text-base leading-none">
-                      {personalData.fullName}
-                    </p>
-                    <p className="font-mono text-[10px] tracking-[0.2em] uppercase text-champagne/80 mt-1 tabular-nums">
-                      TANGERANG · PURWOKERTO · USIA {ageInfo.age}
-                    </p>
-                  </div>
-                  <MonogramMark size={28} className="text-champagne shrink-0" />
-                </figcaption>
-              </figure>
-            </Reveal>
+                </div>
+                <div className="flex items-center justify-between gap-2 font-mono text-[10px] tracking-[0.14em] uppercase text-espresso/80">
+                  <span>TI24A · SEM 5</span>
+                  <span className="text-bronze">PUSKOMEDIA QA</span>
+                </div>
+              </div>
+            </div>
 
             <div className="md:col-span-7 md:pl-2 lg:pl-6 space-y-8">
               <Reveal variant="up" delay={0.08}>

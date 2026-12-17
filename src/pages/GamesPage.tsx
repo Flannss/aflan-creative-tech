@@ -207,12 +207,16 @@ export const GamesPage: React.FC = () => {
           data-lenis-prevent={isExpanded ? true : undefined}
           className={
             isExpanded
-              ? 'fixed inset-0 z-[75] h-[100dvh] w-full bg-[#1A130F] overflow-y-auto overscroll-contain px-3 sm:px-6 lg:px-8 py-3 sm:py-4 flex flex-col gap-3'
+              ? 'fixed inset-0 z-[75] h-[100dvh] w-full bg-[#1A130F] overflow-y-auto xl:overflow-hidden overscroll-contain px-3 sm:px-5 lg:px-6 py-2 sm:py-2.5 flex flex-col gap-2'
               : 'max-w-[1520px] mx-auto w-full flex flex-col gap-4'
           }
         >
           {/* Compact Arcade Stage Bar: Quick-Start Hint + Session Points/Streak + Fullscreen Toggle */}
-          <div className="w-full max-w-[1520px] mx-auto rounded-xl border border-champagne/20 bg-obsidian/78 px-3.5 sm:px-4 py-2.5 flex flex-wrap items-center justify-between gap-2.5 shrink-0">
+          <div
+            className={`w-full max-w-[1520px] mx-auto rounded-xl border border-champagne/20 bg-obsidian/78 flex flex-wrap items-center justify-between gap-2 shrink-0 ${
+              isExpanded ? 'px-3 py-1.5' : 'px-3.5 sm:px-4 py-2.5'
+            }`}
+          >
             <p className="font-sans text-xs sm:text-[13px] text-ivory/85 leading-snug min-w-0 flex-1">
               {GAME_QUICK_HINTS[activeGame]}
             </p>
@@ -257,7 +261,7 @@ export const GamesPage: React.FC = () => {
           <div
             className={
               isExpanded
-                ? 'w-full max-w-[1520px] mx-auto flex-1 flex flex-col justify-center pb-2'
+                ? 'w-full max-w-[1520px] mx-auto flex-1 min-h-0 flex flex-col justify-center'
                 : 'w-full'
             }
           >
@@ -265,18 +269,21 @@ export const GamesPage: React.FC = () => {
               {activeGame === 'chess' && (
                 <AtelierChessGame
                   key="chess-arena"
+                  isFullscreen={isExpanded}
                   initialRoomCode={activeGame === 'chess' ? inviteRoomCode : null}
                 />
               )}
               {activeGame === 'quadra' && (
                 <AtelierQuadraGame
                   key="quadra-arena"
+                  isFullscreen={isExpanded}
                   initialRoomCode={activeGame === 'quadra' ? inviteRoomCode : null}
                 />
               )}
               {activeGame === 'rally' && (
                 <VelvetRallyGame
                   key="rally-arena"
+                  isFullscreen={isExpanded}
                   initialRoomCode={activeGame === 'rally' ? inviteRoomCode : null}
                 />
               )}

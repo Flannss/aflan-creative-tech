@@ -92,6 +92,7 @@ interface ShockwaveRing {
 
 interface VelvetRallyGameProps {
   initialRoomCode?: string | null;
+  isFullscreen?: boolean;
 }
 
 const CORNER_SEGMENTS: ReadonlyArray<readonly [number, number, number, number]> = [
@@ -127,6 +128,7 @@ const CORNER_SEGMENTS: ReadonlyArray<readonly [number, number, number, number]> 
 
 export const VelvetRallyGame: React.FC<VelvetRallyGameProps> = ({
   initialRoomCode = null,
+  isFullscreen = false,
 }) => {
   const prefersReducedMotion = useReducedMotion();
   const isPortrait = useMediaQuery('(max-width: 767px)');
@@ -1145,12 +1147,29 @@ export const VelvetRallyGame: React.FC<VelvetRallyGameProps> = ({
             'radial-gradient(62% 58% at 36% 48%, rgba(223,200,166,0.13) 0%, rgba(158,42,55,0.08) 54%, transparent 82%)',
         }}
       />
-      <div className="relative z-10 grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_340px] xl:grid-cols-[minmax(0,1fr)_370px] gap-6 xl:gap-8 items-start">
+      <div
+        className={`relative z-10 grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_340px] xl:grid-cols-[minmax(0,1fr)_360px] items-start ${
+          isFullscreen ? 'gap-4 xl:gap-6' : 'gap-6 xl:gap-8'
+        }`}
+      >
         {/* LEFT COLUMN — Widescreen Luxury Stadium (Desktop) / Portrait Arena (Mobile) */}
         <div className="flex flex-col items-center min-w-0 w-full">
           <div
-            className={`w-full flex flex-col gap-3 min-w-0 ${
-              isPortrait ? 'max-w-[min(94vw,440px)]' : 'max-w-[960px]'
+            style={
+              isFullscreen
+                ? {
+                    maxWidth: isPortrait
+                      ? 'min(92vw, calc((100dvh - 195px) * 0.625), 420px)'
+                      : 'min(calc((100dvh - 165px) * 1.6), calc(100vw - 400px), 1040px)',
+                  }
+                : undefined
+            }
+            className={`w-full flex flex-col min-w-0 ${
+              isFullscreen
+                ? 'gap-2'
+                : isPortrait
+                  ? 'max-w-[min(94vw,440px)] gap-3'
+                  : 'max-w-[960px] gap-3'
             }`}
           >
             {/* Integrated Stadium Scoreboard Bar */}
@@ -1249,7 +1268,11 @@ export const VelvetRallyGame: React.FC<VelvetRallyGameProps> = ({
         </div>
 
         {/* RIGHT COLUMN — Compact Stadium Controls */}
-        <aside className="glass-prism-card rounded-2xl p-4 sm:p-5 flex flex-col gap-4 w-full">
+        <aside
+          className={`glass-prism-card rounded-2xl p-4 sm:p-5 flex flex-col gap-4 w-full ${
+            isFullscreen ? 'lg:max-h-[calc(100dvh-92px)] lg:overflow-y-auto' : ''
+          }`}
+        >
           <div className="flex items-center justify-between gap-2 pb-3 border-b border-champagne/15">
             <div>
               <span className="font-mono text-[10px] tracking-[0.2em] uppercase text-champagne">

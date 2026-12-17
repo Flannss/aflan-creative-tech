@@ -16,6 +16,7 @@ import {
 import { ChessPieceSvg } from '@/components/games/ChessPieceSvg';
 import { OnlineLobbyBar } from '@/components/games/OnlineLobbyBar';
 import { VictoryCelebration } from '@/components/games/VictoryCelebration';
+import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { useOnlineRoom } from '@/hooks/useOnlineRoom';
 import { recordArcadeResult } from '@/lib/games/arcadeScore';
 import {
@@ -67,6 +68,7 @@ interface PositionedPiece {
 
 interface AtelierChessGameProps {
   initialRoomCode?: string | null;
+  isFullscreen?: boolean;
 }
 
 const FILES_UPPER = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'] as const;
@@ -251,8 +253,10 @@ const PlayerBar: React.FC<PlayerBarProps> = ({
 
 export const AtelierChessGame: React.FC<AtelierChessGameProps> = ({
   initialRoomCode = null,
+  isFullscreen = false,
 }) => {
   const prefersReducedMotion = useReducedMotion();
+  const isWideViewport = useMediaQuery('(min-width: 640px)');
 
   const [phase, setPhase] = useState<MatchPhase>('setup');
   const [mode, setMode] = useState<ChessPlayMode>(() =>
@@ -837,10 +841,27 @@ export const AtelierChessGame: React.FC<AtelierChessGameProps> = ({
         }}
       />
 
-      <div className="relative z-10 grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_316px] gap-6 items-start">
+      <div
+        className={`relative z-10 grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_316px] items-start ${
+          isFullscreen ? 'gap-4 xl:gap-5' : 'gap-6'
+        }`}
+      >
         {/* LEFT COLUMN — Significantly Wider Panoramic Staunton Wideboard Stage */}
         <div className="flex flex-col items-center min-w-0 w-full">
-          <div className="w-full max-w-[min(96vw,1060px)] flex flex-col gap-3 min-w-0">
+          <div
+            style={
+              isFullscreen
+                ? {
+                    maxWidth: isWideViewport
+                      ? 'min(calc((100dvh - 205px) * 1.24), calc(100vw - 380px), 960px)'
+                      : 'min(94vw, calc((100dvh - 240px) * 1.06))',
+                  }
+                : undefined
+            }
+            className={`w-full flex flex-col min-w-0 ${
+              isFullscreen ? 'gap-2' : 'max-w-[min(96vw,1060px)] gap-3'
+            }`}
+          >
             <div className="flex flex-wrap items-center justify-between gap-2 px-1">
               <span className="font-mono text-[10px] tracking-[0.16em] uppercase text-champagne/85">
                 {mode === 'online' && onlineRoom.status === 'connected'
@@ -1240,7 +1261,11 @@ export const AtelierChessGame: React.FC<AtelierChessGameProps> = ({
         </div>
 
         {/* RIGHT COLUMN — Clean Simplified Studio Panel (Setup <-> Match Dossier) */}
-        <aside className="glass-prism-card rounded-2xl p-4 sm:p-5 flex flex-col w-full">
+        <aside
+          className={`glass-prism-card rounded-2xl p-4 sm:p-5 flex flex-col w-full ${
+            isFullscreen ? 'xl:max-h-[calc(100dvh-90px)] xl:overflow-y-auto' : ''
+          }`}
+        >
           <AnimatePresence mode="wait">
             {phase === 'setup' ? (
               <motion.div

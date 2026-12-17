@@ -7,7 +7,18 @@ import {
   useMotionValue,
   useReducedMotion,
 } from 'framer-motion';
-import { ArrowUpRight, FileText, Github, Search, X } from 'lucide-react';
+import {
+  ArrowUpRight,
+  Compass,
+  FileText,
+  FolderKanban,
+  Gamepad2,
+  Github,
+  Home,
+  Menu,
+  Search,
+  X,
+} from 'lucide-react';
 import { BrandSignature, MonogramMark } from '@/components/brand/Monogram';
 import { CopyLinkButton } from '@/components/ui/CopyLinkButton';
 import { navigationRoutes, personalData } from '@/data/personal';
@@ -187,12 +198,8 @@ const NavbarComponent: React.FC<NavbarProps> = ({ onOpenCommandPalette, onOpenCv
 
   const navX = useMotionValue(0);
   const navY = useMotionValue(0);
-  const menuX = useMotionValue(0);
-  const menuY = useMotionValue(0);
   const navDarkSheen = useMotionTemplate`radial-gradient(170px circle at ${navX}px ${navY}px, rgba(223,200,166,0.20) 0%, rgba(185,141,97,0.08) 44%, transparent 72%)`;
   const navLightSheen = useMotionTemplate`radial-gradient(170px circle at ${navX}px ${navY}px, rgba(185,141,97,0.18) 0%, rgba(138,109,75,0.07) 44%, transparent 72%)`;
-  const menuDarkSheen = useMotionTemplate`radial-gradient(95px circle at ${menuX}px ${menuY}px, rgba(223,200,166,0.20) 0%, rgba(185,141,97,0.08) 46%, transparent 74%)`;
-  const menuLightSheen = useMotionTemplate`radial-gradient(95px circle at ${menuX}px ${menuY}px, rgba(185,141,97,0.18) 0%, rgba(138,109,75,0.07) 46%, transparent 74%)`;
 
   const menuOpen = menuOpenPath === location.pathname;
   const openMenu = () => {
@@ -431,7 +438,7 @@ const NavbarComponent: React.FC<NavbarProps> = ({ onOpenCommandPalette, onOpenCv
             })}
           </nav>
 
-          {/* Cohesive Right Dock: Subtle ⌘K Quick Index on Wide Desktop (>=1280px), Single MENU Button on <1280px */}
+          {/* Cohesive Right Dock: Subtle ⌘K Quick Index (all sizes; full Menu lives in Floating Pill Bottom Bar on <1280px) */}
           <div className="flex items-center gap-2">
             {onOpenCommandPalette && (
               <button
@@ -439,76 +446,113 @@ const NavbarComponent: React.FC<NavbarProps> = ({ onOpenCommandPalette, onOpenCv
                 onClick={onOpenCommandPalette}
                 aria-label="Buka indeks cepat Command Palette"
                 data-cursor-label="INDEX"
-                className={`hidden xl:inline-flex items-center gap-1.5 h-10 px-3.5 rounded-full border font-mono text-[10px] tracking-[0.16em] uppercase transition-colors cursor-pointer shrink-0 ${
+                className={`inline-flex items-center gap-1.5 h-10 px-3.5 rounded-full border font-mono text-[10px] tracking-[0.16em] uppercase transition-colors cursor-pointer shrink-0 ${
                   isLightHeaderRoute
-                    ? 'border-[#211814]/18 bg-[#FCF9F4]/80 text-[#3A312B] hover:border-[#8A6D4B] hover:text-[#211814]'
-                    : 'border-[#DFC8A6]/18 bg-[#2B211C]/65 text-champagne/90 hover:border-champagne/50 hover:text-ivory'
+                    ? 'border-[#211814]/18 bg-[#FCF9F4]/85 text-[#3A312B] hover:border-[#8A6D4B] hover:text-[#211814]'
+                    : 'border-[#DFC8A6]/18 bg-[#241B16]/72 text-champagne/90 hover:border-champagne/50 hover:text-ivory'
                 }`}
               >
                 <Search className="size-3.5" aria-hidden="true" />
                 <span>⌘K</span>
               </button>
             )}
-
-            <button
-              ref={triggerRef}
-              type="button"
-              onClick={() => (menuOpen ? closeMenu() : openMenu())}
-              onMouseMove={(e) => {
-                if (!enableSheenFx) return;
-                const rect = e.currentTarget.getBoundingClientRect();
-                const x = e.clientX - rect.left;
-                const y = e.clientY - rect.top;
-                menuX.set(x);
-                menuY.set(y);
-                e.currentTarget.style.setProperty('--gx', `${x}px`);
-                e.currentTarget.style.setProperty('--gy', `${y}px`);
-              }}
-              aria-expanded={menuOpen}
-              aria-controls="aflan-editorial-menu"
-              aria-label={
-                menuOpen
-                  ? 'Close full navigation'
-                  : 'Open full 9-route navigation'
-              }
-              data-cursor={menuOpen ? 'CLOSE' : 'MENU'}
-              className={`xl:hidden group group/menu relative isolate overflow-hidden inline-flex items-center gap-2.5 h-11 min-h-[44px] px-4.5 sm:px-5 rounded-full shrink-0 transition-all duration-300 cursor-pointer ${
-                isLightHeaderRoute
-                  ? 'glass-liquid-lens-light text-[#211814] font-medium hover:text-[#4A3728]'
-                  : 'glass-liquid-lens text-[#F6F1E9] hover:text-champagne'
-              }`}
-            >
-              {enableSheenFx && (
-                <motion.span
-                  aria-hidden="true"
-                  style={{ background: isLightHeaderRoute ? menuLightSheen : menuDarkSheen }}
-                  className="pointer-events-none absolute inset-0 z-0 rounded-full opacity-0 group-hover/menu:opacity-100 transition-opacity duration-300"
-                />
-              )}
-              <span className="relative z-10 font-mono text-[11px] tracking-[0.2em] uppercase">
-                {menuOpen ? 'Close' : 'Menu'}
-              </span>
-              <span
-                aria-hidden="true"
-                className="relative z-10 w-4 h-3.5 flex flex-col justify-center items-end"
-              >
-                <span
-                  className={`block h-[1.5px] bg-current rounded-full transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                    menuOpen ? 'w-4 translate-y-[0.75px] rotate-45' : 'w-4 -translate-y-[3px]'
-                  }`}
-                />
-                <span
-                  className={`block h-[1.5px] bg-current rounded-full transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                    menuOpen
-                      ? 'w-4 -translate-y-[0.75px] -rotate-45'
-                      : 'w-3 translate-y-[3px] group-hover:w-4'
-                  }`}
-                />
-              </span>
-            </button>
           </div>
         </div>
       </header>
+
+      {/* Mobile & Tablet (<1280px) Floating Pill Bottom Tab Bar (Thumb-Friendly 5-Item Dock) */}
+      <nav
+        aria-label="Navigasi cepat bawah"
+        style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
+        className="xl:hidden fixed bottom-3.5 left-1/2 -translate-x-1/2 z-50 w-[min(94vw,430px)] pointer-events-none"
+      >
+        <div
+          className={`pointer-events-auto relative isolate flex items-center justify-between gap-1 px-2 py-1.5 rounded-full ${
+            isLightHeaderRoute ? 'glass-liquid-lens-light' : 'glass-liquid-lens'
+          }`}
+        >
+          {(
+            [
+              { path: '/', label: 'Home', icon: Home },
+              { path: '/projects', label: 'Works', icon: FolderKanban },
+              { path: '/journey', label: 'Journey', icon: Compass },
+              { path: '/games', label: 'Games', icon: Gamepad2 },
+            ] as const
+          ).map(({ path, label, icon: Icon }) => {
+            const active = !menuOpen && isRoutePathActive(path, location.pathname);
+            return (
+              <Link
+                key={path}
+                to={path}
+                onTouchStart={() => prefetchRoute(path)}
+                onMouseEnter={() => prefetchRoute(path)}
+                aria-current={active ? 'page' : undefined}
+                className={`relative isolate flex-1 min-h-[46px] px-1.5 py-1.5 rounded-full flex flex-col items-center justify-center gap-0.5 transition-colors ${
+                  active
+                    ? isLightHeaderRoute
+                      ? 'text-[#F6F1E9]'
+                      : 'text-[#211814]'
+                    : isLightHeaderRoute
+                      ? 'text-[#4A3728] hover:text-[#211814]'
+                      : 'text-[#C2AA91] hover:text-[#F6F1E9]'
+                }`}
+              >
+                {active && (
+                  <motion.span
+                    layoutId="mobile-tab-pill"
+                    aria-hidden="true"
+                    transition={prefersReducedMotion ? { duration: 0 } : SPRING_NAV_PILL}
+                    className={`pointer-events-none absolute inset-0 z-0 rounded-full ${
+                      isLightHeaderRoute ? 'bg-[#211814]' : 'bg-[#DFC8A6]'
+                    }`}
+                  />
+                )}
+                <Icon className="relative z-10 size-4 shrink-0" aria-hidden="true" />
+                <span className="relative z-10 font-mono text-[9px] tracking-[0.12em] uppercase leading-none font-medium">
+                  {label}
+                </span>
+              </Link>
+            );
+          })}
+
+          <button
+            ref={triggerRef}
+            type="button"
+            onClick={() => (menuOpen ? closeMenu() : openMenu())}
+            aria-expanded={menuOpen}
+            aria-controls="aflan-editorial-menu"
+            aria-label={menuOpen ? 'Tutup menu navigasi' : 'Buka menu lengkap'}
+            className={`relative isolate flex-1 min-h-[46px] px-1.5 py-1.5 rounded-full flex flex-col items-center justify-center gap-0.5 transition-colors cursor-pointer ${
+              menuOpen
+                ? isLightHeaderRoute
+                  ? 'text-[#F6F1E9]'
+                  : 'text-[#211814]'
+                : isLightHeaderRoute
+                  ? 'text-[#4A3728] hover:text-[#211814]'
+                  : 'text-[#C2AA91] hover:text-[#F6F1E9]'
+            }`}
+          >
+            {menuOpen && (
+              <motion.span
+                layoutId="mobile-tab-pill"
+                aria-hidden="true"
+                transition={prefersReducedMotion ? { duration: 0 } : SPRING_NAV_PILL}
+                className={`pointer-events-none absolute inset-0 z-0 rounded-full ${
+                  isLightHeaderRoute ? 'bg-[#211814]' : 'bg-[#DFC8A6]'
+                }`}
+              />
+            )}
+            {menuOpen ? (
+              <X className="relative z-10 size-4 shrink-0" aria-hidden="true" />
+            ) : (
+              <Menu className="relative z-10 size-4 shrink-0" aria-hidden="true" />
+            )}
+            <span className="relative z-10 font-mono text-[9px] tracking-[0.12em] uppercase leading-none font-medium">
+              {menuOpen ? 'Close' : 'Menu'}
+            </span>
+          </button>
+        </div>
+      </nav>
 
       <AnimatePresence>
         {menuOpen && (

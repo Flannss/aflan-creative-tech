@@ -181,6 +181,12 @@ export const HeroPortrait: React.FC<HeroPortraitProps> = ({
         />
         <span
           aria-hidden="true"
+          className="pointer-events-none absolute top-4 left-1/2 -translate-x-1/2 z-30 font-mono text-[8.5px] tracking-[0.26em] uppercase text-champagne/70 group-hover:text-champagne transition-colors duration-300"
+        >
+          FIG. 01 · AMDZ
+        </span>
+        <span
+          aria-hidden="true"
           className="pointer-events-none absolute bottom-3 left-3 z-30 size-1.5 rounded-full bg-brass/85"
         />
         <span

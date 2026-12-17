@@ -7,15 +7,16 @@ interface KineticWaveFieldProps {
   className?: string;
 }
 
-interface ContourSpec {
-  baseRatio: number;
-  tiltSlope: number;
-  amp: number;
-  freq: number;
-  speed: number;
-  phase: number;
+interface TopographicArc {
+  cxFrac: number;
+  cyFrac: number;
+  rScale: number;
+  startAngle: number;
+  span: number;
+  driftSpeed: number;
   stroke: string;
   width: number;
+  dashed?: boolean;
 }
 
 interface WarmMote {
@@ -27,28 +28,67 @@ interface WarmMote {
   alpha: number;
 }
 
-const ARCHITECTURAL_CONTOURS: readonly ContourSpec[] = [
-  { baseRatio: 0.24, tiltSlope: -0.06, amp: 20, freq: 1.3, speed: 0.22, phase: 0.5, stroke: 'rgba(223, 200, 166, 0.14)', width: 0.95 },
-  { baseRatio: 0.52, tiltSlope: 0.05, amp: 24, freq: 1.65, speed: -0.19, phase: 2.1, stroke: 'rgba(185, 141, 97, 0.15)', width: 1.0 },
-  { baseRatio: 0.78, tiltSlope: -0.04, amp: 18, freq: 1.45, speed: 0.24, phase: 4.2, stroke: 'rgba(223, 200, 166, 0.11)', width: 0.85 },
+const TOPOGRAPHIC_ARCS: readonly TopographicArc[] = [
+  {
+    cxFrac: 0.5,
+    cyFrac: 0.54,
+    rScale: 0.44,
+    startAngle: -2.4,
+    span: 1.9,
+    driftSpeed: 0.08,
+    stroke: 'rgba(223, 200, 166, 0.14)',
+    width: 0.9,
+  },
+  {
+    cxFrac: 0.5,
+    cyFrac: 0.54,
+    rScale: 0.58,
+    startAngle: 0.45,
+    span: 2.1,
+    driftSpeed: -0.06,
+    stroke: 'rgba(185, 141, 97, 0.13)',
+    width: 0.85,
+    dashed: true,
+  },
+  {
+    cxFrac: 0.14,
+    cyFrac: 0.22,
+    rScale: 0.36,
+    startAngle: -0.25,
+    span: 1.55,
+    driftSpeed: 0.05,
+    stroke: 'rgba(223, 200, 166, 0.11)',
+    width: 0.8,
+  },
+  {
+    cxFrac: 0.86,
+    cyFrac: 0.82,
+    rScale: 0.38,
+    startAngle: 2.85,
+    span: 1.5,
+    driftSpeed: -0.07,
+    stroke: 'rgba(185, 141, 97, 0.12)',
+    width: 0.85,
+  },
 ] as const;
 
 function createWarmMotes(count: number): WarmMote[] {
   return Array.from({ length: count }, (_, idx) => ({
     xFrac: ((idx * 37 + 13) % 97) / 100,
     yFrac: ((idx * 53 + 29) % 97) / 100,
-    vx: (((idx % 5) - 2) * 0.00014) || 0.00012,
-    vy: -0.00016 - (idx % 3) * 0.00005,
-    radius: 1.2 + (idx % 3) * 0.55,
-    alpha: 0.2 + (idx % 3) * 0.05,
+    vx: (((idx % 5) - 2) * 0.00013) || 0.0001,
+    vy: -0.00015 - (idx % 3) * 0.00004,
+    radius: 1.15 + (idx % 3) * 0.5,
+    alpha: 0.18 + (idx % 3) * 0.05,
   }));
 }
 
 /**
- * Lightweight 120fps Delta-Time Architectural Hero Canvas:
- * - Capped DPR (`<= 1.25` desktop / `<= 1.1` touch) and minimal draw calls (3 contours + 5-7 motes)
- *   for genuinely snappy rendering across low-to-high spec devices.
- * - Automatically pauses via `IntersectionObserver` & `visibilitychange` when offscreen.
+ * 120fps Delta-Time Architectural Topographic & Meridian Field:
+ * - Layered architectural topographic arcs + subtle intersecting radial meridian ticks
+ *   + a single pointer-responsive curvature ribbon (calm autonomous drift on touch).
+ * - DPR capped (`<= 1.25` Desktop / `<= 1.1` Mobile) and pauses automatically via
+ *   `IntersectionObserver` + `visibilitychange` for zero idle burn.
  */
 export const KineticWaveField: React.FC<KineticWaveFieldProps> = ({
   active = true,
@@ -74,10 +114,10 @@ export const KineticWaveField: React.FC<KineticWaveFieldProps> = ({
     let motes: WarmMote[] = [];
 
     const pointer = {
-      x: 0,
-      y: 0,
-      targetX: 0,
-      targetY: 0,
+      x: 0.5,
+      y: 0.5,
+      targetX: 0.5,
+      targetY: 0.5,
       active: false,
       lastMoveAt: 0,
     };
@@ -92,7 +132,7 @@ export const KineticWaveField: React.FC<KineticWaveFieldProps> = ({
       canvas.height = Math.max(1, Math.floor(height * dpr));
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-      const moteCount = isTouch ? 5 : 7;
+      const moteCount = isTouch ? 4 : 6;
       if (motes.length !== moteCount) {
         motes = createWarmMotes(moteCount);
       }
@@ -100,67 +140,77 @@ export const KineticWaveField: React.FC<KineticWaveFieldProps> = ({
 
     const drawFrame = (t: number, dt: number) => {
       ctx.clearRect(0, 0, width, height);
+      const minDim = Math.min(width, height);
+      const isWide = width >= 768;
 
       const interactive = canHoverFine && !prefersReducedMotion;
       const pointerAlive =
         interactive &&
         pointer.active &&
-        performance.now() - pointer.lastMoveAt < 2200;
+        performance.now() - pointer.lastMoveAt < 2400;
 
       if (pointerAlive) {
-        const damp = 1 - Math.exp(-6.8 * dt);
+        const damp = 1 - Math.exp(-5.5 * dt);
         pointer.x += (pointer.targetX - pointer.x) * damp;
         pointer.y += (pointer.targetY - pointer.y) * damp;
+      } else {
+        const damp = 1 - Math.exp(-2.2 * dt);
+        pointer.x += (0.5 - pointer.x) * damp;
+        pointer.y += (0.5 - pointer.y) * damp;
       }
 
-      const contourCount = width >= 768 ? ARCHITECTURAL_CONTOURS.length : 2;
-      const segments = width >= 768 ? 14 : 10;
+      const pxOffset = (pointer.x - 0.5) * (isWide ? 28 : 0);
+      const pyOffset = (pointer.y - 0.5) * (isWide ? 20 : 0);
 
-      for (let index = 0; index < contourCount; index += 1) {
-        const contour = ARCHITECTURAL_CONTOURS[index];
+      // 1. Layered Architectural Topographic Arcs
+      const arcCount = isWide ? TOPOGRAPHIC_ARCS.length : 2;
+      for (let i = 0; i < arcCount; i += 1) {
+        const arc = TOPOGRAPHIC_ARCS[i];
+        const cx = width * arc.cxFrac + pxOffset * (i % 2 === 0 ? 0.45 : -0.35);
+        const cy = height * arc.cyFrac + pyOffset * (i % 2 === 0 ? 0.35 : -0.3);
+        const radius = minDim * arc.rScale;
+        const rot = prefersReducedMotion ? 0 : t * arc.driftSpeed;
+
+        ctx.save();
+        ctx.strokeStyle = arc.stroke;
+        ctx.lineWidth = arc.width;
+        if (arc.dashed) ctx.setLineDash([4, 8]);
         ctx.beginPath();
-        let prevX = -20;
-        let prevY = 0;
-
-        for (let s = 0; s <= segments; s += 1) {
-          const u = s / segments;
-          const x = -20 + u * (width + 40);
-          const baseline =
-            height * (contour.baseRatio + (u - 0.5) * contour.tiltSlope);
-          let y =
-            baseline +
-            Math.sin(u * Math.PI * contour.freq + t * contour.speed + contour.phase) *
-              contour.amp;
-
-          if (pointerAlive) {
-            const dx = x - pointer.x;
-            const dy = y - pointer.y;
-            const distSq = dx * dx + dy * dy;
-            if (distSq < 52900) {
-              const dist = Math.sqrt(distSq);
-              const influence = 1 - dist / 230;
-              y += (dy >= 0 ? 1 : -1) * influence * influence * 18;
-            }
-          }
-
-          if (s === 0) {
-            ctx.moveTo(x, y);
-          } else {
-            const midX = (prevX + x) * 0.5;
-            const midY = (prevY + y) * 0.5;
-            ctx.quadraticCurveTo(prevX, prevY, midX, midY);
-            if (s === segments) ctx.lineTo(x, y);
-          }
-          prevX = x;
-          prevY = y;
-        }
-
-        ctx.strokeStyle = contour.stroke;
-        ctx.lineWidth = contour.width;
+        ctx.arc(cx, cy, radius, arc.startAngle + rot, arc.startAngle + arc.span + rot);
         ctx.stroke();
+        ctx.restore();
       }
 
-      // Subtle floating studio Champagne motes
+      // 2. Delicate Intersecting Radial Meridian Ticks around Hero Center
+      const meridianRadius = minDim * (isWide ? 0.44 : 0.42);
+      const mCx = width * 0.5 + pxOffset * 0.25;
+      const mCy = height * 0.54 + pyOffset * 0.2;
+      const tickCount = isWide ? 12 : 8;
+      ctx.strokeStyle = 'rgba(223, 200, 166, 0.14)';
+      ctx.lineWidth = 0.8;
+      ctx.beginPath();
+      for (let k = 0; k < tickCount; k += 1) {
+        const angle = (Math.PI * 2 * k) / tickCount + (prefersReducedMotion ? 0 : t * 0.03);
+        const inner = meridianRadius - 4;
+        const outer = meridianRadius + (k % 3 === 0 ? 9 : 4);
+        ctx.moveTo(mCx + Math.cos(angle) * inner, mCy + Math.sin(angle) * inner);
+        ctx.lineTo(mCx + Math.cos(angle) * outer, mCy + Math.sin(angle) * outer);
+      }
+      ctx.stroke();
+
+      // 3. Single Gentle Pointer-Responsive Diagonal Curvature Hairline
+      const curveY1 = height * 0.72 + Math.sin(t * 0.28) * 14;
+      const curveY2 = height * 0.28 + Math.cos(t * 0.24) * 14;
+      const ctrlX = width * 0.5 + pxOffset * 2.2;
+      const ctrlY = height * 0.48 + pyOffset * 2.4 + Math.sin(t * 0.35) * 18;
+      ctx.strokeStyle = 'rgba(223, 200, 166, 0.12)';
+      ctx.lineWidth = 0.9;
+      ctx.beginPath();
+      ctx.moveTo(-24, curveY1);
+      ctx.quadraticCurveTo(ctrlX, ctrlY, width + 24, curveY2);
+      ctx.stroke();
+
+      // 4. Subtle Floating Warm Champagne Motes
       const scaleStep = dt * 60;
       for (let m = 0; m < motes.length; m += 1) {
         const mote = motes[m];
@@ -171,10 +221,9 @@ export const KineticWaveField: React.FC<KineticWaveFieldProps> = ({
           if (mote.xFrac < -0.04) mote.xFrac = 1.04;
           if (mote.xFrac > 1.04) mote.xFrac = -0.04;
         }
-
         const pulseAlpha = prefersReducedMotion
           ? mote.alpha
-          : mote.alpha * (0.8 + 0.2 * Math.sin(t * 1.1 + m));
+          : mote.alpha * (0.8 + 0.2 * Math.sin(t * 1.05 + m));
 
         ctx.fillStyle = `rgba(223, 200, 166, ${pulseAlpha})`;
         ctx.beginPath();
@@ -186,11 +235,9 @@ export const KineticWaveField: React.FC<KineticWaveFieldProps> = ({
     const tick = (now: number) => {
       rafId = 0;
       if (!isInView || document.hidden || prefersReducedMotion) return;
-
       const dt = Math.min(0.05, (now - lastFrameTime) / 1000);
       lastFrameTime = now;
       time += dt;
-
       drawFrame(time, dt);
       rafId = window.requestAnimationFrame(tick);
     };
@@ -220,8 +267,8 @@ export const KineticWaveField: React.FC<KineticWaveFieldProps> = ({
       if (!canHoverFine || prefersReducedMotion || e.pointerType !== 'mouse') return;
       const rect = canvas.getBoundingClientRect();
       if (rect.width <= 0 || rect.height <= 0) return;
-      pointer.targetX = e.clientX - rect.left;
-      pointer.targetY = e.clientY - rect.top;
+      pointer.targetX = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+      pointer.targetY = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
       pointer.active = true;
       pointer.lastMoveAt = performance.now();
     };

@@ -1,8 +1,19 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useLocation } from 'react-router-dom';
 import { useReducedMotion } from 'framer-motion';
 import { useCanHoverFine } from '@/hooks/useMediaQuery';
+
+interface FullscreenDocument extends Document {
+  webkitFullscreenElement?: Element | null;
+}
+
+function getActiveFullscreenElement(): HTMLElement | null {
+  if (typeof document === 'undefined') return null;
+  const doc = document as FullscreenDocument;
+  const el = doc.fullscreenElement ?? doc.webkitFullscreenElement ?? null;
+  return el instanceof HTMLElement ? el : null;
+}
 
 const CURSOR_LABEL_MAP: Record<string, string> = {
   view: 'VIEW',
@@ -44,6 +55,39 @@ export const CustomCursor: React.FC = () => {
   const canHoverFine = useCanHoverFine();
   const prefersReducedMotion = useReducedMotion();
   const enabled = canHoverFine && !prefersReducedMotion;
+  const [fullscreenContainer, setFullscreenContainer] = useState<HTMLElement | null>(
+    () => getActiveFullscreenElement(),
+  );
+
+  // Move custom reticle portal into active Fullscreen element so Top Layer never hides cursor
+  useEffect(() => {
+    if (typeof document === 'undefined') return;
+    let prevMarked: HTMLElement | null = null;
+
+    const syncFullscreenPortal = () => {
+      if (prevMarked) {
+        delete prevMarked.dataset.aflanCursorPortal;
+        prevMarked = null;
+      }
+      const nextFs = getActiveFullscreenElement();
+      if (nextFs && enabled) {
+        nextFs.dataset.aflanCursorPortal = 'true';
+        prevMarked = nextFs;
+      }
+      setFullscreenContainer(nextFs);
+    };
+
+    syncFullscreenPortal();
+    document.addEventListener('fullscreenchange', syncFullscreenPortal);
+    document.addEventListener('webkitfullscreenchange', syncFullscreenPortal);
+    return () => {
+      document.removeEventListener('fullscreenchange', syncFullscreenPortal);
+      document.removeEventListener('webkitfullscreenchange', syncFullscreenPortal);
+      if (prevMarked) {
+        delete prevMarked.dataset.aflanCursorPortal;
+      }
+    };
+  }, [enabled]);
 
   const coreWrapRef = useRef<HTMLDivElement | null>(null);
   const haloWrapRef = useRef<HTMLDivElement | null>(null);
@@ -350,6 +394,6 @@ export const CustomCursor: React.FC = () => {
         </div>
       </div>
     </>,
-    document.body,
+    fullscreenContainer ?? document.body,
   );
 };

@@ -71,7 +71,7 @@ const FooterComponent: React.FC<FooterProps> = ({ onOpenCommandPalette, onOpenCv
       className="relative bg-obsidian text-ivory border-t border-champagne/20 overflow-hidden"
     >
       <div
-        className={`relative z-10 max-w-[1440px] mx-auto px-5 sm:px-7 md:px-10 lg:px-12 pb-24 sm:pb-24 lg:pb-16 ${
+        className={`relative z-10 max-w-[1440px] mx-auto px-5 sm:px-7 md:px-10 lg:px-12 pb-28 xl:pb-16 ${
           isHomeRoute ? 'pt-8 sm:pt-10' : 'pt-14 sm:pt-20 lg:pt-24'
         }`}
       >
