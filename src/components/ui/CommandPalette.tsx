@@ -56,7 +56,7 @@ const ROUTE_ENGLISH_ALIASES: Record<string, string> = {
   '/skills': 'skills keahlian stack',
   '/projects': 'projects karya arsip',
   '/lab': 'lab creative-lab workbench motion eksperimen',
-  '/games': 'games arcade catur chess corridor quoridor maze rally air hockey duel ai online p2p multiplayer',
+  '/games': 'games arcade catur chess quadra pentago kuadran rally air hockey duel ai online live multiplayer',
   '/achievements': 'honors achievements sertifikasi ccna jpmba',
   '/contact': 'contact hubungi email whatsapp',
 };

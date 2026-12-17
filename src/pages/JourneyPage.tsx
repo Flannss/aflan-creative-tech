@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { motion, useReducedMotion, useScroll, useSpring } from 'framer-motion';
+import { AnimatePresence, motion, useReducedMotion, useScroll, useSpring } from 'framer-motion';
 import { ArrowRight, CheckCircle2, MapPin } from 'lucide-react';
 import {
   journeyCategories,
@@ -210,7 +210,7 @@ export const JourneyPage: React.FC = () => {
               >
                 <motion.div
                   style={{ scaleX: prefersReducedMotion ? 1 : smoothRailProgress }}
-                  className="h-full w-full origin-left bg-linear-to-r from-[#8A6D4B] to-[#7A2029] will-change-transform"
+                  className="h-full w-full origin-left bg-linear-to-r from-[#8A6D4B] to-[#B98D61] will-change-transform"
                 />
               </div>
             </div>
@@ -227,7 +227,7 @@ export const JourneyPage: React.FC = () => {
                     aria-current={isSelected ? 'step' : undefined}
                     className={`w-full text-left pl-3.5 pr-3 py-2.5 border-l-2 transition-colors duration-200 cursor-pointer rounded-r-lg ${
                       isSelected
-                        ? 'border-[#7A2029] bg-[#FCF9F4] text-[#1E1714]'
+                        ? 'border-[#8A6D4B] bg-[#FCF9F4] text-[#1E1714]'
                         : 'border-transparent text-[#5F4E41] hover:text-[#1E1714] hover:border-[#8A6D4B]/50'
                     }`}
                   >
@@ -251,7 +251,7 @@ export const JourneyPage: React.FC = () => {
               <Link
                 to="/skills"
                 data-cursor-label="VIEW"
-                className="inline-flex items-center gap-1.5 min-h-[44px] font-mono text-[10.5px] tracking-[0.18em] uppercase text-[#1E1714] hover:text-[#7A2029] transition-colors"
+                className="inline-flex items-center gap-1.5 min-h-[44px] font-mono text-[10.5px] tracking-[0.18em] uppercase text-[#1E1714] hover:text-[#8A6D4B] transition-colors"
               >
                 <span>Explore Skills</span>
                 <ArrowRight className="size-3.5" aria-hidden="true" />
@@ -268,11 +268,19 @@ export const JourneyPage: React.FC = () => {
             >
               <motion.div
                 style={{ scaleY: prefersReducedMotion ? 1 : smoothRailProgress }}
-                className="w-full h-full origin-top bg-linear-to-b from-[#8A6D4B] via-[#B98D61] to-[#7A2029] will-change-transform"
+                className="w-full h-full origin-top bg-linear-to-b from-[#8A6D4B] via-[#B98D61] to-[#DFC8A6] will-change-transform"
               />
             </div>
 
-            <div className="space-y-6 md:space-y-7">
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={selectedCategory}
+                initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -8 }}
+                transition={{ duration: 0.28, ease: EASE_LUXURY }}
+                className="space-y-6 md:space-y-7"
+              >
               {filteredMilestones.map((item, idx) => {
                 const isNodeActive = activeMilestone?.id === item.id;
                 return (
@@ -299,7 +307,7 @@ export const JourneyPage: React.FC = () => {
                     <span
                       aria-hidden="true"
                       className={`pointer-events-none absolute left-0 top-5 bottom-5 w-[2px] rounded-full transition-colors duration-300 ${
-                        isNodeActive ? 'bg-[#7A2029]' : 'bg-[#DFC8A6]/70'
+                        isNodeActive ? 'bg-[#8A6D4B]' : 'bg-[#DFC8A6]/65'
                       }`}
                     />
 
@@ -308,8 +316,8 @@ export const JourneyPage: React.FC = () => {
                       aria-hidden="true"
                       className={`hidden md:block pointer-events-none absolute -left-[29px] top-9 size-[9px] rounded-full border transition-all duration-300 ${
                         isNodeActive
-                          ? 'scale-125 border-[#7A2029] bg-[#DFC8A6]'
-                          : 'border-[#8A6D4B]/55 bg-[#F5EFE6]'
+                          ? 'scale-125 border-[#8A6D4B] bg-[#DFC8A6] shadow-[0_0_10px_rgba(185,141,97,0.55)]'
+                          : 'border-[#8A6D4B]/50 bg-[#F5EFE6]'
                       }`}
                     />
 
@@ -321,7 +329,7 @@ export const JourneyPage: React.FC = () => {
                         </span>
                         <div className="min-w-0">
                           <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 font-mono text-[10px] tracking-[0.16em] uppercase">
-                            <span className="text-[#7A2029] font-medium">
+                            <span className="text-[#6E4F3A] font-medium">
                               {item.category}
                             </span>
                             <span aria-hidden="true" className="text-[#211814]/25">·</span>
@@ -348,7 +356,7 @@ export const JourneyPage: React.FC = () => {
                         {item.title}
                       </h2>
 
-                      <p className="font-sans text-sm sm:text-[15px] leading-relaxed text-[#3A312B]">
+                      <p className="font-sans text-sm sm:text-[15px] leading-[1.72] text-[#3A312B]">
                         {item.summary}
                       </p>
 
@@ -356,11 +364,11 @@ export const JourneyPage: React.FC = () => {
                         <p className="font-mono text-[10px] tracking-[0.2em] uppercase text-[#8A6D4B] font-medium">
                           POIN TERVERIFIKASI
                         </p>
-                        <ul className="space-y-2.5">
+                        <ul className="space-y-3">
                           {item.highlights.map((hl) => (
                             <li
                               key={hl}
-                              className="flex items-start gap-2.5 font-sans text-sm text-[#2E231D] leading-relaxed"
+                              className="flex items-start gap-2.5 font-sans text-sm text-[#2E231D] leading-[1.7]"
                             >
                               <CheckCircle2
                                 className="size-4 text-[#8A6D4B] shrink-0 mt-0.5"
@@ -384,7 +392,8 @@ export const JourneyPage: React.FC = () => {
                   </motion.article>
                 );
               })}
-            </div>
+              </motion.div>
+            </AnimatePresence>
           </div>
         </div>
       </section>

@@ -1,5 +1,6 @@
 export type RallySide = 'left' | 'right';
 export type RallyAIDifficulty = 'normal' | 'hard';
+export type RallyArenaVariant = 'classic' | 'pillars' | 'overdrive';
 export type CornerIndex = 0 | 1 | 2 | 3; // 0: TL, 1: TR, 2: BL, 3: BR
 
 export interface Vec2 {
@@ -40,6 +41,7 @@ export interface RallyState {
   lastScorer: RallySide | null;
   stuckTimer: number;
   sparkCooldown: number;
+  rallyCombo: number;
 }
 
 /**
@@ -58,6 +60,13 @@ export const RALLY_MALLET_R = 32;
 export const RALLY_PUCK_R = 19;
 export const RALLY_WIN_SCORE = 7;
 export const RALLY_MAX_PUCK_SPEED = 1060;
+export const RALLY_OVERDRIVE_MAX_SPEED = 1260;
+export const RALLY_OVERDRIVE_MIN_X = 335;
+export const RALLY_OVERDRIVE_MAX_X = 465;
+export const RALLY_PILLARS: ReadonlyArray<{ x: number; y: number; r: number }> = [
+  { x: RALLY_TABLE_W / 2, y: 148, r: 24 },
+  { x: RALLY_TABLE_W / 2, y: 352, r: 24 },
+];
 
 const SUBSTEPS = 4;
 const PUCK_DRAG_RATE = 0.33; // Frame-rate independent exponential drag (~0.9945/frame at 60Hz)
@@ -112,6 +121,7 @@ export function createInitialRallyState(): RallyState {
     lastScorer: null,
     stuckTimer: 0,
     sparkCooldown: 0,
+    rallyCombo: 0,
   };
 }
 
@@ -236,18 +246,64 @@ export function computeRallyAITarget(
   return clampMalletTarget('right', interceptX, predictedY);
 }
 
-function clampPuckSpeed(puck: RallyPuck): void {
+function clampPuckSpeed(
+  puck: RallyPuck,
+  maxSpeed = RALLY_MAX_PUCK_SPEED,
+): void {
   const speed = Math.hypot(puck.vx, puck.vy);
   if (!Number.isFinite(speed) || speed === 0) {
     if (!Number.isFinite(puck.vx)) puck.vx = 0;
     if (!Number.isFinite(puck.vy)) puck.vy = 0;
     return;
   }
-  if (speed > RALLY_MAX_PUCK_SPEED) {
-    const scale = RALLY_MAX_PUCK_SPEED / speed;
+  if (speed > maxSpeed) {
+    const scale = maxSpeed / speed;
     puck.vx *= scale;
     puck.vy *= scale;
   }
+}
+
+function resolvePillarCollisions(
+  puck: RallyPuck,
+  maxSpeed: number,
+): RallyImpactEvent | null {
+  for (const pillar of RALLY_PILLARS) {
+    const dx = puck.x - pillar.x;
+    const dy = puck.y - pillar.y;
+    const minDist = pillar.r + RALLY_PUCK_R;
+    const distSq = dx * dx + dy * dy;
+    if (distSq < minDist * minDist) {
+      const dist = Math.sqrt(distSq) || 0.001;
+      const nx = dx / dist;
+      const ny = dy / dist;
+      const overlap = minDist - dist + 0.6;
+      puck.x += nx * overlap;
+      puck.y += ny * overlap;
+
+      const vn = puck.vx * nx + puck.vy * ny;
+      if (vn < 0) {
+        const restitution = 1.08;
+        puck.vx -= (1 + restitution) * vn * nx;
+        puck.vy -= (1 + restitution) * vn * ny;
+      }
+
+      const newVn = puck.vx * nx + puck.vy * ny;
+      if (newVn < 260) {
+        const boost = 260 - newVn;
+        puck.vx += nx * boost;
+        puck.vy += ny * boost;
+      }
+
+      clampPuckSpeed(puck, maxSpeed);
+      return {
+        type: 'bumper',
+        x: pillar.x + nx * pillar.r,
+        y: pillar.y + ny * pillar.r,
+        speed: Math.hypot(puck.vx, puck.vy),
+      };
+    }
+  }
+  return null;
 }
 
 function nearestCornerIndex(x: number, y: number): CornerIndex {
@@ -426,8 +482,11 @@ export function stepRallyPhysics(
   rightTarget: Vec2,
   rightMaxSpeed = 1650,
   leftMaxSpeed = 1850,
+  arenaVariant: RallyArenaVariant = 'classic',
 ): { nextState: RallyState; events: RallyImpactEvent[] } {
   const dt = Math.min(0.05, Math.max(0.001, rawDt));
+  const maxSpeed =
+    arenaVariant === 'overdrive' ? RALLY_OVERDRIVE_MAX_SPEED : RALLY_MAX_PUCK_SPEED;
   const events: RallyImpactEvent[] = [];
 
   const next: RallyState = {
@@ -440,6 +499,7 @@ export function stepRallyPhysics(
     lastScorer: state.lastScorer,
     stuckTimer: state.stuckTimer,
     sparkCooldown: Math.max(0, state.sparkCooldown - dt),
+    rallyCombo: state.rallyCombo,
   };
 
   if (next.winner !== null) {
@@ -479,8 +539,41 @@ export function stepRallyPhysics(
     next.puck.vy *= subFriction;
 
     // Mallet impacts first
-    pushThrottledEvent(resolveMalletPuckCollision(next.left, next.puck));
-    pushThrottledEvent(resolveMalletPuckCollision(next.right, next.puck));
+    const leftHit = resolveMalletPuckCollision(next.left, next.puck);
+    if (leftHit) {
+      next.rallyCombo += 1;
+      if (arenaVariant === 'overdrive') {
+        next.puck.vx *= 1.06;
+        next.puck.vy *= 1.06;
+        clampPuckSpeed(next.puck, maxSpeed);
+      }
+      pushThrottledEvent(leftHit);
+    }
+
+    const rightHit = resolveMalletPuckCollision(next.right, next.puck);
+    if (rightHit) {
+      next.rallyCombo += 1;
+      if (arenaVariant === 'overdrive') {
+        next.puck.vx *= 1.06;
+        next.puck.vy *= 1.06;
+        clampPuckSpeed(next.puck, maxSpeed);
+      }
+      pushThrottledEvent(rightHit);
+    }
+
+    // Arena-specific dynamics
+    if (arenaVariant === 'pillars') {
+      pushThrottledEvent(resolvePillarCollisions(next.puck, maxSpeed));
+    } else if (
+      arenaVariant === 'overdrive' &&
+      next.puck.x >= RALLY_OVERDRIVE_MIN_X &&
+      next.puck.x <= RALLY_OVERDRIVE_MAX_X
+    ) {
+      const boost = 1 + 0.55 * subDt;
+      next.puck.vx *= boost;
+      next.puck.vy *= boost;
+      clampPuckSpeed(next.puck, maxSpeed);
+    }
 
     // Top / Bottom boundary walls
     const minPuckY = INNER_T + RALLY_PUCK_R;
@@ -531,6 +624,7 @@ export function stepRallyPhysics(
         next.right = { x: RALLY_TABLE_W - 112, y: RALLY_TABLE_H / 2, vx: 0, vy: 0 };
         next.servePause = 0.72;
         next.stuckTimer = 0;
+        next.rallyCombo = 0;
         break;
       }
 
@@ -551,6 +645,7 @@ export function stepRallyPhysics(
         next.right = { x: RALLY_TABLE_W - 112, y: RALLY_TABLE_H / 2, vx: 0, vy: 0 };
         next.servePause = 0.72;
         next.stuckTimer = 0;
+        next.rallyCombo = 0;
         break;
       }
     }
@@ -575,7 +670,7 @@ export function stepRallyPhysics(
       next.puck.x = Math.max(minPuckX, Math.min(maxPuckX, next.puck.x));
     }
     next.puck.y = Math.max(minPuckY, Math.min(maxPuckY, next.puck.y));
-    clampPuckSpeed(next.puck);
+    clampPuckSpeed(next.puck, maxSpeed);
   }
 
   // Corner-Unstuck Watchdog: if puck stalls near any edge/corner > 0.35s, trigger Corner Kicker Pulse

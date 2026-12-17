@@ -21,6 +21,9 @@ import {
   RALLY_GOAL_MAX_Y,
   RALLY_GOAL_MIN_Y,
   RALLY_MALLET_R,
+  RALLY_OVERDRIVE_MAX_X,
+  RALLY_OVERDRIVE_MIN_X,
+  RALLY_PILLARS,
   RALLY_PUCK_R,
   RALLY_TABLE_H,
   RALLY_TABLE_W,
@@ -31,6 +34,7 @@ import {
   createInitialRallyState,
   stepRallyPhysics,
   type RallyAIDifficulty,
+  type RallyArenaVariant,
   type RallySide,
   type RallyState,
   type Vec2,
@@ -54,11 +58,17 @@ type RallyOnlinePayload =
       sl: number;
       sr: number;
       winner: RallySide | null;
+      arena?: RallyArenaVariant;
+      combo?: number;
     }
   | {
       kind: 'guest_target';
       nx: number;
       ny: number;
+    }
+  | {
+      kind: 'arena';
+      variant: RallyArenaVariant;
     };
 
 interface SparkParticle {
@@ -124,11 +134,13 @@ export const VelvetRallyGame: React.FC<VelvetRallyGameProps> = ({
     initialRoomCode ? 'online' : 'ai',
   );
   const [aiDifficulty, setAiDifficulty] = useState<RallyAIDifficulty>('normal');
+  const [arenaVariant, setArenaVariant] = useState<RallyArenaVariant>('classic');
   const [player1Name, setPlayer1Name] = useState('Aflan');
   const [player2Name, setPlayer2Name] = useState('Ata');
   const [soundMuted, setSoundMuted] = useState(false);
   const [paused, setPaused] = useState(false);
   const [hudScore, setHudScore] = useState({ left: 0, right: 0 });
+  const [hudCombo, setHudCombo] = useState(0);
   const [winner, setWinner] = useState<RallySide | null>(null);
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -150,6 +162,8 @@ export const VelvetRallyGame: React.FC<VelvetRallyGameProps> = ({
   const pausedRef = useRef(paused);
   const modeRef = useRef(mode);
   const aiDiffRef = useRef(aiDifficulty);
+  const arenaVariantRef = useRef(arenaVariant);
+  const lastHudComboRef = useRef(0);
   const isPortraitRef = useRef(isPortrait);
   const reducedMotionRef = useRef(Boolean(prefersReducedMotion));
   const lastNetSendRef = useRef(0);
@@ -169,6 +183,10 @@ export const VelvetRallyGame: React.FC<VelvetRallyGameProps> = ({
   useEffect(() => {
     aiDiffRef.current = aiDifficulty;
   }, [aiDifficulty]);
+
+  useEffect(() => {
+    arenaVariantRef.current = arenaVariant;
+  }, [arenaVariant]);
 
   useEffect(() => {
     isPortraitRef.current = isPortrait;
@@ -224,7 +242,9 @@ export const VelvetRallyGame: React.FC<VelvetRallyGameProps> = ({
     bumperFlashRef.current = [0, 0, 0, 0];
     goalFlashRef.current = { alpha: 0, side: 'left' };
     shakeRef.current = 0;
+    lastHudComboRef.current = 0;
     setHudScore({ left: 0, right: 0 });
+    setHudCombo(0);
     setWinner(null);
     setPaused(false);
   }, []);
@@ -238,7 +258,11 @@ export const VelvetRallyGame: React.FC<VelvetRallyGameProps> = ({
       if (msg.type !== 'action') return;
       const payload = msg.payload;
 
-      if (payload.kind === 'guest_target') {
+      if (payload.kind === 'arena') {
+        arenaVariantRef.current = payload.variant;
+        setArenaVariant(payload.variant);
+        resetMatch();
+      } else if (payload.kind === 'guest_target') {
         rightTargetRef.current = clampMalletTarget(
           'right',
           payload.nx * RALLY_TABLE_W,
@@ -248,6 +272,16 @@ export const VelvetRallyGame: React.FC<VelvetRallyGameProps> = ({
         const cur = stateRef.current;
         const prevL = cur.score.left;
         const prevR = cur.score.right;
+
+        if (payload.arena && payload.arena !== arenaVariantRef.current) {
+          arenaVariantRef.current = payload.arena;
+          setArenaVariant(payload.arena);
+        }
+
+        if (payload.combo !== undefined && payload.combo !== lastHudComboRef.current) {
+          lastHudComboRef.current = payload.combo;
+          setHudCombo(payload.combo);
+        }
 
         stateRef.current = {
           ...cur,
@@ -310,6 +344,7 @@ export const VelvetRallyGame: React.FC<VelvetRallyGameProps> = ({
 
   useEffect(() => {
     if (initialRoomCode) {
+      modeRef.current = 'online';
       setMode('online');
     }
   }, [initialRoomCode]);
@@ -569,8 +604,15 @@ export const VelvetRallyGame: React.FC<VelvetRallyGameProps> = ({
           leftTargetRef.current,
           resolvedRightTarget,
           rightMaxSpeed,
+          1850,
+          arenaVariantRef.current,
         );
         stateRef.current = nextState;
+
+        if (nextState.rallyCombo !== lastHudComboRef.current) {
+          lastHudComboRef.current = nextState.rallyCombo;
+          setHudCombo(nextState.rallyCombo);
+        }
 
         for (const ev of events) {
           if (ev.type === 'hit') {
@@ -635,6 +677,8 @@ export const VelvetRallyGame: React.FC<VelvetRallyGameProps> = ({
             sl: nextState.score.left,
             sr: nextState.score.right,
             winner: nextState.winner,
+            arena: arenaVariantRef.current,
+            combo: nextState.rallyCombo,
           });
         }
       }
@@ -698,6 +742,71 @@ export const VelvetRallyGame: React.FC<VelvetRallyGameProps> = ({
 
       // 1. Blit pre-rendered static stadium table in 1 GPU call
       ctx.drawImage(staticCanvas, 0, 0, RALLY_TABLE_W, RALLY_TABLE_H);
+
+      // 1b. Arena Variation Overlays (Overdrive Speed Band or Twin Marble Pillars — 0 shadowBlur)
+      const activeArena = arenaVariantRef.current;
+      if (activeArena === 'overdrive') {
+        const bandW = RALLY_OVERDRIVE_MAX_X - RALLY_OVERDRIVE_MIN_X;
+        const bandGrad = ctx.createLinearGradient(
+          RALLY_OVERDRIVE_MIN_X,
+          0,
+          RALLY_OVERDRIVE_MAX_X,
+          0,
+        );
+        bandGrad.addColorStop(0, 'rgba(185, 141, 97, 0.02)');
+        bandGrad.addColorStop(0.5, 'rgba(223, 200, 166, 0.11)');
+        bandGrad.addColorStop(1, 'rgba(185, 141, 97, 0.02)');
+        ctx.fillStyle = bandGrad;
+        ctx.fillRect(
+          RALLY_OVERDRIVE_MIN_X,
+          RALLY_WALL_PAD,
+          bandW,
+          RALLY_TABLE_H - RALLY_WALL_PAD * 2,
+        );
+
+        ctx.strokeStyle = 'rgba(223, 200, 166, 0.28)';
+        ctx.lineWidth = 1;
+        ctx.setLineDash([6, 6]);
+        ctx.beginPath();
+        ctx.moveTo(RALLY_OVERDRIVE_MIN_X, RALLY_WALL_PAD + 8);
+        ctx.lineTo(RALLY_OVERDRIVE_MIN_X, RALLY_TABLE_H - RALLY_WALL_PAD - 8);
+        ctx.moveTo(RALLY_OVERDRIVE_MAX_X, RALLY_WALL_PAD + 8);
+        ctx.lineTo(RALLY_OVERDRIVE_MAX_X, RALLY_TABLE_H - RALLY_WALL_PAD - 8);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      } else if (activeArena === 'pillars') {
+        for (const pillar of RALLY_PILLARS) {
+          ctx.beginPath();
+          ctx.arc(pillar.x, pillar.y, pillar.r + 7, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(223, 200, 166, 0.12)';
+          ctx.fill();
+
+          const pg = ctx.createRadialGradient(
+            pillar.x - 6,
+            pillar.y - 6,
+            2,
+            pillar.x,
+            pillar.y,
+            pillar.r,
+          );
+          pg.addColorStop(0, '#F6ECE0');
+          pg.addColorStop(0.55, '#C4A073');
+          pg.addColorStop(1, '#583E2B');
+          ctx.beginPath();
+          ctx.arc(pillar.x, pillar.y, pillar.r, 0, Math.PI * 2);
+          ctx.fillStyle = pg;
+          ctx.fill();
+          ctx.lineWidth = 2;
+          ctx.strokeStyle = '#DFC8A6';
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.arc(pillar.x, pillar.y, pillar.r * 0.45, 0, Math.PI * 2);
+          ctx.strokeStyle = 'rgba(33, 24, 20, 0.55)';
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+        }
+      }
 
       // 2. Four Active 45-Degree Champagne Corner Bumpers (Zero shadowBlur, crisp dual-stroke glow)
       CORNER_SEGMENTS.forEach(([x1, y1, x2, y2], idx) => {
@@ -961,8 +1070,23 @@ export const VelvetRallyGame: React.FC<VelvetRallyGameProps> = ({
     if (mode === 'online' && nextMode !== 'online') {
       onlineRoom.disconnect();
     }
+    modeRef.current = nextMode;
     setMode(nextMode);
     resetMatch();
+  };
+
+  const handleSelectArena = (variant: RallyArenaVariant) => {
+    if (mode === 'online' && onlineRoom.role === 'guest') return;
+    arenaVariantRef.current = variant;
+    setArenaVariant(variant);
+    resetMatch();
+    if (
+      mode === 'online' &&
+      onlineRoom.role === 'host' &&
+      onlineRoom.status === 'connected'
+    ) {
+      onlineRoom.sendAction({ kind: 'arena', variant });
+    }
   };
 
   const handleRematch = () => {
@@ -1036,8 +1160,14 @@ export const VelvetRallyGame: React.FC<VelvetRallyGameProps> = ({
                   <span className="block font-mono text-[9px] tracking-[0.18em] uppercase text-taupe">
                     FIRST TO {RALLY_WIN_SCORE}
                   </span>
-                  <span className="block font-mono text-[9px] tracking-[0.16em] uppercase text-champagne/75">
-                    45° BUMPERS
+                  <span className="block font-mono text-[9px] tracking-[0.16em] uppercase text-champagne/80">
+                    {arenaVariant === 'overdrive'
+                      ? `OVERDRIVE · ×${hudCombo}`
+                      : arenaVariant === 'pillars'
+                        ? 'TWIN PILLARS'
+                        : hudCombo >= 3
+                          ? `RALLY ×${hudCombo}`
+                          : '45° BUMPERS'}
                   </span>
                 </div>
                 <span className="font-serif text-2xl sm:text-3xl text-[#E49AA2] tabular-nums">
@@ -1144,9 +1274,7 @@ export const VelvetRallyGame: React.FC<VelvetRallyGameProps> = ({
                   aria-pressed={active}
                   className={`min-h-[44px] px-2.5 py-2 rounded-xl border font-mono text-[10px] tracking-[0.12em] uppercase flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
                     active
-                      ? id === 'online'
-                        ? 'bg-[#7A2029] border-champagne/55 text-ivory font-medium'
-                        : 'bg-champagne border-champagne text-obsidian font-medium'
+                      ? 'bg-champagne border-champagne text-obsidian font-medium'
                       : 'bg-obsidian/60 border-champagne/18 text-ivory/80 hover:border-champagne/45'
                   }`}
                 >
@@ -1163,10 +1291,49 @@ export const VelvetRallyGame: React.FC<VelvetRallyGameProps> = ({
               localName={player1Name}
               onLocalNameChange={setPlayer1Name}
               initialRoomCode={initialRoomCode}
+              onEnsureOnlineMode={() => {
+                modeRef.current = 'online';
+                setMode('online');
+              }}
               onFallbackLocal={() => handleSwitchMode('pvp')}
               onFallbackAI={() => handleSwitchMode('ai')}
             />
           )}
+
+          {/* 3 Selectable Arena Variations */}
+          <div className="space-y-1.5">
+            <span className="block font-mono text-[9px] tracking-[0.18em] uppercase text-taupe">
+              VARIASI ARENA
+            </span>
+            <div className="grid grid-cols-3 gap-1.5">
+              {(
+                [
+                  { id: 'classic', label: 'Classic' },
+                  { id: 'pillars', label: 'Pillars' },
+                  { id: 'overdrive', label: 'Overdrive' },
+                ] as const
+              ).map(({ id, label }) => {
+                const active = arenaVariant === id;
+                const lockedForGuest = mode === 'online' && onlineRoom.role === 'guest';
+                return (
+                  <button
+                    key={id}
+                    type="button"
+                    disabled={lockedForGuest}
+                    onClick={() => handleSelectArena(id)}
+                    aria-pressed={active}
+                    className={`min-h-[38px] px-2 py-1.5 rounded-xl border font-mono text-[10px] tracking-[0.12em] uppercase transition-colors cursor-pointer disabled:opacity-45 ${
+                      active
+                        ? 'bg-champagne/18 border-champagne text-champagne font-medium'
+                        : 'bg-obsidian/60 border-champagne/18 text-ivory/75 hover:border-champagne/45'
+                    }`}
+                  >
+                    {label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
 
           {mode === 'ai' && (
             <div className="grid grid-cols-2 gap-2">
@@ -1178,9 +1345,7 @@ export const VelvetRallyGame: React.FC<VelvetRallyGameProps> = ({
                   aria-pressed={aiDifficulty === lvl}
                   className={`min-h-[40px] px-3 py-1.5 rounded-xl border font-mono text-[10px] tracking-[0.14em] uppercase cursor-pointer transition-colors ${
                     aiDifficulty === lvl
-                      ? lvl === 'hard'
-                        ? 'bg-[#7A2029] border-champagne/55 text-ivory font-medium'
-                        : 'bg-champagne border-champagne text-obsidian font-medium'
+                      ? 'bg-champagne border-champagne text-obsidian font-medium'
                       : 'bg-obsidian/60 border-champagne/20 text-champagne hover:border-champagne/50'
                   }`}
                 >

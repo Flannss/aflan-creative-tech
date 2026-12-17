@@ -18,9 +18,9 @@ const AtelierChessGame = lazy(() =>
   })),
 );
 
-const AtelierCorridorGame = lazy(() =>
-  import('@/components/games/AtelierCorridorGame').then((m) => ({
-    default: m.AtelierCorridorGame,
+const AtelierQuadraGame = lazy(() =>
+  import('@/components/games/AtelierQuadraGame').then((m) => ({
+    default: m.AtelierQuadraGame,
   })),
 );
 
@@ -32,17 +32,17 @@ const VelvetRallyGame = lazy(() =>
 
 const GAME_OPTIONS: ReadonlyArray<SegmentedOption<ArcadeGameId>> = [
   { value: 'chess', label: '01 · Atelier Chess' },
-  { value: 'corridor', label: '02 · Atelier Corridor' },
+  { value: 'quadra', label: '02 · Atelier Quadra' },
   { value: 'rally', label: '03 · Velvet Rally' },
 ];
 
 const GAME_SUBTITLES: Record<ArcadeGameId, string> = {
   chess:
-    'Meja catur persegi panjang panoramik berbidak pahatan Champagne Ivory × Royal Burgundy dengan luncuran 120fps, AI Normal/Hard, Lokal 2P, dan Online 1v1 Live.',
-  corridor:
-    'Duel strategi labirin 9×9 terinspirasi Quoridor dengan validasi jalur BFS anti-kurung, 10 dinding bercahaya per pemain, AI, Lokal, dan Online 1v1.',
+    'Papan catur panoramik lebar dengan bidak pahatan Staunton klasik, pilihan tekstur papan, luncuran 120fps, AI Normal/Hard, Lokal 2P, dan Online 1v1 Live.',
+  quadra:
+    'Duel strategi 6×6 empat kuadran berputar (5-sejajar menang): letakkan orb lalu putar satu kuadran 90° untuk membalik keadaan, mendukung AI, Lokal 2P, dan Online 1v1.',
   rally:
-    'Stadion air-hockey widescreen 120fps dengan 4 corner bumpers 45° anti-stuck, kontrol mouse/sentuhan presisi, AI Normal/Hard, Lokal 2P, dan Online 1v1.',
+    'Stadion air-hockey widescreen 120fps dengan 3 variasi arena (Classic, Twin Pillars, Overdrive), 4 corner bumpers 45° anti-stuck, AI Normal/Hard, Lokal 2P, dan Online 1v1.',
 };
 
 const GameStageFallback: React.FC = () => (
@@ -149,10 +149,10 @@ export const GamesPage: React.FC = () => {
                 initialRoomCode={activeGame === 'chess' ? inviteRoomCode : null}
               />
             )}
-            {activeGame === 'corridor' && (
-              <AtelierCorridorGame
-                key="corridor-arena"
-                initialRoomCode={activeGame === 'corridor' ? inviteRoomCode : null}
+            {activeGame === 'quadra' && (
+              <AtelierQuadraGame
+                key="quadra-arena"
+                initialRoomCode={activeGame === 'quadra' ? inviteRoomCode : null}
               />
             )}
             {activeGame === 'rally' && (

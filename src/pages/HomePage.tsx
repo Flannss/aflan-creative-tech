@@ -70,7 +70,7 @@ const EDITORIAL_FOCUS_ITEMS = [
   {
     code: '02',
     title: 'Atelier Arcade',
-    summary: 'Mainkan Atelier Chess, Atelier Corridor & Velvet Rally (AI, Lokal & Online 1v1).',
+    summary: 'Mainkan Atelier Chess, Atelier Quadra & Velvet Rally (AI, Lokal & Online 1v1).',
     to: '/games',
     tag: 'GAMES',
   },
@@ -315,7 +315,7 @@ export const HomePage: React.FC<HomePageProps> = ({ introReady = true }) => {
                     type="button"
                     onClick={openCvModal}
                     data-cursor-label="CV"
-                    className="inline-flex items-center gap-1.5 min-h-[46px] px-4 py-2.5 rounded-full border border-champagne/30 bg-obsidian/55 text-champagne font-mono text-[11px] tracking-[0.15em] uppercase hover:border-champagne hover:bg-[#7A2029]/30 hover:text-ivory active:scale-[0.97] transition-all duration-300 cursor-pointer"
+                    className="inline-flex items-center gap-1.5 min-h-[46px] px-4 py-2.5 rounded-full border border-champagne/30 bg-obsidian/55 text-champagne font-mono text-[11px] tracking-[0.15em] uppercase hover:border-champagne hover:bg-champagne/12 hover:text-ivory active:scale-[0.97] transition-all duration-300 cursor-pointer"
                   >
                     <FileText className="size-3.5" aria-hidden="true" />
                     <span>CV / Resume</span>
@@ -407,7 +407,7 @@ export const HomePage: React.FC<HomePageProps> = ({ introReady = true }) => {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, amount: 0.08, margin: '0px 0px -24px 0px' }}
                 transition={{ duration: disableMotion ? 0 : 0.5, delay: disableMotion ? 0 : 0.08, ease: EASE_LUXURY }}
-                className="font-sans text-sm sm:text-base text-obsidian/80 leading-relaxed max-w-xl"
+                className="font-sans text-sm sm:text-base text-obsidian/80 leading-[1.72] max-w-xl"
               >
                 Situs ini memuat catatan kerja saya di bidang web frontend, desain antarmuka, dan pengujian perangkat lunak. Isinya mencakup proyek kuliah di Universitas Amikom Purwokerto, kolaborasi studio, serta pengalaman magang di industri.
               </motion.p>

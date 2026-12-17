@@ -267,10 +267,42 @@ export const skillDomains: SkillDomain[] = [
       {
         name: 'Framer & Microsoft Office',
         tier: 'Hands-on Experience',
-        context: 'Publikasi situs studio SatuRuangCreative di Framer serta dokumentasi laporan QA, evaluasi komponen, dan administrasi organisasi HMPSTI.',
+        context: 'Publikasi situs studio SatuRuang Creative di Framer serta dokumentasi laporan QA, evaluasi komponen, dan administrasi organisasi HMPSTI.',
         proofProjects: [
-          { slug: 'satu-ruang-creative', label: 'SatuRuangCreative' },
+          { slug: 'satu-ruang-creative', label: 'SatuRuang Creative' },
         ],
+      },
+    ],
+  },
+  {
+    id: 'ai-augmented-dev',
+    index: '06',
+    title: 'AI-Augmented Development',
+    subtitle: 'Vibe Coding, spesifikasi terstruktur & kolaborasi pengembangan dengan AI',
+    description:
+      'Sebagai mahasiswa TI yang terus belajar dan bereksperimen melalui proyek nyata, saya memadukan pemahaman teknis dengan kolaborasi AI secara disiplin untuk mempercepat prototipe, memecah alur fitur, dan mengaudit kualitas hasil akhir.',
+    items: [
+      {
+        name: 'Vibe Coding & AI Collaboration',
+        tier: 'Hands-on Experience',
+        context: 'Membangun, mengiterasi, dan menyempurnakan antarmuka web end-to-end dengan memecah arsitektur fitur serta mengawal konsistensi kode secara langsung.',
+        proofProjects: [
+          { slug: 'aflan-digital-identity', label: 'AFLAN DOSSIER' },
+          { slug: 'kompresor-media', label: 'Kompresor Media' },
+        ],
+      },
+      {
+        name: 'System Specification & Structured Prompting',
+        tier: 'Hands-on Experience',
+        context: 'Merumuskan spesifikasi teknis, batasan kualitas, dan instruksi terstruktur agar keluaran kolaborasi AI tetap faktual, rapi, dan mudah diuji.',
+        proofProjects: [
+          { slug: 'aflan-digital-identity', label: 'AFLAN DOSSIER' },
+        ],
+      },
+      {
+        name: 'AI-Assisted Code & QA Verification',
+        tier: 'Working Knowledge',
+        context: 'Menggunakan peninjauan berbantuan AI sebagai lapis tambahan bersama pengujian manual lintas perangkat dan pemeriksaan TypeScript/ESLint.',
       },
     ],
   },

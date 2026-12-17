@@ -1,6 +1,6 @@
 import mqtt, { type MqttClient } from 'mqtt';
 
-export type ArcadeGameId = 'chess' | 'corridor' | 'rally';
+export type ArcadeGameId = 'chess' | 'quadra' | 'rally';
 export type OnlineRole = 'host' | 'guest';
 export type OnlineConnectionStatus =
   | 'idle'
@@ -105,9 +105,11 @@ export function extractRoomFromInput(raw: string): {
       const roomParam = parsedUrl.searchParams.get('room');
       const rawGame = parsedUrl.searchParams.get('game')?.trim().toLowerCase();
       const game: ArcadeGameId | null =
-        rawGame === 'chess' || rawGame === 'corridor' || rawGame === 'rally'
+        rawGame === 'chess' || rawGame === 'quadra' || rawGame === 'rally'
           ? rawGame
-          : null;
+          : rawGame === 'corridor'
+            ? 'quadra'
+            : null;
       if (roomParam) {
         return { code: normalizeRoomCode(roomParam), game };
       }
@@ -172,9 +174,11 @@ export function parseArcadeUrlParams(search: string): {
   const params = new URLSearchParams(search);
   const rawGame = params.get('game')?.trim().toLowerCase();
   const game: ArcadeGameId | null =
-    rawGame === 'chess' || rawGame === 'corridor' || rawGame === 'rally'
+    rawGame === 'chess' || rawGame === 'quadra' || rawGame === 'rally'
       ? rawGame
-      : null;
+      : rawGame === 'corridor'
+        ? 'quadra'
+        : null;
 
   const rawRoom = params.get('room');
   const normalized = rawRoom ? normalizeRoomCode(rawRoom) : '';

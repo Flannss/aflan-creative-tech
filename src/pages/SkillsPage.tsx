@@ -62,6 +62,7 @@ const COMPACT_DOMAIN_LABELS: Record<string, string> = {
   'software-testing-qa': '03 QA Audit',
   'ui-ux-design': '04 UI/UX',
   'network-security-tools': '05 Network & Tools',
+  'ai-augmented-dev': '06 AI & Vibe Coding',
 };
 
 const COMPACT_TIER_LABELS: Record<'All' | SkillTier, string> = {
@@ -134,8 +135,8 @@ export const SkillsPage: React.FC = () => {
             </div>
 
             <Reveal variant="up" delay={0.14} className="lg:col-span-5">
-              <p className="font-sans text-sm md:text-base text-ivory/80 leading-relaxed">
-                Pemetaan kapabilitas yang membedakan pengalaman praktik langsung, penggunaan aktif proyek, dan fokus pendalaman.
+              <p className="font-sans text-sm md:text-base text-ivory/80 leading-[1.72]">
+                Catatan kompetensi sebagai mahasiswa S1 Teknologi Informasi yang terus belajar, bereksperimen melalui proyek nyata, dan mengasah ketelitian lewat praktik magang serta kolaborasi AI.
               </p>
             </Reveal>
           </div>

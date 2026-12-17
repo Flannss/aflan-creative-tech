@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   Check,
   Link2,
@@ -19,15 +19,22 @@ interface OnlineLobbyBarProps<TPayload> {
   localName: string;
   onLocalNameChange: (name: string) => void;
   initialRoomCode?: string | null;
+  onEnsureOnlineMode?: () => void;
   onFallbackLocal: () => void;
   onFallbackAI: () => void;
 }
 
+/**
+ * Form-free Online 1v1 Lobby Bar (Zero nested `<form>` hazards):
+ * - Supports 4-char codes (`7429`), full codes (`AMDZ-7429`), or full pasted invite URLs.
+ * - Guarantees `onEnsureOnlineMode` runs before every Create/Join action so AI can never fire.
+ */
 export function OnlineLobbyBar<TPayload>({
   room,
   localName,
   onLocalNameChange,
   initialRoomCode,
+  onEnsureOnlineMode,
   onFallbackLocal,
   onFallbackAI,
 }: OnlineLobbyBarProps<TPayload>) {
@@ -54,7 +61,6 @@ export function OnlineLobbyBar<TPayload>({
   };
 
   const handleJoinInputChange = (raw: string) => {
-    // Allow pasting full invite URLs directly without cutting off at maxLength
     if (raw.includes('room=') || raw.includes('://')) {
       const extracted = extractRoomFromInput(raw);
       setJoinInput(extracted.code || raw);
@@ -63,8 +69,13 @@ export function OnlineLobbyBar<TPayload>({
     setJoinInput(raw.toUpperCase());
   };
 
-  const handleJoinSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
+  const triggerCreateRoom = () => {
+    onEnsureOnlineMode?.();
+    room.createRoom(localName);
+  };
+
+  const triggerJoinRoom = () => {
+    onEnsureOnlineMode?.();
     const extracted = extractRoomFromInput(joinInput);
     const codeToJoin = extracted.code || joinInput;
     if (extracted.code && extracted.code !== joinInput) {
@@ -103,9 +114,9 @@ export function OnlineLobbyBar<TPayload>({
         </label>
 
         {hasInvitePrefill ? (
-          <form onSubmit={handleJoinSubmit} className="space-y-2.5">
-            <div className="rounded-lg border border-champagne/35 bg-[#7A2029]/22 px-3 py-2 flex items-center justify-between gap-2">
-              <div>
+          <div className="space-y-2.5">
+            <div className="rounded-lg border border-champagne/38 bg-espresso/85 px-3 py-2.5 flex items-center justify-between gap-2">
+              <div className="min-w-0">
                 <span className="block font-mono text-[9px] tracking-[0.16em] uppercase text-champagne/85">
                   Undangan Room Terdeteksi
                 </span>
@@ -114,26 +125,27 @@ export function OnlineLobbyBar<TPayload>({
                 </span>
               </div>
               <button
-                type="submit"
+                type="button"
+                onClick={triggerJoinRoom}
                 data-cursor-label="PLAY"
-                className="min-h-[40px] px-4 py-2 rounded-full bg-champagne text-obsidian font-mono text-[10px] tracking-[0.16em] uppercase font-medium hover:bg-ivory active:scale-[0.97] transition-all cursor-pointer shrink-0"
+                className="min-h-[42px] px-4 py-2 rounded-full bg-champagne text-obsidian font-mono text-[10px] tracking-[0.16em] uppercase font-medium hover:bg-ivory active:scale-[0.97] transition-all cursor-pointer shrink-0"
               >
                 Gabung Room
               </button>
             </div>
             <button
               type="button"
-              onClick={() => room.createRoom(localName)}
+              onClick={triggerCreateRoom}
               className="w-full min-h-[40px] px-4 py-2 rounded-full border border-champagne/30 text-champagne font-mono text-[10px] tracking-[0.15em] uppercase hover:border-champagne hover:text-ivory transition-colors cursor-pointer"
             >
               Atau Buat Room Baru
             </button>
-          </form>
+          </div>
         ) : (
           <>
             <button
               type="button"
-              onClick={() => room.createRoom(localName)}
+              onClick={triggerCreateRoom}
               data-cursor-label="PLAY"
               className="w-full min-h-[44px] px-4 py-2.5 rounded-full bg-champagne text-obsidian font-mono text-[11px] tracking-[0.16em] uppercase font-medium hover:bg-ivory active:scale-[0.98] transition-all cursor-pointer"
             >
@@ -146,23 +158,30 @@ export function OnlineLobbyBar<TPayload>({
               <span className="flex-1 h-px bg-champagne/15" />
             </div>
 
-            <form onSubmit={handleJoinSubmit} className="flex items-stretch gap-2">
+            <div className="flex items-stretch gap-2">
               <input
                 type="text"
                 value={joinInput}
                 onChange={(e) => handleJoinInputChange(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    e.preventDefault();
+                    triggerJoinRoom();
+                  }
+                }}
                 placeholder="7429 / AMDZ-7429 / Link"
                 aria-label="Kode Room atau Link Undangan Online"
                 className="flex-1 min-w-0 min-h-[44px] px-3 py-2 rounded-lg bg-obsidian border border-champagne/25 font-mono text-xs tracking-[0.1em] text-ivory placeholder:text-taupe/50 focus:outline-none focus:border-champagne"
               />
               <button
-                type="submit"
+                type="button"
+                onClick={triggerJoinRoom}
                 data-cursor-label="PLAY"
                 className="min-h-[44px] px-4 rounded-lg border border-champagne/40 bg-espresso text-champagne font-mono text-[10px] tracking-[0.16em] uppercase hover:border-champagne hover:text-ivory transition-colors cursor-pointer shrink-0"
               >
-                Gabung Room
+                Gabung
               </button>
-            </form>
+            </div>
           </>
         )}
       </div>
@@ -183,7 +202,7 @@ export function OnlineLobbyBar<TPayload>({
           {isConnected ? (
             <>
               <Wifi className="size-3.5 text-champagne" aria-hidden="true" />
-              <span className="text-champagne">Terhubung Live</span>
+              <span className="text-champagne">ONLINE 1V1 · LIVE</span>
             </>
           ) : isBusy ? (
             <>
@@ -209,7 +228,6 @@ export function OnlineLobbyBar<TPayload>({
         )}
       </div>
 
-      {/* Live Multi-Broker Transport Status Badge */}
       {room.relayInfo && !isFailed && (
         <div className="flex items-center justify-between gap-2 rounded-lg border border-champagne/15 bg-espresso/45 px-2.5 py-1.5">
           <span className="inline-flex items-center gap-1.5 font-mono text-[9px] tracking-[0.14em] uppercase text-champagne/90">
@@ -231,7 +249,7 @@ export function OnlineLobbyBar<TPayload>({
         <div className="flex items-center justify-between gap-2 rounded-lg border border-champagne/18 bg-espresso/60 px-3 py-2">
           <div className="min-w-0">
             <span className="block font-mono text-[9px] tracking-[0.16em] uppercase text-taupe">
-              Kode Room · {room.role === 'host' ? 'Host' : 'Guest'}
+              Kode Room · {room.role === 'host' ? 'Host (P1)' : 'Guest (P2)'}
             </span>
             <span className="font-mono text-sm tracking-[0.18em] text-champagne font-medium">
               {room.roomCode}
@@ -279,7 +297,7 @@ export function OnlineLobbyBar<TPayload>({
         <div className="flex items-center justify-between gap-2 text-[11px] text-taupe">
           <span>
             {room.status === 'waiting'
-              ? 'Kirim link atau kode 4 digit ke HP/laptop lawan.'
+              ? 'Kirim link atau kode 4 digit ke laptop/HP lawan.'
               : 'Menunggu jabat tangan Host...'}
           </span>
           <button

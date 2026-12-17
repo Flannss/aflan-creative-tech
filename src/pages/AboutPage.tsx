@@ -168,7 +168,7 @@ export const AboutPage: React.FC = () => {
                   type="button"
                   onClick={openCvModal}
                   data-cursor-label="CV"
-                  className="inline-flex items-center gap-2 min-h-[44px] px-5 py-2.5 rounded-full bg-espresso text-ivory font-mono text-[11px] tracking-[0.16em] uppercase hover:bg-[#7A2029] active:scale-[0.97] transition-all cursor-pointer"
+                  className="inline-flex items-center gap-2 min-h-[44px] px-5 py-2.5 rounded-full bg-espresso text-ivory font-mono text-[11px] tracking-[0.16em] uppercase hover:bg-mocha active:scale-[0.97] transition-all cursor-pointer"
                 >
                   <FileText className="size-3.5 text-champagne" aria-hidden="true" />
                   <span>Lihat &amp; Unduh CV</span>
@@ -274,7 +274,7 @@ export const AboutPage: React.FC = () => {
                 {/* Organisasi & Kepemimpinan Kampus (HMPSTI & TECH4FEST) */}
                 <div className="bg-offwhite hover:bg-ivory text-espresso p-6 sm:p-7 rounded-2xl border border-bronze/20 transition-colors duration-300 space-y-4">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="inline-flex items-center gap-2 font-mono text-[10px] tracking-[0.22em] uppercase text-[#7A2029] font-medium">
+                    <span className="inline-flex items-center gap-2 font-mono text-[10px] tracking-[0.22em] uppercase text-bronze font-medium">
                       <Award className="size-3.5" aria-hidden="true" />
                       ORGANISASI &amp; KEPANITIAAN KAMPUS
                     </span>

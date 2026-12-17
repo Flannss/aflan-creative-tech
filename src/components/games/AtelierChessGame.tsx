@@ -44,6 +44,7 @@ import { EASE_LUXURY } from '@/utils/motion';
 
 type ChessPlayMode = 'ai' | 'pvp' | 'online';
 type MatchPhase = 'setup' | 'playing';
+type ChessBoardTheme = 'walnut' | 'slate';
 
 interface ChessOnlineAction {
   from: SquareCoord;
@@ -267,6 +268,7 @@ export const AtelierChessGame: React.FC<AtelierChessGameProps> = ({
   ]);
   const [matchKey, setMatchKey] = useState<number>(1);
   const [boardFlipped, setBoardFlipped] = useState<boolean>(false);
+  const [boardTheme, setBoardTheme] = useState<ChessBoardTheme>('walnut');
   const [soundMuted, setSoundMuted] = useState<boolean>(false);
 
   const [selectedSquare, setSelectedSquare] = useState<SquareCoord | null>(null);
@@ -282,6 +284,11 @@ export const AtelierChessGame: React.FC<AtelierChessGameProps> = ({
   const moveLogRef = useRef<HTMLDivElement | null>(null);
   const soundMutedRef = useRef<boolean>(soundMuted);
   const historyRef = useRef<ChessState[]>(historyStates);
+  const modeRef = useRef<ChessPlayMode>(mode);
+
+  useEffect(() => {
+    modeRef.current = mode;
+  }, [mode]);
 
   useEffect(() => {
     soundMutedRef.current = soundMuted;
@@ -373,6 +380,7 @@ export const AtelierChessGame: React.FC<AtelierChessGameProps> = ({
   // Switch to online mode automatically if an invite room code arrives
   useEffect(() => {
     if (initialRoomCode) {
+      modeRef.current = 'online';
       setMode('online');
       setPhase('setup');
     }
@@ -522,6 +530,10 @@ export const AtelierChessGame: React.FC<AtelierChessGameProps> = ({
     const delayMs = prefersReducedMotion ? 160 : 320;
 
     aiTimerRef.current = window.setTimeout(() => {
+      if (modeRef.current !== 'ai') {
+        setAiThinking(false);
+        return;
+      }
       const chosen = chooseChessAIMove(currentState, aiDifficulty);
       if (chosen) {
         const nextState = makeChessMove(currentState, chosen);
@@ -618,6 +630,8 @@ export const AtelierChessGame: React.FC<AtelierChessGameProps> = ({
     if (mode === 'online' && nextMode !== 'online') {
       onlineRoom.disconnect();
     }
+    clearAITimer();
+    modeRef.current = nextMode;
     setMode(nextMode);
     setScore({ p1Wins: 0, draws: 0, p2Wins: 0 });
     setBoardFlipped(nextMode === 'ai' && humanSide === 'b');
@@ -812,10 +826,48 @@ export const AtelierChessGame: React.FC<AtelierChessGameProps> = ({
         }}
       />
 
-      <div className="relative z-10 grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_330px] xl:grid-cols-[minmax(0,1fr)_360px] gap-6 xl:gap-8 items-start">
-        {/* LEFT COLUMN — Commanding Panoramic Wideboard Stage */}
+      <div className="relative z-10 grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_316px] gap-6 items-start">
+        {/* LEFT COLUMN — Significantly Wider Panoramic Staunton Wideboard Stage */}
         <div className="flex flex-col items-center min-w-0 w-full">
-          <div className="w-full max-w-[min(96vw,900px)] lg:max-w-[min(92vh,920px)] xl:max-w-[min(96vh,980px)] flex flex-col gap-3 min-w-0">
+          <div className="w-full max-w-[min(96vw,1060px)] flex flex-col gap-3 min-w-0">
+            <div className="flex flex-wrap items-center justify-between gap-2 px-1">
+              <span className="font-mono text-[10px] tracking-[0.16em] uppercase text-champagne/85">
+                {mode === 'online' && onlineRoom.status === 'connected'
+                  ? `ONLINE 1V1 · LIVE (${whiteOwnerName} vs ${blackOwnerName})`
+                  : 'STAUNTON WIDEBOARD · 120FPS GLIDE'}
+              </span>
+              <div
+                role="group"
+                aria-label="Pilih tema permukaan papan catur"
+                className="inline-flex items-center gap-1 rounded-full border border-champagne/22 bg-obsidian/70 p-0.5"
+              >
+                <button
+                  type="button"
+                  onClick={() => setBoardTheme('walnut')}
+                  aria-pressed={boardTheme === 'walnut'}
+                  className={`px-2.5 py-1 rounded-full font-mono text-[9px] tracking-[0.12em] uppercase transition-colors cursor-pointer ${
+                    boardTheme === 'walnut'
+                      ? 'bg-champagne text-obsidian font-medium'
+                      : 'text-taupe hover:text-ivory'
+                  }`}
+                >
+                  Walnut Marble
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setBoardTheme('slate')}
+                  aria-pressed={boardTheme === 'slate'}
+                  className={`px-2.5 py-1 rounded-full font-mono text-[9px] tracking-[0.12em] uppercase transition-colors cursor-pointer ${
+                    boardTheme === 'slate'
+                      ? 'bg-champagne text-obsidian font-medium'
+                      : 'text-taupe hover:text-ivory'
+                  }`}
+                >
+                  Smoked Espresso
+                </button>
+              </div>
+            </div>
+
             <PlayerBar {...getPlayerProps(topColor)} />
 
             {/* Tiered Luxury Tabletop Frame with Dual Champagne Hairline & Corner Ticks */}
@@ -848,7 +900,7 @@ export const AtelierChessGame: React.FC<AtelierChessGameProps> = ({
                   </div>
 
                   {/* LOCKED PANORAMIC WIDEBOARD CORE — Strictly Decoupled 2-Layer Zero-Collapse Grid */}
-                  <div className="relative w-full aspect-[1.06/1] sm:aspect-[1.18/1] rounded-lg border border-champagne/42 shadow-[inset_0_0_0_1px_rgba(223,200,166,0.18),0_14px_34px_rgba(0,0,0,0.54)] overflow-hidden">
+                  <div className="relative w-full aspect-[1.06/1] sm:aspect-[1.28/1] rounded-lg border border-champagne/42 shadow-[inset_0_0_0_1px_rgba(223,200,166,0.18),0_14px_34px_rgba(0,0,0,0.54)] overflow-hidden">
                     {/* LAYER 1: Locked 8x8 Rectangular Grid (Zero Piece SVGs inside) */}
                     <div className="grid grid-cols-[repeat(8,minmax(0,1fr))] grid-rows-[repeat(8,minmax(0,1fr))] w-full h-full">
                       {renderedRows.map((r) =>
@@ -895,8 +947,12 @@ export const AtelierChessGame: React.FC<AtelierChessGameProps> = ({
                               }`}
                               className={`group relative w-full h-full min-w-0 min-h-0 overflow-hidden flex items-center justify-center transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-champagne ${
                                 isLightSq
-                                  ? 'bg-linear-to-br from-[#F3E9D8] via-[#ECE0CC] to-[#E1D0B4] shadow-[inset_0_1px_0_rgba(255,252,246,0.5),inset_0_0_0_0.5px_rgba(142,107,75,0.20)]'
-                                  : 'bg-linear-to-br from-[#32221B] via-[#281B15] to-[#1F140F] shadow-[inset_0_1px_0_rgba(223,200,166,0.10),inset_0_0_0_0.5px_rgba(223,200,166,0.08)]'
+                                  ? boardTheme === 'walnut'
+                                    ? 'bg-linear-to-br from-[#F4EBDC] via-[#ECE0CC] to-[#DFCEB2] shadow-[inset_0_1px_0_rgba(255,252,246,0.5),inset_0_0_0_0.5px_rgba(142,107,75,0.20)]'
+                                    : 'bg-linear-to-br from-[#E6DED3] via-[#DAD0C2] to-[#CCC0AF] shadow-[inset_0_1px_0_rgba(255,252,246,0.45),inset_0_0_0_0.5px_rgba(95,78,65,0.22)]'
+                                  : boardTheme === 'walnut'
+                                    ? 'bg-linear-to-br from-[#37261E] via-[#2B1D17] to-[#201510] shadow-[inset_0_1px_0_rgba(223,200,166,0.10),inset_0_0_0_0.5px_rgba(223,200,166,0.08)]'
+                                    : 'bg-linear-to-br from-[#2C2521] via-[#221C19] to-[#181311] shadow-[inset_0_1px_0_rgba(223,200,166,0.09),inset_0_0_0_0.5px_rgba(223,200,166,0.07)]'
                               } ${
                                 isSelected
                                   ? 'ring-2 ring-inset ring-[#DFC8A6] brightness-105'
@@ -1036,7 +1092,7 @@ export const AtelierChessGame: React.FC<AtelierChessGameProps> = ({
                                       }
                                 }
                                 transition={{ duration: 0.2, ease: EASE_LUXURY }}
-                                className={`h-[86%] aspect-square w-auto mx-auto transition-[filter] duration-200 ${
+                                className={`h-[88%] aspect-square w-auto mx-auto transition-[filter] duration-200 ${
                                   isSelected
                                     ? 'drop-shadow-[0_10px_14px_rgba(8,5,4,0.68)]'
                                     : 'drop-shadow-[0_5px_9px_rgba(10,6,4,0.52)]'
@@ -1188,9 +1244,8 @@ export const AtelierChessGame: React.FC<AtelierChessGameProps> = ({
         <aside className="glass-prism-card rounded-2xl p-4 sm:p-5 flex flex-col w-full">
           <AnimatePresence mode="wait">
             {phase === 'setup' ? (
-              <motion.form
+              <motion.div
                 key="chess-setup"
-                onSubmit={handleStartMatch}
                 initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 6 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -6 }}
@@ -1239,9 +1294,7 @@ export const AtelierChessGame: React.FC<AtelierChessGameProps> = ({
                         aria-pressed={active}
                         className={`min-h-[44px] px-2.5 py-2 rounded-xl border font-mono text-[10px] tracking-[0.12em] uppercase flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
                           active
-                            ? id === 'online'
-                              ? 'bg-[#7A2029] border-champagne/55 text-ivory font-medium'
-                              : 'bg-champagne border-champagne text-obsidian font-medium'
+                            ? 'bg-champagne border-champagne text-obsidian font-medium'
                             : 'bg-obsidian/60 border-champagne/18 text-ivory/80 hover:border-champagne/45'
                         }`}
                       >
@@ -1258,6 +1311,11 @@ export const AtelierChessGame: React.FC<AtelierChessGameProps> = ({
                     localName={player1Name}
                     onLocalNameChange={setPlayer1Name}
                     initialRoomCode={initialRoomCode}
+                    onEnsureOnlineMode={() => {
+                      clearAITimer();
+                      modeRef.current = 'online';
+                      setMode('online');
+                    }}
                     onFallbackLocal={() => handleSwitchMode('pvp')}
                     onFallbackAI={() => handleSwitchMode('ai')}
                   />
@@ -1274,9 +1332,7 @@ export const AtelierChessGame: React.FC<AtelierChessGameProps> = ({
                             aria-pressed={active}
                             className={`min-h-[44px] px-3 py-2 rounded-xl border font-mono text-[10px] tracking-[0.14em] uppercase transition-colors cursor-pointer ${
                               active
-                                ? level === 'hard'
-                                  ? 'bg-[#7A2029] border-champagne/55 text-ivory font-medium'
-                                  : 'bg-champagne border-champagne text-obsidian font-medium'
+                                ? 'bg-champagne border-champagne text-obsidian font-medium'
                                 : 'bg-obsidian/60 border-champagne/20 text-champagne hover:border-champagne/50'
                             }`}
                           >
@@ -1308,14 +1364,14 @@ export const AtelierChessGame: React.FC<AtelierChessGameProps> = ({
                         aria-pressed={humanSide === 'b'}
                         className={`min-h-[44px] px-2.5 py-2 rounded-xl border font-mono text-[10px] tracking-[0.1em] uppercase flex items-center justify-center gap-1.5 cursor-pointer transition-colors ${
                           humanSide === 'b'
-                            ? 'bg-[#7A2029] border-champagne/55 text-ivory font-medium'
+                            ? 'bg-espresso border-champagne text-ivory font-medium'
                             : 'bg-obsidian/60 border-champagne/20 text-champagne hover:border-champagne/50'
                         }`}
                       >
                         <span className="size-4 shrink-0">
                           <ChessPieceSvg type="k" color="b" />
                         </span>
-                        <span>Burgundy</span>
+                        <span>Ebony</span>
                       </button>
                     </div>
 
@@ -1334,7 +1390,8 @@ export const AtelierChessGame: React.FC<AtelierChessGameProps> = ({
                     </label>
 
                     <button
-                      type="submit"
+                      type="button"
+                      onClick={() => handleStartMatch()}
                       data-cursor="play"
                       className="w-full inline-flex items-center justify-center gap-2 min-h-[46px] px-5 py-3 rounded-full bg-champagne text-obsidian font-mono text-xs tracking-[0.16em] uppercase font-medium hover:bg-ivory active:scale-[0.98] transition-all cursor-pointer shadow-[0_10px_24px_rgba(10,7,5,0.32)]"
                     >
@@ -1371,7 +1428,8 @@ export const AtelierChessGame: React.FC<AtelierChessGameProps> = ({
                       />
                     </label>
                     <button
-                      type="submit"
+                      type="button"
+                      onClick={() => handleStartMatch()}
                       data-cursor="play"
                       className="w-full inline-flex items-center justify-center gap-2 min-h-[46px] px-5 py-3 rounded-full bg-champagne text-obsidian font-mono text-xs tracking-[0.16em] uppercase font-medium hover:bg-ivory active:scale-[0.98] transition-all cursor-pointer shadow-[0_10px_24px_rgba(10,7,5,0.32)]"
                     >
@@ -1386,7 +1444,7 @@ export const AtelierChessGame: React.FC<AtelierChessGameProps> = ({
                     Sentuh langsung bidak di papan untuk langsung memulai permainan.
                   </p>
                 )}
-              </motion.form>
+              </motion.div>
             ) : (
               <motion.div
                 key="chess-dossier"
@@ -1396,6 +1454,22 @@ export const AtelierChessGame: React.FC<AtelierChessGameProps> = ({
                 transition={{ duration: prefersReducedMotion ? 0.1 : 0.22, ease: EASE_LUXURY }}
                 className="relative z-10 flex flex-col gap-4"
               >
+                {mode === 'online' && (
+                  <OnlineLobbyBar
+                    room={onlineRoom}
+                    localName={player1Name}
+                    onLocalNameChange={setPlayer1Name}
+                    initialRoomCode={initialRoomCode}
+                    onEnsureOnlineMode={() => {
+                      clearAITimer();
+                      modeRef.current = 'online';
+                      setMode('online');
+                    }}
+                    onFallbackLocal={() => handleSwitchMode('pvp')}
+                    onFallbackAI={() => handleSwitchMode('ai')}
+                  />
+                )}
+
                 {/* BLOK 1 — Compact Scoreboard + Mode Strip + Slim Eval Bar */}
                 <div className="space-y-3 pb-3 border-b border-champagne/15">
                   <div className="flex items-center justify-between gap-2">

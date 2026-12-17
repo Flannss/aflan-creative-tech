@@ -165,7 +165,7 @@ const FooterComponent: React.FC<FooterProps> = ({ onOpenCommandPalette, onOpenCv
                   onClick={onOpenCv}
                   data-cursor-label="CV"
                   aria-label="Lihat dan unduh CV Aflan Mu'afa Dzulfiqar"
-                  className="inline-flex items-center gap-2 min-h-[44px] sm:min-h-[38px] px-3.5 py-2 rounded-full border border-champagne/35 bg-[#7A2029]/30 text-[10px] md:text-xs font-mono uppercase tracking-[0.15em] whitespace-nowrap text-champagne hover:border-champagne hover:bg-[#7A2029]/45 hover:text-ivory active:scale-[0.97] transition-all cursor-pointer"
+                  className="inline-flex items-center gap-2 min-h-[44px] sm:min-h-[38px] px-3.5 py-2 rounded-full border border-champagne/30 bg-espresso/60 text-[10px] md:text-xs font-mono uppercase tracking-[0.15em] whitespace-nowrap text-champagne hover:border-champagne hover:bg-champagne/15 hover:text-ivory active:scale-[0.97] transition-all cursor-pointer"
                 >
                   <FileText className="size-3.5" aria-hidden="true" />
                   <span>CV / Resume</span>

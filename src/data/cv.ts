@@ -113,6 +113,11 @@ export const cvData = {
       label: 'Jaringan & Tools',
       items: 'CCNA · Cybersecurity · Kriptografi · VS Code · Git/GitHub · Framer',
     },
+    {
+      id: 'sk-ai',
+      label: 'AI-Augmented Dev',
+      items: 'Vibe Coding · Spesifikasi Sistem · Structured Prompting · Audit End-to-End',
+    },
   ] satisfies CvSkillLine[],
   credentials: [
     {

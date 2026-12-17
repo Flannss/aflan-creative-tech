@@ -76,8 +76,8 @@ const ROUTE_CONTEXT_MAP: Record<string, RouteContextSpec> = {
   '/games': {
     tag: 'ATELIER ARCADE',
     summary:
-      'Tiga game interaktif non-kartu: Atelier Chess, Atelier Corridor (maze duel 9×9), dan Velvet Rally (air-hockey 120fps) lengkap dengan AI, Duel Lokal, dan Online 1v1 Live.',
-    highlights: ['Atelier Chess', 'Corridor & Rally', 'Online 1v1 Live'],
+      'Tiga game interaktif non-kartu: Atelier Chess (Staunton wideboard), Atelier Quadra (duel rotasi kuadran 6×6), dan Velvet Rally (3 variasi arena 120fps) dengan AI, Lokal & Online 1v1.',
+    highlights: ['Atelier Chess', 'Atelier Quadra', 'Velvet Rally · Online'],
     motif: 'grid',
   },
   '/achievements': {
@@ -291,14 +291,14 @@ const NavbarComponent: React.FC<NavbarProps> = ({ onOpenCommandPalette, onOpenCv
   return (
     <>
       <header
-        className={`fixed top-0 inset-x-0 z-50 transition-all duration-500 ${
+        className={`fixed top-0 inset-x-0 z-50 transition-all duration-400 ${
           isLightHeaderRoute
             ? scrolled
-              ? 'bg-[#F3ECE1]/[0.84] border-b border-espresso/12 py-3 shadow-[0_10px_28px_rgba(33,24,20,0.07)]'
-              : 'bg-[#F3ECE1]/[0.72] border-b border-espresso/8 py-4 sm:py-5'
+              ? 'bg-[#F5EFE6]/[0.90] border-b border-espresso/12 py-2 shadow-[0_8px_24px_rgba(33,24,20,0.06)]'
+              : 'bg-[#F5EFE6]/[0.78] border-b border-espresso/8 py-3.5'
             : scrolled
-              ? 'bg-[#211814]/[0.82] border-b border-champagne/14 py-3 shadow-[0_12px_32px_rgba(10,7,5,0.32)]'
-              : 'bg-[#211814]/[0.58] border-b border-champagne/10 py-4 sm:py-5'
+              ? 'bg-[#221915]/[0.88] border-b border-[#DFC8A6]/14 py-2 shadow-[0_10px_28px_rgba(10,7,5,0.28)]'
+              : 'bg-[#221915]/[0.68] border-b border-[#DFC8A6]/10 py-3.5'
         }`}
       >
         <div className="max-w-[1440px] mx-auto px-5 sm:px-7 md:px-10 lg:px-12 flex items-center justify-between gap-3 sm:gap-4">
@@ -431,8 +431,25 @@ const NavbarComponent: React.FC<NavbarProps> = ({ onOpenCommandPalette, onOpenCv
             })}
           </nav>
 
-          {/* Unified Single Glass MENU Trigger across Mobile (<768px) & Tablet (768px–1279px) */}
-          <div className="flex items-center">
+          {/* Cohesive Right Dock: Subtle ⌘K Quick Index on Wide Desktop (>=1280px), Single MENU Button on <1280px */}
+          <div className="flex items-center gap-2">
+            {onOpenCommandPalette && (
+              <button
+                type="button"
+                onClick={onOpenCommandPalette}
+                aria-label="Buka indeks cepat Command Palette"
+                data-cursor-label="INDEX"
+                className={`hidden xl:inline-flex items-center gap-1.5 h-10 px-3.5 rounded-full border font-mono text-[10px] tracking-[0.16em] uppercase transition-colors cursor-pointer shrink-0 ${
+                  isLightHeaderRoute
+                    ? 'border-[#211814]/18 bg-[#FCF9F4]/80 text-[#3A312B] hover:border-[#8A6D4B] hover:text-[#211814]'
+                    : 'border-[#DFC8A6]/18 bg-[#2B211C]/65 text-champagne/90 hover:border-champagne/50 hover:text-ivory'
+                }`}
+              >
+                <Search className="size-3.5" aria-hidden="true" />
+                <span>⌘K</span>
+              </button>
+            )}
+
             <button
               ref={triggerRef}
               type="button"
@@ -455,7 +472,7 @@ const NavbarComponent: React.FC<NavbarProps> = ({ onOpenCommandPalette, onOpenCv
                   : 'Open full 9-route navigation'
               }
               data-cursor={menuOpen ? 'CLOSE' : 'MENU'}
-              className={`group group/menu relative isolate overflow-hidden inline-flex items-center gap-2.5 h-11 min-h-[44px] px-4.5 sm:px-5 rounded-full shrink-0 transition-all duration-300 cursor-pointer ${
+              className={`xl:hidden group group/menu relative isolate overflow-hidden inline-flex items-center gap-2.5 h-11 min-h-[44px] px-4.5 sm:px-5 rounded-full shrink-0 transition-all duration-300 cursor-pointer ${
                 isLightHeaderRoute
                   ? 'glass-liquid-lens-light text-[#211814] font-medium hover:text-[#4A3728]'
                   : 'glass-liquid-lens text-[#F6F1E9] hover:text-champagne'
@@ -534,7 +551,7 @@ const NavbarComponent: React.FC<NavbarProps> = ({ onOpenCommandPalette, onOpenCv
                         onOpenCv();
                       }}
                       data-cursor-label="CV"
-                      className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-full border border-champagne/40 bg-[#7A2029]/35 font-mono text-[10px] tracking-[0.16em] uppercase text-champagne hover:border-champagne hover:bg-[#7A2029]/50 hover:text-ivory transition-colors cursor-pointer"
+                      className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-full border border-champagne/40 bg-champagne/12 font-mono text-[10px] tracking-[0.16em] uppercase text-champagne hover:border-champagne hover:bg-champagne/20 hover:text-ivory transition-colors cursor-pointer"
                     >
                       <FileText className="size-3.5" aria-hidden="true" />
                       <span>Lihat &amp; Unduh CV</span>
@@ -778,7 +795,7 @@ const NavbarComponent: React.FC<NavbarProps> = ({ onOpenCommandPalette, onOpenCv
                         onOpenCv();
                       }}
                       data-cursor-label="CV"
-                      className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-full border border-champagne/40 bg-[#7A2029]/35 font-mono text-[10px] tracking-[0.16em] uppercase text-champagne hover:border-champagne hover:bg-[#7A2029]/50 hover:text-ivory transition-colors cursor-pointer"
+                      className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-full border border-champagne/40 bg-champagne/12 font-mono text-[10px] tracking-[0.16em] uppercase text-champagne hover:border-champagne hover:bg-champagne/20 hover:text-ivory transition-colors cursor-pointer"
                     >
                       <FileText className="size-3.5" aria-hidden="true" />
                       <span>Lihat &amp; Unduh CV</span>

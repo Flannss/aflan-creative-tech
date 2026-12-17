@@ -190,7 +190,7 @@ export const navigationRoutes: NavRoute[] = [
     label: 'Games',
     shortLabel: 'GAMES',
     path: '/games',
-    subtitle: 'Chess, Corridor & Rally · Online 1v1',
+    subtitle: 'Chess, Quadra & Rally · Online 1v1',
   },
   {
     index: '08',
