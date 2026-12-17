@@ -2,6 +2,7 @@ export type AchievementCategory =
   | 'Sertifikasi'
   | 'Publikasi Ilmiah'
   | 'Pengalaman Profesional'
+  | 'Organisasi'
   | 'Akademik';
 
 export interface AchievementMetadataNote {
@@ -31,6 +32,7 @@ export const achievementCategories: Array<'Semua' | AchievementCategory> = [
   'Sertifikasi',
   'Publikasi Ilmiah',
   'Pengalaman Profesional',
+  'Organisasi',
   'Akademik',
 ];
 
@@ -46,7 +48,7 @@ export const achievementsData: AchievementEntry[] = [
     summary:
       'Menyelesaikan sertifikasi kompetensi jaringan komputer dasar melalui Cisco Networking Academy pada Juli 2026.',
     details:
-      'Mencakup pemahaman arsitektur jaringan, protokol komunikasi TCP/IP, pengalamatan IPv4/IPv6, konfigurasi perangkat jaringan dasar, serta prinsip keamanan dan konektivitas infrastruktur.',
+      'Mencakup arsitektur jaringan, protokol komunikasi TCP/IP, pengalamatan IPv4/IPv6, konfigurasi perangkat jaringan dasar, serta prinsip keamanan dan konektivitas infrastruktur.',
     certificateUrl: '/certificates/cisco-ccna-aflan.pdf',
     certificateFileName: "cisco_Aflan Mu'afa Dzulfiqar.pdf",
   },
@@ -95,14 +97,27 @@ export const achievementsData: AchievementEntry[] = [
     id: 'puskomedia-internship',
     code: 'EXP-01',
     category: 'Pengalaman Profesional',
-    title: 'Programmer Intern · Software Evaluation & Testing',
-    issuer: 'PT Puskomedia Indonesia Kreatif',
-    dateLabel: 'Sep 2026 – Sedang Berjalan',
+    title: 'Programmer Intern · ASIS Builder & 1.950-Component QA Audit',
+    issuer: 'PT Puskomedia Indonesia Kreatif · Magang Kampus Berdampak',
+    dateLabel: 'Magang Kampus Berdampak · Purwokerto',
     status: 'Milestone Terverifikasi',
     summary:
-      'Menjalani magang aktif sebagai Programmer Intern dengan fokus pada Software Evaluation, Functional Testing, Bug Identification, dan System Requirement Analysis.',
+      'Merancang alur penerapan templat dan pengisian data otomatis lembaga pada ASIS Builder, serta mengevaluasi 1.950 komponen Builder (769 terverifikasi sesuai standar, 1.181 catatan perbaikan beserta bukti visual).',
     details:
-      'Menjalankan uji fungsional harian dan menulis saran perbaikan untuk sistem ASIS Builder sesuai aturan NDA perusahaan.',
+      'Membantu sekolah dan yayasan memiliki website profesional tanpa menulis kode melalui modul generator halaman berbasis templat (profil, kabar, kontak, dan halaman lembaga lainnya) sesuai kepatuhan NDA internal.',
+  },
+  {
+    id: 'hmpsti-kaderisasi',
+    code: 'ORG-01',
+    category: 'Organisasi',
+    title: 'Kepala Bidang Kaderisasi · HMPSTI',
+    issuer: 'Himpunan Mahasiswa Program Studi Teknologi Informasi · Amikom Purwokerto',
+    dateLabel: '2025 – Sekarang',
+    status: 'Milestone Terverifikasi',
+    summary:
+      'Mengoordinasikan program kaderisasi dan pengembangan anggota HMPSTI serta kolaborasi lintas pengurus.',
+    details:
+      'Merancang dan melaksanakan program Bonding & Upgrading, Evaluasi Kinerja pengurus, serta Malam Keakraban (Makrab TI), di samping keterlibatan sebagai Panitia TECH4FEST.',
   },
   {
     id: 'gt-computer-pkl',
@@ -121,13 +136,13 @@ export const achievementsData: AchievementEntry[] = [
     id: 'amikom-ti-study',
     code: 'EDU-01',
     category: 'Akademik',
-    title: 'Mahasiswa S1 Teknologi Informasi (TI24A)',
-    issuer: 'Universitas Amikom Purwokerto · Alumni SMK Wiworotomo Purwokerto',
-    dateLabel: 'Studi Aktif',
+    title: 'Mahasiswa S1 Teknologi Informasi (TI24A · Semester 5)',
+    issuer: 'Fakultas Ilmu Komputer · Universitas Amikom Purwokerto',
+    dateLabel: '2024 – Sekarang',
     status: 'Milestone Terverifikasi',
     summary:
-      'Menempuh pendidikan sarjana pada Program Studi S1 Teknologi Informasi (TI24A) di Universitas Amikom Purwokerto sebagai alumni SMK Wiworotomo Purwokerto.',
+      'Menempuh pendidikan sarjana S1 Teknologi Informasi (TI24A, Semester 5) di Universitas Amikom Purwokerto sebagai alumni SMK Wiworotomo Purwokerto.',
     details:
-      'Membangun fondasi formal di bidang Web Development, Mobile Application Development, UI/UX Design, jaringan komputer, Software Quality Assurance, dan orkestrasi ekosistem AI.',
+      'Membangun kompetensi pada Web Development, Mobile Application (Flutter & Firebase), basis data MySQL, Software Quality Assurance, Jaringan Komputer (CCNA), Cybersecurity, dan Kriptografi.',
   },
 ];

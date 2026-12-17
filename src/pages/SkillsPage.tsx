@@ -57,11 +57,11 @@ function getTierTypographyClasses(tier: SkillTier, isLight: boolean): {
 }
 
 const COMPACT_DOMAIN_LABELS: Record<string, string> = {
-  'web-development': '01 Web',
-  'mobile-development': '02 Mobile',
-  'ui-ux-design': '03 UI/UX',
-  'software-testing-qa': '04 QA',
-  'ai-agent-orchestration': '05 AI & Agents',
+  'web-development': '01 Web & Code',
+  'mobile-development': '02 Mobile & DB',
+  'software-testing-qa': '03 QA Audit',
+  'ui-ux-design': '04 UI/UX',
+  'network-security-tools': '05 Network & Tools',
 };
 
 const COMPACT_TIER_LABELS: Record<'All' | SkillTier, string> = {
@@ -406,17 +406,16 @@ export const SkillsPage: React.FC = () => {
           <Reveal variant="up" className="lg:col-span-6 space-y-5">
             <span className="inline-flex items-center gap-2 font-mono text-[11px] tracking-[0.26em] uppercase text-champagne">
               <Layers className="size-4" aria-hidden="true" />
-              ENGINEERING, QA &amp; AI ORCHESTRATION
+              ENGINEERING &amp; EVIDENCE-BASED QA
             </span>
             <h2 className="font-serif text-3xl md:text-5xl font-light tracking-tight leading-[1.08] text-ivory">
               Membangun antarmuka dengan{' '}
               <span className="italic text-champagne/90">ketelitian QA engineer</span>.
             </h2>
             <p className="font-sans text-sm md:text-base text-ivory/80 leading-relaxed max-w-xl">
-              Praktik langsung Software Testing dan Requirement Analysis di PT Puskomedia
-              Indonesia Kreatif berpadu dengan orkestrasi agen AI (Antigravity, Lunyzz,
-              Gemini) untuk mempercepat implementasi React, Flutter, dan audit produksi
-              secara deterministik.
+              Praktik evaluasi 1.950 komponen ASIS Builder di PT Puskomedia Indonesia Kreatif
+              membentuk standar kerja yang terukur—memadukan implementasi React, Laravel, dan
+              Flutter dengan pengujian berbasis bukti serta fondasi jaringan CCNA.
             </p>
             <div className="flex flex-wrap gap-3 pt-2">
               <Link
@@ -445,17 +444,17 @@ export const SkillsPage: React.FC = () => {
                 {
                   num: 'I',
                   title: 'Web & UI Craft',
-                  body: 'HTML, CSS, JavaScript, React.js, Tailwind CSS, serta Component-Based Responsive Design.',
+                  body: 'HTML, CSS, JavaScript, TypeScript, React.js, Tailwind CSS, serta PHP & Laravel.',
                 },
                 {
                   num: 'II',
-                  title: 'Lintas Ekosistem',
-                  body: 'Working Knowledge pada TypeScript, PHP, Laravel, Flutter, Dart, dan Firebase.',
+                  title: 'Mobile & Database',
+                  body: 'Flutter, Dart, MySQL, Firebase Auth, Cloud Firestore, serta Java dan Python.',
                 },
                 {
                   num: 'III',
-                  title: 'QA & AI Orchestration',
-                  body: 'Functional Testing, Requirement Analysis, Lunyzz QA audit, Antigravity & Gemini workflow.',
+                  title: 'QA & Network Craft',
+                  body: 'Audit 1.950 komponen ASIS Builder, dokumentasi bukti visual, CCNA Cisco, Cybersecurity & Kriptografi.',
                 },
               ].map((node, nodeIdx) => (
                 <StaggerItem

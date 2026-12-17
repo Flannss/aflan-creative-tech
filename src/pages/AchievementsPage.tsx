@@ -18,6 +18,7 @@ const COMPACT_ACHIEVEMENT_LABELS: Record<'Semua' | AchievementCategory, string> 
   Sertifikasi: 'Sertifikasi',
   'Publikasi Ilmiah': 'Publikasi',
   'Pengalaman Profesional': 'Profesional',
+  Organisasi: 'Organisasi',
   Akademik: 'Akademik',
 };
 

@@ -53,13 +53,18 @@ export const AboutPage: React.FC = () => {
     },
     { id: 'about-birthplace', label: 'Tempat Lahir', value: personalData.birthplace },
     { id: 'about-domicile', label: 'Domisili Saat Ini', value: personalData.currentLocation },
-    { id: 'about-university', label: 'Universitas', value: personalData.university },
-    { id: 'about-program', label: 'Program Studi', value: personalData.studyProgram },
+    { id: 'about-university', label: 'Universitas', value: `${personalData.university} · ${personalData.faculty}` },
+    { id: 'about-program', label: 'Program Studi', value: `${personalData.studyProgram} · ${personalData.studyPeriod}` },
     { id: 'about-vocational', label: 'Pendidikan Menengah', value: personalData.vocationalSchool },
     {
       id: 'about-internship',
-      label: 'Magang Aktif',
+      label: 'Magang Industri',
       value: `${personalData.internship.role} · ${personalData.internship.company} (${personalData.internship.period})`,
+    },
+    {
+      id: 'about-organization',
+      label: 'Organisasi',
+      value: 'Kepala Bidang Kaderisasi · HMPSTI (2025 – Sekarang) & Panitia TECH4FEST',
     },
     {
       id: 'about-pkl',
@@ -264,6 +269,39 @@ export const AboutPage: React.FC = () => {
                   <p className="font-sans text-sm md:text-base text-espresso/80 leading-relaxed">
                     {personalData.vocationalInternship.focus}
                   </p>
+                </div>
+
+                {/* Organisasi & Kepemimpinan Kampus (HMPSTI & TECH4FEST) */}
+                <div className="bg-offwhite hover:bg-ivory text-espresso p-6 sm:p-7 rounded-2xl border border-bronze/20 transition-colors duration-300 space-y-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="inline-flex items-center gap-2 font-mono text-[10px] tracking-[0.22em] uppercase text-[#7A2029] font-medium">
+                      <Award className="size-3.5" aria-hidden="true" />
+                      ORGANISASI &amp; KEPANITIAAN KAMPUS
+                    </span>
+                    <span className="font-mono text-[10px] tracking-[0.18em] uppercase text-bronze">
+                      2025 – Sekarang
+                    </span>
+                  </div>
+                  <div className="space-y-3.5">
+                    {personalData.organizations.map((org) => (
+                      <div
+                        key={org.id}
+                        className="pt-3 first:pt-0 border-t first:border-t-0 border-bronze/15 space-y-1.5"
+                      >
+                        <div className="flex flex-wrap items-baseline justify-between gap-2">
+                          <h3 className="font-serif text-lg sm:text-xl font-light text-espresso">
+                            {org.role} · <span className="italic text-mocha">{org.organization}</span>
+                          </h3>
+                          <span className="font-mono text-[10px] tracking-[0.14em] uppercase text-bronze">
+                            {org.period}
+                          </span>
+                        </div>
+                        <p className="font-sans text-xs sm:text-sm text-espresso/80 leading-relaxed">
+                          {org.summary}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
                 </div>
               </Reveal>
 

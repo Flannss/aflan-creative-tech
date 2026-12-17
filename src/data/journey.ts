@@ -1,8 +1,8 @@
 export type JourneyCategory =
   | 'Pengalaman Profesional'
-  | 'Pendidikan'
+  | 'Organisasi'
   | 'Proyek & Studio'
-  | 'Latar Belakang';
+  | 'Pendidikan';
 
 export interface JourneyMilestone {
   id: string;
@@ -19,31 +19,48 @@ export interface JourneyMilestone {
 export const journeyCategories: Array<'Semua' | JourneyCategory> = [
   'Semua',
   'Pengalaman Profesional',
+  'Organisasi',
   'Proyek & Studio',
   'Pendidikan',
-  'Latar Belakang',
 ];
 
 export const journeyMilestones: JourneyMilestone[] = [
   {
     id: 'intern-puskomedia',
     chapter: '01',
-    periodLabel: 'Sep 2026 – Sedang Berjalan',
+    periodLabel: 'Magang Kampus Berdampak',
     isActive: true,
     category: 'Pengalaman Profesional',
     title: 'Programmer Intern · PT Puskomedia Indonesia Kreatif',
-    location: 'Purwokerto, Indonesia',
+    location: 'Purwokerto, Jawa Tengah',
     summary:
-      'Menjalani magang aktif sebagai Programmer Intern dengan tanggung jawab utama pada Software Evaluation, Functional Testing, pelacakan bug, dan System Requirement Analysis bagi alur kerja ASIS Builder.',
+      'Mendukung ASIS Builder membantu sekolah dan yayasan memiliki website profesional tanpa menulis kode melalui perancangan serta evaluasi modul generator halaman berbasis templat (profil, kabar, kontak, dan halaman lembaga lainnya) yang cepat dan konsisten.',
     highlights: [
-      'Peran: Programmer Intern di PT Puskomedia Indonesia Kreatif (Sep 2026 – Sedang Berjalan)',
-      'Fokus utama: Software Evaluation, Functional Testing & System Requirement Analysis',
-      'Mengevaluasi alur kerja ASIS Builder (Website Template Page Generator) dan menyusun rekomendasi perbaikan berbasis bukti pengujian',
+      'Merancang alur penerapan templat (template application flow) untuk halaman profil, kabar, kontak, dan halaman lembaga',
+      'Mengembangkan pengisian data otomatis dari akun lembaga (institutional auto-hydration) agar identitas, kontak, dan statistik langsung terisi rapi di desktop, tablet, maupun ponsel',
+      'Mengevaluasi 1.950 komponen Builder secara sistematis: 769 komponen terverifikasi sesuai standar (39.4%) dan 1.181 komponen lainnya didokumentasikan sebagai catatan perbaikan lengkap dengan bukti visual & rekomendasi tindak lanjut',
+      'Mengasah analisis sistem, pengujian perangkat lunak berbasis bukti, dokumentasi teknis, serta kolaborasi tim produk nyata',
+    ],
+  },
+  {
+    id: 'hmpsti-kaderisasi',
+    chapter: '02',
+    periodLabel: '2025 – Sekarang',
+    isActive: true,
+    category: 'Organisasi',
+    title: 'Kepala Bidang Kaderisasi · HMPSTI',
+    location: 'Himpunan Mahasiswa Prodi Teknologi Informasi · Amikom Purwokerto',
+    summary:
+      'Memimpin Bidang Kaderisasi Himpunan Mahasiswa Program Studi Teknologi Informasi (HMPSTI) untuk mengoordinasikan pengembangan kapasitas anggota serta kolaborasi lintas pengurus.',
+    highlights: [
+      'Merancang dan mengawal program Bonding & Upgrading untuk penguatan soliditas dan keterampilan organisasi anggota',
+      'Menjalankan Evaluasi Kinerja berkala guna menjaga kualitas pelaksanaan program kerja himpunan',
+      'Mengoordinasikan penyelenggaraan Malam Keakraban (Makrab TI) bersama pengurus lintas bidang',
     ],
   },
   {
     id: 'satu-ruang-creative',
-    chapter: '02',
+    chapter: '03',
     periodLabel: 'Studio Aktif',
     category: 'Proyek & Studio',
     title: 'Co-Founder & Web Developer · SatuRuangCreative',
@@ -51,14 +68,14 @@ export const journeyMilestones: JourneyMilestone[] = [
     summary:
       'Mendirikan studio kreatif digital mahasiswa ("Satu Ruang, Banyak Ide, Satu Cerita") sekaligus menangani perancangan UI/UX, tata letak responsif, dan implementasi frontend.',
     highlights: [
-      'Peran: Co-Founder & Web Developer untuk kolaborasi desain dan implementasi web',
+      'Peran: Co-Founder & Web Developer untuk kolaborasi desain antarmuka dan implementasi web',
       'Karya utama: Platform web "RuangHijau Nusantara" (edukasi lingkungan & kalkulator dampak interaktif)',
-      'Live showcase studio tersedia di saturuangcreative.framer.website',
+      'Showcase resmi studio tersedia live di saturuangcreative.framer.website',
     ],
   },
   {
     id: 'somasii-mobile-app',
-    chapter: '03',
+    chapter: '04',
     periodLabel: 'Academic Final Project',
     category: 'Proyek & Studio',
     title: 'SOMASII · System Online Mahasiswa Sharing Items Information',
@@ -66,22 +83,37 @@ export const journeyMilestones: JourneyMilestone[] = [
     summary:
       'Merancang dan membangun aplikasi mobile Lost & Found kampus memakai Flutter, Dart, dan Firebase (Authentication, Cloud Firestore, Storage) yang terhubung ke kontak WhatsApp serta verifikasi klaim admin.',
     highlights: [
-      'Peran & Lingkup: Pengembang Aplikasi Mobile (Academic Final Project) untuk lingkungan kampus',
-      'Real-time CRUD pelaporan melalui Cloud Firestore & media barang di Firebase Storage',
-      'Integrasi kontak langsung via WhatsApp dan sistem verifikasi klaim kepemilikan oleh admin',
+      'Pengembangan penuh aplikasi mobile kampus (Academic Final Project) berbasis Flutter & Dart',
+      'Real-time CRUD pelaporan barang melalui Cloud Firestore serta penyimpanan foto barang di Firebase Storage',
+      'Integrasi koordinasi langsung via WhatsApp dan verifikasi klaim kepemilikan oleh admin',
+    ],
+  },
+  {
+    id: 'tech4fest-committee',
+    chapter: '05',
+    periodLabel: 'Kepanitiaan Kampus',
+    category: 'Organisasi',
+    title: 'Panitia · TECH4FEST',
+    location: 'Universitas Amikom Purwokerto',
+    summary:
+      'Mendukung persiapan operasional dan pelaksanaan kegiatan TECH4FEST secara kolaboratif bersama tim panitia lintas divisi.',
+    highlights: [
+      'Membantu persiapan teknis dan koordinasi pelaksanaan rangkaian kegiatan bersama tim panitia',
+      'Menjaga komunikasi lintas divisi agar agenda berjalan sesuai jadwal dan kebutuhan peserta',
     ],
   },
   {
     id: 'amikom-purwokerto',
-    chapter: '04',
-    periodLabel: 'Studi Sarjana · TI24A',
+    chapter: '06',
+    periodLabel: '2024 – Sekarang · Sem 5',
+    isActive: true,
     category: 'Pendidikan',
     title: 'S1 Teknologi Informasi (TI24A) · Universitas Amikom Purwokerto',
-    location: 'Purwokerto, Indonesia',
+    location: 'Fakultas Ilmu Komputer · Purwokerto, Jawa Tengah',
     summary:
-      'Menempuh pendidikan sarjana S1 Teknologi Informasi (TI24A) di Universitas Amikom Purwokerto sekaligus merilis aplikasi web Kompresor Media · BY AMDZ, meraih sertifikasi CCNA Cisco (Jul 2026), dan menerbitkan artikel "Pelatihan Dasar Pemrograman Bahasa Python untuk Siswa SMP Muhammadiyah 1 Purwokerto" di JPMBA Vol. 3 No. 11 (2026).',
+      'Menempuh pendidikan sarjana S1 Teknologi Informasi (TI24A, Semester 5), Fakultas Ilmu Komputer, Universitas Amikom Purwokerto, sambil membangun Kompresor Media · BY AMDZ, meraih sertifikasi CCNA Cisco (Jul 2026), dan menerbitkan artikel pengabdian di JPMBA Vol. 3 No. 11 (2026).',
     highlights: [
-      'Program Studi: S1 Teknologi Informasi (TI24A), Universitas Amikom Purwokerto',
+      'Program Studi: S1 Teknologi Informasi (TI24A), Fakultas Ilmu Komputer · 2024 – Sekarang (Semester 5)',
       'Merilis studio web browser-lokal Kompresor Media · BY AMDZ (kompresor-media.vercel.app)',
       'Sertifikasi CCNA: Introduction to Networks · Cisco Networking Academy (Jul 2026)',
       'Publikasi JPMBA Vol. 3 No. 11 (2026, hal. 6496–6500 · Garuda): "Pelatihan Dasar Pemrograman Bahasa Python untuk Siswa SMP Muhammadiyah 1 Purwokerto"',
@@ -89,33 +121,18 @@ export const journeyMilestones: JourneyMilestone[] = [
   },
   {
     id: 'pkl-gt-computer',
-    chapter: '05',
+    chapter: '07',
     periodLabel: 'PKL SMK · 3 Bulan (Kelas XI)',
     category: 'Pengalaman Profesional',
     title: 'Technical Support & Hardware Specialist · GT Computer Purwokerto',
     location: 'GT Computer Purwokerto · SMK Wiworotomo Purwokerto',
     summary:
-      'Menyelesaikan PKL selama 3 bulan saat kelas XI SMK Wiworotomo Purwokerto di GT Computer Purwokerto, menangani diagnostik serta perbaikan hardware/software PC dan laptop, pengelolaan inventaris suku cadang, hingga konsultasi pengadaan unit pelanggan.',
+      'Menyelesaikan Praktik Kerja Lapangan (PKL) selama 3 bulan saat kelas XI SMK Wiworotomo Purwokerto di GT Computer Purwokerto, menangani diagnostik serta perbaikan hardware/software PC dan laptop, pengelolaan inventaris suku cadang, hingga konsultasi pengadaan unit pelanggan.',
     highlights: [
       'Diagnostik serta reparasi hardware & software PC dan laptop secara sistematis',
       'Manajemen inventaris suku cadang (spare parts) dan pencatatan kebutuhan komponen perbaikan',
       'Konsultasi teknis spesifikasi perangkat dan pendampingan pengadaan unit pelanggan',
-      'Program PKL SMK (3 Bulan, Kelas XI) · Alumni SMK Wiworotomo Purwokerto',
-    ],
-  },
-  {
-    id: 'roots-tangerang',
-    chapter: '06',
-    periodLabel: '2 Desember 2005',
-    category: 'Latar Belakang',
-    title: 'Akar Perjalanan · Tangerang ke Purwokerto',
-    location: 'Tangerang · Purwokerto, Indonesia',
-    summary:
-      'Lahir di Tangerang sebelum menyelesaikan pendidikan kejuruan di SMK Wiworotomo Purwokerto dan melanjutkan studi S1 Teknologi Informasi di Universitas Amikom Purwokerto.',
-    highlights: [
-      'Tempat lahir terverifikasi: Tangerang, Indonesia (2 Desember 2005)',
-      'Pendidikan Menengah: Alumni SMK Wiworotomo Purwokerto',
-      'Domisili saat ini: Purwokerto, Jawa Tengah, Indonesia',
+      'Alumni SMK Wiworotomo Purwokerto · PKL SMK 3 Bulan (Kelas XI)',
     ],
   },
 ];

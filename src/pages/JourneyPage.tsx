@@ -18,9 +18,9 @@ import { EASE_LUXURY } from '@/utils/motion';
 const COMPACT_JOURNEY_LABELS: Record<'Semua' | JourneyCategory, string> = {
   Semua: 'Semua',
   'Pengalaman Profesional': 'Profesional',
+  Organisasi: 'Organisasi',
   'Proyek & Studio': 'Proyek & Studio',
   Pendidikan: 'Pendidikan',
-  'Latar Belakang': 'Latar Belakang',
 };
 
 export const JourneyPage: React.FC = () => {

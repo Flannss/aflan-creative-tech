@@ -301,77 +301,90 @@ export const projectsData: ProjectEntry[] = [
     slug: 'asis-builder-page-generator',
     index: '04',
     title: 'ASIS Builder (Website Template Page Generator)',
-    subtitle: 'Software QA, Workflow Evaluation & rekomendasi perbaikan berbasis pengujian',
-    platform: 'Internal Web System · NDA',
+    subtitle:
+      'Perancangan alur templat, pengisian data otomatis lembaga & evaluasi 1.950 komponen Builder',
+    platform: 'Internal Web System · NDA · Magang Kampus Berdampak',
     category: 'QA & Evaluation',
-    yearLabel: 'Magang Aktif · NDA',
+    yearLabel: 'PT Puskomedia · NDA',
     verificationState: 'Verified Experience · NDA',
     verificationNotice:
-      'Kerahasiaan & Atribusi: Demi mematuhi NDA kerahasiaan sistem internal perusahaan, proyek ini disajikan murni dalam arsitektur tipografi tanpa tangkapan layar internal. Peran saya berfokus pada Software QA, evaluasi fungsional, analisis workflow, dan rekomendasi refinement, bukan pengembang utama seluruh aplikasi.',
-    role: 'Software QA, Workflow Analyst & Evaluator',
+      'Kepatuhan NDA: Demi menjaga kerahasiaan sistem internal PT Puskomedia Indonesia Kreatif, proyek ini ditampilkan dalam presentasi arsitektural tanpa tangkapan layar antarmuka internal. Seluruh metrik evaluasi (1.950 komponen diperiksa, 769 terverifikasi sesuai standar, 1.181 catatan perbaikan) merupakan rekaman kerja aktual selama Magang Kampus Berdampak.',
+    role: 'Programmer Intern · Template Flow & Software QA',
     contributionScope:
-      'Menjalankan Functional Testing pada modul Website Template Page Generator, menganalisis workflow pembuatan halaman, mengidentifikasi bug dan hambatan usability, serta menyusun rekomendasi penyempurnaan berbasis bukti pengujian.',
+      'Merancang alur penerapan templat halaman (profil, kabar, kontak, dan halaman lembaga), mengembangkan pengisian data otomatis dari akun lembaga agar rapi lintas perangkat, serta mengevaluasi 1.950 komponen Builder secara sistematis dengan bukti visual dan rekomendasi tindak lanjut.',
+    notableWork:
+      'Audit 1.950 komponen Builder: 769 komponen terverifikasi sesuai standar (39.4%) & 1.181 komponen terdokumentasi untuk perbaikan lengkap dengan bukti visual.',
     summary:
-      'Evaluasi fungsional dan analisis alur kerja pada generator template halaman berbasis Laravel, disajikan dengan pelat tipografis demi kerahasiaan NDA internal.',
+      'Modul generator halaman berbasis templat pada ASIS Builder untuk membantu sekolah dan yayasan memiliki website profesional tanpa menulis kode—mencakup perancangan alur templat, auto-hydration data lembaga, dan audit 1.950 komponen.',
     overview: [
-      'ASIS Builder adalah generator template halaman internal perusahaan berbasis Laravel, PHP, Tailwind CSS, dan Alpine.js. Di proyek ini, tugas saya berpusat pada Software Quality Assurance, pengujian fungsional, dan evaluasi alur kerja.',
-      'Saya memeriksa langkah pembuatan template, mencatat celah bug maupun skenario tepi, membandingkan fitur dengan System Requirements, lalu menulis catatan perbaikan untuk tim developer inti.',
+      'Selama program Magang Kampus Berdampak sebagai Programmer Intern di PT Puskomedia Indonesia Kreatif (Purwokerto), saya mendukung pengembangan dan evaluasi ASIS Builder—sistem internal berbasis Laravel, PHP, Tailwind CSS, dan Alpine.js yang membantu sekolah dan yayasan memiliki website profesional tanpa menulis kode.',
+      'Kontribusi rekayasa saya berfokus pada dua alur inti: merancang alur penerapan templat (template application flow) untuk halaman profil, kabar, kontak, dan halaman lembaga lainnya, serta mengembangkan mekanisme pengisian data otomatis dari akun lembaga (institutional auto-hydration) agar identitas, kontak, dan statistik lembaga langsung tampil konsisten dan responsif di desktop, tablet, maupun ponsel.',
+      'Di sisi penjaminan mutu, saya melaksanakan evaluasi sistematis terhadap 1.950 komponen Builder: sebanyak 769 komponen (39.4%) terverifikasi sesuai standar, sedangkan 1.181 komponen sisanya didokumentasikan sebagai catatan perbaikan lengkap dengan bukti visual serta rekomendasi tindak lanjut bagi tim pengembang. Pengalaman ini mengasah analisis sistem, pengujian perangkat lunak berbasis bukti, dokumentasi teknis, dan kolaborasi tim produk nyata.',
     ],
-    stack: ['Laravel', 'PHP', 'Tailwind CSS', 'Alpine.js', 'Functional Testing', 'Workflow Analysis'],
+    stack: [
+      'Laravel',
+      'PHP',
+      'Tailwind CSS',
+      'Alpine.js',
+      'Template Flow & Auto-Hydration',
+      'QA Audit (1.950 Komponen)',
+    ],
     architectureFocus: [
       {
-        label: 'Pengujian Fungsional Sistem Internal',
+        label: 'Template Application Flow (No-Code Sekolah & Yayasan)',
         detail:
-          'Mengevaluasi modul generator template halaman berbasis Laravel, PHP, Tailwind CSS, dan Alpine.js secara sistematis terhadap System Requirements.',
+          'Merancang alur pemilihan dan penerapan templat halaman standar (profil, kabar, kontak, dan halaman lembaga lainnya) agar operator sekolah dapat membangun situs web secara cepat, konsisten, dan tanpa menulis kode.',
       },
       {
-        label: 'Audit Workflow & Rekomendasi Refinement',
+        label: 'Institutional Auto-Hydration & Cross-Device Consistency',
         detail:
-          'Memetakan langkah pembuatan halaman, mendokumentasikan celah bug beserta skenario tepi, dan menyusun rekomendasi perbaikan yang mudah direproduksi tim inti.',
+          'Mengembangkan alur pengisian data otomatis dari akun lembaga (identitas, kontak, serta statistik lembaga) ke setiap blok templat sekaligus memverifikasi kerapian tampilan pada desktop, tablet, dan ponsel.',
       },
       {
-        label: 'Kepatuhan NDA & Pelat Tipografis',
+        label: 'Audit Sistematis 1.950 Komponen Builder',
         detail:
-          'Menjaga kerahasiaan sistem internal dengan penyajian murni arsitektur tipografis dan atribusi peran QA yang transparan.',
+          'Menjalankan pengujian terstruktur pada 1.950 komponen: 769 komponen terverifikasi sesuai standar (39.4%), sementara 1.181 komponen lainnya dicatat dalam dokumentasi perbaikan lengkap dengan bukti visual dan rekomendasi tindak lanjut untuk tim developer.',
       },
     ],
     blueprintStages: [
       {
-        step: '01 · SCOPE',
-        stage: 'Pemetaan Alur Laravel & Blade',
+        step: '01 · TEMPLAT',
+        stage: 'Template Page Generator Flow',
         detail:
-          'Memeriksa urutan langkah pada generator template halaman internal berbasis Laravel, PHP, Tailwind CSS, dan Alpine.js.',
+          'Menyusun alur penerapan templat untuk halaman Profil, Kabar, Kontak, dan halaman lembaga lain sehingga sekolah/yayasan siap terbit tanpa menulis kode.',
       },
       {
-        step: '02 · TEST',
-        stage: 'Functional Testing & Edge Cases',
+        step: '02 · HYDRATION',
+        stage: 'Institutional Auto-Hydration',
         detail:
-          'Menguji skenario input pengguna serta kesesuaian perilaku fitur terhadap dokumen System Requirements.',
+          'Menghubungkan data akun lembaga (identitas, kontak, statistik) agar otomatis mengisi komponen halaman dan tetap proporsional di semua ukuran layar.',
       },
       {
-        step: '03 · AUDIT',
-        stage: 'Identifikasi Bug & Hambatan UX',
+        step: '03 · QA AUDIT',
+        stage: 'Evaluasi 1.950 Komponen',
         detail:
-          'Mendokumentasikan celah fungsional dan hambatan usability dengan langkah reproduksi yang jelas untuk tim developer inti.',
+          'Memeriksa 1.950 komponen Builder secara sistematis terhadap standar kualitas fungsional, responsivitas, dan konsistensi struktur halaman.',
       },
       {
-        step: '04 · REPORT',
-        stage: 'Rekomendasi Refinement (NDA)',
+        step: '04 · EVIDENCE',
+        stage: '769 Standar · 1.181 Catatan Perbaikan',
         detail:
-          'Menyerahkan catatan evaluasi terstruktur sebagai masukan penyempurnaan sistem sambil menjaga kerahasiaan NDA internal.',
+          'Memverifikasi 769 komponen sesuai standar (39.4%) serta mendokumentasikan 1.181 temuan lengkap dengan bukti visual dan rekomendasi tindak lanjut (NDA).',
       },
     ],
     outcomes: [
-      'Menyusun laporan Functional Testing dan identifikasi bug yang mudah direproduksi pada alur generator.',
-      'Menghasilkan analisis workflow serta rekomendasi refinement berbasis bukti pengujian aktual.',
-      'Mematuhi kerahasiaan NDA internal perusahaan serta menjaga transparansi atribusi peran QA dan tim engineering inti.',
+      'Merancang alur penerapan templat halaman (profil, kabar, kontak, dan halaman lembaga) yang mempercepat pembuatan situs sekolah dan yayasan tanpa menulis kode.',
+      'Mengembangkan pengisian data otomatis dari akun lembaga (identitas, kontak, dan statistik) agar halaman langsung siap pakai dan rapi lintas perangkat.',
+      'Mengevaluasi 1.950 komponen Builder: 769 komponen terverifikasi sesuai standar (39.4%) dan 1.181 komponen terdokumentasi beserta bukti visual & rekomendasi perbaikan untuk tim pengembang.',
+      'Mematuhi kerahasiaan NDA internal PT Puskomedia Indonesia Kreatif tanpa menayangkan tangkapan layar sistem internal.',
     ],
-    previewBg: '#33241C',
-    previewCaption: 'ASIS Builder · Presentasi tipografi arsitektural (tangkapan layar internal dilindungi NDA).',
+    previewBg: '#261C17',
+    previewCaption:
+      'ASIS Builder · Eksibisi arsitektural NDA (aliran templat, auto-hydration lembaga & telemetri audit 1.950 komponen).',
     typographicDisplay: {
-      eyebrow: 'INTERNAL SYSTEM · CONFIDENTIAL NDA',
+      eyebrow: 'PT PUSKOMEDIA · MAGANG KAMPUS BERDAMPAK · NDA',
       primaryWord: 'ASIS BUILDER',
-      secondaryWord: 'QA & Workflow Evaluation',
+      secondaryWord: 'Template Flow · Auto-Hydration · 1.950-Component Audit',
       footerNote: 'LARAVEL · PHP · TAILWIND CSS · ALPINE.JS',
     },
     featuredOnHome: true,
@@ -435,7 +448,7 @@ export const projectsData: ProjectEntry[] = [
     ],
     outcomes: [
       'Sembilan rute aktif terhubung ke data TypeScript terpusat dengan perpindahan halaman tanpa reload.',
-      'Catatan keahlian dan pengalaman ditulis apa adanya, mencakup pengujian QA, PKL SMK, dan pemakaian ekosistem AI.',
+      'Catatan keahlian dan pengalaman ditulis apa adanya, mencakup evaluasi 1.950 komponen ASIS Builder, PKL SMK, serta peran organisasi HMPSTI dan TECH4FEST.',
       'Tampilan responsif di tiga ukuran layar utama dengan dukungan reduced-motion dan tombol ramah sentuh.',
     ],
     previewImage: '/images/aflan.jpeg',

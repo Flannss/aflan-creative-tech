@@ -24,6 +24,7 @@ import {
 } from '@/data/projects';
 import { personalData } from '@/data/personal';
 import { ArchitectureBlueprint } from '@/components/projects/ArchitectureBlueprint';
+import { AsisArchitectureExhibit } from '@/components/projects/AsisArchitectureExhibit';
 import { TypographicDossierPlate } from '@/components/projects/TypographicDossierPlate';
 import { ApertureFrame } from '@/components/motion/ApertureFrame';
 import { KineticLabel } from '@/components/motion/KineticLabel';
@@ -548,6 +549,9 @@ const ProjectCaseStudyContent: React.FC<ProjectCaseStudyContentProps> = ({
                 <p className="font-mono text-[11px] tracking-[0.26em] uppercase text-mocha">
                   02 · ARCHITECTURE &amp; APPROACH
                 </p>
+                {project.slug === 'asis-builder-page-generator' && (
+                  <AsisArchitectureExhibit />
+                )}
                 {project.blueprintStages && project.blueprintStages.length > 0 && (
                   <ArchitectureBlueprint
                     projectTitle={project.title}

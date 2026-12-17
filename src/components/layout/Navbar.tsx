@@ -55,8 +55,8 @@ const ROUTE_CONTEXT_MAP: Record<string, RouteContextSpec> = {
   '/skills': {
     tag: 'ENGINEERING MATRIX',
     summary:
-      'Kapabilitas React/TypeScript, Flutter & Firebase, Software Evaluation & Functional QA, serta orkestrasi workflow berbasis AI.',
-    highlights: ['React & TypeScript', 'Flutter & Firebase', 'Deterministic QA'],
+      'Kapabilitas React/TypeScript, PHP/Laravel, Flutter & MySQL, Software QA berbasis bukti, serta Jaringan Komputer (CCNA) & Cybersecurity.',
+    highlights: ['React & Laravel', 'Flutter & MySQL', 'QA & CCNA'],
     motif: 'grid',
   },
   '/projects': {
