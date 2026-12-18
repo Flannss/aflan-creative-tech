@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   motion,
   useMotionTemplate,
@@ -61,12 +61,12 @@ export const HeroPortrait: React.FC<HeroPortraitProps> = ({
   const cardRotateX = useTransform(
     smoothNormY,
     [-0.5, 0.5],
-    enablePointerParallax ? [4.5, -4.5] : [0, 0],
+    enablePointerParallax ? [4, -4] : [0, 0],
   );
   const cardRotateY = useTransform(
     smoothNormX,
     [-0.5, 0.5],
-    enablePointerParallax ? [-5.5, 5.5] : [0, 0],
+    enablePointerParallax ? [-4, 4] : [0, 0],
   );
   const photoParallaxX = useTransform(
     smoothNormX,
@@ -125,6 +125,22 @@ export const HeroPortrait: React.FC<HeroPortraitProps> = ({
     pctX.set(50);
     pctY.set(42);
   };
+
+  // Subtle ambient hero-wide pointer tilt so the portrait feels tangibly alive across the Hero
+  useEffect(() => {
+    if (!enablePointerParallax) return;
+    const onWindowPointerMove = (e: PointerEvent) => {
+      if (window.scrollY > window.innerHeight * 0.9) return;
+      const nx = (e.clientX / Math.max(1, window.innerWidth) - 0.5) * 0.72;
+      const ny = (e.clientY / Math.max(1, window.innerHeight) - 0.5) * 0.72;
+      normX.set(Math.max(-0.5, Math.min(0.5, nx)));
+      normY.set(Math.max(-0.5, Math.min(0.5, ny)));
+      pctX.set(Math.min(100, Math.max(0, 50 + nx * 70)));
+      pctY.set(Math.min(100, Math.max(0, 42 + ny * 70)));
+    };
+    window.addEventListener('pointermove', onWindowPointerMove, { passive: true });
+    return () => window.removeEventListener('pointermove', onWindowPointerMove);
+  }, [enablePointerParallax, normX, normY, pctX, pctY]);
 
   return (
     <div

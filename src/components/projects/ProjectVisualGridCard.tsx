@@ -18,6 +18,7 @@ import { useCanHoverFine } from '@/hooks/useMediaQuery';
 interface ProjectVisualGridCardProps {
   project: ProjectEntry;
   isSelected?: boolean;
+  featured?: boolean;
   onOpenPreview: (project: ProjectEntry) => void;
 }
 
@@ -31,6 +32,7 @@ interface ProjectVisualGridCardProps {
 export const ProjectVisualGridCard: React.FC<ProjectVisualGridCardProps> = ({
   project,
   isSelected = false,
+  featured = false,
   onOpenPreview,
 }) => {
   const canHoverFine = useCanHoverFine();
@@ -72,7 +74,9 @@ export const ProjectVisualGridCard: React.FC<ProjectVisualGridCardProps> = ({
   return (
     <article
       onMouseMove={handleMouseMove}
-      className={`group relative flex flex-col h-full rounded-2xl bg-linear-to-b from-[#33241C] to-[#211814] border hover:-translate-y-1 hover:scale-[1.015] transition-[border-color,transform,box-shadow] duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transform-none overflow-hidden shadow-[inset_0_1px_0_rgba(223,200,166,0.16),0_18px_48px_rgba(0,0,0,0.36)] hover:shadow-[inset_0_1px_0_rgba(223,200,166,0.32),0_24px_56px_rgba(0,0,0,0.48)] will-change-transform ${
+      className={`group relative h-full rounded-2xl bg-linear-to-b from-[#33241C] to-[#211814] border hover:-translate-y-1 hover:scale-[1.012] transition-[border-color,transform,box-shadow] duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transform-none overflow-hidden shadow-[inset_0_1px_0_rgba(223,200,166,0.16),0_18px_48px_rgba(0,0,0,0.36)] hover:shadow-[inset_0_1px_0_rgba(223,200,166,0.32),0_24px_56px_rgba(0,0,0,0.48)] will-change-transform ${
+        featured ? 'grid grid-cols-1 lg:grid-cols-12' : 'flex flex-col'
+      } ${
         isSelected
           ? 'border-[#DFC8A6]/75'
           : 'border-[#453227] hover:border-[#B08960]'
@@ -92,11 +96,17 @@ export const ProjectVisualGridCard: React.FC<ProjectVisualGridCardProps> = ({
         data-cursor="view"
         aria-label={`Pratinjau ${project.title}`}
         onClick={openModalOnPrimaryClick}
-        className="relative z-10 block focus-visible:outline-2 focus-visible:outline-champagne"
+        className={`relative z-10 block focus-visible:outline-2 focus-visible:outline-champagne ${
+          featured ? 'lg:col-span-7 h-full' : ''
+        }`}
       >
         <div
           data-project-preview
-          className="relative aspect-[16/10] overflow-hidden border-b border-champagne/12"
+          className={`relative overflow-hidden ${
+            featured
+              ? 'aspect-[16/10] lg:aspect-auto lg:h-full lg:min-h-[340px] border-b lg:border-b-0 lg:border-r border-champagne/14'
+              : 'aspect-[16/10] border-b border-champagne/12'
+          }`}
         >
           <ApertureFrame className="w-full h-full">
             {project.previewImage ? (
@@ -136,58 +146,77 @@ export const ProjectVisualGridCard: React.FC<ProjectVisualGridCardProps> = ({
         </div>
       </Link>
 
-      {/* Quiet Editorial Card Body */}
-      <div className="relative z-10 flex-1 px-5 sm:px-6 pt-4 pb-4 flex flex-col gap-3">
-        {/* Single Metadata Row + Subtle Bookmark Icon (Sibling outside Link) */}
-        <div className="flex items-center justify-between gap-2 min-w-0">
-          <span className="font-mono text-[10px] tracking-[0.16em] uppercase text-champagne/90 truncate tabular-nums">
-            {project.index} · {project.category}
-          </span>
-
-          <div className="flex items-center gap-1.5 shrink-0">
-            <span className="inline-flex items-center gap-1.5 font-mono text-[10px] tracking-[0.14em] uppercase text-taupe">
-              <span
-                aria-hidden="true"
-                className={`size-1.5 rounded-full ${
-                  project.liveUrl ? 'bg-champagne' : 'bg-taupe/70'
-                }`}
-              />
-              <span>{compactStatus}</span>
+      {/* Quiet Editorial Card Body & Footer Wrapper */}
+      <div className={`relative z-10 flex-1 flex flex-col ${featured ? 'lg:col-span-5' : ''}`}>
+        <div className={`flex-1 px-5 sm:px-6 pt-4 pb-4 flex flex-col gap-3 ${featured ? 'lg:p-7 lg:pb-5' : ''}`}>
+          {/* Single Metadata Row + Subtle Bookmark Icon (Sibling outside Link) */}
+          <div className="flex items-center justify-between gap-2 min-w-0">
+            <span className="font-mono text-[10px] tracking-[0.16em] uppercase text-champagne/90 truncate tabular-nums">
+              {project.index} · {project.category}
             </span>
 
-            <BookmarkButton
-              slug={project.slug}
-              projectTitle={project.title}
-              variant="icon"
-              surface="dark"
-              subtle
-              className="-mr-2"
-            />
+            <div className="flex items-center gap-1.5 shrink-0">
+              <span className="inline-flex items-center gap-1.5 font-mono text-[10px] tracking-[0.14em] uppercase text-taupe">
+                <span
+                  aria-hidden="true"
+                  className={`size-1.5 rounded-full ${
+                    project.liveUrl ? 'bg-champagne' : 'bg-taupe/70'
+                  }`}
+                />
+                <span>{compactStatus}</span>
+              </span>
+
+              <BookmarkButton
+                slug={project.slug}
+                projectTitle={project.title}
+                variant="icon"
+                surface="dark"
+                subtle
+                className="-mr-2"
+              />
+            </div>
           </div>
+
+          <Link
+            to={`/projects/${project.slug}`}
+            onClick={openModalOnPrimaryClick}
+            className="space-y-2.5 focus-visible:outline-2 focus-visible:outline-champagne rounded-sm"
+          >
+            <h3
+              className={`font-serif font-light text-ivory leading-snug group-hover:text-champagne transition-colors duration-300 ${
+                featured ? 'text-2xl sm:text-3xl' : 'text-[1.45rem] sm:text-2xl line-clamp-2'
+              }`}
+            >
+              {project.title}
+            </h3>
+
+            <p
+              className={`font-sans text-sm text-ivory/78 leading-relaxed ${
+                featured ? 'line-clamp-4' : 'line-clamp-2'
+              }`}
+            >
+              {project.summary}
+            </p>
+          </Link>
+
+          {featured && project.notableWork && (
+            <p className="font-mono text-[10.5px] tracking-[0.12em] text-[#DFC8A6]/90 border-l-2 border-[#B08960] pl-3 py-0.5 leading-relaxed">
+              {project.notableWork}
+            </p>
+          )}
+
+          {/* Clean 1-Line Stack Metadata (No Boxed Tags) */}
+          <p className="mt-auto pt-1 font-mono text-[10px] tracking-[0.14em] uppercase text-taupe/90 truncate">
+            {project.stack.slice(0, 3).join(' · ')}
+          </p>
         </div>
 
-        <Link
-          to={`/projects/${project.slug}`}
-          onClick={openModalOnPrimaryClick}
-          className="space-y-2 focus-visible:outline-2 focus-visible:outline-champagne rounded-sm"
+        {/* Balanced 1-Row Footer (Never Truncates Role Titles) */}
+        <div
+          className={`mt-auto mb-4 pt-3.5 border-t border-champagne/14 flex items-center justify-between gap-4 ${
+            featured ? 'mx-5 sm:mx-6 lg:mx-7 lg:mb-6' : 'mx-5 sm:mx-6'
+          }`}
         >
-          <h3 className="font-serif text-[1.45rem] sm:text-2xl font-light text-ivory leading-snug line-clamp-2 group-hover:text-champagne transition-colors duration-300">
-            {project.title}
-          </h3>
-
-          <p className="font-sans text-sm text-ivory/75 leading-relaxed line-clamp-2">
-            {project.summary}
-          </p>
-        </Link>
-
-        {/* Clean 1-Line Stack Metadata (No Boxed Tags) */}
-        <p className="mt-auto pt-1 font-mono text-[10px] tracking-[0.14em] uppercase text-taupe/90 truncate">
-          {project.stack.slice(0, 3).join(' · ')}
-        </p>
-      </div>
-
-      {/* Balanced 1-Row Footer (Never Truncates Role Titles) */}
-      <div className="relative z-10 mt-auto mx-5 sm:mx-6 mb-4 pt-3.5 border-t border-champagne/14 flex items-center justify-between gap-4">
         {project.liveUrl ? (
           <a
             href={project.liveUrl}
@@ -222,6 +251,7 @@ export const ProjectVisualGridCard: React.FC<ProjectVisualGridCardProps> = ({
             aria-hidden="true"
           />
         </button>
+      </div>
       </div>
     </article>
   );

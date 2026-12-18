@@ -21,6 +21,7 @@ import { getProjectBySlug } from '@/data/projects';
 import { calculateExactAge } from '@/utils/age';
 import { KineticLabel } from '@/components/motion/KineticLabel';
 import { HairlineRule, Reveal, StaggerGroup, StaggerItem } from '@/components/motion/Reveal';
+import { SpotlightCard } from '@/components/motion/SpotlightCard';
 import { TextReveal } from '@/components/motion/TextReveal';
 import { ParallaxFrame } from '@/components/motion/ParallaxFrame';
 import { MonogramMark } from '@/components/brand/Monogram';
@@ -260,75 +261,94 @@ export const AboutPage: React.FC = () => {
 
           <div
             ref={narrativeTrackRef}
-            className="grid grid-cols-1 md:grid-cols-12 gap-10 lg:gap-14 mt-12 sm:mt-16 lg:mt-20 items-start"
+            className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 mt-12 sm:mt-16 lg:mt-20 items-start"
           >
-            {/* Compact Sticky Scroll-Following Portrait Column (max-w 260px–285px) */}
-            <div className="md:col-span-4 w-full max-w-[260px] lg:max-w-[285px] mx-auto md:mx-0 md:sticky md:top-28 self-start space-y-4">
-              <Reveal variant="clip">
-                <figure className="group relative bg-obsidian p-3.5 sm:p-4 rounded-2xl border border-espresso/15 shadow-xl">
-                  <ParallaxFrame className="aspect-3/4 rounded-xl overflow-hidden bg-obsidian" offset={16}>
-                    <SmoothImage
-                      src={personalData.portraitPath}
-                      alt="Studi potret editorial Aflan Mu'afa Dzulfiqar"
-                      loading="lazy"
-                      decoding="async"
-                      className="w-full h-full object-cover object-[50%_14%] sepia-[22%] contrast-105 group-hover:sepia-0 group-hover:contrast-100 transition-all duration-700"
-                    />
-                    <div
+            {/* Commanding Balanced Sticky Portrait Column (350px–385px, 4:5 Ratio) */}
+            <div className="lg:col-span-5 lg:sticky lg:top-28 self-start flex flex-col items-center lg:items-start space-y-4">
+              <div className="w-full max-w-[350px] lg:max-w-[385px] space-y-4">
+                <Reveal variant="clip">
+                  <figure className="group relative bg-[#211814] p-4 sm:p-5 rounded-2xl border border-[#8A6D4B]/30 shadow-[0_24px_56px_rgba(33,24,20,0.2)]">
+                    {/* Subtle Double-Hairline Inner Architectural Frame */}
+                    <span
                       aria-hidden="true"
-                      className="pointer-events-none absolute inset-0 bg-linear-to-tr from-obsidian/55 via-transparent to-transparent"
+                      className="pointer-events-none absolute inset-2 rounded-[13px] border border-[#DFC8A6]/16 z-20"
                     />
-                  </ParallaxFrame>
-                  <figcaption className="pt-3.5 pb-0.5 px-1 flex items-center justify-between gap-3 text-ivory">
-                    <div className="min-w-0">
-                      <p className="font-serif text-[15px] leading-tight truncate">
-                        {personalData.fullName}
-                      </p>
-                      <p className="font-mono text-[9.5px] tracking-[0.16em] uppercase text-champagne/80 mt-1 tabular-nums">
-                        PURWOKERTO · USIA {ageInfo.age}
-                      </p>
-                    </div>
-                    <MonogramMark size={24} className="text-champagne shrink-0" />
-                  </figcaption>
-                </figure>
-              </Reveal>
+                    <ParallaxFrame className="aspect-[4/5] rounded-xl overflow-hidden bg-[#211814]" offset={16}>
+                      <SmoothImage
+                        src={personalData.portraitPath}
+                        alt="Studi potret editorial Aflan Mu'afa Dzulfiqar"
+                        loading="lazy"
+                        decoding="async"
+                        className="w-full h-full object-cover object-top sepia-[18%] contrast-105 group-hover:sepia-0 group-hover:contrast-100 transition-all duration-700"
+                      />
+                      <div
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-0 bg-linear-to-tr from-[#211814]/50 via-transparent to-transparent"
+                      />
+                    </ParallaxFrame>
+                    <figcaption className="pt-4 pb-0.5 px-1 flex items-center justify-between gap-3 text-[#F6F1E9]">
+                      <div className="min-w-0">
+                        <p className="font-serif text-lg leading-tight truncate">
+                          {personalData.fullName}
+                        </p>
+                        <p className="font-mono text-[10px] tracking-[0.18em] uppercase text-[#DFC8A6]/82 mt-1 tabular-nums">
+                          PURWOKERTO · USIA {ageInfo.age}
+                        </p>
+                      </div>
+                      <MonogramMark size={26} className="text-[#DFC8A6] shrink-0" />
+                    </figcaption>
+                  </figure>
+                </Reveal>
 
-              {/* Compact Editorial Reading Metadata Strip beneath Sticky Portrait */}
-              <div className="rounded-xl bg-offwhite border border-bronze/20 p-3.5 space-y-2.5">
-                <div className="flex items-center justify-between gap-2 font-mono text-[9.5px] tracking-[0.18em] uppercase text-bronze">
-                  <span>RINGKASAN BACA</span>
-                  <span className="text-espresso/80">PURWOKERTO</span>
-                </div>
-                <div
-                  aria-hidden="true"
-                  className="h-[2px] w-full bg-espresso/12 rounded-full overflow-hidden"
-                >
-                  <motion.div
-                    style={{ scaleX: prefersReducedMotion ? 1 : smoothStoryProgress }}
-                    className="h-full w-full origin-left bg-linear-to-r from-[#8A6D4B] to-[#B08960] will-change-transform"
-                  />
-                </div>
-                <div className="flex items-center justify-between gap-2 font-mono text-[9.5px] tracking-[0.14em] uppercase text-espresso/80">
-                  <span>TI24A · SEM 5</span>
-                  <span className="text-bronze">PUSKOMEDIA QA</span>
+                {/* Compact Editorial Reading Progress Strip beneath Sticky Portrait */}
+                <div className="rounded-xl bg-[#EAE0D0]/70 border border-[#8A6D4B]/24 p-4 space-y-2.5">
+                  <div className="flex items-center justify-between gap-2 font-mono text-[9.5px] tracking-[0.18em] uppercase text-[#654B39]">
+                    <span>PROGRES BACA</span>
+                    <span className="text-[#211814]">PURWOKERTO · ID</span>
+                  </div>
+                  <div
+                    aria-hidden="true"
+                    className="h-[2px] w-full bg-[#654B39]/18 rounded-full overflow-hidden"
+                  >
+                    <motion.div
+                      style={{ scaleX: prefersReducedMotion ? 1 : smoothStoryProgress }}
+                      className="h-full w-full origin-left bg-linear-to-r from-[#8A6D4B] to-[#B08960] will-change-transform"
+                    />
+                  </div>
+                  <div className="flex items-center justify-between gap-2 font-mono text-[9.5px] tracking-[0.14em] uppercase text-[#33241C]">
+                    <span>TI24A · SEM 5</span>
+                    <span className="text-[#8A6D4B]">PUSKOMEDIA QA</span>
+                  </div>
                 </div>
               </div>
             </div>
 
-            <div className="md:col-span-8 md:pl-2 lg:pl-4 space-y-8">
+            <div className="lg:col-span-7 space-y-9">
               <Reveal variant="up" delay={0.08}>
                 <p className="font-mono text-[10px] md:text-xs tracking-[0.22em] uppercase text-bronze font-medium mb-4">
                   CERITA SINGKAT
                 </p>
-                <div className="space-y-4 font-sans text-sm md:text-base leading-[1.72] text-espresso/80">
+                <div className="space-y-4 font-sans text-sm md:text-base leading-[1.74] text-espresso/85">
                   {personalData.extendedStory.map((paragraph, idx) => (
                     <p key={`story-${idx}`}>{paragraph}</p>
                   ))}
                 </div>
               </Reveal>
 
-              {/* Sekarang Sedang Fokus & Cara Kerja — Authentic Student-Engineer Strip */}
-              <div className="pt-4 border-t border-espresso/15">
+              {/* Magazine Editorial Pull-Quote Interrupting Narrative Cleanly */}
+              <Reveal variant="up" delay={0.1}>
+                <blockquote className="relative border-y border-[#8A6D4B]/32 py-6 sm:py-7 px-1">
+                  <p className="font-serif italic text-2xl sm:text-[1.85rem] lg:text-[2.05rem] leading-[1.32] font-light text-[#211814]">
+                    &ldquo;Antarmuka yang rapi baru benar-benar terasa saat dipakai dan diuji langsung di layar orang lain.&rdquo;
+                  </p>
+                  <footer className="mt-3 font-mono text-[10px] tracking-[0.2em] uppercase text-[#8A6D4B]">
+                    — CATATAN KERJA · FRONTEND &amp; SOFTWARE QA
+                  </footer>
+                </blockquote>
+              </Reveal>
+
+              {/* Sekarang Sedang Fokus & Cara Kerja — SpotlightCard Editorial Grid */}
+              <div className="pt-2">
                 <div className="flex items-center justify-between gap-3 mb-4">
                   <p className="font-mono text-[10px] md:text-[11px] tracking-[0.22em] uppercase text-bronze font-medium">
                     SEKARANG SEDANG FOKUS · CARA KERJA
@@ -337,23 +357,26 @@ export const AboutPage: React.FC = () => {
                     04 POIN
                   </span>
                 </div>
-                <StaggerGroup className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <StaggerGroup className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   {NOW_FOCUS_ITEMS.map((item) => (
-                    <StaggerItem
-                      key={item.code}
-                      className="rounded-xl bg-offwhite hover:bg-ivory border border-bronze/18 hover:border-bronze/45 p-4 sm:p-5 space-y-2 transition-colors duration-300"
-                    >
-                      <div className="flex items-baseline justify-between gap-2">
-                        <h3 className="font-serif text-lg font-light text-espresso leading-snug">
-                          {item.title}
-                        </h3>
-                        <span className="font-mono text-[10px] tracking-[0.18em] text-bronze tabular-nums shrink-0">
-                          {item.code}
-                        </span>
-                      </div>
-                      <p className="font-sans text-xs sm:text-[13px] leading-[1.68] text-espresso/80">
-                        {item.body}
-                      </p>
+                    <StaggerItem key={item.code}>
+                      <SpotlightCard
+                        as="article"
+                        tone="light"
+                        className="h-full rounded-xl bg-[#F6F1E9] hover:bg-[#FAF7F1] border border-[#8A6D4B]/24 hover:border-[#654B39]/50 p-5 space-y-2.5 transition-colors duration-300"
+                      >
+                        <div className="relative z-10 flex items-baseline justify-between gap-2 pb-2 border-b border-[#8A6D4B]/16">
+                          <h3 className="font-serif text-lg font-medium text-[#211814] leading-snug">
+                            {item.title}
+                          </h3>
+                          <span className="font-mono text-[10px] tracking-[0.18em] text-[#8A6D4B] tabular-nums shrink-0">
+                            {item.code}
+                          </span>
+                        </div>
+                        <p className="relative z-10 font-sans text-xs sm:text-[13.5px] leading-[1.68] text-[#33241C]/86">
+                          {item.body}
+                        </p>
+                      </SpotlightCard>
                     </StaggerItem>
                   ))}
                 </StaggerGroup>

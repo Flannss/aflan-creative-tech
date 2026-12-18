@@ -1,14 +1,18 @@
 import React, { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowUpRight, Layers } from 'lucide-react';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { ArrowRight, ArrowUpRight, Layers } from 'lucide-react';
 import {
   skillDomains,
   skillTiers,
   type SkillTier,
 } from '@/data/skills';
 import { HairlineRule, Reveal, StaggerGroup, StaggerItem } from '@/components/motion/Reveal';
+import { SpotlightCard } from '@/components/motion/SpotlightCard';
 import { TextReveal } from '@/components/motion/TextReveal';
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
+import { SmoothImage } from '@/components/ui/SmoothImage';
+import { EASE_LUXURY } from '@/utils/motion';
 
 function getTierTypographyClasses(tier: SkillTier, isLight: boolean): {
   titleClass: string;
@@ -72,9 +76,87 @@ const COMPACT_TIER_LABELS: Record<'All' | SkillTier, string> = {
   'Currently Learning': 'Learning',
 };
 
+interface DomainProofSpotlight {
+  eyebrow: string;
+  title: string;
+  summary: string;
+  ctaLabel: string;
+  to: string;
+  image?: string;
+  imageFit?: 'cover' | 'contain';
+}
+
+const DOMAIN_PROOF_MAP: Record<string, DomainProofSpotlight> = {
+  all: {
+    eyebrow: 'BUKTI PENERAPAN NYATA · RINGKASAN',
+    title: 'ASIS Builder (1.950 QA Audit) · Kompresor Media · SOMASII',
+    summary:
+      'Setiap daftar keahlian di bawah terhubung langsung ke proyek produksi, magang PT Puskomedia, studio SatuRuang Creative, dan sertifikasi CCNA.',
+    ctaLabel: 'Lihat Semua Studi Kasus',
+    to: '/projects',
+    image: '/images/asis-builder.jpg',
+  },
+  'web-development': {
+    eyebrow: 'BUKTI PENERAPAN NYATA · WEB & CODE',
+    title: 'AFLAN DOSSIER & SatuRuang Creative',
+    summary:
+      'Implementasi React, TypeScript, Tailwind CSS, serta alur templat Laravel & PHP untuk situs sekolah dan studio klien.',
+    ctaLabel: 'Buka SatuRuang Creative',
+    to: '/projects/satu-ruang-creative',
+    image: '/images/satu-ruang-creative.png',
+    imageFit: 'contain',
+  },
+  'mobile-development': {
+    eyebrow: 'BUKTI PENERAPAN NYATA · MOBILE & DATABASE',
+    title: 'SOMASII · Lost & Found Kampus (Flutter & Firebase)',
+    summary:
+      'Aplikasi mobile Flutter & Dart dengan real-time CRUD Cloud Firestore, unggah foto Firebase Storage, kontak WhatsApp, dan verifikasi admin.',
+    ctaLabel: 'Buka Studi Kasus SOMASII',
+    to: '/projects/somasii-lost-and-found',
+    image: '/images/somasii.jpg',
+  },
+  'software-testing-qa': {
+    eyebrow: 'BUKTI PENERAPAN NYATA · QA & AUDIT',
+    title: 'ASIS Builder · Audit 1.950 Komponen di PT Puskomedia',
+    summary:
+      'Mengevaluasi 1.950 komponen secara sistematis: 769 lolos standar (39.4%) dan 1.181 didokumentasikan lengkap dengan bukti visual & rekomendasi perbaikan.',
+    ctaLabel: 'Buka Dossier ASIS Builder',
+    to: '/projects/asis-builder-page-generator',
+    image: '/images/asis-builder.jpg',
+  },
+  'ui-ux-design': {
+    eyebrow: 'BUKTI PENERAPAN NYATA · UI/UX SYSTEMS',
+    title: 'Kompresor Media · BY AMDZ (Dual-Mode Studio UI)',
+    summary:
+      'Antarmuka kompresi foto 2K–8K dan video 1080p HD berbasis browser lokal dengan komparasi Before/After yang ringkas dan nyaman di 3 layar.',
+    ctaLabel: 'Buka Kompresor Media',
+    to: '/projects/kompresor-media',
+    image: '/images/kompresor-media.png',
+  },
+  'network-security-tools': {
+    eyebrow: 'BUKTI PENERAPAN NYATA · JARINGAN & ALAT',
+    title: 'CCNA: Introduction to Networks (Cisco · Jul 2026)',
+    summary:
+      'Sertifikasi resmi Cisco Networking Academy yang menguatkan dasar jaringan, pengalamatan IP, serta publikasi pelatihan Python di JPMBA.',
+    ctaLabel: 'Lihat Sertifikat CCNA',
+    to: '/achievements',
+  },
+  'ai-augmented-dev': {
+    eyebrow: 'BUKTI PENERAPAN NYATA · AI-ASSISTED DEV',
+    title: 'AFLAN DOSSIER · Structured Vibe Coding',
+    summary:
+      'Menggabungkan spesifikasi arsitektur, tinjauan kode manual, audit aksesibilitas, dan iterasi cepat lintas 9 halaman interaktif.',
+    ctaLabel: 'Buka Studi Kasus Dossier',
+    to: '/projects/aflan-digital-identity',
+    image: '/images/aflan.jpeg',
+  },
+};
+
 export const SkillsPage: React.FC = () => {
+  const prefersReducedMotion = useReducedMotion();
   const [selectedDomain, setSelectedDomain] = useState<string>('all');
   const [selectedTier, setSelectedTier] = useState<'All' | SkillTier>('All');
+  const activeProof = DOMAIN_PROOF_MAP[selectedDomain] ?? DOMAIN_PROOF_MAP.all;
 
   const totalDomainsLabel = String(skillDomains.length).padStart(2, '0');
 
@@ -202,6 +284,62 @@ export const SkillsPage: React.FC = () => {
                 })}
               </div>
             </div>
+          </div>
+
+          {/* Interactive "Bukti Penerapan Nyata" Proof Spotlight Strip */}
+          <div className="mt-7">
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={selectedDomain}
+                initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -6 }}
+                transition={{ duration: 0.22, ease: EASE_LUXURY }}
+              >
+                <SpotlightCard
+                  tone="dark"
+                  className="rounded-2xl bg-[#33241C] border border-[#453227] p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 sm:gap-6"
+                >
+                  <div className="relative z-10 flex items-center gap-4 min-w-0 flex-1">
+                    {activeProof.image && (
+                      <div className="hidden sm:block w-24 h-16 rounded-lg overflow-hidden border border-[#DFC8A6]/20 bg-[#211814] shrink-0">
+                        <SmoothImage
+                          src={activeProof.image}
+                          alt={activeProof.title}
+                          loading="lazy"
+                          decoding="async"
+                          className={`w-full h-full ${
+                            activeProof.imageFit === 'contain'
+                              ? 'object-contain p-2'
+                              : 'object-cover object-top'
+                          }`}
+                        />
+                      </div>
+                    )}
+                    <div className="min-w-0 space-y-1">
+                      <p className="font-mono text-[10px] tracking-[0.2em] uppercase text-[#DFC8A6]">
+                        {activeProof.eyebrow}
+                      </p>
+                      <h2 className="font-serif text-lg sm:text-xl font-light text-[#F6F1E9] leading-snug">
+                        {activeProof.title}
+                      </h2>
+                      <p className="font-sans text-xs sm:text-[13px] text-[#EAE0D0]/80 leading-relaxed line-clamp-2">
+                        {activeProof.summary}
+                      </p>
+                    </div>
+                  </div>
+
+                  <Link
+                    to={activeProof.to}
+                    data-cursor="view"
+                    className="relative z-10 self-start md:self-center shrink-0 inline-flex items-center gap-2 min-h-[42px] px-4 py-2 rounded-full bg-[#DFC8A6] text-[#211814] hover:bg-[#F6F1E9] font-mono text-[10.5px] tracking-[0.15em] uppercase font-medium transition-colors"
+                  >
+                    <span>{activeProof.ctaLabel}</span>
+                    <ArrowRight className="size-3.5" aria-hidden="true" />
+                  </Link>
+                </SpotlightCard>
+              </motion.div>
+            </AnimatePresence>
           </div>
         </div>
       </section>

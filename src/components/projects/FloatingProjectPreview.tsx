@@ -35,7 +35,7 @@ export const FloatingProjectPreview: React.FC<FloatingProjectPreviewProps> = ({
           key="floating-project-preview"
           aria-hidden="true"
           style={{ x, y }}
-          className="hidden lg:block fixed top-0 left-0 z-[60] w-[310px] pointer-events-none select-none will-change-transform"
+          className="hidden lg:block fixed top-0 left-0 z-[60] w-[280px] pointer-events-none select-none will-change-transform"
         >
           <motion.div
             initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.94 }}
@@ -58,7 +58,7 @@ export const FloatingProjectPreview: React.FC<FloatingProjectPreviewProps> = ({
               >
                 {project.previewImage ? (
                   <div
-                    className="relative aspect-video overflow-hidden"
+                    className="relative h-[185px] w-full overflow-hidden"
                     style={{ backgroundColor: project.previewBg ?? '#33241C' }}
                   >
                     <SmoothImage

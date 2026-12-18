@@ -314,6 +314,15 @@ const JourneyMilestoneCard: React.FC<JourneyMilestoneCardProps> = ({
  * - Calm Warm Almond (`#F5EFE6`) canvas + crisp Warm Ivory (`#FCF9F4`) editorial cards
  *   connected by a 1px Champagne rail with active Burgundy/Champagne edge indicator.
  */
+function resolveEraWatermark(item: JourneyMilestone | undefined): string {
+  if (!item) return '2026';
+  if (item.id === 'intern-puskomedia') return 'AKTIF';
+  if (item.periodLabel.includes('2025')) return '2025';
+  if (item.periodLabel.includes('2024')) return '2024';
+  if (item.id === 'pkl-gt-computer') return 'PKL';
+  return '2026';
+}
+
 export const JourneyPage: React.FC = () => {
   const [selectedCategory, setSelectedCategory] = useState<'Semua' | JourneyCategory>('Semua');
   const [activeId, setActiveId] = useState<string>(journeyMilestones[0].id);
@@ -482,10 +491,29 @@ export const JourneyPage: React.FC = () => {
       {/* Calm Warm Parchment Timeline Body — 10-Tone Card Differentiation, 0% Clipping */}
       <section className="relative bg-[#F1E8DB] text-[#211814] py-12 sm:py-16 md:py-20 lg:py-24 px-5 sm:px-7 md:px-10 lg:px-12">
         <div className="max-w-[1440px] mx-auto grid grid-cols-1 lg:grid-cols-[280px_minmax(0,1fr)] gap-8 lg:gap-12 items-start">
-          {/* LEFT PINNED CHAPTER COLUMN (Desktop Sticky Only; Zero Overlap) */}
+          {/* LEFT PINNED CHAPTER COLUMN (Desktop Sticky Only; Live Documentary Era Watermark) */}
           <aside className="hidden lg:block lg:sticky lg:top-28 self-start space-y-6">
-            <div className="space-y-3 pb-5 border-b border-[#654B39]/18">
-              <div className="flex items-center gap-3">
+            <div className="relative overflow-hidden rounded-2xl bg-[#EAE0D0]/65 border border-[#8A6D4B]/24 p-4 space-y-3">
+              {/* Large Documentary Era Backdrop Watermark */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none select-none absolute -right-2 -bottom-3 overflow-hidden"
+              >
+                <AnimatePresence mode="wait" initial={false}>
+                  <motion.span
+                    key={resolveEraWatermark(activeMilestone)}
+                    initial={prefersReducedMotion ? false : { y: 18, opacity: 0 }}
+                    animate={{ y: 0, opacity: 1 }}
+                    exit={prefersReducedMotion ? { opacity: 0 } : { y: -18, opacity: 0 }}
+                    transition={{ duration: 0.28, ease: EASE_LUXURY }}
+                    className="block font-serif italic font-light text-[4.5rem] leading-none tracking-tight text-[#33241C]/[0.09] tabular-nums"
+                  >
+                    {resolveEraWatermark(activeMilestone)}
+                  </motion.span>
+                </AnimatePresence>
+              </div>
+
+              <div className="relative z-10 flex items-center gap-3">
                 <div className="size-12 rounded-full overflow-hidden border-2 border-[#8A6D4B]/45 bg-[#EAE0D0] shrink-0 shadow-[0_6px_14px_rgba(33,24,20,0.12)]">
                   <img
                     src="/images/aflan.jpeg"
@@ -497,7 +525,7 @@ export const JourneyPage: React.FC = () => {
                 </div>
                 <div className="min-w-0">
                   <p className="font-mono text-[10px] tracking-[0.22em] uppercase text-[#8A6D4B]">
-                    FASE AKTIF
+                    FASE AKTIF · ERA {resolveEraWatermark(activeMilestone)}
                   </p>
                   <p className="font-serif text-sm text-[#211814] truncate">
                     Aflan Mu&apos;afa Dzulfiqar
@@ -506,7 +534,7 @@ export const JourneyPage: React.FC = () => {
               </div>
 
               {/* Live Large Serif Chapter Numeral */}
-              <div className="flex items-end justify-between gap-2">
+              <div className="relative z-10 flex items-end justify-between gap-2">
                 <div className="h-14 overflow-hidden flex items-end">
                   <AnimatePresence mode="wait" initial={false}>
                     <motion.span

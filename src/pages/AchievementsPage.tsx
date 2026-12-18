@@ -298,6 +298,57 @@ export const AchievementsPage: React.FC = () => {
                     </p>
                   </div>
 
+                  {/* Styled Visual Document Miniature Preview Plate */}
+                  {(activeEntry.certificateUrl || activeEntry.externalUrl) && (
+                    <button
+                      type="button"
+                      data-cursor={activeEntry.certificateUrl ? 'zoom' : 'open'}
+                      onClick={() => {
+                        if (activeEntry.certificateUrl) {
+                          setPreviewCertEntry(activeEntry);
+                        } else if (activeEntry.externalUrl) {
+                          window.open(activeEntry.externalUrl, '_blank', 'noopener,noreferrer');
+                        }
+                      }}
+                      className="group relative w-full text-left rounded-xl bg-linear-to-br from-[#F6F1E9] to-[#EAE0D0] text-[#211814] border border-[#DFC8A6]/45 p-5 overflow-hidden shadow-[0_14px_34px_rgba(8,5,3,0.34)] cursor-pointer transition-transform duration-300 hover:scale-[1.01]"
+                    >
+                      <span
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-2 rounded-lg border border-[#8A6D4B]/30"
+                      />
+                      <div className="relative z-10 space-y-2.5">
+                        <div className="flex items-center justify-between gap-2 font-mono text-[9px] tracking-[0.2em] uppercase text-[#654B39]">
+                          <span className="truncate">{activeEntry.issuer}</span>
+                          <span className="shrink-0 tabular-nums">{activeEntry.dateLabel}</span>
+                        </div>
+                        <p className="font-serif text-lg leading-snug font-medium text-[#211814] line-clamp-2">
+                          {activeEntry.title}
+                        </p>
+                        <div className="pt-2 border-t border-[#8A6D4B]/25 flex items-center justify-between gap-2 font-mono text-[9.5px] tracking-[0.16em] uppercase text-[#8A6D4B]">
+                          <span className="truncate">
+                            {activeEntry.metadataNotes?.[0]?.value ?? activeEntry.category}
+                          </span>
+                          <span className="inline-flex items-center gap-1 text-[#211814] font-medium shrink-0">
+                            <FileText className="size-3" aria-hidden="true" />
+                            <span>Buka PDF</span>
+                          </span>
+                        </div>
+                      </div>
+
+                      {/* Hover Zoom Overlay */}
+                      <div className="pointer-events-none absolute inset-0 z-20 bg-[#211814]/82 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
+                        <span className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#DFC8A6] text-[#211814] font-mono text-[10px] tracking-[0.18em] uppercase font-medium">
+                          <FileText className="size-3.5" aria-hidden="true" />
+                          <span>
+                            {activeEntry.certificateUrl
+                              ? 'Buka Dokumen PDF'
+                              : 'Buka Tautan Resmi'}
+                          </span>
+                        </span>
+                      </div>
+                    </button>
+                  )}
+
                   <div className="space-y-4 pt-3 border-t border-champagne/15 text-sm md:text-base leading-relaxed text-ivory/80 max-w-prose">
                     <p>{activeEntry.summary}</p>
                     <p>{activeEntry.details}</p>

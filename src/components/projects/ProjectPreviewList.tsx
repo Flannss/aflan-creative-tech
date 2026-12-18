@@ -15,8 +15,8 @@ interface ProjectPreviewListProps {
   projects: ProjectEntry[];
 }
 
-const CARD_WIDTH = 310;
-const CARD_HEIGHT = 224;
+const CARD_WIDTH = 280;
+const CARD_HEIGHT = 225;
 const OFFSET_X = 28;
 const VIEWPORT_MARGIN = 20;
 const MIN_VIEWPORT_Y = 92;

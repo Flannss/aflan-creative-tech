@@ -53,12 +53,38 @@ const CONTACT_ENDPOINT =
   import.meta.env.VITE_CONTACT_ENDPOINT ||
   'https://formsubmit.co/ajax/aflanmuafazulfiqar02@gmail.com';
 
-const SUBJECT_PRESETS = [
-  'Kolaborasi Web Development',
-  'Software QA & Evaluasi',
-  'Peluang Magang / Proyek',
-  'Akademik & Diskusi Umum',
-];
+const QUICK_TOPICS = [
+  {
+    id: 'web',
+    label: 'Proyek Web',
+    subject: 'Kolaborasi Web Development',
+    starter:
+      'Halo Aflan, saya ingin berdiskusi soal pengembangan website/antarmuka frontend untuk proyek kami. ',
+  },
+  {
+    id: 'qa',
+    label: 'Software QA',
+    subject: 'Software QA & Evaluasi',
+    starter:
+      'Halo Aflan, kami membutuhkan bantuan pengujian Software QA dan dokumentasi bug antarmuka. ',
+  },
+  {
+    id: 'studio',
+    label: 'Kolaborasi Studio',
+    subject: 'Kolaborasi SatuRuang Creative',
+    starter:
+      'Halo Aflan, saya tertarik membahas kolaborasi desain & web bersama SatuRuang Creative. ',
+  },
+  {
+    id: 'intern',
+    label: 'Peluang Magang',
+    subject: 'Peluang Magang / Proyek',
+    starter:
+      'Halo Aflan, kami punya informasi peluang magang/proyek untuk peran Frontend atau QA. ',
+  },
+] as const;
+
+const SUBJECT_PRESETS = QUICK_TOPICS.map((item) => item.subject);
 
 const ERROR_SHAKE_KEYFRAMES = [0, -7, 7, -5, 5, -2, 2, 0];
 
@@ -92,6 +118,22 @@ export const ContactPage: React.FC = () => {
     subject: SUBJECT_PRESETS[0],
     message: '',
   });
+  const [activeTopicId, setActiveTopicId] = useState<string>(QUICK_TOPICS[0].id);
+
+  const handleSelectQuickTopic = (topic: (typeof QUICK_TOPICS)[number]) => {
+    setActiveTopicId(topic.id);
+    setValues((prev) => {
+      const isStarterOrEmpty =
+        prev.message.trim().length === 0 ||
+        QUICK_TOPICS.some((t) => prev.message.trim() === t.starter.trim());
+      return {
+        ...prev,
+        subject: topic.subject,
+        message: isStarterOrEmpty ? topic.starter : prev.message,
+      };
+    });
+    setErrors((err) => ({ ...err, subject: undefined, message: undefined }));
+  };
   const [honey, setHoney] = useState<string>('');
   const [errors, setErrors] = useState<FormErrors>({});
   const [submitPhase, setSubmitPhase] = useState<SubmitPhase>('idle');
@@ -623,16 +665,51 @@ export const ContactPage: React.FC = () => {
           {/* KOLOM KANAN: FORM PESAN LANGSUNG KE INBOX */}
           <Reveal variant="up" delay={0.1} className="lg:col-span-7 min-w-0">
             <div className="w-full max-w-full min-w-0 overflow-hidden rounded-2xl bg-ivory text-espresso border border-bronze/20 p-6 sm:p-8 md:p-10 lg:p-12 shadow-2xl">
-              <div className="pb-6 mb-8 border-b border-espresso/15 space-y-2">
-                <p className="text-[10px] md:text-xs font-mono uppercase tracking-[0.22em] whitespace-nowrap font-medium text-cognac">
-                  KIRIM PESAN
-                </p>
-                <h2 className="font-serif text-3xl md:text-4xl font-light tracking-tight text-espresso/95">
-                  Langsung ke Inbox Aflan
-                </h2>
-                <p className="font-sans text-sm md:text-base text-espresso/80 leading-[1.72] max-w-prose">
-                  Tulis pesan singkat di sini—langsung masuk ke email saya tanpa perlu buka aplikasi Gmail.
-                </p>
+              <div className="pb-6 mb-6 border-b border-espresso/15 space-y-4">
+                <div className="space-y-2">
+                  <p className="text-[10px] md:text-xs font-mono uppercase tracking-[0.22em] whitespace-nowrap font-medium text-cognac">
+                    KIRIM PESAN
+                  </p>
+                  <h2 className="font-serif text-3xl md:text-4xl font-light tracking-tight text-espresso/95">
+                    Langsung ke Inbox Aflan
+                  </h2>
+                  <p className="font-sans text-sm md:text-base text-espresso/80 leading-[1.72] max-w-prose">
+                    Pilih topik cepat di bawah untuk mengisi pembuka pesan otomatis, lalu kirim langsung ke email saya.
+                  </p>
+                </div>
+
+                {/* 4 Tactile Quick-Topic Chips with Tab Bar Slide Indicator */}
+                <div
+                  role="group"
+                  aria-label="Pilih topik cepat pesan"
+                  className="inline-flex max-w-full flex-wrap items-center gap-1.5 rounded-2xl bg-[#EAE0D0]/75 border border-[#8A6D4B]/22 p-1.5"
+                >
+                  {QUICK_TOPICS.map((topic) => {
+                    const active = activeTopicId === topic.id;
+                    return (
+                      <button
+                        key={topic.id}
+                        type="button"
+                        onClick={() => handleSelectQuickTopic(topic)}
+                        aria-pressed={active}
+                        className={`relative isolate min-h-[38px] px-3.5 py-1.5 rounded-xl font-mono text-[10px] tracking-[0.14em] uppercase transition-colors cursor-pointer ${
+                          active
+                            ? 'text-[#F6F1E9] font-medium'
+                            : 'text-[#33241C]/80 hover:text-[#211814]'
+                        }`}
+                      >
+                        {active && (
+                          <motion.span
+                            layoutId="contact-quick-topic"
+                            transition={{ type: 'spring', stiffness: 360, damping: 32 }}
+                            className="absolute inset-0 z-0 rounded-xl bg-[#211814]"
+                          />
+                        )}
+                        <span className="relative z-10 whitespace-nowrap">{topic.label}</span>
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
 
               <form onSubmit={handleSubmit} noValidate className="space-y-6">
@@ -736,31 +813,6 @@ export const ContactPage: React.FC = () => {
                   >
                     SUBJEK / TOPIK *
                   </label>
-                  <div className="w-full max-w-full min-w-0 flex flex-nowrap overflow-x-auto scrollbar-hide snap-x snap-mandatory gap-2.5 px-1 -mx-1 py-1">
-                    {SUBJECT_PRESETS.map((preset) => {
-                      const active = values.subject === preset;
-                      return (
-                        <button
-                          key={preset}
-                          type="button"
-                          onClick={() => {
-                            setValues((v) => ({ ...v, subject: preset }));
-                            if (errors.subject) {
-                              setErrors((err) => ({ ...err, subject: undefined }));
-                            }
-                          }}
-                          aria-pressed={active}
-                          className={`shrink-0 snap-start min-h-[44px] sm:min-h-[38px] px-3.5 py-2 rounded-full text-[10px] md:text-xs font-mono uppercase tracking-[0.15em] whitespace-nowrap border transition-colors cursor-pointer ${
-                            active
-                              ? 'bg-espresso text-ivory border-espresso font-medium'
-                              : 'bg-offwhite text-espresso/80 border-espresso/20 hover:border-bronze'
-                          }`}
-                        >
-                          {preset}
-                        </button>
-                      );
-                    })}
-                  </div>
                   <input
                     id="contact-subject"
                     name="subject"
@@ -774,7 +826,7 @@ export const ContactPage: React.FC = () => {
                     }}
                     aria-invalid={Boolean(errors.subject)}
                     aria-describedby={errors.subject ? 'contact-subject-error' : undefined}
-                    placeholder="Tulis subjek atau pilih preset di atas"
+                    placeholder="Tulis subjek atau pilih topik cepat di atas"
                     className={`w-full px-4 py-3 rounded-xl bg-offwhite border text-espresso text-sm md:text-base placeholder:text-espresso/45 focus:border-bronze focus:ring-2 focus:ring-champagne/60 focus:outline-hidden transition-all ${
                       errors.subject ? 'border-mocha' : 'border-espresso/20'
                     }`}

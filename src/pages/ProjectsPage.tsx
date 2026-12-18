@@ -217,14 +217,38 @@ export const ProjectsPage: React.FC = () => {
             <ProjectPreviewList projects={filteredProjects} />
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-7 items-stretch">
-              {filteredProjects.map((project) => (
-                <ProjectVisualGridCard
-                  key={`${selectedCategory}-${project.slug}`}
-                  project={project}
-                  isSelected={previewProject?.slug === project.slug}
-                  onOpenPreview={setPreviewProject}
-                />
-              ))}
+              {[...filteredProjects]
+                .sort((a, b) =>
+                  a.slug === 'asis-builder-page-generator'
+                    ? -1
+                    : b.slug === 'asis-builder-page-generator'
+                      ? 1
+                      : 0,
+                )
+                .map((project, idx) => {
+                  const isFeaturedBento =
+                    project.slug === 'asis-builder-page-generator' &&
+                    filteredProjects.length > 1;
+                  return (
+                    <div
+                      key={`${selectedCategory}-${project.slug}`}
+                      className={
+                        isFeaturedBento
+                          ? 'md:col-span-2 lg:col-span-2'
+                          : idx === 1 && filteredProjects.length > 2
+                            ? 'lg:mt-4'
+                            : ''
+                      }
+                    >
+                      <ProjectVisualGridCard
+                        project={project}
+                        featured={isFeaturedBento}
+                        isSelected={previewProject?.slug === project.slug}
+                        onOpenPreview={setPreviewProject}
+                      />
+                    </div>
+                  );
+                })}
             </div>
           )}
         </div>
