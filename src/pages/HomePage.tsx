@@ -44,18 +44,18 @@ const FLAGSHIP_SLUGS = [
 const DOSSIER_PILLARS = [
   {
     code: '01',
-    label: 'Ringkas & Jujur',
-    text: 'Isi proyek, magang, dan kuliah ditulis langsung ke intinya biar gampang dicek rekruter maupun teman tim.',
+    label: 'Fokus',
+    text: 'Web frontend rapi, UI responsif 3 layar, dan uji Software QA berbasis bukti.',
   },
   {
     code: '02',
-    label: 'Fokus Kerja',
-    text: 'Membangun antarmuka web yang rapi, menjaga animasi tetap halus 120fps, dan menguji QA pakai bukti visual.',
+    label: 'Rekam Kerja',
+    text: 'Magang ASIS Builder di PT Puskomedia (audit 1.950 komponen) & studio SatuRuang Creative.',
   },
   {
     code: '03',
-    label: 'Bisa Dicoba',
-    text: 'Ada studi kasus nyata, 9 eksperimen di Lab, 3 game Arcade online, dan CV formal yang siap diunduh.',
+    label: 'Interaktif',
+    text: 'Eksperimen Lab, 3 game Arcade online 1v1, dan CV formal siap unduh.',
   },
 ] as const;
 
@@ -78,23 +78,23 @@ const EDITORIAL_FOCUS_ITEMS = [
   {
     code: '01',
     title: 'Interactive Lab',
-    summary: 'Sembilan modul eksperimen animasi, spotlight, dan token warna.',
+    summary: 'Eksperimen animasi, warna, dan mikro-interaksi yang bisa langsung dicoba.',
     to: '/lab',
-    tag: 'WORKBENCH',
+    tag: 'LAB',
   },
   {
     code: '02',
     title: 'Atelier Arcade',
-    summary: 'Mainkan Atelier Chess, Atelier Quadra & Velvet Rally (AI, Lokal & Online 1v1).',
+    summary: 'Main Catur, Quadra 6×6, dan Velvet Rally — lawan AI, lokal, atau online.',
     to: '/games',
     tag: 'GAMES',
   },
   {
     code: '03',
     title: 'Career Journey',
-    summary: 'Catatan studi Amikom, PKL GT Computer, dan magang PT Puskomedia.',
+    summary: 'Linimasa kuliah Amikom, PKL GT Computer, magang Puskomedia, dan HMPSTI.',
     to: '/journey',
-    tag: 'TIMELINE',
+    tag: 'JOURNEY',
   },
 ] as const;
 
@@ -425,28 +425,35 @@ export const HomePage: React.FC<HomePageProps> = ({ introReady = true }) => {
         <div className="relative z-10 max-w-[1440px] mx-auto">
           <HairlineRule tone="espresso" className="mb-9 sm:mb-11" />
 
-          {/* Part A: About This Dossier (Informative Editorial Introduction) */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 pb-12 sm:pb-14 border-b border-bronze/22 items-start">
-            <div className="lg:col-span-6 space-y-4">
-              <p className="font-mono text-[10px] sm:text-xs tracking-[0.22em] uppercase font-medium text-cognac">
-                ABOUT THIS DOSSIER
-              </p>
-              <TextReveal
-                as="h2"
-                className="font-serif text-3xl sm:text-4xl lg:text-[2.75rem] font-light tracking-tight leading-[1.08] text-obsidian"
-                lines={[
-                  <>
-                    Digital Dossier &amp;{' '}
-                    <span className="italic text-bronze">Engineering Archive</span>
-                  </>,
-                ]}
-              />
-                <p className="font-sans text-sm sm:text-base text-obsidian/80 leading-[1.72] max-w-xl">
-                  Catatan kerja saya selama kuliah di Universitas Amikom Purwokerto, magang di PT Puskomedia, dan bangun studio bareng teman di SatuRuang Creative—semua ditulis apa adanya.
+          {/* Part A: Clean Bento Build Snapshot (Airy, Low-Text Overview) */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 pb-12 sm:pb-14 border-b border-bronze/20 items-stretch">
+            <div className="lg:col-span-5 rounded-2xl bg-[#2E221B] text-ivory p-6 sm:p-8 flex flex-col justify-between gap-6 border border-champagne/16 shadow-[0_14px_34px_rgba(26,18,14,0.16)]">
+              <div className="space-y-3">
+                <p className="font-mono text-[10px] tracking-[0.2em] uppercase text-champagne/80">
+                  RINGKASAN
                 </p>
+                <TextReveal
+                  as="h2"
+                  className="font-serif text-3xl sm:text-4xl font-light tracking-tight leading-[1.08] text-ivory"
+                  lines={[
+                    <>
+                      Catatan Karya &amp;{' '}
+                      <span className="italic text-champagne">Rekayasa Web</span>
+                    </>,
+                  ]}
+                />
+                <p className="font-sans text-sm text-ivory/80 leading-[1.68]">
+                  Arsip proyek kuliah di Amikom Purwokerto, magang di PT Puskomedia, dan studio SatuRuang Creative.
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center gap-4 pt-3 border-t border-champagne/15 font-mono text-[10px] tracking-[0.16em] uppercase text-champagne/90 tabular-nums">
+                <span>TI24A · SEM 5</span>
+                <span className="text-taupe/60">·</span>
+                <span>1.950 QA AUDIT</span>
+              </div>
             </div>
 
-            <div className="lg:col-span-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+            <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-5">
               {DOSSIER_PILLARS.map((pillar, idx) => (
                 <motion.div
                   key={pillar.code}
@@ -454,19 +461,17 @@ export const HomePage: React.FC<HomePageProps> = ({ introReady = true }) => {
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true, amount: 0.08, margin: '0px 0px -24px 0px' }}
                   transition={{
-                    duration: disableMotion ? 0 : 0.5,
-                    delay: disableMotion ? 0 : idx * 0.08,
+                    duration: disableMotion ? 0 : 0.48,
+                    delay: disableMotion ? 0 : idx * 0.07,
                     ease: EASE_LUXURY,
                   }}
-                  className={`glass-prism-card-light rounded-2xl p-5 flex flex-col justify-between gap-2.5 will-change-[transform,opacity] ${
-                    idx === 2 ? 'sm:col-span-2 lg:col-span-1' : ''
-                  }`}
+                  className="rounded-2xl bg-[#FAF7F1] border border-bronze/20 hover:border-bronze/45 p-5 sm:p-6 flex flex-col justify-between gap-4 transition-colors duration-300 will-change-[transform,opacity]"
                 >
-                  <div className="relative z-10 flex items-center justify-between gap-2 font-mono text-[10px] tracking-[0.2em] uppercase">
+                  <div className="flex items-center justify-between gap-2 font-mono text-[10px] tracking-[0.18em] uppercase">
                     <span className="text-cognac font-medium">{pillar.label}</span>
-                    <span className="text-bronze tabular-nums">{pillar.code}</span>
+                    <span className="text-bronze/80 tabular-nums">{pillar.code}</span>
                   </div>
-                  <p className="relative z-10 font-sans text-xs sm:text-[13px] text-obsidian/80 leading-relaxed">
+                  <p className="font-sans text-xs sm:text-sm text-obsidian/80 leading-[1.68]">
                     {pillar.text}
                   </p>
                 </motion.div>
@@ -477,20 +482,15 @@ export const HomePage: React.FC<HomePageProps> = ({ introReady = true }) => {
           {/* Part B: Compact Curated Works Grid (Architectural Unveil) */}
           <div className="pt-10 sm:pt-12 space-y-7 sm:space-y-8">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-              <div className="space-y-1.5">
-                <p className="font-mono text-[10px] sm:text-xs tracking-[0.22em] uppercase font-medium text-cognac">
-                  CURATED WORKS · 04 FEATURED
-                </p>
-                <TextReveal
-                  as="h2"
-                  className="font-serif text-3xl sm:text-4xl font-light tracking-tight leading-[1.08] text-obsidian"
-                  lines={[
-                    <>
-                      Selected <span className="italic text-bronze">Works</span>
-                    </>,
-                  ]}
-                />
-              </div>
+              <TextReveal
+                as="h2"
+                className="font-serif text-3xl sm:text-4xl font-light tracking-tight leading-[1.08] text-obsidian"
+                lines={[
+                  <>
+                    Selected <span className="italic text-bronze">Works</span>
+                  </>,
+                ]}
+              />
 
               <motion.div
                 initial={disableMotion ? false : { opacity: 0, x: 12 }}

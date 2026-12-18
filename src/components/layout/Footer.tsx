@@ -68,7 +68,7 @@ const FooterComponent: React.FC<FooterProps> = ({ onOpenCommandPalette, onOpenCv
   return (
     <footer
       data-nav-surface="dark"
-      className="relative bg-obsidian text-ivory border-t border-champagne/20 overflow-hidden"
+      className="relative bg-deep-roast text-ivory border-t border-champagne/18 overflow-hidden"
     >
       <div
         className={`relative z-10 max-w-[1440px] mx-auto px-5 sm:px-7 md:px-10 lg:px-12 pb-28 xl:pb-16 ${

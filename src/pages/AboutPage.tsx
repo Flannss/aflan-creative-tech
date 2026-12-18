@@ -114,39 +114,65 @@ export const AboutPage: React.FC = () => {
     },
   ];
 
-  const collaborationFaqItems: EditorialAccordionItem[] = [
+  const aboutAccordionItems: EditorialAccordionItem[] = [
+    {
+      id: 'about-dossier-specs',
+      eyebrow: '01 · BIODATA LENGKAP',
+      title: 'Spesifikasi Identitas & Riwayat Pendidikan (14 Entri)',
+      content: (
+        <dl className="divide-y divide-espresso/12 border-t border-espresso/12 pt-1">
+          {dossierRows.map((row) => (
+            <div
+              key={row.id}
+              className="py-2.5 grid grid-cols-1 sm:grid-cols-12 gap-1 sm:gap-4"
+            >
+              <dt
+                id={row.id}
+                className="sm:col-span-4 text-[11px] font-mono uppercase tracking-[0.14em] text-bronze"
+              >
+                {row.label}
+              </dt>
+              <dd
+                aria-labelledby={row.id}
+                className="sm:col-span-8 font-sans text-sm font-medium text-espresso"
+              >
+                {row.value}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      ),
+    },
     {
       id: 'faq-role-focus',
-      eyebrow: '01 · FOKUS PERAN',
+      eyebrow: '02 · FOKUS PERAN',
       title: 'Fokus Peran & Kontribusi Utama',
       content: (
         <p>
-          Berperan pada pengembangan antarmuka web modern ({personalData.positioning}),
-          pembuatan aplikasi mobile lintas platform, serta evaluasi fungsional Software
-          QA dan alur kerja sistem secara terdokumentasi.
+          Ngoding antarmuka web modern ({personalData.positioning}), membuat aplikasi
+          mobile Flutter, serta pengujian Software QA yang rapi dengan bukti visual.
         </p>
       ),
     },
     {
       id: 'faq-workflow-qa',
-      eyebrow: '02 · METODE KERJA',
+      eyebrow: '03 · METODE KERJA',
       title: 'Alur Kerja Frontend & Pengujian QA',
       content: (
         <p>
-          Mengimplementasikan antarmuka berbasis React, TypeScript, Tailwind CSS, dan
-          Framer Motion yang disertai pemeriksaan fungsional terstruktur, pengujian
-          responsivitas 3 breakpoint (Mobile, Tablet, Desktop), serta kepatuhan aksesibilitas.
+          Membangun UI pakai React, TypeScript, Tailwind CSS, dan Framer Motion yang
+          selalu dicek di tiga ukuran layar (Mobile, Tablet, Desktop) serta aksesibilitasnya.
         </p>
       ),
     },
     {
       id: 'faq-availability',
-      eyebrow: '03 · KETERSEDIAAN',
+      eyebrow: '04 · KETERSEDIAAN',
       title: 'Ketersediaan Proyek, Magang & Kolaborasi',
       content: (
         <p>
-          Berdomisili di {personalData.currentLocation} dan terbiasa berkolaborasi jarak jauh
-          maupun hybrid bersama tim mahasiswa maupun profesional ({contactData.availabilityStatus}).
+          Berdomisili di {personalData.currentLocation}, terbiasa kerja jarak jauh maupun
+          hybrid bareng tim kampus atau profesional ({contactData.availabilityStatus}).
         </p>
       ),
     },
@@ -502,48 +528,23 @@ export const AboutPage: React.FC = () => {
         </div>
       </section>
 
-      <section className="relative bg-linen text-espresso py-14 sm:py-16 md:py-20 lg:py-24 px-5 sm:px-7 md:px-10 lg:px-12 border-t border-bronze/20">
-        <div className="max-w-[1440px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-14 items-start">
-          <Reveal variant="up" className="lg:col-span-7">
-            <p className="font-mono text-[11px] tracking-[0.28em] uppercase text-bronze font-medium mb-3">
-              VERIFIED DOSSIER
-            </p>
-            <h2 className="font-serif text-3xl md:text-5xl font-light tracking-tight text-espresso/90 mb-8 sm:mb-10">
-              Identity <span className="italic text-mocha">Specifications</span>
-            </h2>
-
-            <dl className="divide-y divide-espresso/15 border-y border-espresso/15">
-              {dossierRows.map((row) => (
-                <div
-                  key={row.id}
-                  className="py-4 grid grid-cols-1 sm:grid-cols-12 gap-1.5 sm:gap-4"
-                >
-                  <dt
-                    id={row.id}
-                    className="sm:col-span-4 text-xs font-mono uppercase tracking-[0.15em] text-bronze"
-                  >
-                    {row.label}
-                  </dt>
-                  <dd
-                    aria-labelledby={row.id}
-                    className="sm:col-span-8 font-sans text-sm font-medium text-espresso"
-                  >
-                    {row.value}
-                  </dd>
-                </div>
-              ))}
-            </dl>
-
-            <div className="mt-10 pt-8 border-t border-espresso/15 space-y-5">
-              <p className="font-mono text-[11px] tracking-[0.28em] uppercase text-bronze font-medium">
-                COLLABORATION FAQ
+      <section className="relative bg-linen text-espresso py-14 sm:py-16 md:py-20 px-5 sm:px-7 md:px-10 lg:px-12 border-t border-bronze/20">
+        <div className="max-w-[1440px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
+          <Reveal variant="up" className="lg:col-span-7 space-y-6">
+            <div>
+              <p className="font-mono text-[10px] tracking-[0.22em] uppercase text-bronze font-medium mb-2">
+                DETAIL &amp; FAQ
               </p>
-              <EditorialAccordion
-                items={collaborationFaqItems}
-                surface="light"
-                defaultOpenIds={['faq-role-focus']}
-              />
+              <h2 className="font-serif text-3xl md:text-4xl font-light tracking-tight text-espresso/95">
+                Biodata Lengkap &amp; <span className="italic text-mocha">Cara Kolaborasi</span>
+              </h2>
             </div>
+
+            <EditorialAccordion
+              items={aboutAccordionItems}
+              surface="light"
+              defaultOpenIds={['faq-role-focus']}
+            />
           </Reveal>
 
           <Reveal variant="up" delay={0.12} className="lg:col-span-5 space-y-6">

@@ -64,20 +64,20 @@ export const AchievementsPage: React.FC = () => {
 
   return (
     <div className="w-full overflow-x-clip">
-      <section className="bg-umber text-ivory pt-28 sm:pt-32 md:pt-36 pb-14 sm:pb-18 md:pb-20 px-5 sm:px-7 md:px-10 lg:px-12 border-b border-brass/20">
+      <section className="bg-obsidian text-ivory pt-28 sm:pt-32 md:pt-36 pb-12 sm:pb-14 md:pb-16 px-5 sm:px-7 md:px-10 lg:px-12 border-b border-champagne/16">
         <div className="max-w-[1440px] mx-auto">
           <Reveal variant="up" className="flex flex-wrap items-center justify-between gap-4">
             <span className="inline-flex items-center gap-2 text-[10px] md:text-xs font-mono uppercase tracking-[0.15em] whitespace-nowrap font-medium text-champagne">
               <Award className="size-4" aria-hidden="true" />
-              HONORS &amp; PUBLICATIONS
+              HONORS &amp; PRESS
             </span>
             <span className="text-[10px] md:text-xs font-mono uppercase tracking-[0.15em] whitespace-nowrap font-medium text-taupe">
-              100% VERIFIED CREDENTIALS
+              TERVERIFIKASI
             </span>
           </Reveal>
-          <HairlineRule tone="champagne" immediate className="mt-6" />
+          <HairlineRule tone="champagne" immediate className="mt-5" />
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 pt-10 lg:pt-12 items-end">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 pt-8 lg:pt-10 items-end">
             <div className="lg:col-span-7">
               <TextReveal
                 as="h1"
@@ -86,15 +86,15 @@ export const AchievementsPage: React.FC = () => {
                 lines={[
                   <>Sertifikasi, Publikasi &amp;</>,
                   <>
-                    <span className="italic text-champagne/90">Official Track Record</span>
+                    <span className="italic text-champagne/90">Rekam Jejak Resmi</span>
                   </>,
                 ]}
               />
             </div>
 
             <Reveal variant="up" delay={0.14} className="lg:col-span-5">
-              <p className="font-sans text-sm md:text-base text-ivory/80 leading-relaxed">
-                Catatan sertifikasi Cisco CCNA, publikasi jurnal Garuda JPMBA, serta pengalaman magang dan pendidikan.
+              <p className="font-sans text-sm md:text-base text-ivory/80 leading-[1.7]">
+                Cisco CCNA, artikel jurnal JPMBA (Garuda), serta riwayat magang dan kuliah. Klik salah satu kartu untuk buka PDF aslinya.
               </p>
             </Reveal>
           </div>
@@ -114,7 +114,7 @@ export const AchievementsPage: React.FC = () => {
 
       <section
         aria-labelledby="achievements-list-heading"
-        className="bg-ivory text-espresso py-14 sm:py-16 md:py-20 lg:py-24 px-5 sm:px-7 md:px-10 lg:px-12"
+        className="bg-offwhite text-espresso py-12 sm:py-16 md:py-20 px-5 sm:px-7 md:px-10 lg:px-12"
       >
         <div className="max-w-[1440px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
           <div className="lg:col-span-7 grid grid-cols-1 md:grid-cols-2 lg:flex lg:flex-col gap-3.5 md:gap-4">

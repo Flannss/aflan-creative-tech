@@ -1,9 +1,10 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { Download, ExternalLink, FileText, X } from 'lucide-react';
+import { Check, Download, ExternalLink, FileText, Loader2, X } from 'lucide-react';
 import { cvData } from '@/data/cv';
 import { useSmoothScroll } from '@/hooks/useSmoothScroll';
+import { useToast } from '@/hooks/useToast';
 import { EASE_LUXURY } from '@/utils/motion';
 
 interface CvModalProps {
@@ -11,21 +12,31 @@ interface CvModalProps {
   onClose: () => void;
 }
 
-const FORMAL_SERIF_STYLE: React.CSSProperties = {
-  fontFamily: '"Times New Roman", Times, Georgia, serif',
+type DownloadPhase = 'idle' | 'loading' | 'success';
+
+const EDITORIAL_HEADING_FONT: React.CSSProperties = {
+  fontFamily: 'Georgia, "Times New Roman", Times, serif',
 };
 
 /**
- * Formal Editorial Curriculum Vitae Modal (Matched 1:1 with Downloaded A4 PDF):
- * - Authoritative classic Times New Roman typography with generous line-height & breathing space.
- * - Delicate double-hairline header rule (`1.5px solid #2A201B` + `0.5px solid #C9B9A4`),
- *   subtle `#F7F3EC` left column tint, short 24px bronze section underlines, and zero pill-badges.
+ * Clean Publication-Grade Formal CV Modal (Synced 1:1 with A4 PDF):
+ * - Zero boxed sidebar border, zero tiny disconnected dashes, zero monospace tag clutter.
+ * - Georgia serif headings + crisp Plus Jakarta Sans body separated by whitespace & a 1px hairline.
+ * - Includes Loading-to-Success download micro-interaction + Toast Drop confirmation.
  */
 export const CvModal: React.FC<CvModalProps> = ({ open, onClose }) => {
   const prefersReducedMotion = useReducedMotion();
   const { pauseScroll, resumeScroll } = useSmoothScroll();
+  const { showToast } = useToast();
   const closeButtonRef = useRef<HTMLButtonElement | null>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
+  const downloadTimersRef = useRef<number[]>([]);
+  const [downloadPhase, setDownloadPhase] = useState<DownloadPhase>('idle');
+
+  const clearDownloadTimers = () => {
+    downloadTimersRef.current.forEach((id) => window.clearTimeout(id));
+    downloadTimersRef.current = [];
+  };
 
   useEffect(() => {
     if (!open) return;
@@ -48,6 +59,7 @@ export const CvModal: React.FC<CvModalProps> = ({ open, onClose }) => {
     window.addEventListener('keydown', handleKeyDown);
     return () => {
       window.cancelAnimationFrame(rafId);
+      clearDownloadTimers();
       window.removeEventListener('keydown', handleKeyDown);
       resumeScroll();
       if (previousFocusRef.current?.isConnected) {
@@ -55,6 +67,19 @@ export const CvModal: React.FC<CvModalProps> = ({ open, onClose }) => {
       }
     };
   }, [onClose, open, pauseScroll, resumeScroll]);
+
+  const handleDownloadClick = () => {
+    if (downloadPhase === 'loading') return;
+    clearDownloadTimers();
+    setDownloadPhase('loading');
+    const t1 = window.setTimeout(() => {
+      setDownloadPhase('success');
+      showToast('CV PDF Diunduh', cvData.pdfFilename);
+      const t2 = window.setTimeout(() => setDownloadPhase('idle'), 2600);
+      downloadTimersRef.current.push(t2);
+    }, 360);
+    downloadTimersRef.current.push(t1);
+  };
 
   if (typeof document === 'undefined') {
     return null;
@@ -70,7 +95,7 @@ export const CvModal: React.FC<CvModalProps> = ({ open, onClose }) => {
           exit={{ opacity: 0 }}
           transition={{ duration: prefersReducedMotion ? 0.12 : 0.22, ease: EASE_LUXURY }}
           onClick={onClose}
-          className="fixed inset-0 z-[90] flex items-center justify-center p-2.5 sm:p-5 md:p-7 bg-[#16100D]/[0.84]"
+          className="fixed inset-0 z-[90] flex items-center justify-center p-2.5 sm:p-5 md:p-7 bg-[#1A120E]/[0.86]"
         >
           <motion.div
             role="dialog"
@@ -99,8 +124,8 @@ export const CvModal: React.FC<CvModalProps> = ({ open, onClose }) => {
               <div className="flex items-center gap-2.5 min-w-0">
                 <FileText className="size-4 text-champagne shrink-0" aria-hidden="true" />
                 <div className="min-w-0">
-                  <p className="font-mono text-[9.5px] tracking-[0.2em] uppercase text-champagne/85">
-                    CURRICULUM VITAE · FORMAL A4
+                  <p className="font-mono text-[9.5px] tracking-[0.18em] uppercase text-champagne/85">
+                    CURRICULUM VITAE · A4
                   </p>
                   <h2
                     id="aflan-cv-modal-title"
@@ -115,20 +140,55 @@ export const CvModal: React.FC<CvModalProps> = ({ open, onClose }) => {
                 <a
                   href={cvData.pdfPath}
                   download={cvData.pdfFilename}
+                  onClick={handleDownloadClick}
                   data-cursor-label="PDF"
-                  className="inline-flex items-center gap-1.5 min-h-[40px] px-4 py-2 rounded-full bg-champagne text-obsidian font-mono text-[10px] tracking-[0.16em] uppercase font-medium hover:bg-ivory active:scale-[0.97] transition-all"
+                  className="inline-flex items-center gap-1.5 min-h-[42px] px-4 py-2 rounded-full bg-champagne text-[#1A120E] font-mono text-[10px] tracking-[0.15em] uppercase font-medium hover:bg-ivory active:scale-[0.97] transition-all"
                 >
-                  <Download className="size-3.5" aria-hidden="true" />
-                  <span>Unduh PDF</span>
+                  <AnimatePresence mode="wait" initial={false}>
+                    {downloadPhase === 'loading' ? (
+                      <motion.span
+                        key="cv-dl-loading"
+                        initial={{ opacity: 0, y: 4 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -4 }}
+                        className="inline-flex items-center gap-1.5"
+                      >
+                        <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />
+                        <span>Menyiapkan...</span>
+                      </motion.span>
+                    ) : downloadPhase === 'success' ? (
+                      <motion.span
+                        key="cv-dl-success"
+                        initial={{ opacity: 0, scale: 0.9 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        exit={{ opacity: 0 }}
+                        className="inline-flex items-center gap-1.5"
+                      >
+                        <Check className="size-3.5 stroke-[2.4]" aria-hidden="true" />
+                        <span>Terunduh</span>
+                      </motion.span>
+                    ) : (
+                      <motion.span
+                        key="cv-dl-idle"
+                        initial={{ opacity: 0, y: 4 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -4 }}
+                        className="inline-flex items-center gap-1.5"
+                      >
+                        <Download className="size-3.5" aria-hidden="true" />
+                        <span>Unduh PDF</span>
+                      </motion.span>
+                    )}
+                  </AnimatePresence>
                 </a>
                 <a
                   href={cvData.pdfPath}
                   target="_blank"
                   rel="noopener noreferrer"
                   data-cursor-label="OPEN"
-                  className="inline-flex items-center gap-1.5 min-h-[40px] px-3.5 py-2 rounded-full border border-champagne/30 bg-espresso/55 text-champagne font-mono text-[10px] tracking-[0.15em] uppercase hover:border-champagne hover:text-ivory active:scale-[0.97] transition-all"
+                  className="inline-flex items-center gap-1.5 min-h-[42px] px-3.5 py-2 rounded-full border border-champagne/30 bg-[#231A15]/70 text-champagne font-mono text-[10px] tracking-[0.14em] uppercase hover:border-champagne hover:text-ivory active:scale-[0.97] transition-all"
                 >
-                  <span>Buka Tab Baru</span>
+                  <span>Tab Baru</span>
                   <ExternalLink className="size-3" aria-hidden="true" />
                 </a>
                 <button
@@ -136,7 +196,7 @@ export const CvModal: React.FC<CvModalProps> = ({ open, onClose }) => {
                   type="button"
                   onClick={onClose}
                   aria-label="Tutup pratinjau CV"
-                  className="inline-flex items-center gap-1.5 min-h-[40px] px-3 rounded-full border border-champagne/25 bg-obsidian/70 text-champagne/90 hover:text-ivory hover:border-champagne font-mono text-[10px] tracking-[0.14em] uppercase transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1.5 min-h-[42px] px-3 rounded-full border border-champagne/25 bg-[#1A120E]/80 text-champagne/90 hover:text-ivory hover:border-champagne font-mono text-[10px] tracking-[0.14em] uppercase transition-colors cursor-pointer"
                 >
                   <X className="size-3.5" aria-hidden="true" />
                   <span className="hidden sm:inline">Tutup</span>
@@ -144,61 +204,58 @@ export const CvModal: React.FC<CvModalProps> = ({ open, onClose }) => {
               </div>
             </div>
 
-            {/* Scrollable Formal Editorial Paper Preview */}
+            {/* Scrollable Publication-Grade Open A4 Paper Preview */}
             <div
               data-lenis-prevent
-              className="flex-1 overflow-y-auto overscroll-contain p-3 sm:p-6 md:p-8 bg-[#1A1310]"
+              className="flex-1 overflow-y-auto overscroll-contain p-3 sm:p-6 md:p-8 bg-[#1A120E]"
             >
-              <div
-                style={FORMAL_SERIF_STYLE}
-                className="mx-auto w-full max-w-[840px] rounded-md bg-[#FCFBF9] text-[#1D1714] border border-[#DED4C7] shadow-[0_22px_60px_rgba(8,5,4,0.55)] p-6 sm:p-10 md:p-12"
-              >
-                {/* Formal Header with Delicate Double-Hairline Editorial Rule */}
-                <header className="pb-5 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
+              <div className="mx-auto w-full max-w-[840px] rounded-md bg-[#FDFBF8] text-[#1F1916] border border-[#E5DDD2] shadow-[0_24px_60px_rgba(8,5,4,0.55)] p-6 sm:p-10 md:p-12 font-sans">
+                {/* Clean Open Header */}
+                <header className="pb-6 mb-7 border-b border-[#2A201B] flex flex-col sm:flex-row sm:items-center justify-between gap-5">
                   <div className="flex items-center gap-4 min-w-0">
-                    <div className="w-[66px] h-[84px] rounded-[5px] overflow-hidden border border-[#C9B9A4] p-[2px] bg-[#FCFBF9] shrink-0">
+                    <div className="w-[62px] h-[78px] rounded-[4px] overflow-hidden border border-[#D8CCBC] shrink-0">
                       <img
                         src={cvData.portraitPath}
                         alt={`Potret formal ${cvData.identity.fullName}`}
-                        className="w-full h-full object-cover object-top rounded-[3px]"
+                        className="w-full h-full object-cover object-top"
                       />
                     </div>
                     <div className="min-w-0 space-y-1">
-                      <p className="font-mono text-[9px] tracking-[0.24em] uppercase text-[#8A6D4B]">
-                        CURRICULUM VITAE · {cvData.identity.monogram}
-                      </p>
-                      <h3 className="text-2xl sm:text-[1.85rem] font-bold tracking-[0.01em] leading-[1.08] text-[#1D1714]">
-                        {cvData.identity.fullName.toUpperCase()}
+                      <h3
+                        style={EDITORIAL_HEADING_FONT}
+                        className="text-2xl sm:text-[1.85rem] font-bold tracking-[0.01em] leading-[1.1] text-[#1B1512]"
+                      >
+                        {cvData.identity.fullName}
                       </h3>
-                      <p className="text-[13.5px] italic text-[#5C4E42]">
+                      <p className="text-[13px] font-medium text-[#6B533E]">
                         {cvData.identity.positioning}
+                      </p>
+                      <p className="text-[12px] text-[#66594E]">
+                        {cvData.identity.location}
                       </p>
                     </div>
                   </div>
 
-                  <address className="not-italic text-left sm:text-right text-[12px] leading-[1.58] text-[#352C26] space-y-0.5 shrink-0">
+                  <address className="not-italic text-left sm:text-right text-[12px] leading-[1.65] text-[#352C26] space-y-0.5 shrink-0">
                     <p>
-                      <a
-                        href={`tel:${cvData.identity.phone}`}
-                        className="hover:text-[#8A6D4B] transition-colors"
-                      >
+                      <a href={`tel:${cvData.identity.phone}`} className="hover:text-[#6F4F37]">
                         {cvData.identity.phone}
                       </a>
-                      <span className="mx-1.5 text-[#C9B9A4]">·</span>
+                    </p>
+                    <p>
                       <a
                         href={`mailto:${cvData.identity.email}`}
-                        className="hover:text-[#8A6D4B] transition-colors break-all"
+                        className="hover:text-[#6F4F37] break-all"
                       >
                         {cvData.identity.email}
                       </a>
                     </p>
-                    <p className="text-[#66594E]">{cvData.identity.location}</p>
                     <p>
                       <a
                         href={cvData.identity.linkedinUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="hover:text-[#8A6D4B] transition-colors"
+                        className="hover:text-[#6F4F37]"
                       >
                         {cvData.identity.linkedinLabel}
                       </a>
@@ -208,7 +265,7 @@ export const CvModal: React.FC<CvModalProps> = ({ open, onClose }) => {
                         href={cvData.identity.githubUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="hover:text-[#8A6D4B] transition-colors"
+                        className="hover:text-[#6F4F37]"
                       >
                         {cvData.identity.githubLabel}
                       </a>
@@ -217,7 +274,7 @@ export const CvModal: React.FC<CvModalProps> = ({ open, onClose }) => {
                         href={cvData.identity.portfolioUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="hover:text-[#8A6D4B] transition-colors"
+                        className="hover:text-[#6F4F37]"
                       >
                         {cvData.identity.portfolioLabel}
                       </a>
@@ -225,45 +282,39 @@ export const CvModal: React.FC<CvModalProps> = ({ open, onClose }) => {
                   </address>
                 </header>
 
-                {/* Double-Hairline Editorial Rule */}
-                <div aria-hidden="true" className="mb-7 space-y-[2.5px]">
-                  <div className="h-[1.5px] w-full bg-[#2A201B]" />
-                  <div className="h-[0.5px] w-full bg-[#C9B9A4]" />
-                </div>
-
-                {/* Balanced 2-Column Formal Layout (Left #F7F3EC Tint | Right Crisp Paper) */}
-                <div className="grid grid-cols-1 md:grid-cols-[minmax(0,33%)_minmax(0,67%)] gap-7 md:gap-8 items-start">
-                  {/* LEFT COLUMN — Subtle Warm Paper Tint (#F7F3EC) */}
-                  <aside className="bg-[#F7F3EC] rounded-sm p-5 sm:p-6 space-y-6 border border-[#E7DED1]">
-                    <section className="space-y-2.5">
-                      <div>
-                        <h4 className="font-mono text-[9.5px] font-medium tracking-[0.2em] uppercase text-[#6E563B]">
-                          Profil
-                        </h4>
-                        <span aria-hidden="true" className="block w-6 h-[1.5px] bg-[#8A6D4B] mt-1.5" />
-                      </div>
-                      <p className="text-[13px] leading-[1.58] text-[#2F2620]">
+                {/* Open 2-Column Layout Separated Only by Whitespace & 1px Hairline (Zero Boxed Sidebar) */}
+                <div className="grid grid-cols-1 md:grid-cols-[minmax(0,32%)_minmax(0,68%)] gap-8 md:gap-0 items-start">
+                  {/* LEFT COLUMN — Open, Unboxed */}
+                  <aside className="md:pr-7 md:border-r md:border-[#E6DDD2] space-y-6">
+                    <section className="space-y-2">
+                      <h4
+                        style={EDITORIAL_HEADING_FONT}
+                        className="text-[11.5px] font-bold tracking-[0.14em] uppercase text-[#6F4F37]"
+                      >
+                        Profil
+                      </h4>
+                      <p className="text-[12.5px] leading-[1.62] text-[#2F2620]">
                         {cvData.profileSummary}
                       </p>
                     </section>
 
-                    <section className="space-y-3">
-                      <div>
-                        <h4 className="font-mono text-[9.5px] font-medium tracking-[0.2em] uppercase text-[#6E563B]">
-                          Pendidikan
-                        </h4>
-                        <span aria-hidden="true" className="block w-6 h-[1.5px] bg-[#8A6D4B] mt-1.5" />
-                      </div>
-                      <div className="space-y-3.5">
+                    <section className="space-y-3 pt-4 border-t border-[#ECE4D9]">
+                      <h4
+                        style={EDITORIAL_HEADING_FONT}
+                        className="text-[11.5px] font-bold tracking-[0.14em] uppercase text-[#6F4F37]"
+                      >
+                        Pendidikan
+                      </h4>
+                      <div className="space-y-3">
                         {cvData.education.map((edu) => (
                           <div key={edu.id} className="space-y-0.5">
-                            <p className="text-[14px] font-bold text-[#1D1714] leading-snug">
+                            <p className="text-[13px] font-semibold text-[#1B1512] leading-snug">
                               {edu.institution}
                             </p>
-                            <p className="text-[12.5px] text-[#352C26] leading-[1.48]">
+                            <p className="text-[12px] text-[#3A302A] leading-[1.5]">
                               {edu.detail}
                             </p>
-                            <p className="font-mono text-[9.5px] text-[#6E6359]">
+                            <p className="text-[11.5px] text-[#736457]">
                               {edu.period}
                             </p>
                           </div>
@@ -271,20 +322,20 @@ export const CvModal: React.FC<CvModalProps> = ({ open, onClose }) => {
                       </div>
                     </section>
 
-                    <section className="space-y-3">
-                      <div>
-                        <h4 className="font-mono text-[9.5px] font-medium tracking-[0.2em] uppercase text-[#6E563B]">
-                          Keterampilan
-                        </h4>
-                        <span aria-hidden="true" className="block w-6 h-[1.5px] bg-[#8A6D4B] mt-1.5" />
-                      </div>
-                      <div className="space-y-3">
+                    <section className="space-y-3 pt-4 border-t border-[#ECE4D9]">
+                      <h4
+                        style={EDITORIAL_HEADING_FONT}
+                        className="text-[11.5px] font-bold tracking-[0.14em] uppercase text-[#6F4F37]"
+                      >
+                        Keterampilan
+                      </h4>
+                      <div className="space-y-2.5">
                         {cvData.skillLines.map((line) => (
                           <div key={line.id} className="space-y-0.5">
-                            <p className="text-[12.5px] font-bold text-[#1D1714]">
+                            <p className="text-[12px] font-semibold text-[#1B1512]">
                               {line.label}
                             </p>
-                            <p className="text-[12.5px] leading-[1.52] text-[#352C26]">
+                            <p className="text-[12px] leading-[1.52] text-[#3A302A]">
                               {line.items}
                             </p>
                           </div>
@@ -292,24 +343,24 @@ export const CvModal: React.FC<CvModalProps> = ({ open, onClose }) => {
                       </div>
                     </section>
 
-                    <section className="space-y-3">
-                      <div>
-                        <h4 className="font-mono text-[9.5px] font-medium tracking-[0.2em] uppercase text-[#6E563B]">
-                          Sertifikasi &amp; Publikasi
-                        </h4>
-                        <span aria-hidden="true" className="block w-6 h-[1.5px] bg-[#8A6D4B] mt-1.5" />
-                      </div>
-                      <div className="space-y-3.5">
+                    <section className="space-y-3 pt-4 border-t border-[#ECE4D9]">
+                      <h4
+                        style={EDITORIAL_HEADING_FONT}
+                        className="text-[11.5px] font-bold tracking-[0.14em] uppercase text-[#6F4F37]"
+                      >
+                        Sertifikasi &amp; Publikasi
+                      </h4>
+                      <div className="space-y-3">
                         {cvData.credentials.map((cred) => (
                           <div key={cred.id} className="space-y-0.5">
-                            <p className="text-[13.5px] font-bold text-[#1D1714] leading-snug">
+                            <p className="text-[12.5px] font-semibold text-[#1B1512] leading-snug">
                               {cred.title}
                             </p>
-                            <p className="text-[12px] italic text-[#5C4E42] leading-[1.45]">
+                            <p className="text-[11.5px] italic text-[#5C4E42] leading-[1.45]">
                               {cred.meta}
                             </p>
                             {cred.detail && (
-                              <p className="text-[11.5px] text-[#66594E] leading-[1.45]">
+                              <p className="text-[11px] text-[#6E6053] leading-[1.45]">
                                 {cred.detail}
                               </p>
                             )}
@@ -319,40 +370,36 @@ export const CvModal: React.FC<CvModalProps> = ({ open, onClose }) => {
                     </section>
                   </aside>
 
-                  {/* RIGHT COLUMN — Spacious Formal Main Column */}
-                  <div className="space-y-7 pt-1">
+                  {/* RIGHT COLUMN — Spacious Main Column */}
+                  <div className="md:pl-7 space-y-6">
                     <section className="space-y-4">
-                      <div>
-                        <h4 className="font-mono text-[9.5px] font-medium tracking-[0.2em] uppercase text-[#6E563B]">
-                          Pengalaman Profesional &amp; Studio
-                        </h4>
-                        <span aria-hidden="true" className="block w-6 h-[1.5px] bg-[#8A6D4B] mt-1.5" />
-                      </div>
-                      <div className="space-y-5">
+                      <h4
+                        style={EDITORIAL_HEADING_FONT}
+                        className="text-[11.5px] font-bold tracking-[0.14em] uppercase text-[#6F4F37]"
+                      >
+                        Pengalaman
+                      </h4>
+                      <div className="space-y-4.5">
                         {cvData.experience.map((exp) => (
                           <article key={exp.id} className="space-y-1.5">
                             <div className="flex flex-wrap items-baseline justify-between gap-2">
-                              <h5 className="text-[15px] font-bold text-[#1D1714] leading-snug">
+                              <h5 className="text-[13.5px] font-semibold text-[#1B1512] leading-snug">
                                 {exp.role}{' '}
-                                <span className="font-normal text-[#4B3F36]">
+                                <span className="font-normal text-[#56483E]">
                                   — {exp.organization}
                                 </span>
                               </h5>
-                              <span className="font-mono text-[9.5px] italic text-[#6E6359] shrink-0">
+                              <span className="text-[11.5px] text-[#736457] shrink-0">
                                 {exp.period}
                               </span>
                             </div>
-                            <ul className="space-y-2 pt-0.5">
+                            <ul className="space-y-1.5 pt-0.5 list-disc pl-4 marker:text-[#8A6D4B]">
                               {exp.highlights.map((bullet) => (
                                 <li
                                   key={bullet}
-                                  className="flex items-start gap-2.5 text-[13px] leading-[1.56] text-[#2F2620]"
+                                  className="text-[12.5px] leading-[1.58] text-[#2F2620]"
                                 >
-                                  <span
-                                    aria-hidden="true"
-                                    className="mt-[9px] w-1.5 h-px bg-[#8A6D4B] shrink-0"
-                                  />
-                                  <span>{bullet}</span>
+                                  {bullet}
                                 </li>
                               ))}
                             </ul>
@@ -361,18 +408,18 @@ export const CvModal: React.FC<CvModalProps> = ({ open, onClose }) => {
                       </div>
                     </section>
 
-                    <section className="pt-5 border-t border-[#E5DDD2] space-y-4">
-                      <div>
-                        <h4 className="font-mono text-[9.5px] font-medium tracking-[0.2em] uppercase text-[#6E563B]">
-                          Proyek Pilihan
-                        </h4>
-                        <span aria-hidden="true" className="block w-6 h-[1.5px] bg-[#8A6D4B] mt-1.5" />
-                      </div>
+                    <section className="pt-5 border-t border-[#ECE4D9] space-y-3.5">
+                      <h4
+                        style={EDITORIAL_HEADING_FONT}
+                        className="text-[11.5px] font-bold tracking-[0.14em] uppercase text-[#6F4F37]"
+                      >
+                        Proyek Pilihan
+                      </h4>
                       <div className="space-y-3.5">
                         {cvData.featuredProjects.map((proj) => (
                           <article key={proj.slug} className="space-y-1">
                             <div className="flex flex-wrap items-baseline justify-between gap-2">
-                              <h5 className="text-[14.5px] font-bold text-[#1D1714]">
+                              <h5 className="text-[13.5px] font-semibold text-[#1B1512]">
                                 {proj.title}
                               </h5>
                               {proj.url ? (
@@ -380,20 +427,20 @@ export const CvModal: React.FC<CvModalProps> = ({ open, onClose }) => {
                                   href={proj.url}
                                   target="_blank"
                                   rel="noopener noreferrer"
-                                  className="font-mono text-[9.5px] text-[#8A6D4B] hover:underline"
+                                  className="text-[11.5px] text-[#6F4F37] hover:underline"
                                 >
                                   {proj.meta}
                                 </a>
                               ) : (
-                                <span className="font-mono text-[9.5px] italic text-[#6E6359]">
+                                <span className="text-[11.5px] text-[#736457]">
                                   {proj.meta}
                                 </span>
                               )}
                             </div>
-                            <p className="text-[13px] leading-[1.54] text-[#2F2620]">
+                            <p className="text-[12.5px] leading-[1.56] text-[#2F2620]">
                               {proj.summary}
                             </p>
-                            <p className="font-mono text-[9.5px] text-[#6E6359]">
+                            <p className="text-[11.5px] text-[#736457]">
                               {proj.stack}
                             </p>
                           </article>
@@ -401,25 +448,25 @@ export const CvModal: React.FC<CvModalProps> = ({ open, onClose }) => {
                       </div>
                     </section>
 
-                    <section className="pt-5 border-t border-[#E5DDD2] space-y-3.5">
-                      <div>
-                        <h4 className="font-mono text-[9.5px] font-medium tracking-[0.2em] uppercase text-[#6E563B]">
-                          Organisasi
-                        </h4>
-                        <span aria-hidden="true" className="block w-6 h-[1.5px] bg-[#8A6D4B] mt-1.5" />
-                      </div>
+                    <section className="pt-5 border-t border-[#ECE4D9] space-y-3">
+                      <h4
+                        style={EDITORIAL_HEADING_FONT}
+                        className="text-[11.5px] font-bold tracking-[0.14em] uppercase text-[#6F4F37]"
+                      >
+                        Organisasi
+                      </h4>
                       <div className="space-y-3">
                         {cvData.organizations.map((org) => (
                           <article key={org.id} className="space-y-0.5">
                             <div className="flex flex-wrap items-baseline justify-between gap-2">
-                              <h5 className="text-[14.5px] font-bold text-[#1D1714]">
+                              <h5 className="text-[13.5px] font-semibold text-[#1B1512]">
                                 {org.organization}
                               </h5>
-                              <span className="font-mono text-[9.5px] italic text-[#6E6359]">
+                              <span className="text-[11.5px] text-[#736457]">
                                 {org.rolePeriod}
                               </span>
                             </div>
-                            <p className="text-[13px] leading-[1.54] text-[#2F2620]">
+                            <p className="text-[12.5px] leading-[1.56] text-[#2F2620]">
                               {org.summary}
                             </p>
                           </article>

@@ -107,84 +107,55 @@ export const SkillsPage: React.FC = () => {
 
   return (
     <div className="w-full overflow-x-clip">
-      <section className="relative bg-umber text-ivory pt-28 sm:pt-32 md:pt-36 pb-14 sm:pb-16 md:pb-20 lg:pb-24 px-5 sm:px-7 md:px-10 lg:px-12 border-b border-brass/20">
+      <section className="relative bg-obsidian text-ivory pt-28 sm:pt-32 md:pt-36 pb-12 sm:pb-14 md:pb-16 px-5 sm:px-7 md:px-10 lg:px-12 border-b border-champagne/16">
         <div className="max-w-[1440px] mx-auto">
           <Reveal variant="up" className="flex flex-wrap items-center justify-between gap-4">
             <span className="text-[10px] md:text-xs font-mono uppercase tracking-[0.15em] whitespace-nowrap font-medium text-champagne">
-              CORE CAPABILITIES
+              SKILLS
             </span>
             <span className="text-[10px] md:text-xs font-mono uppercase tracking-[0.15em] whitespace-nowrap font-medium text-taupe tabular-nums">
-              TECHNICAL STACK · {totalDomainsLabel} CORE DOMAINS
+              {totalDomainsLabel} DOMAIN
             </span>
           </Reveal>
-          <HairlineRule tone="champagne" immediate className="mt-6" />
+          <HairlineRule tone="champagne" immediate className="mt-5" />
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 pt-10 lg:pt-12 items-end">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 pt-8 lg:pt-10 items-end">
             <div className="lg:col-span-7">
               <TextReveal
                 as="h1"
                 immediate
                 className="font-serif text-3xl sm:text-4xl md:text-5xl leading-[1.08] font-light tracking-tight text-ivory/95"
                 lines={[
-                  <>Kompetensi Teknis,</>,
+                  <>Keahlian Teknis,</>,
                   <>
-                    <span className="italic text-champagne/90">Diukur Secara Jujur</span>
+                    <span className="italic text-champagne/90">Ditulis Apa Adanya</span>
                   </>,
                 ]}
               />
             </div>
 
             <Reveal variant="up" delay={0.14} className="lg:col-span-5">
-              <p className="font-sans text-sm md:text-base text-ivory/80 leading-[1.72]">
-                Catatan kompetensi sebagai mahasiswa S1 Teknologi Informasi yang terus belajar, bereksperimen melalui proyek nyata, dan mengasah ketelitian lewat praktik magang serta kolaborasi AI.
+              <p className="font-sans text-sm md:text-base text-ivory/80 leading-[1.7]">
+                Stack yang dipakai sehari-hari di proyek web, aplikasi mobile, uji QA magang, jaringan, dan alur kerja AI.
               </p>
             </Reveal>
           </div>
 
-          <Reveal
-            variant="up"
-            delay={0.18}
-            className="mt-10 lg:mt-12 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5 border-y border-brass/20 py-6"
-          >
-            <div className="flex items-baseline justify-between gap-4 px-5 py-4 rounded-xl bg-obsidian/90 border border-champagne/16">
-              <div>
-                <p className="font-serif text-lg sm:text-xl font-semibold text-ivory leading-none">
-                  Hands-on Experience
-                </p>
-                <p className="font-sans text-xs md:text-sm text-ivory/75 mt-2">
-                  Tebal solid · Dipakai langsung dalam build &amp; pengujian QA
-                </p>
-              </div>
-              <span className="shrink-0 size-2.5 rounded-full bg-champagne" aria-hidden="true" />
-            </div>
-
-            <div className="flex items-baseline justify-between gap-4 px-5 py-4 rounded-xl bg-espresso/75 border border-champagne/14">
-              <div>
-                <p className="font-serif text-lg sm:text-xl font-normal text-ivory/85 leading-none">
-                  Working Knowledge
-                </p>
-                <p className="font-sans text-xs md:text-sm text-ivory/70 mt-2">
-                  Reguler sedang · Diterapkan aktif pada pengembangan proyek
-                </p>
-              </div>
-              <span className="shrink-0 size-2.5 rounded-full bg-taupe" aria-hidden="true" />
-            </div>
-
-            <div className="md:col-span-2 lg:col-span-1 flex items-baseline justify-between gap-4 px-5 py-4 rounded-xl bg-obsidian/55 border border-dashed border-champagne/24">
-              <div>
-                <p className="font-serif italic text-lg sm:text-xl font-light editorial-outline-strong leading-none">
-                  Currently Learning
-                </p>
-                <p className="font-sans text-xs md:text-sm text-ivory/70 mt-2">
-                  Italic outline · Sedang didalami secara aktif dan terarah
-                </p>
-              </div>
-              <span
-                className="shrink-0 size-2.5 rounded-full border border-champagne/60"
-                aria-hidden="true"
-              />
-            </div>
-          </Reveal>
+          {/* Clean 1-Line Compact Level Legend (Replaces 3 heavy legend boxes) */}
+          <div className="mt-7 pt-4 border-t border-champagne/14 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-ivory/80">
+            <span className="inline-flex items-center gap-2">
+              <span className="size-2 rounded-full bg-champagne" aria-hidden="true" />
+              <span className="font-medium text-ivory">Hands-on</span> — rutin dipakai di proyek &amp; QA
+            </span>
+            <span className="inline-flex items-center gap-2">
+              <span className="size-2 rounded-full bg-taupe" aria-hidden="true" />
+              <span className="font-medium text-ivory/90">Working</span> — aktif diterapkan
+            </span>
+            <span className="inline-flex items-center gap-2">
+              <span className="size-2 rounded-full border border-champagne/70" aria-hidden="true" />
+              <span className="italic text-champagne/90">Learning</span> — sedang didalami
+            </span>
+          </div>
 
           <div className="mt-8 flex flex-col gap-3 min-w-0">
             <SegmentedControl
@@ -258,59 +229,36 @@ export const SkillsPage: React.FC = () => {
             return (
               <section
                 key={domain.id}
-                className={`py-14 sm:py-16 md:py-20 lg:py-24 px-5 sm:px-7 md:px-10 lg:px-12 border-b ${isLight
-                  ? 'bg-ivory text-espresso border-espresso/15'
-                  : 'bg-obsidian text-ivory border-champagne/15'
+                className={`py-12 sm:py-16 md:py-20 px-5 sm:px-7 md:px-10 lg:px-12 border-b ${isLight
+                  ? 'bg-offwhite text-espresso border-espresso/12'
+                  : 'bg-smoked-cocoa text-ivory border-champagne/15'
                   }`}
               >
-                <div className="max-w-[1440px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
-                  <Reveal variant="up" className="lg:col-span-4 lg:sticky lg:top-24 space-y-5">
-                    <div className="flex items-baseline gap-4">
+                <div className="max-w-[1440px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 items-start">
+                  <Reveal variant="up" className="lg:col-span-4 lg:sticky lg:top-28 space-y-3.5">
+                    <div className="flex items-baseline gap-3">
                       <span
-                        className={`font-serif italic text-5xl sm:text-6xl leading-none tabular-nums ${isLight ? 'text-bronze/40' : 'text-champagne/30'
+                        className={`font-serif italic text-4xl sm:text-5xl leading-none tabular-nums ${isLight ? 'text-bronze/45' : 'text-champagne/35'
                           }`}
                       >
                         {domain.index}
                       </span>
                       <span
-                        className={`font-mono text-[10px] tracking-[0.26em] uppercase tabular-nums ${isLight ? 'text-bronze' : 'text-champagne'
+                        className={`font-mono text-[10px] tracking-[0.22em] uppercase tabular-nums ${isLight ? 'text-bronze' : 'text-champagne'
                           }`}
                       >
-                        DOMAIN {domain.index} · {totalDomainsLabel}
+                        {domain.subtitle}
                       </span>
                     </div>
-                    <h2 className="font-serif text-2xl sm:text-3xl md:text-4xl lg:text-[2.7rem] leading-[1.08] lg:leading-[1.06] font-light">
+                    <h2 className="font-serif text-2xl sm:text-3xl md:text-4xl leading-[1.1] font-light">
                       {domain.title}
                     </h2>
                     <p
-                      className={`font-mono text-[11px] tracking-[0.18em] uppercase ${isLight ? 'text-bronze' : 'text-taupe'
-                        }`}
-                    >
-                      {domain.subtitle}
-                    </p>
-                    <p
-                      className={`font-sans text-[15px] sm:text-base lg:text-sm leading-relaxed pt-1 ${isLight ? 'text-charcoal/85' : 'text-ivory/75'
+                      className={`font-sans text-sm leading-[1.7] ${isLight ? 'text-charcoal/85' : 'text-ivory/75'
                         }`}
                     >
                       {domain.description}
                     </p>
-
-                    <div
-                      className={`pt-4 border-t flex flex-wrap gap-x-4 gap-y-2 items-baseline ${isLight ? 'border-espresso/15' : 'border-champagne/15'
-                        }`}
-                    >
-                      {domain.items.map((item) => {
-                        const style = getTierTypographyClasses(item.tier, isLight);
-                        return (
-                          <span
-                            key={`specimen-${item.name}`}
-                            className={`text-lg sm:text-xl leading-snug ${style.titleClass}`}
-                          >
-                            {item.name}
-                          </span>
-                        );
-                      })}
-                    </div>
                   </Reveal>
 
                   <div

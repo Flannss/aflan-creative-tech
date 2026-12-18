@@ -1,20 +1,22 @@
 @import "tailwindcss";
 
 @theme {
-  --color-obsidian: #211814;
-  --color-umber: #2A1E18;
-  --color-espresso: #33241C;
-  --color-chocolate: #432F24;
-  --color-cognac: #6E4F3A;
-  --color-mocha: #7B5A42;
-  --color-bronze: #8E6B4B;
+  /* Multi-Tone Warm Brown & Earthy Editorial Spectrum (0 Neutral Grays) */
+  --color-roast: #1A120E;
+  --color-obsidian: #231A15;
+  --color-umber: #2E221B;
+  --color-espresso: #3A2A20;
+  --color-chocolate: #4A3528;
+  --color-cognac: #6F4F37;
+  --color-mocha: #7E5B41;
+  --color-bronze: #8A6D4B;
   --color-taupe: #C2AA91;
-  --color-brass: #B98D61;
+  --color-brass: #C5A27B;
   --color-champagne: #DFC8A6;
-  --color-linen: #EAE0D0;
-  --color-ivory: #F6F1E9;
-  --color-offwhite: #F3ECE1;
-  --color-charcoal: #352820;
+  --color-linen: #EFE7DA;
+  --color-offwhite: #F5EFE5;
+  --color-ivory: #FAF7F1;
+  --color-charcoal: #382A21;
 
   --font-serif: "Cormorant Garamond", Georgia, "Times New Roman", serif;
   --font-masthead: "Playfair Display", "Cormorant Garamond", Georgia, "Times New Roman", serif;
@@ -156,46 +158,54 @@
 .bg-warm-atelier {
   background: radial-gradient(
     ellipse 86% 64% at 50% 18%,
-    rgba(164, 126, 89, 0.24) 0%,
-    rgba(110, 79, 58, 0.26) 32%,
-    rgba(39, 28, 22, 0.90) 68%,
-    #211814 100%
+    rgba(197, 162, 123, 0.22) 0%,
+    rgba(111, 79, 55, 0.26) 34%,
+    rgba(46, 34, 27, 0.92) 68%,
+    #231A15 100%
   );
+}
+
+.bg-deep-roast {
+  background-color: #1A120E;
+}
+
+.bg-smoked-cocoa {
+  background-color: #2E221B;
 }
 
 .bg-warm-walnut-wash {
   background: linear-gradient(
     180deg,
-    #221915 0%,
-    #2B211C 52%,
-    #241B17 100%
+    #2E221B 0%,
+    #3A2A20 52%,
+    #261C16 100%
   );
 }
 
 .bg-warm-almond {
   background: linear-gradient(
     180deg,
-    #F3ECE1 0%,
-    #EFE8DD 22%,
-    #EFE8DD 84%,
-    #EAE1D4 100%
+    #F5EFE5 0%,
+    #EFE7DA 28%,
+    #EFE7DA 82%,
+    #EAE0D1 100%
   );
 }
 
 .bg-warm-closing {
   background: linear-gradient(
     180deg,
-    #F7F2EA 0%,
-    #EFE8DD 58%,
-    #EAE0D2 100%
+    #FAF7F1 0%,
+    #F5EFE5 58%,
+    #EFE7DA 100%
   );
 }
 
 .bg-warm-paper {
   background: linear-gradient(
     180deg,
-    #F7F2EA 0%,
-    #F4EDE2 100%
+    #FAF7F1 0%,
+    #F5EFE5 100%
   );
 }
 

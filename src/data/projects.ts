@@ -320,18 +320,18 @@ export const projectsData: ProjectEntry[] = [
     yearLabel: 'PT Puskomedia · NDA',
     verificationState: 'Verified Experience · NDA',
     verificationNotice:
-      'Kepatuhan NDA: Demi menjaga kerahasiaan sistem internal PT Puskomedia Indonesia Kreatif, proyek ini ditampilkan dalam presentasi arsitektural tanpa tangkapan layar antarmuka internal. Seluruh metrik evaluasi (1.950 komponen diperiksa, 769 terverifikasi sesuai standar, 1.181 catatan perbaikan) merupakan rekaman kerja aktual selama Magang Kampus Berdampak.',
+      'Kepatuhan NDA: Tangkapan layar di atas memakai halaman demo publik "Yayasan Contoh ASIS" agar data klien dan sistem internal PT Puskomedia tetap terjaga. Metrik audit (1.950 komponen diperiksa, 769 lolos standar, 1.181 catatan perbaikan) adalah catatan kerja aktual selama Magang Kampus Berdampak.',
     role: 'Programmer Intern · Template Flow & Software QA',
     contributionScope:
-      'Merancang alur penerapan templat halaman (profil, kabar, kontak, dan halaman lembaga), mengembangkan pengisian data otomatis dari akun lembaga agar rapi lintas perangkat, serta mengevaluasi 1.950 komponen Builder secara sistematis dengan bukti visual dan rekomendasi tindak lanjut.',
+      'Merancang alur penerapan templat halaman (profil, kabar, kontak, halaman lembaga), membangun pengisian data otomatis dari akun lembaga, dan mengaudit 1.950 komponen Builder lengkap dengan bukti visual.',
     notableWork:
-      'Audit 1.950 komponen Builder: 769 komponen terverifikasi sesuai standar (39.4%) & 1.181 komponen terdokumentasi untuk perbaikan lengkap dengan bukti visual.',
+      'Audit 1.950 komponen Builder: 769 lolos standar (39.4%) & 1.181 catatan perbaikan dengan bukti visual.',
     summary:
-      'Modul generator halaman berbasis templat pada ASIS Builder untuk membantu sekolah dan yayasan memiliki website profesional tanpa menulis kode—mencakup perancangan alur templat, auto-hydration data lembaga, dan audit 1.950 komponen.',
+      'Generator halaman templat tanpa ngoding untuk sekolah & yayasan — mencakup alur templat, pengisian otomatis data lembaga, dan audit 1.950 komponen.',
     overview: [
-      'Selama program Magang Kampus Berdampak sebagai Programmer Intern di PT Puskomedia Indonesia Kreatif (Purwokerto), saya mendukung pengembangan dan evaluasi ASIS Builder—sistem internal berbasis Laravel, PHP, Tailwind CSS, dan Alpine.js yang membantu sekolah dan yayasan memiliki website profesional tanpa menulis kode.',
-      'Kontribusi rekayasa saya berfokus pada dua alur inti: merancang alur penerapan templat (template application flow) untuk halaman profil, kabar, kontak, dan halaman lembaga lainnya, serta mengembangkan mekanisme pengisian data otomatis dari akun lembaga (institutional auto-hydration) agar identitas, kontak, dan statistik lembaga langsung tampil konsisten dan responsif di desktop, tablet, maupun ponsel.',
-      'Di sisi penjaminan mutu, saya melaksanakan evaluasi sistematis terhadap 1.950 komponen Builder: sebanyak 769 komponen (39.4%) terverifikasi sesuai standar, sedangkan 1.181 komponen sisanya didokumentasikan sebagai catatan perbaikan lengkap dengan bukti visual serta rekomendasi tindak lanjut bagi tim pengembang. Pengalaman ini mengasah analisis sistem, pengujian perangkat lunak berbasis bukti, dokumentasi teknis, dan kolaborasi tim produk nyata.',
+      'Selama Magang Kampus Berdampak sebagai Programmer Intern di PT Puskomedia Indonesia Kreatif (Purwokerto), saya ikut membangun dan menguji ASIS Builder—alat bantu berbasis Laravel, PHP, Tailwind CSS, dan Alpine.js supaya sekolah dan yayasan bisa punya website rapi tanpa ngoding.',
+      'Di sisi fitur, saya merancang alur penerapan templat (profil, kabar, kontak, dan halaman lembaga) serta pengisian data otomatis dari akun lembaga supaya identitas, kontak, dan statistik langsung muncul rapi di desktop, tablet, maupun ponsel.',
+      'Di sisi QA, saya memeriksa 1.950 komponen satu per satu: 769 lolos standar (39.4%), sementara 1.181 temuan dicatat lengkap dengan tangkapan layar dan langkah perbaikan untuk tim dev.',
     ],
     stack: [
       'Laravel',
@@ -385,14 +385,17 @@ export const projectsData: ProjectEntry[] = [
       },
     ],
     outcomes: [
-      'Merancang alur penerapan templat halaman (profil, kabar, kontak, dan halaman lembaga) yang mempercepat pembuatan situs sekolah dan yayasan tanpa menulis kode.',
-      'Mengembangkan pengisian data otomatis dari akun lembaga (identitas, kontak, dan statistik) agar halaman langsung siap pakai dan rapi lintas perangkat.',
-      'Mengevaluasi 1.950 komponen Builder: 769 komponen terverifikasi sesuai standar (39.4%) dan 1.181 komponen terdokumentasi beserta bukti visual & rekomendasi perbaikan untuk tim pengembang.',
-      'Mematuhi kerahasiaan NDA internal PT Puskomedia Indonesia Kreatif tanpa menayangkan tangkapan layar sistem internal.',
+      'Alur penerapan templat halaman (profil, kabar, kontak, halaman lembaga) mempercepat pembuatan situs sekolah & yayasan tanpa ngoding.',
+      'Pengisian data otomatis akun lembaga membuat identitas, kontak, dan statistik langsung terisi rapi di desktop, tablet, dan ponsel.',
+      'Audit 1.950 komponen Builder: 769 lolos standar (39.4%) dan 1.181 dicatat lengkap dengan bukti visual untuk tim dev.',
+      'Visual demo memakai halaman contoh "Yayasan Contoh ASIS" agar kerahasiaan data klien NDA tetap terjaga.',
     ],
-    previewBg: '#261C17',
+    previewImage: '/images/asis-builder.jpg',
+    previewImageFit: 'cover',
+    previewObjectPosition: 'top center',
+    previewBg: '#1A120E',
     previewCaption:
-      'ASIS Builder · Eksibisi arsitektural NDA (aliran templat, auto-hydration lembaga & telemetri audit 1.950 komponen).',
+      'ASIS Builder · Editor halaman demo "Yayasan Contoh ASIS" (template page generator & QA audit 1.950 komponen).',
     typographicDisplay: {
       eyebrow: 'PT PUSKOMEDIA · MAGANG KAMPUS BERDAMPAK · NDA',
       primaryWord: 'ASIS BUILDER',

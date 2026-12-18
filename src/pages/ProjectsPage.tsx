@@ -130,14 +130,14 @@ export const ProjectsPage: React.FC = () => {
               />
             </div>
 
-            <Reveal variant="up" delay={0.14} className="lg:col-span-5 space-y-4">
-              <p className="font-sans text-sm md:text-base text-ivory/80 leading-relaxed">
-                Daftar studi kasus dari Kompresor Media, SatuRuangCreative, SOMASII, ASIS Builder (NDA), dan AFLAN DOSSIER lengkap dengan peran masing-masing.
+            <Reveal variant="up" delay={0.14} className="lg:col-span-5 space-y-3">
+              <p className="font-sans text-sm md:text-base text-ivory/80 leading-[1.7]">
+                Karya pilihan mulai dari Kompresor Media, SatuRuang Creative, SOMASII, ASIS Builder (demo NDA), sampai situs ini.
               </p>
-              <p className="flex items-start gap-2.5 pt-3 border-t border-champagne/15 text-xs sm:text-sm text-champagne/90 leading-relaxed">
-                <ShieldCheck className="size-4 text-brass shrink-0 mt-0.5" aria-hidden="true" />
+              <p className="flex items-start gap-2 pt-2.5 border-t border-champagne/15 text-xs text-champagne/85 leading-relaxed">
+                <ShieldCheck className="size-3.5 text-brass shrink-0 mt-0.5" aria-hidden="true" />
                 <span>
-                  ASIS Builder disajikan secara tipografis sesuai NDA; SOMASII merupakan Academic Final Project kampus.
+                  ASIS Builder memakai halaman demo publik sesuai NDA; SOMASII adalah proyek tugas akhir kampus.
                 </span>
               </p>
             </Reveal>
@@ -171,7 +171,7 @@ export const ProjectsPage: React.FC = () => {
         </div>
       </section>
 
-      <section className="bg-umber text-ivory py-12 sm:py-16 md:py-20 px-5 sm:px-7 md:px-10 lg:px-12 min-h-[55vh]">
+      <section className="bg-smoked-cocoa text-ivory py-12 sm:py-16 md:py-20 px-5 sm:px-7 md:px-10 lg:px-12 min-h-[55vh]">
         <div className="max-w-[1440px] mx-auto">
           {filteredProjects.length === 0 ? (
             <div className="max-w-xl mx-auto my-8 p-8 sm:p-10 rounded-2xl bg-obsidian/70 border border-champagne/20 text-center space-y-5">
