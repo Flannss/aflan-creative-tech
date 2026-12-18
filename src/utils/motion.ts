@@ -54,38 +54,25 @@ export interface PageTransitionCustom {
 }
 
 export const biDirectionalPageVariants: Variants = {
-  initial: (custom?: PageTransitionCustom) => {
-    const direction = custom?.direction ?? 1;
-    const kind = custom?.kind ?? 'editorial';
-    return {
-      opacity: 0,
-      x: direction * 18,
-      y: kind === 'showcase' ? 14 : 14 * direction,
-      scale: 0.992,
-    };
+  initial: {
+    opacity: 0,
+    y: 10,
   },
   animate: {
     opacity: 1,
-    x: 0,
     y: 0,
-    scale: 1,
     transition: {
-      duration: 0.42,
+      duration: 0.24,
       ease: EASE_LUXURY,
     },
   },
-  exit: (custom?: PageTransitionCustom) => {
-    const direction = custom?.direction ?? 1;
-    return {
-      opacity: 0,
-      x: direction * -16,
-      y: -10 * direction,
-      scale: 0.994,
-      transition: {
-        duration: 0.18,
-        ease: EASE_PAGE_EXIT,
-      },
-    };
+  exit: {
+    opacity: 0,
+    y: -6,
+    transition: {
+      duration: 0.14,
+      ease: EASE_PAGE_EXIT,
+    },
   },
 };
 

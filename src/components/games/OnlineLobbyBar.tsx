@@ -88,7 +88,7 @@ export function OnlineLobbyBar<TPayload>({
     const hasInvitePrefill = Boolean(initialRoomCode && isValidRoomCode(initialRoomCode));
 
     return (
-      <div className="space-y-3 rounded-xl border border-champagne/24 bg-obsidian/74 p-3.5">
+      <div className="space-y-3 rounded-xl border border-[#453227] bg-[#211814]/88 p-4">
         <div className="flex items-center justify-between gap-2">
           <span className="inline-flex items-center gap-1.5 font-mono text-[10px] tracking-[0.16em] uppercase text-champagne">
             <Radio className="size-3.5" aria-hidden="true" />
@@ -196,7 +196,7 @@ export function OnlineLobbyBar<TPayload>({
   const isFailed = room.status === 'error' || room.status === 'disconnected';
 
   return (
-    <div className="space-y-3 rounded-xl border border-champagne/26 bg-obsidian/78 p-3.5">
+    <div className="space-y-3 rounded-xl border border-[#453227] bg-[#211814]/90 p-4">
       <div className="flex items-center justify-between gap-2">
         <span className="inline-flex items-center gap-1.5 font-mono text-[10px] tracking-[0.15em] uppercase">
           {isConnected ? (

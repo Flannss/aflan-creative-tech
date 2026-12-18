@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { Award, CheckCircle2, ExternalLink, FileText } from 'lucide-react';
+import { Award, ExternalLink, FileText } from 'lucide-react';
 import {
   achievementCategories,
   achievementsData,
@@ -160,14 +160,11 @@ export const AchievementsPage: React.FC = () => {
                         {entry.code} · {entry.category}
                       </span>
                       <span
-                        className={`inline-flex items-center gap-1.5 rounded-full text-[10px] font-mono uppercase tracking-[0.15em] whitespace-nowrap px-3 py-0.5 border ${
-                          isSelected
-                            ? 'border-champagne/40 text-champagne'
-                            : 'border-bronze/40 text-cognac bg-offwhite'
+                        className={`font-mono text-[10px] tracking-[0.15em] uppercase whitespace-nowrap tabular-nums ${
+                          isSelected ? 'text-champagne/80' : 'text-espresso/65'
                         }`}
                       >
-                        <CheckCircle2 className="size-3" aria-hidden="true" />
-                        {entry.status}
+                        {entry.dateLabel}
                       </span>
                     </div>
 
@@ -181,14 +178,14 @@ export const AchievementsPage: React.FC = () => {
                       }`}
                     >
                       <span>{entry.issuer}</span>
-                      <span className="font-mono text-[10px] tracking-[0.15em] uppercase whitespace-nowrap">
-                        {entry.dateLabel}
-                      </span>
                     </div>
                   </button>
 
                   {isSelected && (
                     <div className="relative z-10 md:hidden px-4 sm:px-6 pb-6 pt-4 border-t border-champagne/20 space-y-3 text-sm text-ivory/85 leading-relaxed">
+                      <span className="inline-block rounded-full text-[10px] font-mono uppercase tracking-[0.15em] whitespace-nowrap px-3 py-0.5 border border-champagne/35 text-champagne">
+                        {entry.status}
+                      </span>
                       <p>{entry.summary}</p>
                       <p className="text-champagne/90">{entry.details}</p>
                       {entry.metadataNotes && entry.metadataNotes.length > 0 && (

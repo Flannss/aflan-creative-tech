@@ -49,7 +49,7 @@ export const SplashIntro: React.FC<SplashIntroProps> = ({ onEnter }) => {
     pauseScroll();
 
     let rafId = 0;
-    const durationMs = 1520;
+    const durationMs = 1420;
     const startAt = performance.now();
 
     if (!prefersReducedMotion) {
@@ -67,7 +67,7 @@ export const SplashIntro: React.FC<SplashIntroProps> = ({ onEnter }) => {
       rafId = window.requestAnimationFrame(tick);
     }
 
-    const autoEnterDelayMs = prefersReducedMotion ? 220 : 1880;
+    const autoEnterDelayMs = prefersReducedMotion ? 200 : 1740;
     const autoTimerId = window.setTimeout(
       () => triggerEnter('auto'),
       autoEnterDelayMs,

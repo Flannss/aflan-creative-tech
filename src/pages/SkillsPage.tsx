@@ -276,10 +276,17 @@ export const SkillsPage: React.FC = () => {
                           delay={itemIdx * 0.04}
                           className={`py-6 sm:py-7 grid grid-cols-1 md:grid-cols-12 gap-3.5 md:gap-5 lg:gap-6 items-baseline ${style.rowOpacity}`}
                         >
-                          <div className="md:col-span-4 lg:col-span-5 flex items-center gap-3">
+                          <div className="md:col-span-4 lg:col-span-5 flex items-baseline gap-3">
+                            <span
+                              className={`shrink-0 font-mono text-[10px] tracking-[0.16em] tabular-nums ${
+                                isLight ? 'text-bronze/80' : 'text-champagne/65'
+                              }`}
+                            >
+                              {String(itemIdx + 1).padStart(2, '0')}
+                            </span>
                             <span
                               aria-hidden="true"
-                              className={`shrink-0 size-2 rounded-full ${style.dotClass}`}
+                              className={`shrink-0 self-center size-2 rounded-full ${style.dotClass}`}
                             />
                             <h3
                               className={`text-xl sm:text-2xl md:text-[1.6rem] lg:text-[1.9rem] leading-tight ${style.titleClass}`}

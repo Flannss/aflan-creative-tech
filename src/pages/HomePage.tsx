@@ -156,6 +156,17 @@ export const HomePage: React.FC<HomePageProps> = ({ introReady = true }) => {
         <KineticWaveField active={introReady} className="z-[2]" />
         <HeroOrbitField scrollProgress={scrollYProgress} active={introReady} />
 
+        {/* Subtle Architectural Corner Drafting Ticks (Calm Editorial Framing, 0 Clutter) */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none hidden md:block absolute inset-x-10 lg:inset-x-12 top-24 bottom-12 max-w-[1440px] mx-auto z-[3]"
+        >
+          <span className="absolute top-0 left-0 size-3.5 border-t border-l border-[#DFC8A6]/22" />
+          <span className="absolute top-0 right-0 size-3.5 border-t border-r border-[#DFC8A6]/22" />
+          <span className="absolute bottom-0 left-0 size-3.5 border-b border-l border-[#DFC8A6]/22" />
+          <span className="absolute bottom-0 right-0 size-3.5 border-b border-r border-[#DFC8A6]/22" />
+        </div>
+
         {/* Cover Stage: Staggered Editorial Settle + Layered Scroll Recession */}
         <motion.div
           style={{

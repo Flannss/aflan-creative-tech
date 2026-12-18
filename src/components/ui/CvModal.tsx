@@ -225,10 +225,10 @@ export const CvModal: React.FC<CvModalProps> = ({ open, onClose }) => {
               className="flex-1 overflow-y-auto overscroll-contain p-3 sm:p-6 md:p-8 bg-[#211814]"
             >
               <div className="mx-auto w-full max-w-[840px] rounded-md overflow-hidden bg-[#FCFBF8] text-[#211814] border border-[#DFD5C7] shadow-[0_24px_60px_rgba(8,5,4,0.58)] font-sans relative">
-                {/* Warm Walnut Header Band (`#33241C`) */}
-                <header className="relative bg-linear-to-r from-[#2A1F1A] via-[#33241C] to-[#3A2A20] text-[#F6F1E9] px-6 sm:px-9 py-6 md:py-0 md:h-[124px] flex flex-col md:flex-row items-center md:items-center gap-4 md:gap-0 border-b border-[#B08960]/30">
+                {/* Warm Walnut Header Band (`#33241C`, 142px height for commanding 136px portrait) */}
+                <header className="relative bg-linear-to-r from-[#2A1F1A] via-[#33241C] to-[#3A2A20] text-[#F6F1E9] px-6 sm:px-9 py-6 md:py-0 md:h-[142px] flex flex-col md:flex-row items-center md:items-center gap-4 md:gap-0 border-b border-[#B08960]/30">
                   {/* Mobile Portrait Inside Header */}
-                  <div className="md:hidden size-[92px] rounded-full overflow-hidden border-[4px] border-[#F6F1E9] shadow-[0_10px_24px_rgba(12,8,6,0.4)] shrink-0">
+                  <div className="md:hidden size-[112px] rounded-full overflow-hidden border-[4px] border-[#FAF7F1] shadow-[0_10px_24px_rgba(12,8,6,0.4)] shrink-0">
                     <img
                       src={cvData.portraitPath}
                       alt={`Potret ${cvData.identity.fullName}`}
@@ -236,14 +236,14 @@ export const CvModal: React.FC<CvModalProps> = ({ open, onClose }) => {
                     />
                   </div>
 
-                  {/* Desktop Left Spacer for Overlapping Circular Portrait */}
+                  {/* Desktop Left Spacer for Overlapping 136px Circular Portrait */}
                   <div className="hidden md:block w-[33%] shrink-0" />
 
                   {/* Stacked Crisp Name Lockup */}
                   <div className="flex-1 min-w-0 text-center md:text-left md:pl-8 space-y-1">
                     <h3
                       style={DISPLAY_SERIF_FONT}
-                      className="text-3xl sm:text-[2.1rem] font-bold tracking-[0.14em] leading-none text-[#F6F1E9]"
+                      className="text-3xl sm:text-[2.25rem] font-bold tracking-[0.14em] leading-none text-[#F6F1E9]"
                     >
                       {cvData.identity.firstName}
                     </h3>
@@ -256,10 +256,10 @@ export const CvModal: React.FC<CvModalProps> = ({ open, onClose }) => {
                   </div>
                 </header>
 
-                {/* Desktop Overlapping Circular Portrait bridging Header & Almond Cream Sidebar */}
+                {/* Desktop Overlapping 136px Circular Portrait bridging Header & Almond Cream Sidebar */}
                 <div
                   aria-hidden="true"
-                  className="hidden md:block absolute left-[16.5%] top-[124px] -translate-x-1/2 -translate-y-1/2 z-20 size-[108px] rounded-full overflow-hidden border-[4px] border-[#F6F1E9] bg-[#EAE0D0] shadow-[0_10px_28px_rgba(33,24,20,0.24)]"
+                  className="hidden md:block absolute left-[16.5%] top-[142px] -translate-x-1/2 -translate-y-1/2 z-20 size-[136px] rounded-full overflow-hidden border-[4px] border-[#FAF7F1] bg-[#EAE0D0] shadow-[0_12px_30px_rgba(33,24,20,0.26)]"
                 >
                   <img
                     src={cvData.portraitPath}
@@ -270,12 +270,12 @@ export const CvModal: React.FC<CvModalProps> = ({ open, onClose }) => {
 
                 {/* 2-Column Asymmetric Body: 33% Almond Cream | 67% Crisp Warm Ivory */}
                 <div className="grid grid-cols-1 md:grid-cols-[minmax(0,33%)_minmax(0,67%)]">
-                  {/* LEFT SIDEBAR (`#F2EAE0`) */}
-                  <aside className="bg-[#F2EAE0] px-6 sm:px-7 pt-6 md:pt-16 pb-8 space-y-6 border-b md:border-b-0 md:border-r border-[#E2D7C7]">
+                  {/* LEFT SIDEBAR (`#F2EAE0`, 84px top clearance below 136px portrait) */}
+                  <aside className="bg-[#F2EAE0] px-6 sm:px-7 pt-6 md:pt-[84px] pb-8 space-y-5 border-b md:border-b-0 md:border-r border-[#E2D7C7]">
                     <section className="space-y-2">
                       <h4 className="flex items-center gap-2 text-[11px] font-bold tracking-[0.14em] uppercase text-[#654B39] pb-1.5 border-b border-[#D8CBB8]">
                         <User className="size-3.5 text-[#8A6D4B] shrink-0" strokeWidth={1.6} aria-hidden="true" />
-                        <span>Tentang Saya</span>
+                        <span>Profil</span>
                       </h4>
                       <p className="text-[12px] leading-[1.58] text-[#2F241D]">
                         {cvData.profileSummary}

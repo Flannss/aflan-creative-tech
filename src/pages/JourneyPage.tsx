@@ -485,9 +485,25 @@ export const JourneyPage: React.FC = () => {
           {/* LEFT PINNED CHAPTER COLUMN (Desktop Sticky Only; Zero Overlap) */}
           <aside className="hidden lg:block lg:sticky lg:top-28 self-start space-y-6">
             <div className="space-y-3 pb-5 border-b border-[#654B39]/18">
-              <p className="font-mono text-[10px] tracking-[0.22em] uppercase text-[#8A6D4B]">
-                FASE AKTIF
-              </p>
+              <div className="flex items-center gap-3">
+                <div className="size-12 rounded-full overflow-hidden border-2 border-[#8A6D4B]/45 bg-[#EAE0D0] shrink-0 shadow-[0_6px_14px_rgba(33,24,20,0.12)]">
+                  <img
+                    src="/images/aflan.jpeg"
+                    alt="Aflan Mu'afa Dzulfiqar"
+                    loading="lazy"
+                    decoding="async"
+                    className="w-full h-full object-cover object-top"
+                  />
+                </div>
+                <div className="min-w-0">
+                  <p className="font-mono text-[10px] tracking-[0.22em] uppercase text-[#8A6D4B]">
+                    FASE AKTIF
+                  </p>
+                  <p className="font-serif text-sm text-[#211814] truncate">
+                    Aflan Mu&apos;afa Dzulfiqar
+                  </p>
+                </div>
+              </div>
 
               {/* Live Large Serif Chapter Numeral */}
               <div className="flex items-end justify-between gap-2">

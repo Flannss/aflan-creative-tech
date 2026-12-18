@@ -130,17 +130,32 @@ function resolveNavDirection(
   return nextOrder < prevOrder ? -1 : 1;
 }
 
-const RouteFallback: React.FC = () => (
-  <div
-    aria-live="polite"
-    className="min-h-[70vh] bg-obsidian text-ivory flex flex-col items-center justify-center gap-4 px-5 md:px-8"
-  >
-    <span className="block w-14 h-px bg-brass/50 animate-pulse motion-reduce:animate-none" />
-    <span className="font-mono text-[10px] md:text-xs uppercase tracking-[0.24em] text-brass/85">
-      MEMUAT ARSIP · AMDZ
-    </span>
-  </div>
-);
+const LIGHT_TOP_ROUTES = new Set(['/about', '/contact']);
+
+const RouteFallback: React.FC<{ pathname: string }> = ({ pathname }) => {
+  const isLight = LIGHT_TOP_ROUTES.has(pathname);
+  return (
+    <div
+      aria-live="polite"
+      className={`min-h-[78dvh] flex flex-col items-center justify-center gap-3.5 px-5 md:px-8 ${
+        isLight ? 'bg-[#F6F1E9] text-[#211814]' : 'bg-[#211814] text-[#F6F1E9]'
+      }`}
+    >
+      <span
+        className={`block w-14 h-px animate-pulse motion-reduce:animate-none ${
+          isLight ? 'bg-[#8A6D4B]/55' : 'bg-[#DFC8A6]/45'
+        }`}
+      />
+      <span
+        className={`font-mono text-[10px] tracking-[0.28em] uppercase pl-[0.28em] ${
+          isLight ? 'text-[#654B39]/80' : 'text-[#DFC8A6]/75'
+        }`}
+      >
+        AMDZ
+      </span>
+    </div>
+  );
+};
 
 interface NavTrackState {
   path: string;
@@ -207,7 +222,7 @@ const AppRoutes: React.FC<{ introReady: boolean }> = ({ introReady }) => {
           direction={navTrack.dir}
           kind={routeKind}
         >
-          <Suspense fallback={<RouteFallback />}>
+          <Suspense fallback={<RouteFallback pathname={location.pathname} />}>
             <Routes location={location}>
               <Route path="/" element={<HomePage introReady={introReady} />} />
               <Route path="/about" element={<AboutPage />} />

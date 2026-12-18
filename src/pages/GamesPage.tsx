@@ -1,12 +1,9 @@
 import React, { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
+import { motion } from 'framer-motion';
 import { Flame, Gamepad2, Maximize2, Minimize2, Sparkles } from 'lucide-react';
 import { HairlineRule, Reveal } from '@/components/motion/Reveal';
 import { TextReveal } from '@/components/motion/TextReveal';
-import {
-  SegmentedControl,
-  type SegmentedOption,
-} from '@/components/ui/SegmentedControl';
 import { useSmoothScroll } from '@/hooks/useSmoothScroll';
 import { useArcadeScore } from '@/lib/games/arcadeScore';
 import {
@@ -32,10 +29,10 @@ const VelvetRallyGame = lazy(() =>
   })),
 );
 
-const GAME_OPTIONS: ReadonlyArray<SegmentedOption<ArcadeGameId>> = [
-  { value: 'chess', label: '01 · Atelier Chess' },
-  { value: 'quadra', label: '02 · Atelier Quadra' },
-  { value: 'rally', label: '03 · Velvet Rally' },
+const GAME_OPTIONS: ReadonlyArray<{ value: ArcadeGameId; code: string; label: string }> = [
+  { value: 'chess', code: '01', label: 'Atelier Chess' },
+  { value: 'quadra', code: '02', label: 'Atelier Quadra' },
+  { value: 'rally', code: '03', label: 'Velvet Rally' },
 ];
 
 const GAME_SUBTITLES: Record<ArcadeGameId, string> = {
@@ -147,90 +144,110 @@ export const GamesPage: React.FC = () => {
 
   return (
     <div className="w-full overflow-x-clip">
-      {/* Compact Warm Obsidian Studio Header + Hairline 3-Game Selector */}
-      <section className="relative bg-obsidian text-ivory pt-28 sm:pt-32 md:pt-34 pb-5 sm:pb-6 px-4 sm:px-6 lg:px-10 border-b border-champagne/20">
+      {/* Compact Warm Espresso Lounge Header + Unified Tab Bar Slide Switcher */}
+      <section className="relative bg-[#211814] text-[#F6F1E9] pt-28 sm:pt-32 md:pt-34 pb-6 sm:pb-7 px-4 sm:px-6 lg:px-10 border-b border-[#453227]">
         <div className="relative z-10 max-w-[1520px] mx-auto">
           <Reveal
             variant="up"
             className="flex flex-wrap items-center justify-between gap-3"
           >
-            <span className="inline-flex items-center gap-2 text-[10px] md:text-xs font-mono uppercase tracking-[0.16em] whitespace-nowrap font-medium text-champagne">
+            <span className="inline-flex items-center gap-2 text-[10px] md:text-xs font-mono uppercase tracking-[0.16em] whitespace-nowrap font-medium text-[#DFC8A6]">
               <Gamepad2 className="size-3.5" aria-hidden="true" />
-              ATELIER ARCADE · 03 FLAGSHIP GAMES
+              ATELIER ARCADE · 03 GAMES
             </span>
-            <span className="text-[10px] md:text-xs font-mono uppercase tracking-[0.16em] whitespace-nowrap font-medium text-taupe">
+            <span className="text-[10px] md:text-xs font-mono uppercase tracking-[0.16em] whitespace-nowrap font-medium text-[#C2AA91]">
               VS AI · LOKAL 2P · ONLINE 1V1 LIVE
             </span>
           </Reveal>
           <HairlineRule tone="champagne" immediate className="mt-3.5" />
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 lg:gap-8 pt-3.5 lg:pt-4 items-end">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 lg:gap-8 pt-4 items-end">
             <div className="lg:col-span-6">
               <TextReveal
                 as="h1"
                 immediate
-                className="font-serif text-2xl sm:text-3xl md:text-4xl leading-[1.08] font-light tracking-tight text-ivory/95"
+                className="font-serif text-2xl sm:text-3xl md:text-4xl leading-[1.08] font-light tracking-tight text-[#F6F1E9]"
                 lines={[
                   <>
                     Atelier Arcade —{' '}
-                    <span className="italic text-champagne/90">Interactive Suite</span>
+                    <span className="italic text-[#DFC8A6]">Interactive Suite</span>
                   </>,
                 ]}
               />
             </div>
 
             <Reveal variant="up" delay={0.08} className="lg:col-span-6">
-              <p className="font-sans text-xs sm:text-sm text-ivory/80 leading-relaxed">
+              <p className="font-sans text-xs sm:text-sm text-[#EAE0D0]/82 leading-relaxed">
                 {GAME_SUBTITLES[activeGame]}
               </p>
             </Reveal>
           </div>
 
-          <div className="mt-4">
-            <SegmentedControl
-              options={GAME_OPTIONS}
-              value={activeGame}
-              onChange={handleSelectGame}
-              layoutId="arcade-game-tabs"
-              ariaLabel="Pilih game di Atelier Arcade"
-              variant="hairline"
-              surface="dark"
-            />
-          </div>
+          <nav
+            aria-label="Pilih game di Atelier Arcade"
+            className="mt-5 inline-flex max-w-full items-center gap-1 rounded-full bg-[#33241C]/80 border border-[#453227] p-1 overflow-x-auto scrollbar-hide"
+          >
+            {GAME_OPTIONS.map((opt) => {
+              const isSelected = activeGame === opt.value;
+              return (
+                <button
+                  key={opt.value}
+                  type="button"
+                  onClick={() => handleSelectGame(opt.value)}
+                  aria-pressed={isSelected}
+                  className={`relative isolate shrink-0 inline-flex items-center gap-1.5 min-h-[40px] px-4 py-1.5 rounded-full font-mono text-[10.5px] sm:text-[11px] tracking-[0.14em] uppercase transition-colors cursor-pointer ${
+                    isSelected
+                      ? 'text-[#211814] font-medium'
+                      : 'text-[#EAE0D0]/78 hover:text-[#DFC8A6]'
+                  }`}
+                >
+                  {isSelected && (
+                    <motion.span
+                      layoutId="arcade-game-tabs"
+                      transition={{ type: 'spring', stiffness: 360, damping: 32 }}
+                      className="absolute inset-0 z-0 rounded-full bg-[#DFC8A6]"
+                    />
+                  )}
+                  <span className="relative z-10 tabular-nums opacity-75">{opt.code}</span>
+                  <span className="relative z-10 whitespace-nowrap">{opt.label}</span>
+                </button>
+              );
+            })}
+          </nav>
         </div>
       </section>
 
       {/* Unified Full-Stage Game Arena + Dedicated Fullscreen / Theater Mode */}
-      <section className="relative bg-warm-walnut-wash text-ivory py-5 sm:py-7 lg:py-8 px-4 sm:px-6 lg:px-10 min-h-[76vh]">
+      <section className="relative bg-[#2A1F1A] text-[#F6F1E9] py-6 sm:py-8 px-4 sm:px-6 lg:px-10 min-h-[76vh]">
         <div
           ref={stageRef}
           data-lenis-prevent={isExpanded ? true : undefined}
           className={
             isExpanded
-              ? 'fixed inset-0 z-[75] h-[100dvh] w-full bg-[#1A130F] overflow-y-auto xl:overflow-hidden overscroll-contain px-3 sm:px-5 lg:px-6 py-2 sm:py-2.5 flex flex-col gap-2'
-              : 'max-w-[1520px] mx-auto w-full flex flex-col gap-4'
+              ? 'fixed inset-0 z-[75] h-[100dvh] w-full bg-[#1A120E] overflow-y-auto xl:overflow-hidden overscroll-contain px-3 sm:px-5 lg:px-6 py-2 sm:py-2.5 flex flex-col gap-2'
+              : 'max-w-[1520px] mx-auto w-full flex flex-col gap-5'
           }
         >
-          {/* Compact Arcade Stage Bar: Quick-Start Hint + Session Points/Streak + Fullscreen Toggle */}
+          {/* Compact Single-Row Stage Bar: Quick-Start Hint + Session Points/Streak + Fullscreen Toggle */}
           <div
-            className={`w-full max-w-[1520px] mx-auto rounded-xl border border-champagne/20 bg-obsidian/78 flex flex-wrap items-center justify-between gap-2 shrink-0 ${
-              isExpanded ? 'px-3 py-1.5' : 'px-3.5 sm:px-4 py-2.5'
+            className={`w-full max-w-[1520px] mx-auto rounded-xl border border-[#453227] bg-[#211814]/88 flex flex-wrap items-center justify-between gap-2.5 shrink-0 ${
+              isExpanded ? 'px-3 py-1.5' : 'px-4 py-2.5'
             }`}
           >
-            <p className="font-sans text-xs sm:text-[13px] text-ivory/85 leading-snug min-w-0 flex-1">
+            <p className="font-sans text-xs sm:text-[13px] text-[#EAE0D0]/86 leading-snug min-w-0 flex-1">
               {GAME_QUICK_HINTS[activeGame]}
             </p>
 
             <div className="flex flex-wrap items-center gap-2 shrink-0">
               <div
                 aria-label={`Skor sesi arcade ${arcadeScore.points} poin`}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-champagne/25 bg-[#231914] font-mono text-[10px] tracking-[0.14em] uppercase text-champagne tabular-nums"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-[#B08960]/35 bg-[#33241C] font-mono text-[10px] tracking-[0.14em] uppercase text-[#DFC8A6] tabular-nums"
               >
-                <Sparkles className="size-3 text-champagne" aria-hidden="true" />
+                <Sparkles className="size-3 text-[#DFC8A6]" aria-hidden="true" />
                 <span>POIN {arcadeScore.points}</span>
                 {arcadeScore.streak >= 2 && (
-                  <span className="inline-flex items-center gap-0.5 pl-1.5 ml-1 border-l border-champagne/25 text-ivory">
-                    <Flame className="size-3 text-champagne" aria-hidden="true" />
+                  <span className="inline-flex items-center gap-0.5 pl-1.5 ml-1 border-l border-[#DFC8A6]/25 text-[#F6F1E9]">
+                    <Flame className="size-3 text-[#DFC8A6]" aria-hidden="true" />
                     ×{arcadeScore.streak >= 3 ? '2' : '1.5'}
                   </span>
                 )}
@@ -241,7 +258,7 @@ export const GamesPage: React.FC = () => {
                 onClick={toggleExpandedMode}
                 aria-pressed={isExpanded}
                 aria-label={isExpanded ? 'Keluar dari Mode Penuh' : 'Buka Mode Penuh'}
-                className="inline-flex items-center gap-1.5 min-h-[38px] px-3.5 py-1.5 rounded-full border border-champagne/35 bg-obsidian/80 text-champagne hover:border-champagne hover:bg-champagne hover:text-obsidian font-mono text-[10px] tracking-[0.14em] uppercase font-medium transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 min-h-[38px] px-3.5 py-1.5 rounded-full border border-[#B08960]/45 bg-[#211814] text-[#DFC8A6] hover:border-[#DFC8A6] hover:bg-[#DFC8A6] hover:text-[#211814] font-mono text-[10px] tracking-[0.14em] uppercase font-medium transition-colors cursor-pointer"
               >
                 {isExpanded ? (
                   <>

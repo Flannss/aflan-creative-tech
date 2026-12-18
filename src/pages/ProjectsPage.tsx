@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { motion } from 'framer-motion';
 import { Bookmark, LayoutGrid, List, ShieldCheck } from 'lucide-react';
 import {
   projectCategories,
@@ -70,14 +71,21 @@ export const ProjectsPage: React.FC = () => {
         type="button"
         onClick={() => setUserViewMode('index')}
         aria-pressed={viewMode === 'index'}
-        className={`relative inline-flex items-center gap-1.5 min-h-[44px] py-2 font-mono text-[11px] tracking-[0.14em] uppercase whitespace-nowrap transition-colors cursor-pointer ${
+        className={`relative isolate inline-flex items-center gap-1.5 min-h-[44px] py-2 font-mono text-[11px] tracking-[0.14em] uppercase whitespace-nowrap transition-colors cursor-pointer ${
           viewMode === 'index'
-            ? 'text-ivory font-medium'
+            ? 'text-champagne font-medium'
             : 'text-taupe/75 hover:text-ivory'
         }`}
       >
         <List className="size-3.5" aria-hidden="true" />
         <span>Index</span>
+        {viewMode === 'index' && (
+          <motion.span
+            layoutId="projects-view-tab"
+            transition={{ type: 'spring', stiffness: 360, damping: 32 }}
+            className="absolute inset-x-0 bottom-0 h-[1.5px] bg-champagne"
+          />
+        )}
       </button>
 
       <span aria-hidden="true" className="w-px h-3.5 bg-champagne/20" />
@@ -86,14 +94,21 @@ export const ProjectsPage: React.FC = () => {
         type="button"
         onClick={() => setUserViewMode('grid')}
         aria-pressed={viewMode === 'grid'}
-        className={`relative inline-flex items-center gap-1.5 min-h-[44px] py-2 font-mono text-[11px] tracking-[0.14em] uppercase whitespace-nowrap transition-colors cursor-pointer ${
+        className={`relative isolate inline-flex items-center gap-1.5 min-h-[44px] py-2 font-mono text-[11px] tracking-[0.14em] uppercase whitespace-nowrap transition-colors cursor-pointer ${
           viewMode === 'grid'
-            ? 'text-ivory font-medium'
+            ? 'text-champagne font-medium'
             : 'text-taupe/75 hover:text-ivory'
         }`}
       >
         <LayoutGrid className="size-3.5" aria-hidden="true" />
         <span>Grid</span>
+        {viewMode === 'grid' && (
+          <motion.span
+            layoutId="projects-view-tab"
+            transition={{ type: 'spring', stiffness: 360, damping: 32 }}
+            className="absolute inset-x-0 bottom-0 h-[1.5px] bg-champagne"
+          />
+        )}
       </button>
     </div>
   );

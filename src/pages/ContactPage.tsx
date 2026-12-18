@@ -27,6 +27,7 @@ import { contactData } from '@/data/contact';
 import { cvData, openCvModal } from '@/data/cv';
 import { personalData } from '@/data/personal';
 import { HairlineRule, Reveal } from '@/components/motion/Reveal';
+import { SpotlightCard } from '@/components/motion/SpotlightCard';
 import { TextReveal } from '@/components/motion/TextReveal';
 import { useToast } from '@/hooks/useToast';
 import { copyTextSafely } from '@/utils/clipboard';
@@ -321,8 +322,11 @@ export const ContactPage: React.FC = () => {
         <div className="max-w-[1440px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-start">
           {/* KOLOM KIRI: KANAL LANGSUNG, KETERSEDIAAN & KONTAK CEPAT */}
           <Reveal variant="up" className="lg:col-span-5 min-w-0 space-y-6">
-            {/* Availability & Location Header Card */}
-            <div className="glass-prism-card w-full max-w-full min-w-0 overflow-hidden rounded-2xl p-5 sm:p-6 space-y-4">
+            {/* Availability & Location Header Card (Warm Walnut Desk Surface) */}
+            <SpotlightCard
+              tone="dark"
+              className="w-full max-w-full min-w-0 rounded-2xl bg-[#33241C] border border-[#453227] p-5 sm:p-6 space-y-4"
+            >
               <div className="relative z-10 flex items-center justify-between gap-3 pb-3 border-b border-champagne/15">
                 <span className="inline-flex items-center gap-2 text-[10px] md:text-xs font-mono uppercase tracking-[0.15em] whitespace-nowrap text-champagne">
                   <span
@@ -369,7 +373,7 @@ export const ContactPage: React.FC = () => {
                   <span>Unduh PDF</span>
                 </a>
               </div>
-            </div>
+            </SpotlightCard>
 
             {/* Kontainer Kontak Cepat terpisah secara visual dari Form */}
             <div className="space-y-4 pt-2">
@@ -383,7 +387,10 @@ export const ContactPage: React.FC = () => {
               </div>
 
               {/* Primary Email Copy Card */}
-              <div className="glass-prism-card w-full max-w-full min-w-0 overflow-hidden rounded-2xl p-5 sm:p-6 space-y-4">
+              <SpotlightCard
+                tone="dark"
+                className="w-full max-w-full min-w-0 rounded-2xl bg-[#33241C] border border-[#453227] p-5 sm:p-6 space-y-4"
+              >
                 <div className="relative z-10 flex items-start justify-between gap-3">
                   <div className="min-w-0 flex-1">
                     <span className="block text-[10px] md:text-xs font-mono uppercase tracking-[0.15em] text-champagne">
@@ -448,7 +455,7 @@ export const ContactPage: React.FC = () => {
                     </AnimatePresence>
                   </button>
                 </div>
-              </div>
+              </SpotlightCard>
 
               {/* Quick Channel Cards: LinkedIn, WhatsApp, GitHub, Instagram */}
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-3.5">
@@ -457,7 +464,7 @@ export const ContactPage: React.FC = () => {
                   target="_blank"
                   rel="noopener noreferrer"
                   data-cursor="open"
-                  className="glass-prism-card group rounded-xl p-5 hover:border-champagne/55 transition-colors flex items-center justify-between gap-4"
+                  className="group rounded-xl bg-[#33241C] border border-[#453227] p-5 hover:border-[#B08960] transition-colors flex items-center justify-between gap-4"
                 >
                   <div className="relative z-10 flex items-center gap-3.5 min-w-0">
                     <span className="shrink-0 size-10 rounded-full border border-champagne/25 bg-obsidian/60 flex items-center justify-center text-champagne">
@@ -483,7 +490,7 @@ export const ContactPage: React.FC = () => {
                   target="_blank"
                   rel="noopener noreferrer"
                   data-cursor="open"
-                  className="glass-prism-card group rounded-xl p-5 hover:border-champagne/55 transition-colors flex items-center justify-between gap-4"
+                  className="group rounded-xl bg-[#33241C] border border-[#453227] p-5 hover:border-[#B08960] transition-colors flex items-center justify-between gap-4"
                 >
                   <div className="relative z-10 flex items-center gap-3.5 min-w-0">
                     <span className="shrink-0 size-10 rounded-full border border-champagne/25 bg-obsidian/60 flex items-center justify-center text-champagne">
@@ -509,7 +516,7 @@ export const ContactPage: React.FC = () => {
                   target="_blank"
                   rel="noopener noreferrer"
                   data-cursor="open"
-                  className="glass-prism-card group rounded-xl p-5 hover:border-champagne/55 transition-colors flex items-center justify-between gap-4"
+                  className="group rounded-xl bg-[#33241C] border border-[#453227] p-5 hover:border-[#B08960] transition-colors flex items-center justify-between gap-4"
                 >
                   <div className="relative z-10 flex items-center gap-3.5 min-w-0">
                     <span className="shrink-0 size-10 rounded-full border border-champagne/25 bg-obsidian/60 flex items-center justify-center text-champagne">
@@ -535,7 +542,7 @@ export const ContactPage: React.FC = () => {
                   target="_blank"
                   rel="noopener noreferrer"
                   data-cursor="open"
-                  className="glass-prism-card group rounded-xl p-5 hover:border-champagne/55 transition-colors flex items-center justify-between gap-4"
+                  className="group rounded-xl bg-[#33241C] border border-[#453227] p-5 hover:border-[#B08960] transition-colors flex items-center justify-between gap-4"
                 >
                   <div className="relative z-10 flex items-center gap-3.5 min-w-0">
                     <span className="shrink-0 size-10 rounded-full border border-champagne/25 bg-obsidian/60 flex items-center justify-center text-champagne">
@@ -558,7 +565,7 @@ export const ContactPage: React.FC = () => {
               </div>
 
               {/* Portfolio Link Quick Copy */}
-              <div className="glass-prism-card w-full max-w-full min-w-0 overflow-hidden rounded-2xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
+              <div className="w-full max-w-full min-w-0 overflow-hidden rounded-2xl bg-[#33241C] border border-[#453227] p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
                 <div className="relative z-10 min-w-0">
                   <span className="block text-[10px] font-mono uppercase tracking-[0.15em] text-champagne">
                     TAUTAN RESMI DOSSIER

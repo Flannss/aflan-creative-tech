@@ -98,7 +98,7 @@ export const ClosingExpandPortal: React.FC = () => {
     <section
       ref={sectionRef}
       aria-label="Ajakan kolaborasi dan kontak"
-      className="relative bg-[#211814] text-[#F6F1E9] py-16 sm:py-24 px-5 sm:px-7 md:px-10 lg:px-12 border-t border-[#453227]/75 overflow-x-clip"
+      className="relative bg-[#211814] text-[#F6F1E9] pt-20 sm:pt-28 pb-16 sm:pb-24 px-5 sm:px-7 md:px-10 lg:px-12 border-t border-[#453227]/75 overflow-x-clip"
     >
       <CanvasPaperTexture tone="dark" />
 
