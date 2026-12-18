@@ -12,6 +12,7 @@ import { prefetchRoute } from '@/utils/routePrefetch';
 interface FooterProps {
   onOpenCommandPalette?: () => void;
   onOpenCv?: () => void;
+  hideTopCta?: boolean;
 }
 
 function getPurwokertoWibTime(): string {
@@ -29,9 +30,13 @@ function getPurwokertoWibTime(): string {
   }
 }
 
-const FooterComponent: React.FC<FooterProps> = ({ onOpenCommandPalette, onOpenCv }) => {
+const FooterComponent: React.FC<FooterProps> = ({
+  onOpenCommandPalette,
+  onOpenCv,
+  hideTopCta,
+}) => {
   const location = useLocation();
-  const isHomeRoute = location.pathname === '/';
+  const shouldHideTopCta = hideTopCta ?? location.pathname === '/';
   const [copied, setCopied] = useState(false);
   const [wibTime, setWibTime] = useState<string>(() => getPurwokertoWibTime());
   const copyTimerRef = useRef<number | null>(null);
@@ -72,19 +77,10 @@ const FooterComponent: React.FC<FooterProps> = ({ onOpenCommandPalette, onOpenCv
     >
       <div
         className={`relative z-10 max-w-[1440px] mx-auto px-5 sm:px-7 md:px-10 lg:px-12 pb-28 xl:pb-16 ${
-          isHomeRoute ? 'pt-8 sm:pt-10' : 'pt-14 sm:pt-20 lg:pt-24'
+          shouldHideTopCta ? 'pt-2 sm:pt-4' : 'pt-14 sm:pt-20 lg:pt-24'
         }`}
       >
-        {isHomeRoute ? (
-          <div className="pb-6 border-b border-champagne/15 flex flex-wrap items-center justify-between gap-3">
-            <span className="text-[10px] md:text-xs font-mono uppercase tracking-[0.18em] font-medium text-champagne">
-              AVAILABLE FOR FRONTEND, UI/UX &amp; CREATIVE TECH COLLABORATION
-            </span>
-            <span className="font-mono text-[10px] tracking-[0.2em] uppercase text-taupe tabular-nums">
-              EDITORIAL ARCHIVE · {currentYear}
-            </span>
-          </div>
-        ) : (
+        {!shouldHideTopCta && (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 pb-12 sm:pb-14 border-b border-champagne/15 items-end">
             <div className="lg:col-span-7">
               <p className="text-[10px] md:text-xs font-mono uppercase tracking-[0.15em] font-medium text-champagne mb-3">

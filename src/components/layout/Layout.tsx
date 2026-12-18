@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import { Navbar } from '@/components/layout/Navbar';
 import { Footer } from '@/components/layout/Footer';
 import { ScrollProgress } from '@/components/motion/ScrollProgress';
@@ -17,6 +18,7 @@ interface LayoutProps {
 }
 
 export const Layout: React.FC<LayoutProps> = ({ children, splashActive = false }) => {
+  const location = useLocation();
   const [commandOpen, setCommandOpen] = useState(false);
   const [cvOpen, setCvOpen] = useState(false);
   const [previewDocEntry, setPreviewDocEntry] = useState<AchievementEntry | null>(null);
@@ -70,6 +72,7 @@ export const Layout: React.FC<LayoutProps> = ({ children, splashActive = false }
       <Footer
         onOpenCommandPalette={() => setCommandOpen(true)}
         onOpenCv={() => setCvOpen(true)}
+        hideTopCta={location.pathname === '/'}
       />
       <CommandPalette
         open={commandOpen}

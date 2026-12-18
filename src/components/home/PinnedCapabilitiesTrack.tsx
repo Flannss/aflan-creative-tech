@@ -1,4 +1,4 @@
-import React, { useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   motion,
@@ -15,6 +15,7 @@ interface CapabilityItem {
   title: string;
   lineOne: string;
   lineTwo: string;
+  accentBar: string;
 }
 
 const CAPABILITY_ITEMS: readonly CapabilityItem[] = [
@@ -23,24 +24,28 @@ const CAPABILITY_ITEMS: readonly CapabilityItem[] = [
     title: 'Frontend & UI/UX',
     lineOne: 'React, TypeScript, Tailwind CSS, dan tata letak responsif di tiga ukuran layar.',
     lineTwo: 'Fokus pada komponen bersih, kontras nyaman dibaca, serta animasi GPU 120 FPS.',
+    accentBar: 'bg-[#8A6D4B]',
   },
   {
     code: '02',
     title: 'Software QA & Audit',
     lineOne: 'Pengujian fungsional berbasis bukti visual untuk menemukan bug antarmuka dan alur.',
     lineTwo: 'Mengaudit 1.950 komponen ASIS Builder di PT Puskomedia Indonesia Kreatif.',
+    accentBar: 'bg-[#B08960]',
   },
   {
     code: '03',
     title: 'Mobile & Database',
     lineOne: 'Pengembangan aplikasi mobile memakai Flutter, Dart, MySQL, dan ekosistem Firebase.',
     lineTwo: 'Real-time CRUD Cloud Firestore, autentikasi akun, serta penyimpanan foto SOMASII.',
+    accentBar: 'bg-[#654B39]',
   },
   {
     code: '04',
     title: 'AI-Assisted Build',
     lineOne: 'Vibe Coding terstruktur untuk riset spesifikasi sistem, prototipe, dan iterasi cepat.',
     lineTwo: 'Tetap lewat tinjauan kode manual dan cek kualitas sebelum rilis ke produksi.',
+    accentBar: 'bg-[#8A6D4B]',
   },
 ] as const;
 
@@ -49,21 +54,26 @@ const CapabilityCard: React.FC<{ item: CapabilityItem; className?: string }> = (
   className = '',
 }) => (
   <article
-    className={`group flex flex-col justify-between gap-6 rounded-2xl bg-[#FBF8F3]/78 backdrop-blur-md border border-[#8A6D4B]/25 hover:border-[#654B39]/55 p-6 sm:p-7 shadow-[inset_0_1px_0_rgba(255,252,246,0.92),0_18px_40px_-14px_rgba(33,24,20,0.14)] transition-colors duration-300 ${className}`}
+    className={`group relative overflow-hidden flex flex-col justify-between gap-5 rounded-2xl bg-[#FCF9F4]/86 backdrop-blur-md border border-[#8A6D4B]/22 hover:border-[#654B39]/55 p-6 shadow-[inset_0_1px_0_rgba(255,252,246,0.92),0_16px_36px_-14px_rgba(33,24,20,0.12)] transition-colors duration-300 ${className}`}
   >
-    <div className="space-y-4">
-      <div className="flex items-center justify-between gap-3 pb-3.5 border-b border-[#8A6D4B]/20">
+    <span
+      aria-hidden="true"
+      className={`pointer-events-none absolute top-0 inset-x-0 h-[2px] ${item.accentBar} opacity-75`}
+    />
+
+    <div className="space-y-3.5">
+      <div className="flex items-center justify-between gap-3 pb-3 border-b border-[#8A6D4B]/18">
         <span className="font-mono text-[11px] tracking-[0.22em] uppercase text-[#8A6D4B] font-medium tabular-nums">
           {item.code}
         </span>
         <span className="size-1.5 rounded-full bg-[#B08960]" aria-hidden="true" />
       </div>
 
-      <h3 className="font-serif text-2xl sm:text-[1.7rem] font-normal leading-snug text-[#211814]">
+      <h3 className="font-serif text-2xl font-normal leading-snug text-[#211814]">
         {item.title}
       </h3>
 
-      <div className="space-y-2 font-sans text-xs sm:text-sm text-[#33241C]/86 leading-[1.68]">
+      <div className="space-y-2 font-sans text-xs sm:text-sm text-[#33241C]/86 leading-[1.66]">
         <p>{item.lineOne}</p>
         <p className="text-[#654B39]">{item.lineTwo}</p>
       </div>
@@ -90,31 +100,66 @@ const CapabilityCard: React.FC<{ item: CapabilityItem; className?: string }> = (
 
 const DesktopPinnedCapabilities: React.FC = () => {
   const trackRef = useRef<HTMLElement | null>(null);
+  const viewportRef = useRef<HTMLDivElement | null>(null);
+  const rowRef = useRef<HTMLDivElement | null>(null);
+  const [glideRange, setGlideRange] = useState<{ start: number; end: number }>({
+    start: 28,
+    end: -220,
+  });
+
+  useEffect(() => {
+    const updateRange = () => {
+      const containerW = viewportRef.current?.clientWidth ?? 1180;
+      const rowW = rowRef.current?.scrollWidth ?? 1420;
+
+      if (rowW > containerW) {
+        const start = Math.min(48, Math.round(containerW * 0.035));
+        const end = -(rowW - containerW);
+        setGlideRange({ start, end });
+      } else {
+        const centered = Math.round((containerW - rowW) / 2);
+        setGlideRange({ start: centered + 28, end: centered - 16 });
+      }
+    };
+
+    updateRange();
+    const ro = new ResizeObserver(updateRange);
+    if (viewportRef.current) ro.observe(viewportRef.current);
+    if (rowRef.current) ro.observe(rowRef.current);
+    return () => ro.disconnect();
+  }, []);
+
   const { scrollYProgress } = useScroll({
     target: trackRef,
     offset: ['start start', 'end end'],
   });
 
-  // Pure GPU horizontal glide across the giant pinned `FOKUS` word
-  const trackX = useTransform(scrollYProgress, [0, 1], ['16%', '-36%']);
-  const headlineY = useTransform(scrollYProgress, [0, 1], [14, -14]);
+  // Measured GPU horizontal glide guaranteeing 0px cutoff at 1024px, 1280px, and 1440px+
+  const trackX = useTransform(scrollYProgress, [0, 1], [glideRange.start, glideRange.end]);
+  const headlineY = useTransform(scrollYProgress, [0, 1], [10, -10]);
 
   return (
     <section
       ref={trackRef}
       aria-label="Empat fokus keahlian utama"
-      className="relative h-[210vh] bg-[#F6F1E9] text-[#211814] border-t border-[#8A6D4B]/20"
+      className="relative h-[145vh] bg-linear-to-b from-[#F6F1E9] via-[#EFE7DA] to-[#EAE0D0] text-[#211814] border-t border-[#8A6D4B]/18"
     >
       <div className="sticky top-0 h-[100dvh] flex flex-col justify-center overflow-x-clip px-8 lg:px-12">
-        {/* Top Quiet Index & GPU Scroll Progress Hairline */}
-        <div className="absolute top-24 inset-x-8 lg:inset-x-12 max-w-[1440px] mx-auto flex items-center justify-between gap-6">
-          <span className="font-mono text-[10px] tracking-[0.22em] uppercase text-[#654B39]">
-            BIDANG KEAHLIAN · 01 — 04
-          </span>
-          <div className="flex items-center gap-4">
+        {/* Top Quiet Section Header & GPU Scroll Progress Hairline */}
+        <div className="w-full max-w-[1440px] mx-auto mb-8 xl:mb-10 flex items-end justify-between gap-6 relative z-10">
+          <div className="space-y-1.5">
+            <p className="font-mono text-[10px] tracking-[0.22em] uppercase text-[#654B39]">
+              BIDANG KEAHLIAN · 01 — 04
+            </p>
+            <h2 className="font-serif text-3xl xl:text-4xl font-light text-[#211814] leading-tight">
+              Fokus <span className="italic text-[#654B39]">Keahlian Utama</span>
+            </h2>
+          </div>
+
+          <div className="flex items-center gap-4 pb-1">
             <div
               aria-hidden="true"
-              className="w-28 h-[2px] bg-[#8A6D4B]/20 rounded-full overflow-hidden"
+              className="w-24 h-[2px] bg-[#8A6D4B]/20 rounded-full overflow-hidden"
             >
               <motion.div
                 style={{ scaleX: scrollYProgress }}
@@ -134,31 +179,32 @@ const DesktopPinnedCapabilities: React.FC = () => {
           </div>
         </div>
 
-        {/* Background Giant Pinned Display Word (`FOKUS`) */}
+        {/* Restrained Background Pinned Display Word (`FOKUS`) */}
         <motion.div
           aria-hidden="true"
           style={{ y: headlineY }}
           className="pointer-events-none absolute inset-0 flex items-center justify-center select-none will-change-transform"
         >
           <span
-            className="font-serif italic font-light uppercase tracking-[0.06em] leading-none text-[#33241C]/[0.11]"
-            style={{ fontSize: 'clamp(6rem, 17vw, 14rem)' }}
+            className="font-serif italic font-light uppercase tracking-[0.06em] leading-none text-[#33241C]/[0.07]"
+            style={{ fontSize: 'clamp(6rem, 16vw, 13.5rem)' }}
           >
             FOKUS
           </span>
         </motion.div>
 
         {/* Foreground Gliding Smoked-Glass Capability Cards (Single-Layer Blur) */}
-        <div className="relative z-10 w-full">
+        <div ref={viewportRef} className="relative z-10 w-full max-w-[1440px] mx-auto">
           <motion.div
+            ref={rowRef}
             style={{ x: trackX }}
-            className="flex w-max items-stretch gap-6 will-change-transform"
+            className="flex w-max items-stretch gap-5 will-change-transform"
           >
             {CAPABILITY_ITEMS.map((item) => (
               <CapabilityCard
                 key={item.code}
                 item={item}
-                className="w-[320px] xl:w-[370px] min-h-[296px] shrink-0"
+                className="w-[300px] xl:w-[340px] min-h-[282px] shrink-0"
               />
             ))}
           </motion.div>
@@ -169,41 +215,49 @@ const DesktopPinnedCapabilities: React.FC = () => {
 };
 
 /**
- * Pinned Giant Headline + Gliding Smoked Champagne Glass Capability Track:
- * - Desktop (`>=1024px`): Sticky horizontal track (`h-[210vh]`, `overflow-x-clip`).
- * - Mobile & Tablet (`<1024px`): Horizontal swipeable snap carousel with zero scroll listeners.
+ * Compact Pinned Headline + Gliding Glass Capability Track:
+ * - Desktop (`>=1024px`): Snappy `h-[145vh]` sticky viewport with ResizeObserver-measured glide.
+ * - Mobile & Tablet (`<1024px`): Horizontal swipeable snap carousel with pagination dots (0 sticky trap).
  * - Reduced motion: Calm static 2x2 grid.
  */
 export const PinnedCapabilitiesTrack: React.FC = () => {
   const prefersReducedMotion = useReducedMotion();
   const isDesktop = useMediaQuery('(min-width: 1024px)');
+  const carouselRef = useRef<HTMLDivElement | null>(null);
+  const [activeSlide, setActiveSlide] = useState(0);
 
   if (isDesktop && !prefersReducedMotion) {
     return <DesktopPinnedCapabilities />;
   }
 
+  const handleCarouselScroll = () => {
+    const el = carouselRef.current;
+    if (!el) return;
+    const maxScroll = Math.max(1, el.scrollWidth - el.clientWidth);
+    const ratio = el.scrollLeft / maxScroll;
+    const nextIdx = Math.round(ratio * (CAPABILITY_ITEMS.length - 1));
+    setActiveSlide(Math.max(0, Math.min(CAPABILITY_ITEMS.length - 1, nextIdx)));
+  };
+
   return (
     <section
       aria-label="Empat fokus keahlian utama"
-      className="relative bg-[#F6F1E9] text-[#211814] py-16 sm:py-20 px-5 sm:px-7 md:px-10 border-t border-[#8A6D4B]/20 overflow-x-clip"
+      className="relative bg-linear-to-b from-[#F6F1E9] to-[#EAE0D0] text-[#211814] py-14 sm:py-18 px-5 sm:px-7 md:px-10 border-t border-[#8A6D4B]/18 overflow-x-clip"
     >
-      <div className="max-w-[1440px] mx-auto space-y-8">
+      <div className="max-w-[1440px] mx-auto space-y-7">
         <div className="flex flex-wrap items-end justify-between gap-4">
-          <div className="space-y-2">
+          <div className="space-y-1.5">
             <p className="font-mono text-[10px] sm:text-[11px] tracking-[0.22em] uppercase text-[#8A6D4B]">
               BIDANG KEAHLIAN · 01 — 04
             </p>
-            <h2
-              className="font-serif italic font-light uppercase tracking-[0.04em] leading-none text-[#33241C]"
-              style={{ fontSize: 'clamp(3.1rem, 11vw, 5.5rem)' }}
-            >
-              FOKUS
+            <h2 className="font-serif text-3xl sm:text-4xl font-light text-[#211814] leading-tight">
+              Fokus <span className="italic text-[#654B39]">Keahlian Utama</span>
             </h2>
           </div>
 
           {!isDesktop && (
             <span className="inline-flex items-center gap-1.5 font-mono text-[10px] tracking-[0.2em] uppercase text-[#654B39]">
-              <span>Geser ke samping</span>
+              <span>Geser</span>
               <ArrowRight className="size-3.5" aria-hidden="true" />
             </span>
           )}
@@ -216,15 +270,34 @@ export const PinnedCapabilitiesTrack: React.FC = () => {
             ))}
           </div>
         ) : (
-          <div className="flex gap-4 overflow-x-auto snap-x snap-mandatory pb-3 -mx-5 px-5 sm:-mx-7 sm:px-7">
-            {CAPABILITY_ITEMS.map((item) => (
-              <CapabilityCard
-                key={item.code}
-                item={item}
-                className="w-[82vw] max-w-[340px] shrink-0 snap-center"
-              />
-            ))}
-          </div>
+          <>
+            <div
+              ref={carouselRef}
+              onScroll={handleCarouselScroll}
+              className="flex gap-4 overflow-x-auto snap-x snap-mandatory pb-3 -mx-5 px-5 sm:-mx-7 sm:px-7"
+            >
+              {CAPABILITY_ITEMS.map((item) => (
+                <CapabilityCard
+                  key={item.code}
+                  item={item}
+                  className="w-[82vw] max-w-[332px] shrink-0 snap-center"
+                />
+              ))}
+            </div>
+
+            <div className="flex items-center justify-center gap-2 pt-1" aria-hidden="true">
+              {CAPABILITY_ITEMS.map((item, idx) => (
+                <span
+                  key={item.code}
+                  className={`h-1.5 rounded-full transition-all duration-300 ${
+                    idx === activeSlide
+                      ? 'w-6 bg-[#8A6D4B]'
+                      : 'w-1.5 bg-[#8A6D4B]/30'
+                  }`}
+                />
+              ))}
+            </div>
+          </>
         )}
       </div>
     </section>

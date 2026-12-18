@@ -302,14 +302,14 @@ export const HomePage: React.FC<HomePageProps> = ({ introReady = true }) => {
       </section>
 
       {/* =====================================================================
-          SECTION 2 — VERTICAL PILL PORTAL TRANSITION (`K A R Y A` -> ESPRESSO)
+          SECTION 2 — SEAMLESS DARK EDITORIAL BRIDGE (`#211814` -> `#2A1F1A`)
       ====================================================================== */}
       <VerticalPillPortal />
 
       {/* =====================================================================
-          SECTION 3 — 3D-PERSPECTIVE DEPTH STAGE FOR SELECTED WORKS (`#211814`)
+          SECTION 3 — CALIBRATED 3D SELECTED WORKS STAGE (`#2A1F1A` VELVET MOCHA)
       ====================================================================== */}
-      <section className="relative bg-[#211814] text-[#F6F1E9] pt-10 sm:pt-14 md:pt-16 pb-18 sm:pb-24 md:pb-28 px-5 sm:px-7 md:px-10 lg:px-12 overflow-x-clip">
+      <section className="relative bg-[#2A1F1A] text-[#F6F1E9] pt-4 sm:pt-8 md:pt-10 pb-16 sm:pb-22 md:pb-26 px-5 sm:px-7 md:px-10 lg:px-12 overflow-x-clip">
         <div className="max-w-[1440px] mx-auto space-y-10 sm:space-y-14">
           <div className="space-y-5">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
