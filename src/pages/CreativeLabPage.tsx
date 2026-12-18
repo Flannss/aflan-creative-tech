@@ -217,7 +217,7 @@ const DynamicSpotlightStage: React.FC = () => {
         <div className="absolute inset-0 p-6 sm:p-10 lg:p-12 flex flex-col justify-between opacity-20 pointer-events-none">
           <div className="flex items-center justify-between font-mono text-[10px] tracking-[0.24em] uppercase text-taupe">
             <span>SPOTLIGHT · PERMUKAAN GELAP</span>
-            <span>7.4244° S · 109.2302° E</span>
+            <span>PURWOKERTO · ID</span>
           </div>
           <div className="my-auto space-y-3">
             <p className="font-serif text-3xl sm:text-5xl lg:text-6xl font-light uppercase tracking-[0.08em] text-taupe/60">

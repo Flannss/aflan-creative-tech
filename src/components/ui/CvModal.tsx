@@ -1,7 +1,22 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { Check, Download, ExternalLink, FileText, Loader2, X } from 'lucide-react';
+import {
+  Award,
+  Briefcase,
+  Check,
+  Code2,
+  Download,
+  ExternalLink,
+  FileText,
+  FolderGit2,
+  GraduationCap,
+  Loader2,
+  Mail,
+  User,
+  Users,
+  X,
+} from 'lucide-react';
 import { cvData } from '@/data/cv';
 import { useSmoothScroll } from '@/hooks/useSmoothScroll';
 import { useToast } from '@/hooks/useToast';
@@ -14,15 +29,15 @@ interface CvModalProps {
 
 type DownloadPhase = 'idle' | 'loading' | 'success';
 
-const EDITORIAL_HEADING_FONT: React.CSSProperties = {
-  fontFamily: 'Georgia, "Times New Roman", Times, serif',
+const DISPLAY_SERIF_FONT: React.CSSProperties = {
+  fontFamily: '"Cormorant Garamond", Georgia, "Times New Roman", serif',
 };
 
 /**
- * Clean Publication-Grade Formal CV Modal (Synced 1:1 with A4 PDF):
- * - Zero boxed sidebar border, zero tiny disconnected dashes, zero monospace tag clutter.
- * - Georgia serif headings + crisp Plus Jakarta Sans body separated by whitespace & a 1px hairline.
- * - Includes Loading-to-Success download micro-interaction + Toast Drop confirmation.
+ * Minimalist Architectural Split-Header Formal CV Modal (Synced 1:1 with A4 PDF):
+ * - Warm Walnut (`#33241C`) top header band with stacked `AFLAN` / `MU'AFA DZULFIQAR` lockup.
+ * - Overlapping circular framed portrait (`106px`, `4px` Warm Ivory ring) bridging header & Almond Cream sidebar.
+ * - 33% Almond Cream (`#F2EAE0`) left column | 67% Warm Ivory (`#FCFBF8`) right column, zero monospace clutter.
  */
 export const CvModal: React.FC<CvModalProps> = ({ open, onClose }) => {
   const prefersReducedMotion = useReducedMotion();
@@ -95,7 +110,7 @@ export const CvModal: React.FC<CvModalProps> = ({ open, onClose }) => {
           exit={{ opacity: 0 }}
           transition={{ duration: prefersReducedMotion ? 0.12 : 0.22, ease: EASE_LUXURY }}
           onClick={onClose}
-          className="fixed inset-0 z-[90] flex items-center justify-center p-2.5 sm:p-5 md:p-7 bg-[#1A120E]/[0.86]"
+          className="fixed inset-0 z-[90] flex items-center justify-center p-2.5 sm:p-5 md:p-7 bg-[#211814]/[0.88]"
         >
           <motion.div
             role="dialog"
@@ -119,7 +134,7 @@ export const CvModal: React.FC<CvModalProps> = ({ open, onClose }) => {
             onClick={(e) => e.stopPropagation()}
             className="glass-atelier-sheet w-full max-w-[960px] max-h-[92dvh] rounded-2xl text-ivory overflow-hidden flex flex-col"
           >
-            {/* Clean Action Bar */}
+            {/* Action Bar */}
             <div className="glass-inner-rim border-x-0 border-t-0 px-4 sm:px-6 py-3 border-b border-champagne/18 flex flex-wrap items-center justify-between gap-3 shrink-0">
               <div className="flex items-center gap-2.5 min-w-0">
                 <FileText className="size-4 text-champagne shrink-0" aria-hidden="true" />
@@ -142,7 +157,7 @@ export const CvModal: React.FC<CvModalProps> = ({ open, onClose }) => {
                   download={cvData.pdfFilename}
                   onClick={handleDownloadClick}
                   data-cursor-label="PDF"
-                  className="inline-flex items-center gap-1.5 min-h-[42px] px-4 py-2 rounded-full bg-champagne text-[#1A120E] font-mono text-[10px] tracking-[0.15em] uppercase font-medium hover:bg-ivory active:scale-[0.97] transition-all"
+                  className="inline-flex items-center gap-1.5 min-h-[42px] px-4 py-2 rounded-full bg-champagne text-[#211814] font-mono text-[10px] tracking-[0.15em] uppercase font-medium hover:bg-ivory active:scale-[0.97] transition-all"
                 >
                   <AnimatePresence mode="wait" initial={false}>
                     {downloadPhase === 'loading' ? (
@@ -186,7 +201,7 @@ export const CvModal: React.FC<CvModalProps> = ({ open, onClose }) => {
                   target="_blank"
                   rel="noopener noreferrer"
                   data-cursor-label="OPEN"
-                  className="inline-flex items-center gap-1.5 min-h-[42px] px-3.5 py-2 rounded-full border border-champagne/30 bg-[#231A15]/70 text-champagne font-mono text-[10px] tracking-[0.14em] uppercase hover:border-champagne hover:text-ivory active:scale-[0.97] transition-all"
+                  className="inline-flex items-center gap-1.5 min-h-[42px] px-3.5 py-2 rounded-full border border-champagne/30 bg-[#2A1F1A]/80 text-champagne font-mono text-[10px] tracking-[0.14em] uppercase hover:border-champagne hover:text-ivory active:scale-[0.97] transition-all"
                 >
                   <span>Tab Baru</span>
                   <ExternalLink className="size-3" aria-hidden="true" />
@@ -196,7 +211,7 @@ export const CvModal: React.FC<CvModalProps> = ({ open, onClose }) => {
                   type="button"
                   onClick={onClose}
                   aria-label="Tutup pratinjau CV"
-                  className="inline-flex items-center gap-1.5 min-h-[42px] px-3 rounded-full border border-champagne/25 bg-[#1A120E]/80 text-champagne/90 hover:text-ivory hover:border-champagne font-mono text-[10px] tracking-[0.14em] uppercase transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1.5 min-h-[42px] px-3 rounded-full border border-champagne/25 bg-[#211814]/80 text-champagne/90 hover:text-ivory hover:border-champagne font-mono text-[10px] tracking-[0.14em] uppercase transition-colors cursor-pointer"
                 >
                   <X className="size-3.5" aria-hidden="true" />
                   <span className="hidden sm:inline">Tutup</span>
@@ -204,138 +219,151 @@ export const CvModal: React.FC<CvModalProps> = ({ open, onClose }) => {
               </div>
             </div>
 
-            {/* Scrollable Publication-Grade Open A4 Paper Preview */}
+            {/* Scrollable Minimalist Architectural CV Sheet */}
             <div
               data-lenis-prevent
-              className="flex-1 overflow-y-auto overscroll-contain p-3 sm:p-6 md:p-8 bg-[#1A120E]"
+              className="flex-1 overflow-y-auto overscroll-contain p-3 sm:p-6 md:p-8 bg-[#211814]"
             >
-              <div className="mx-auto w-full max-w-[840px] rounded-md bg-[#FDFBF8] text-[#1F1916] border border-[#E5DDD2] shadow-[0_24px_60px_rgba(8,5,4,0.55)] p-6 sm:p-10 md:p-12 font-sans">
-                {/* Clean Open Header */}
-                <header className="pb-6 mb-7 border-b border-[#2A201B] flex flex-col sm:flex-row sm:items-center justify-between gap-5">
-                  <div className="flex items-center gap-4 min-w-0">
-                    <div className="w-[62px] h-[78px] rounded-[4px] overflow-hidden border border-[#D8CCBC] shrink-0">
-                      <img
-                        src={cvData.portraitPath}
-                        alt={`Potret formal ${cvData.identity.fullName}`}
-                        className="w-full h-full object-cover object-top"
-                      />
-                    </div>
-                    <div className="min-w-0 space-y-1">
-                      <h3
-                        style={EDITORIAL_HEADING_FONT}
-                        className="text-2xl sm:text-[1.85rem] font-bold tracking-[0.01em] leading-[1.1] text-[#1B1512]"
-                      >
-                        {cvData.identity.fullName}
-                      </h3>
-                      <p className="text-[13px] font-medium text-[#6B533E]">
-                        {cvData.identity.positioning}
-                      </p>
-                      <p className="text-[12px] text-[#66594E]">
-                        {cvData.identity.location}
-                      </p>
-                    </div>
+              <div className="mx-auto w-full max-w-[840px] rounded-md overflow-hidden bg-[#FCFBF8] text-[#211814] border border-[#DFD5C7] shadow-[0_24px_60px_rgba(8,5,4,0.58)] font-sans relative">
+                {/* Warm Walnut Header Band (`#33241C`) */}
+                <header className="relative bg-linear-to-r from-[#2A1F1A] via-[#33241C] to-[#3A2A20] text-[#F6F1E9] px-6 sm:px-9 py-6 md:py-0 md:h-[124px] flex flex-col md:flex-row items-center md:items-center gap-4 md:gap-0 border-b border-[#B08960]/30">
+                  {/* Mobile Portrait Inside Header */}
+                  <div className="md:hidden size-[92px] rounded-full overflow-hidden border-[4px] border-[#F6F1E9] shadow-[0_10px_24px_rgba(12,8,6,0.4)] shrink-0">
+                    <img
+                      src={cvData.portraitPath}
+                      alt={`Potret ${cvData.identity.fullName}`}
+                      className="w-full h-full object-cover object-top"
+                    />
                   </div>
 
-                  <address className="not-italic text-left sm:text-right text-[12px] leading-[1.65] text-[#352C26] space-y-0.5 shrink-0">
-                    <p>
-                      <a href={`tel:${cvData.identity.phone}`} className="hover:text-[#6F4F37]">
-                        {cvData.identity.phone}
-                      </a>
+                  {/* Desktop Left Spacer for Overlapping Circular Portrait */}
+                  <div className="hidden md:block w-[33%] shrink-0" />
+
+                  {/* Stacked Crisp Name Lockup */}
+                  <div className="flex-1 min-w-0 text-center md:text-left md:pl-8 space-y-1">
+                    <h3
+                      style={DISPLAY_SERIF_FONT}
+                      className="text-3xl sm:text-[2.1rem] font-bold tracking-[0.14em] leading-none text-[#F6F1E9]"
+                    >
+                      {cvData.identity.firstName}
+                    </h3>
+                    <p className="text-sm sm:text-[15px] font-semibold tracking-[0.2em] text-[#EAE0D0] leading-snug">
+                      {cvData.identity.restName}
                     </p>
-                    <p>
-                      <a
-                        href={`mailto:${cvData.identity.email}`}
-                        className="hover:text-[#6F4F37] break-all"
-                      >
-                        {cvData.identity.email}
-                      </a>
+                    <p className="text-[12px] text-[#DFC8A6] pt-0.5">
+                      {cvData.identity.roleLine}
                     </p>
-                    <p>
-                      <a
-                        href={cvData.identity.linkedinUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="hover:text-[#6F4F37]"
-                      >
-                        {cvData.identity.linkedinLabel}
-                      </a>
-                    </p>
-                    <p>
-                      <a
-                        href={cvData.identity.githubUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="hover:text-[#6F4F37]"
-                      >
-                        {cvData.identity.githubLabel}
-                      </a>
-                      <span className="mx-1.5 text-[#C9B9A4]">·</span>
-                      <a
-                        href={cvData.identity.portfolioUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="hover:text-[#6F4F37]"
-                      >
-                        {cvData.identity.portfolioLabel}
-                      </a>
-                    </p>
-                  </address>
+                  </div>
                 </header>
 
-                {/* Open 2-Column Layout Separated Only by Whitespace & 1px Hairline (Zero Boxed Sidebar) */}
-                <div className="grid grid-cols-1 md:grid-cols-[minmax(0,32%)_minmax(0,68%)] gap-8 md:gap-0 items-start">
-                  {/* LEFT COLUMN — Open, Unboxed */}
-                  <aside className="md:pr-7 md:border-r md:border-[#E6DDD2] space-y-6">
+                {/* Desktop Overlapping Circular Portrait bridging Header & Almond Cream Sidebar */}
+                <div
+                  aria-hidden="true"
+                  className="hidden md:block absolute left-[16.5%] top-[124px] -translate-x-1/2 -translate-y-1/2 z-20 size-[108px] rounded-full overflow-hidden border-[4px] border-[#F6F1E9] bg-[#EAE0D0] shadow-[0_10px_28px_rgba(33,24,20,0.24)]"
+                >
+                  <img
+                    src={cvData.portraitPath}
+                    alt=""
+                    className="w-full h-full object-cover object-top"
+                  />
+                </div>
+
+                {/* 2-Column Asymmetric Body: 33% Almond Cream | 67% Crisp Warm Ivory */}
+                <div className="grid grid-cols-1 md:grid-cols-[minmax(0,33%)_minmax(0,67%)]">
+                  {/* LEFT SIDEBAR (`#F2EAE0`) */}
+                  <aside className="bg-[#F2EAE0] px-6 sm:px-7 pt-6 md:pt-16 pb-8 space-y-6 border-b md:border-b-0 md:border-r border-[#E2D7C7]">
                     <section className="space-y-2">
-                      <h4
-                        style={EDITORIAL_HEADING_FONT}
-                        className="text-[11.5px] font-bold tracking-[0.14em] uppercase text-[#6F4F37]"
-                      >
-                        Profil
+                      <h4 className="flex items-center gap-2 text-[11px] font-bold tracking-[0.14em] uppercase text-[#654B39] pb-1.5 border-b border-[#D8CBB8]">
+                        <User className="size-3.5 text-[#8A6D4B] shrink-0" strokeWidth={1.6} aria-hidden="true" />
+                        <span>Tentang Saya</span>
                       </h4>
-                      <p className="text-[12.5px] leading-[1.62] text-[#2F2620]">
+                      <p className="text-[12px] leading-[1.58] text-[#2F241D]">
                         {cvData.profileSummary}
                       </p>
                     </section>
 
-                    <section className="space-y-3 pt-4 border-t border-[#ECE4D9]">
-                      <h4
-                        style={EDITORIAL_HEADING_FONT}
-                        className="text-[11.5px] font-bold tracking-[0.14em] uppercase text-[#6F4F37]"
-                      >
-                        Pendidikan
+                    <section className="space-y-2">
+                      <h4 className="flex items-center gap-2 text-[11px] font-bold tracking-[0.14em] uppercase text-[#654B39] pb-1.5 border-b border-[#D8CBB8]">
+                        <Mail className="size-3.5 text-[#8A6D4B] shrink-0" strokeWidth={1.6} aria-hidden="true" />
+                        <span>Kontak</span>
+                      </h4>
+                      <address className="not-italic space-y-1.5 text-[11.5px] leading-[1.5] text-[#2F241D]">
+                        <p>
+                          <a href={`tel:${cvData.identity.phone}`} className="hover:text-[#654B39]">
+                            {cvData.identity.phoneDisplay}
+                          </a>
+                        </p>
+                        <p>
+                          <a href={`mailto:${cvData.identity.email}`} className="hover:text-[#654B39] break-all">
+                            {cvData.identity.email}
+                          </a>
+                        </p>
+                        <p className="text-[#5A493C]">{cvData.identity.location}</p>
+                        <p>
+                          <a
+                            href={cvData.identity.linkedinUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="hover:text-[#654B39] break-all"
+                          >
+                            {cvData.identity.linkedinLabel}
+                          </a>
+                        </p>
+                        <p>
+                          <a
+                            href={cvData.identity.githubUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="hover:text-[#654B39]"
+                          >
+                            {cvData.identity.githubLabel}
+                          </a>
+                        </p>
+                        <p>
+                          <a
+                            href={cvData.identity.portfolioUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="hover:text-[#654B39]"
+                          >
+                            {cvData.identity.portfolioLabel}
+                          </a>
+                        </p>
+                      </address>
+                    </section>
+
+                    <section className="space-y-2.5">
+                      <h4 className="flex items-center gap-2 text-[11px] font-bold tracking-[0.14em] uppercase text-[#654B39] pb-1.5 border-b border-[#D8CBB8]">
+                        <GraduationCap className="size-3.5 text-[#8A6D4B] shrink-0" strokeWidth={1.6} aria-hidden="true" />
+                        <span>Pendidikan</span>
                       </h4>
                       <div className="space-y-3">
                         {cvData.education.map((edu) => (
                           <div key={edu.id} className="space-y-0.5">
-                            <p className="text-[13px] font-semibold text-[#1B1512] leading-snug">
+                            <p className="text-[12.5px] font-semibold text-[#211814] leading-snug">
                               {edu.institution}
                             </p>
-                            <p className="text-[12px] text-[#3A302A] leading-[1.5]">
+                            <p className="text-[11.5px] text-[#3A2E26] leading-[1.48]">
                               {edu.detail}
                             </p>
-                            <p className="text-[11.5px] text-[#736457]">
-                              {edu.period}
-                            </p>
+                            <p className="text-[11px] text-[#6E5C4E]">{edu.period}</p>
                           </div>
                         ))}
                       </div>
                     </section>
 
-                    <section className="space-y-3 pt-4 border-t border-[#ECE4D9]">
-                      <h4
-                        style={EDITORIAL_HEADING_FONT}
-                        className="text-[11.5px] font-bold tracking-[0.14em] uppercase text-[#6F4F37]"
-                      >
-                        Keterampilan
+                    <section className="space-y-2.5">
+                      <h4 className="flex items-center gap-2 text-[11px] font-bold tracking-[0.14em] uppercase text-[#654B39] pb-1.5 border-b border-[#D8CBB8]">
+                        <Code2 className="size-3.5 text-[#8A6D4B] shrink-0" strokeWidth={1.6} aria-hidden="true" />
+                        <span>Keterampilan</span>
                       </h4>
                       <div className="space-y-2.5">
                         {cvData.skillLines.map((line) => (
                           <div key={line.id} className="space-y-0.5">
-                            <p className="text-[12px] font-semibold text-[#1B1512]">
+                            <p className="text-[11.5px] font-semibold text-[#211814]">
                               {line.label}
                             </p>
-                            <p className="text-[12px] leading-[1.52] text-[#3A302A]">
+                            <p className="text-[11.5px] leading-[1.5] text-[#3A2E26]">
                               {line.items}
                             </p>
                           </div>
@@ -343,24 +371,22 @@ export const CvModal: React.FC<CvModalProps> = ({ open, onClose }) => {
                       </div>
                     </section>
 
-                    <section className="space-y-3 pt-4 border-t border-[#ECE4D9]">
-                      <h4
-                        style={EDITORIAL_HEADING_FONT}
-                        className="text-[11.5px] font-bold tracking-[0.14em] uppercase text-[#6F4F37]"
-                      >
-                        Sertifikasi &amp; Publikasi
+                    <section className="space-y-2.5">
+                      <h4 className="flex items-center gap-2 text-[11px] font-bold tracking-[0.14em] uppercase text-[#654B39] pb-1.5 border-b border-[#D8CBB8]">
+                        <Award className="size-3.5 text-[#8A6D4B] shrink-0" strokeWidth={1.6} aria-hidden="true" />
+                        <span>Sertifikasi &amp; Publikasi</span>
                       </h4>
-                      <div className="space-y-3">
+                      <div className="space-y-2.5">
                         {cvData.credentials.map((cred) => (
                           <div key={cred.id} className="space-y-0.5">
-                            <p className="text-[12.5px] font-semibold text-[#1B1512] leading-snug">
+                            <p className="text-[12px] font-semibold text-[#211814] leading-snug">
                               {cred.title}
                             </p>
-                            <p className="text-[11.5px] italic text-[#5C4E42] leading-[1.45]">
+                            <p className="text-[11px] italic text-[#5A493C] leading-[1.42]">
                               {cred.meta}
                             </p>
                             {cred.detail && (
-                              <p className="text-[11px] text-[#6E6053] leading-[1.45]">
+                              <p className="text-[10.5px] text-[#6E5C4E] leading-[1.42]">
                                 {cred.detail}
                               </p>
                             )}
@@ -370,34 +396,32 @@ export const CvModal: React.FC<CvModalProps> = ({ open, onClose }) => {
                     </section>
                   </aside>
 
-                  {/* RIGHT COLUMN — Spacious Main Column */}
-                  <div className="md:pl-7 space-y-6">
-                    <section className="space-y-4">
-                      <h4
-                        style={EDITORIAL_HEADING_FONT}
-                        className="text-[11.5px] font-bold tracking-[0.14em] uppercase text-[#6F4F37]"
-                      >
-                        Pengalaman
+                  {/* RIGHT MAIN COLUMN (`#FCFBF8`) */}
+                  <div className="px-6 sm:px-8 py-7 sm:py-8 space-y-6">
+                    <section className="space-y-3.5">
+                      <h4 className="flex items-center gap-2 text-[11px] font-bold tracking-[0.14em] uppercase text-[#654B39] pb-1.5 border-b border-[#E6DDD2]">
+                        <Briefcase className="size-3.5 text-[#8A6D4B] shrink-0" strokeWidth={1.6} aria-hidden="true" />
+                        <span>Pengalaman</span>
                       </h4>
-                      <div className="space-y-4.5">
+                      <div className="space-y-4">
                         {cvData.experience.map((exp) => (
                           <article key={exp.id} className="space-y-1.5">
                             <div className="flex flex-wrap items-baseline justify-between gap-2">
-                              <h5 className="text-[13.5px] font-semibold text-[#1B1512] leading-snug">
+                              <h5 className="text-[13.5px] font-semibold text-[#211814] leading-snug">
                                 {exp.role}{' '}
-                                <span className="font-normal text-[#56483E]">
-                                  — {exp.organization}
+                                <span className="font-normal text-[#5A493C]">
+                                  · {exp.organization}
                                 </span>
                               </h5>
-                              <span className="text-[11.5px] text-[#736457] shrink-0">
+                              <span className="text-[11px] text-[#736254] shrink-0">
                                 {exp.period}
                               </span>
                             </div>
-                            <ul className="space-y-1.5 pt-0.5 list-disc pl-4 marker:text-[#8A6D4B]">
+                            <ul className="space-y-1.5 list-disc pl-4 marker:text-[#8A6D4B]">
                               {exp.highlights.map((bullet) => (
                                 <li
                                   key={bullet}
-                                  className="text-[12.5px] leading-[1.58] text-[#2F2620]"
+                                  className="text-[12.5px] leading-[1.52] text-[#2F241D]"
                                 >
                                   {bullet}
                                 </li>
@@ -408,18 +432,16 @@ export const CvModal: React.FC<CvModalProps> = ({ open, onClose }) => {
                       </div>
                     </section>
 
-                    <section className="pt-5 border-t border-[#ECE4D9] space-y-3.5">
-                      <h4
-                        style={EDITORIAL_HEADING_FONT}
-                        className="text-[11.5px] font-bold tracking-[0.14em] uppercase text-[#6F4F37]"
-                      >
-                        Proyek Pilihan
+                    <section className="space-y-3">
+                      <h4 className="flex items-center gap-2 text-[11px] font-bold tracking-[0.14em] uppercase text-[#654B39] pb-1.5 border-b border-[#E6DDD2]">
+                        <FolderGit2 className="size-3.5 text-[#8A6D4B] shrink-0" strokeWidth={1.6} aria-hidden="true" />
+                        <span>Proyek Pilihan</span>
                       </h4>
-                      <div className="space-y-3.5">
+                      <div className="space-y-3">
                         {cvData.featuredProjects.map((proj) => (
-                          <article key={proj.slug} className="space-y-1">
+                          <article key={proj.slug} className="space-y-0.5">
                             <div className="flex flex-wrap items-baseline justify-between gap-2">
-                              <h5 className="text-[13.5px] font-semibold text-[#1B1512]">
+                              <h5 className="text-[13px] font-semibold text-[#211814]">
                                 {proj.title}
                               </h5>
                               {proj.url ? (
@@ -427,46 +449,42 @@ export const CvModal: React.FC<CvModalProps> = ({ open, onClose }) => {
                                   href={proj.url}
                                   target="_blank"
                                   rel="noopener noreferrer"
-                                  className="text-[11.5px] text-[#6F4F37] hover:underline"
+                                  className="text-[11px] text-[#654B39] hover:underline"
                                 >
                                   {proj.meta}
                                 </a>
                               ) : (
-                                <span className="text-[11.5px] text-[#736457]">
+                                <span className="text-[11px] text-[#736254]">
                                   {proj.meta}
                                 </span>
                               )}
                             </div>
-                            <p className="text-[12.5px] leading-[1.56] text-[#2F2620]">
+                            <p className="text-[12px] leading-[1.5] text-[#2F241D]">
                               {proj.summary}
                             </p>
-                            <p className="text-[11.5px] text-[#736457]">
-                              {proj.stack}
-                            </p>
+                            <p className="text-[11px] text-[#736254]">{proj.stack}</p>
                           </article>
                         ))}
                       </div>
                     </section>
 
-                    <section className="pt-5 border-t border-[#ECE4D9] space-y-3">
-                      <h4
-                        style={EDITORIAL_HEADING_FONT}
-                        className="text-[11.5px] font-bold tracking-[0.14em] uppercase text-[#6F4F37]"
-                      >
-                        Organisasi
+                    <section className="space-y-3">
+                      <h4 className="flex items-center gap-2 text-[11px] font-bold tracking-[0.14em] uppercase text-[#654B39] pb-1.5 border-b border-[#E6DDD2]">
+                        <Users className="size-3.5 text-[#8A6D4B] shrink-0" strokeWidth={1.6} aria-hidden="true" />
+                        <span>Pengalaman Organisasi</span>
                       </h4>
-                      <div className="space-y-3">
+                      <div className="space-y-2.5">
                         {cvData.organizations.map((org) => (
                           <article key={org.id} className="space-y-0.5">
                             <div className="flex flex-wrap items-baseline justify-between gap-2">
-                              <h5 className="text-[13.5px] font-semibold text-[#1B1512]">
+                              <h5 className="text-[13px] font-semibold text-[#211814]">
                                 {org.organization}
                               </h5>
-                              <span className="text-[11.5px] text-[#736457]">
+                              <span className="text-[11px] text-[#736254]">
                                 {org.rolePeriod}
                               </span>
                             </div>
-                            <p className="text-[12.5px] leading-[1.56] text-[#2F2620]">
+                            <p className="text-[12px] leading-[1.5] text-[#2F241D]">
                               {org.summary}
                             </p>
                           </article>

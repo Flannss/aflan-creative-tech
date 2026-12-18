@@ -296,10 +296,8 @@ export const AboutPage: React.FC = () => {
               {/* Compact Editorial Reading Metadata Strip beneath Sticky Portrait */}
               <div className="rounded-xl bg-offwhite border border-bronze/20 p-4 space-y-3">
                 <div className="flex items-center justify-between gap-2 font-mono text-[9.5px] tracking-[0.18em] uppercase text-bronze">
-                  <span>DOSSIER PROGRESS</span>
-                  <span className="tabular-nums text-espresso/80">
-                    {personalData.coordinates}
-                  </span>
+                  <span>RINGKASAN BACA</span>
+                  <span className="text-espresso/80">PURWOKERTO · ID</span>
                 </div>
                 <div
                   aria-hidden="true"

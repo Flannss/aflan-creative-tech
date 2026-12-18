@@ -34,7 +34,6 @@ export const personalData = {
   birthDateISO: '2005-12-02',
   birthplace: 'Tangerang, Indonesia',
   currentLocation: 'Purwokerto / Banyumas, Jawa Tengah',
-  coordinates: '7.4244° S · 109.2302° E',
   timezone: 'Asia/Jakarta',
   status: 'Mahasiswa S1 Teknologi Informasi · Semester 5 (TI24A)',
   positioning: 'Information Technology Student · Web Developer · Software QA',

@@ -72,10 +72,10 @@ export const ProjectVisualGridCard: React.FC<ProjectVisualGridCardProps> = ({
   return (
     <article
       onMouseMove={handleMouseMove}
-      className={`group relative flex flex-col h-full rounded-2xl bg-linear-to-b from-[#2A1E17] to-obsidian border transition-[border-color,box-shadow] duration-300 overflow-hidden shadow-[inset_0_1px_0_rgba(223,200,166,0.16),0_18px_48px_rgba(0,0,0,0.36)] hover:shadow-[inset_0_1px_0_rgba(223,200,166,0.28),0_22px_54px_rgba(0,0,0,0.44)] ${
+      className={`group relative flex flex-col h-full rounded-2xl bg-linear-to-b from-[#33241C] to-[#211814] border hover:-translate-y-1 hover:scale-[1.015] transition-[border-color,transform,box-shadow] duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transform-none overflow-hidden shadow-[inset_0_1px_0_rgba(223,200,166,0.16),0_18px_48px_rgba(0,0,0,0.36)] hover:shadow-[inset_0_1px_0_rgba(223,200,166,0.32),0_24px_56px_rgba(0,0,0,0.48)] will-change-transform ${
         isSelected
-          ? 'border-champagne/75'
-          : 'border-champagne/18 hover:border-champagne/52'
+          ? 'border-[#DFC8A6]/75'
+          : 'border-[#453227] hover:border-[#B08960]'
       }`}
     >
       {canHoverFine && !prefersReducedMotion && (
@@ -112,7 +112,7 @@ export const ProjectVisualGridCard: React.FC<ProjectVisualGridCardProps> = ({
                   style={{
                     objectPosition: project.previewObjectPosition ?? 'center',
                   }}
-                  className={`w-full h-full transition-transform duration-700 ease-out group-hover:scale-[1.025] motion-reduce:transform-none ${
+                  className={`w-full h-full transition-transform duration-700 ease-out group-hover:scale-[1.045] motion-reduce:transform-none ${
                     project.previewImageFit === 'contain'
                       ? 'object-contain p-6'
                       : 'object-cover'

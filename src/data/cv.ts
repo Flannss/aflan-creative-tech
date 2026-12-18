@@ -70,11 +70,15 @@ export const cvData = {
   portraitPath: personalData.portraitPath,
   identity: {
     fullName: personalData.fullName,
+    firstName: personalData.firstName,
+    restName: "MU'AFA DZULFIQAR",
     monogram: personalData.monogram,
+    roleLine: 'Mahasiswa Teknologi Informasi · Web Developer & Software QA',
     positioning: personalData.positioning,
     location: personalData.currentLocation,
     email: contactData.email,
     phone: contactData.whatsappNumber,
+    phoneDisplay: '+62 831-4613-4546',
     linkedinLabel: contactData.linkedinLabel,
     linkedinUrl: contactData.linkedinHref,
     githubLabel: `github.com/${contactData.githubHandle}`,
@@ -106,7 +110,7 @@ export const cvData = {
     },
     {
       id: 'sk-mobile',
-      label: 'Mobile & Data',
+      label: 'Mobile & Database',
       items: 'Flutter, Dart, MySQL, Firebase (Auth, Cloud Firestore, Storage)',
     },
     {

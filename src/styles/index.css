@@ -1,27 +1,40 @@
 @import "tailwindcss";
 
 @theme {
-  /* Multi-Tone Warm Brown & Earthy Editorial Spectrum (0 Neutral Grays) */
+  /* Official 10-Tone Warm Brown Harmony System (0 Neutral Grays) */
   --color-roast: #1A120E;
-  --color-obsidian: #231A15;
-  --color-umber: #2E221B;
-  --color-espresso: #3A2A20;
-  --color-chocolate: #4A3528;
-  --color-cognac: #6F4F37;
-  --color-mocha: #7E5B41;
+  --color-obsidian: #211814;
+  --color-umber: #2A1F1A;
+  --color-espresso: #33241C;
+  --color-chocolate: #453227;
+  --color-cognac: #654B39;
+  --color-mocha: #654B39;
   --color-bronze: #8A6D4B;
   --color-taupe: #C2AA91;
-  --color-brass: #C5A27B;
+  --color-brass: #B08960;
   --color-champagne: #DFC8A6;
-  --color-linen: #EFE7DA;
-  --color-offwhite: #F5EFE5;
-  --color-ivory: #FAF7F1;
-  --color-charcoal: #382A21;
+  --color-linen: #EAE0D0;
+  --color-offwhite: #F2EAE0;
+  --color-ivory: #F6F1E9;
+  --color-charcoal: #33241C;
 
   --font-serif: "Cormorant Garamond", Georgia, "Times New Roman", serif;
   --font-masthead: "Playfair Display", "Cormorant Garamond", Georgia, "Times New Roman", serif;
   --font-sans: "Plus Jakarta Sans", system-ui, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+:root {
+  --tone-espresso: #211814;
+  --tone-mocha: #2A1F1A;
+  --tone-walnut: #33241C;
+  --tone-chestnut: #453227;
+  --tone-cognac: #654B39;
+  --tone-luxury-brown: #8A6D4B;
+  --tone-caramel: #B08960;
+  --tone-champagne: #DFC8A6;
+  --tone-almond: #EAE0D0;
+  --tone-ivory: #F6F1E9;
 }
 
 @layer base {
@@ -158,54 +171,52 @@
 .bg-warm-atelier {
   background: radial-gradient(
     ellipse 86% 64% at 50% 18%,
-    rgba(197, 162, 123, 0.22) 0%,
-    rgba(111, 79, 55, 0.26) 34%,
-    rgba(46, 34, 27, 0.92) 68%,
-    #231A15 100%
+    rgba(176, 137, 96, 0.22) 0%,
+    rgba(101, 75, 57, 0.28) 34%,
+    rgba(42, 31, 26, 0.92) 68%,
+    var(--tone-espresso) 100%
   );
 }
 
 .bg-deep-roast {
-  background-color: #1A120E;
+  background-color: var(--tone-espresso);
 }
 
 .bg-smoked-cocoa {
-  background-color: #2E221B;
+  background-color: var(--tone-mocha);
 }
 
 .bg-warm-walnut-wash {
   background: linear-gradient(
     180deg,
-    #2E221B 0%,
-    #3A2A20 52%,
-    #261C16 100%
+    var(--tone-mocha) 0%,
+    var(--tone-walnut) 52%,
+    var(--tone-espresso) 100%
   );
 }
 
 .bg-warm-almond {
   background: linear-gradient(
     180deg,
-    #F5EFE5 0%,
-    #EFE7DA 28%,
-    #EFE7DA 82%,
-    #EAE0D1 100%
+    var(--tone-ivory) 0%,
+    var(--tone-almond) 40%,
+    var(--tone-almond) 100%
   );
 }
 
 .bg-warm-closing {
   background: linear-gradient(
     180deg,
-    #FAF7F1 0%,
-    #F5EFE5 58%,
-    #EFE7DA 100%
+    var(--tone-ivory) 0%,
+    var(--tone-almond) 100%
   );
 }
 
 .bg-warm-paper {
   background: linear-gradient(
     180deg,
-    #FAF7F1 0%,
-    #F5EFE5 100%
+    var(--tone-ivory) 0%,
+    #F1E9DD 100%
   );
 }
 

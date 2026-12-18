@@ -43,7 +43,7 @@ export const LenisSelectedWorks: React.FC<LenisSelectedWorksProps> = ({
         const staticScopeLabel = isNda ? 'Spesifikasi NDA' : 'Studi Kasus';
 
         const cardBody = (
-          <article className="group relative flex flex-col h-full rounded-2xl border border-bronze/22 hover:border-brass bg-linear-to-b from-[#FAF5EC] to-ivory overflow-hidden hover:-translate-y-0.5 transition-[border-color,transform,box-shadow,opacity] duration-300 shadow-[inset_0_1px_0_rgba(223,200,166,0.32),0_12px_32px_rgba(33,24,20,0.08)] hover:shadow-[inset_0_1px_0_rgba(223,200,166,0.52),0_20px_44px_rgba(33,24,20,0.14)]">
+          <article className="group relative flex flex-col h-full rounded-2xl border border-[#8A6D4B]/24 hover:border-[#B08960] bg-[#F6F1E9] overflow-hidden hover:-translate-y-1 hover:scale-[1.015] transition-[border-color,transform,box-shadow,opacity] duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transform-none shadow-[inset_0_1px_0_rgba(246,241,233,0.75),0_12px_32px_rgba(33,24,20,0.08)] hover:shadow-[inset_0_1px_0_rgba(223,200,166,0.65),0_24px_52px_rgba(33,24,20,0.16)] will-change-transform">
             <span
               aria-hidden="true"
               className="pointer-events-none absolute top-0 inset-x-0 z-30 h-[2px] bg-linear-to-r from-brass via-champagne to-bronze origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:hidden"
@@ -72,7 +72,7 @@ export const LenisSelectedWorks: React.FC<LenisSelectedWorksProps> = ({
                       style={{
                         objectPosition: project.previewObjectPosition ?? 'center',
                       }}
-                      className={`w-full h-full transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.025] motion-reduce:transform-none ${
+                      className={`w-full h-full transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.045] motion-reduce:transform-none ${
                         project.previewImageFit === 'contain'
                           ? 'object-contain p-5'
                           : 'object-cover'

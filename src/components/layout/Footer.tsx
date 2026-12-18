@@ -141,7 +141,7 @@ const FooterComponent: React.FC<FooterProps> = ({ onOpenCommandPalette, onOpenCv
               {`· ${personalData.positioning}. Mahasiswa ${personalData.studyProgram} di ${personalData.university}.`}
             </p>
             <p className="text-[10px] md:text-xs font-mono uppercase tracking-[0.15em] text-taupe">
-              {`${personalData.currentLocation} · ${personalData.coordinates}`}
+              {personalData.currentLocation}
             </p>
             <div className="flex flex-wrap items-center gap-3 pt-1">
               <a

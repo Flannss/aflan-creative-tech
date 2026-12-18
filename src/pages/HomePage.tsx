@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useMemo, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import {
   motion,
@@ -7,7 +7,6 @@ import {
   useTransform,
 } from 'framer-motion';
 import { ArrowRight, ArrowUpRight, FileText } from 'lucide-react';
-import { personalData } from '@/data/personal';
 import { contactData } from '@/data/contact';
 import { projectsData } from '@/data/projects';
 import { EASE_LUXURY } from '@/utils/motion';
@@ -17,10 +16,7 @@ import { HeroOrbitField } from '@/components/home/HeroOrbitField';
 import { HeroPortrait } from '@/components/home/HeroPortrait';
 import { KineticDisplayWord } from '@/components/home/KineticDisplayWord';
 import { LenisSelectedWorks } from '@/components/home/LenisSelectedWorks';
-import {
-  EditorialMarquee,
-  HairlineDisciplineStrip,
-} from '@/components/motion/EditorialMarquee';
+import { EditorialMarquee } from '@/components/motion/EditorialMarquee';
 import { KineticLabel } from '@/components/motion/KineticLabel';
 import { KineticWaveField } from '@/components/motion/KineticWaveField';
 import { MagneticButton } from '@/components/motion/MagneticButton';
@@ -59,21 +55,6 @@ const DOSSIER_PILLARS = [
   },
 ] as const;
 
-function getLivePurwokertoWib(): string {
-  try {
-    return new Intl.DateTimeFormat('id-ID', {
-      timeZone: personalData.timezone,
-      hour: '2-digit',
-      minute: '2-digit',
-      hour12: false,
-    })
-      .format(new Date())
-      .replace('.', ':');
-  } catch {
-    return '--:--';
-  }
-}
-
 const EDITORIAL_FOCUS_ITEMS = [
   {
     code: '01',
@@ -104,20 +85,22 @@ export const HomePage: React.FC<HomePageProps> = ({ introReady = true }) => {
   const isDesktopLayout = useMediaQuery('(min-width: 1024px)');
   const disableMotion = Boolean(prefersReducedMotion);
   const enableHeroParallax = isTabletOrDesktop && !disableMotion;
-  const [liveWib, setLiveWib] = useState<string>(() => getLivePurwokertoWib());
-
-  useEffect(() => {
-    const timer = window.setInterval(() => {
-      setLiveWib(getLivePurwokertoWib());
-    }, 30000);
-    return () => window.clearInterval(timer);
-  }, []);
 
   const heroRef = useRef<HTMLElement | null>(null);
+  const sidewaysRef = useRef<HTMLDivElement | null>(null);
   const { scrollYProgress } = useScroll({
     target: heroRef,
     offset: ['start start', 'end start'],
   });
+  const { scrollYProgress: sidewaysProgress } = useScroll({
+    target: sidewaysRef,
+    offset: ['start end', 'end start'],
+  });
+  const sidewaysX = useTransform(
+    sidewaysProgress,
+    [0, 1],
+    disableMotion ? ['0%', '0%'] : ['5%', '-9%'],
+  );
 
   const portraitY = useTransform(
     scrollYProgress,
@@ -224,34 +207,16 @@ export const HomePage: React.FC<HomePageProps> = ({ introReady = true }) => {
             }}
             className="w-full will-change-[transform,opacity]"
           >
-            {/* Monumental Centered Playfair Display Masthead + Clean Academic Subtitle */}
+            {/* Commanding Centered Playfair Display Masthead (Zero Distracting Status Pill) */}
             <motion.div
               style={{ y: wordmarkY }}
-              className="w-full text-center mb-4 sm:mb-5 lg:mb-5 will-change-transform"
+              className="w-full text-center mb-3 sm:mb-4 lg:mb-4 will-change-transform"
             >
               <KineticDisplayWord
                 word="AFLAN"
                 ariaLabel="AFLAN"
                 introReady={introReady}
               />
-              <motion.div
-                initial={disableMotion ? false : { opacity: 0, y: 8 }}
-                animate={introReady ? { opacity: 1, y: 0 } : { opacity: 0, y: 8 }}
-                transition={{
-                  duration: disableMotion ? 0 : 0.45,
-                  delay: disableMotion ? 0 : 0.08,
-                  ease: EASE_LUXURY,
-                }}
-                className="mt-2 sm:mt-2.5 flex flex-wrap items-center justify-center gap-2 sm:gap-3 px-2"
-              >
-                <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-champagne/22 bg-obsidian/55 font-mono text-[9.5px] sm:text-[10px] tracking-[0.16em] uppercase text-linen/90 tabular-nums">
-                  <span
-                    aria-hidden="true"
-                    className="size-1.5 rounded-full bg-champagne shadow-[0_0_8px_rgba(223,200,166,0.75)] animate-pulse motion-reduce:animate-none"
-                  />
-                  <span>Purwokerto · {liveWib} WIB · Aktif Kuliah &amp; Terbuka Kolaborasi</span>
-                </span>
-              </motion.div>
             </motion.div>
 
             {/* 3-Column Center-Stage Grid: Relaxed Editorial Asymmetry (Left Offset | Center Portrait | Right Dossier) */}
@@ -379,15 +344,15 @@ export const HomePage: React.FC<HomePageProps> = ({ introReady = true }) => {
           </motion.div>
         </motion.div>
 
-        {/* Bottom Coordinates & Scroll Cue */}
+        {/* Minimal Bottom Anchor & Scroll Cue (Zero Raw GPS Coordinates) */}
         <motion.div
           initial={disableMotion ? false : { opacity: 0 }}
           animate={introReady ? { opacity: 1 } : { opacity: 0 }}
           transition={{ duration: disableMotion ? 0 : 0.48, delay: disableMotion ? 0 : 0.16, ease: EASE_LUXURY }}
-          className="relative z-20 max-w-[1440px] w-full mx-auto pt-2 flex items-center justify-between gap-4"
+          className="relative z-20 max-w-[1440px] w-full mx-auto pt-1 flex items-center justify-between gap-4"
         >
-          <span className="font-mono text-[10px] tracking-[0.22em] uppercase text-taupe">
-            {personalData.coordinates}
+          <span className="font-mono text-[10px] tracking-[0.22em] uppercase text-taupe/85">
+            PURWOKERTO · ID
           </span>
           <div className="flex items-center gap-3">
             <span className="font-mono text-[10px] tracking-[0.24em] uppercase text-champagne/90">
@@ -414,9 +379,20 @@ export const HomePage: React.FC<HomePageProps> = ({ introReady = true }) => {
       <AmdzBrandPhilosophy />
 
       {/* =====================================================================
-          INTERLUDE — QUIET HAIRLINE DISCIPLINE MARQUEE
+          INTERLUDE — SCROLL-SCRUBBED SIDEWAYS ARCHITECTURAL BAND (120FPS GPU)
       ====================================================================== */}
-      <HairlineDisciplineStrip active={introReady} />
+      <div
+        ref={sidewaysRef}
+        aria-hidden="true"
+        className="relative bg-[#2A1F1A] border-y border-[#453227] py-4 sm:py-5 overflow-hidden select-none"
+      >
+        <motion.p
+          style={{ x: sidewaysX }}
+          className="whitespace-nowrap font-serif italic font-light text-2xl sm:text-3xl md:text-4xl tracking-[0.12em] uppercase text-[#DFC8A6]/[0.16] will-change-transform"
+        >
+          AFLAN DOSSIER · FRONTEND · UI/UX · QA &nbsp;—&nbsp; AFLAN DOSSIER · FRONTEND · UI/UX · QA &nbsp;—&nbsp; AFLAN DOSSIER · FRONTEND · UI/UX · QA
+        </motion.p>
+      </div>
 
       {/* =====================================================================
           SECTION 4 — LUMINOUS ALMOND CREAM: HAIRLINE DRAW-IN + STAGGER + WORKS
@@ -425,9 +401,9 @@ export const HomePage: React.FC<HomePageProps> = ({ introReady = true }) => {
         <div className="relative z-10 max-w-[1440px] mx-auto">
           <HairlineRule tone="espresso" className="mb-9 sm:mb-11" />
 
-          {/* Part A: Clean Bento Build Snapshot (Airy, Low-Text Overview) */}
+          {/* Part A: Clean Bento Build Snapshot (Warm Walnut & Crisp Ivory Contrast) */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 pb-12 sm:pb-14 border-b border-bronze/20 items-stretch">
-            <div className="lg:col-span-5 rounded-2xl bg-[#2E221B] text-ivory p-6 sm:p-8 flex flex-col justify-between gap-6 border border-champagne/16 shadow-[0_14px_34px_rgba(26,18,14,0.16)]">
+            <div className="lg:col-span-5 rounded-2xl bg-[#33241C] text-ivory p-6 sm:p-8 flex flex-col justify-between gap-6 border border-[#453227] shadow-[0_14px_34px_rgba(33,24,20,0.16)]">
               <div className="space-y-3">
                 <p className="font-mono text-[10px] tracking-[0.2em] uppercase text-champagne/80">
                   RINGKASAN

@@ -8,7 +8,7 @@ import {
   useSpring,
   useTransform,
 } from 'framer-motion';
-import { ArrowRight, CheckCircle2, MapPin } from 'lucide-react';
+import { ArrowRight, CheckCircle2, ChevronDown, MapPin } from 'lucide-react';
 import {
   journeyCategories,
   journeyMilestones,
@@ -26,9 +26,44 @@ const COMPACT_JOURNEY_LABELS: Record<'Semua' | JourneyCategory, string> = {
   Semua: 'Semua',
   'Pengalaman Profesional': 'Profesional',
   Organisasi: 'Organisasi',
-  'Proyek & Studio': 'Proyek & Studio',
+  'Proyek & Studio': 'Studio & Proyek',
   Pendidikan: 'Pendidikan',
 };
+
+type CardTone = 'walnut' | 'ivory' | 'almond';
+
+function getMilestoneTone(item: JourneyMilestone): {
+  surface: CardTone;
+  barClass: string;
+  trackLabel: string;
+} {
+  if (item.id === 'intern-puskomedia') {
+    return {
+      surface: 'walnut',
+      barClass: 'bg-[#DFC8A6]',
+      trackLabel: 'Magang Aktif',
+    };
+  }
+  if (item.category === 'Proyek & Studio') {
+    return {
+      surface: 'ivory',
+      barClass: 'bg-[#B08960]',
+      trackLabel: 'Studio & Proyek',
+    };
+  }
+  if (item.category === 'Organisasi') {
+    return {
+      surface: 'ivory',
+      barClass: 'bg-[#654B39]',
+      trackLabel: 'Organisasi',
+    };
+  }
+  return {
+    surface: 'almond',
+    barClass: 'bg-[#8A6D4B]',
+    trackLabel: item.category === 'Pendidikan' ? 'Pendidikan' : 'PKL & Fondasi',
+  };
+}
 
 interface JourneyMilestoneCardProps {
   item: JourneyMilestone;
@@ -40,8 +75,8 @@ interface JourneyMilestoneCardProps {
 }
 
 /**
- * Per-card GPU-composited scroll presence (`scale` + `opacity` + subtle chapter numeral drift).
- * Runs purely on transform/opacity at 120fps without clipping or sticky overlap.
+ * Per-card GPU-composited scroll presence (`scale` + `opacity`) with 10-tone Warm Brown
+ * surface differentiation by track and Accordion Expand on secondary milestones.
  */
 const JourneyMilestoneCard: React.FC<JourneyMilestoneCardProps> = ({
   item,
@@ -52,6 +87,12 @@ const JourneyMilestoneCard: React.FC<JourneyMilestoneCardProps> = ({
   registerRef,
 }) => {
   const localRef = useRef<HTMLElement | null>(null);
+  const tone = getMilestoneTone(item);
+  const isDark = tone.surface === 'walnut';
+  const [expanded, setExpanded] = useState<boolean>(
+    item.id === 'intern-puskomedia' || index === 0,
+  );
+
   const { scrollYProgress } = useScroll({
     target: localRef,
     offset: ['start 92%', 'center center', 'end 8%'],
@@ -60,18 +101,30 @@ const JourneyMilestoneCard: React.FC<JourneyMilestoneCardProps> = ({
   const cardScale = useTransform(
     scrollYProgress,
     [0, 0.5, 1],
-    prefersReducedMotion ? [1, 1, 1] : [0.985, 1, 0.992],
+    prefersReducedMotion ? [1, 1, 1] : [0.988, 1, 0.994],
   );
   const cardOpacity = useTransform(
     scrollYProgress,
     [0, 0.25, 0.78, 1],
-    prefersReducedMotion ? [1, 1, 1, 1] : [0.76, 1, 1, 0.88],
+    prefersReducedMotion ? [1, 1, 1, 1] : [0.8, 1, 1, 0.9],
   );
   const chapterY = useTransform(
     scrollYProgress,
     [0, 0.5, 1],
-    prefersReducedMotion ? [0, 0, 0] : [8, 0, -6],
+    prefersReducedMotion ? [0, 0, 0] : [6, 0, -5],
   );
+
+  const surfaceClass = isDark
+    ? isNodeActive
+      ? 'bg-[#33241C] text-[#F6F1E9] border-[#B08960]/55 shadow-[0_18px_40px_rgba(33,24,20,0.22)]'
+      : 'bg-[#33241C] text-[#F6F1E9] border-[#453227] shadow-[0_12px_28px_rgba(33,24,20,0.16)]'
+    : tone.surface === 'ivory'
+      ? isNodeActive
+        ? 'bg-[#F6F1E9] text-[#211814] border-[#8A6D4B]/55 shadow-[0_14px_32px_rgba(33,24,20,0.08)]'
+        : 'bg-[#F6F1E9] text-[#211814] border-[#453227]/14 shadow-[0_6px_18px_rgba(33,24,20,0.04)]'
+      : isNodeActive
+        ? 'bg-[#EAE0D0] text-[#211814] border-[#8A6D4B]/60 shadow-[0_14px_30px_rgba(33,24,20,0.08)]'
+        : 'bg-[#EAE0D0] text-[#211814] border-[#654B39]/18 shadow-[0_5px_16px_rgba(33,24,20,0.04)]';
 
   return (
     <motion.article
@@ -81,17 +134,13 @@ const JourneyMilestoneCard: React.FC<JourneyMilestoneCardProps> = ({
         registerRef(el);
       }}
       style={{ scale: cardScale, opacity: cardOpacity }}
-      className={`relative rounded-2xl bg-[#FCF9F4] border p-5 sm:p-7 md:p-8 transition-[border-color,box-shadow] duration-300 will-change-[transform,opacity] ${
-        isNodeActive
-          ? 'border-[#8A6D4B]/60 shadow-[0_14px_34px_rgba(33,24,20,0.09)]'
-          : 'border-[#211814]/12 shadow-[0_6px_20px_rgba(33,24,20,0.04)]'
-      }`}
+      className={`relative rounded-2xl border p-5 sm:p-7 md:p-8 transition-[border-color,box-shadow] duration-300 will-change-[transform,opacity] ${surfaceClass}`}
     >
-      {/* Active Left Hairline Accent */}
+      {/* Left Track Tonal Bar */}
       <span
         aria-hidden="true"
-        className={`pointer-events-none absolute left-0 top-5 bottom-5 w-[2px] rounded-full transition-colors duration-300 ${
-          isNodeActive ? 'bg-[#8A6D4B]' : 'bg-[#DFC8A6]/65'
+        className={`pointer-events-none absolute left-0 top-5 bottom-5 w-[3px] rounded-full transition-opacity duration-300 ${tone.barClass} ${
+          isNodeActive ? 'opacity-100' : 'opacity-65'
         }`}
       />
 
@@ -100,84 +149,159 @@ const JourneyMilestoneCard: React.FC<JourneyMilestoneCardProps> = ({
         aria-hidden="true"
         className={`hidden md:block pointer-events-none absolute -left-[29px] top-9 size-[9px] rounded-full border transition-all duration-300 ${
           isNodeActive
-            ? 'scale-125 border-[#8A6D4B] bg-[#DFC8A6] shadow-[0_0_10px_rgba(185,141,97,0.55)]'
-            : 'border-[#8A6D4B]/50 bg-[#F5EFE6]'
+            ? 'scale-125 border-[#8A6D4B] bg-[#DFC8A6] shadow-[0_0_10px_rgba(176,137,96,0.55)]'
+            : 'border-[#8A6D4B]/55 bg-[#F6F1E9]'
         }`}
       />
 
       {/* Header Metadata */}
-      <div className="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-[#211814]/10">
+      <div
+        className={`flex flex-wrap items-start justify-between gap-3 pb-4 border-b ${
+          isDark ? 'border-[#DFC8A6]/16' : 'border-[#211814]/10'
+        }`}
+      >
         <div className="flex items-baseline gap-3.5 min-w-0">
           <motion.span
             style={{ y: chapterY }}
             className={`font-serif italic text-2xl sm:text-3xl leading-none tabular-nums shrink-0 transition-colors duration-300 ${
-              isNodeActive ? 'text-[#8A6D4B]' : 'text-[#8A6D4B]/60'
+              isDark
+                ? 'text-[#DFC8A6]'
+                : isNodeActive
+                  ? 'text-[#8A6D4B]'
+                  : 'text-[#8A6D4B]/65'
             }`}
           >
             {item.chapter}
           </motion.span>
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 font-mono text-[10px] tracking-[0.16em] uppercase">
-              <span className="text-[#6E4F3A] font-medium">{item.category}</span>
-              <span aria-hidden="true" className="text-[#211814]/25">
+              <span className={isDark ? 'text-[#DFC8A6] font-medium' : 'text-[#654B39] font-medium'}>
+                {tone.trackLabel}
+              </span>
+              <span aria-hidden="true" className={isDark ? 'text-[#DFC8A6]/30' : 'text-[#211814]/25'}>
                 ·
               </span>
-              <span className="text-[#5F4E41]">{item.periodLabel}</span>
+              <span className={isDark ? 'text-[#EAE0D0]/80' : 'text-[#654B39]/85'}>
+                {item.periodLabel}
+              </span>
               {item.isActive && (
                 <>
-                  <span aria-hidden="true" className="text-[#211814]/25">
+                  <span aria-hidden="true" className={isDark ? 'text-[#DFC8A6]/30' : 'text-[#211814]/25'}>
                     ·
                   </span>
-                  <span className="text-[#8A6D4B] font-medium">Aktif</span>
+                  <span className={isDark ? 'text-[#B08960] font-medium' : 'text-[#8A6D4B] font-medium'}>
+                    Aktif
+                  </span>
                 </>
               )}
             </div>
           </div>
         </div>
 
-        <span className="inline-flex items-center gap-1.5 font-mono text-[10px] tracking-[0.14em] uppercase text-[#5F4E41]">
-          <MapPin className="size-3 text-[#8A6D4B] shrink-0" aria-hidden="true" />
+        <span
+          className={`inline-flex items-center gap-1.5 font-mono text-[10px] tracking-[0.14em] uppercase ${
+            isDark ? 'text-[#EAE0D0]/75' : 'text-[#654B39]/85'
+          }`}
+        >
+          <MapPin
+            className={`size-3 shrink-0 ${isDark ? 'text-[#DFC8A6]' : 'text-[#8A6D4B]'}`}
+            aria-hidden="true"
+          />
           <span>{item.location}</span>
         </span>
       </div>
 
-      {/* Title, Narrative & Full Uncropped Verified Highlights */}
-      <div className="pt-5 space-y-4">
-        <h2 className="font-serif text-2xl sm:text-3xl leading-[1.15] font-normal text-[#1E1714]">
+      {/* Title, Concise Summary & Accordion-Expandable Verified Highlights */}
+      <div className="pt-5 space-y-3.5">
+        <h2
+          className={`font-serif text-2xl sm:text-[1.75rem] leading-[1.16] font-normal text-balance ${
+            isDark ? 'text-[#F6F1E9]' : 'text-[#211814]'
+          }`}
+        >
           {item.title}
         </h2>
 
-        <p className="font-sans text-sm sm:text-[15px] leading-[1.72] text-[#3A312B]">
+        <p
+          className={`font-sans text-sm sm:text-[15px] leading-[1.72] ${
+            isDark ? 'text-[#EAE0D0]/86' : 'text-[#33241C]/90'
+          }`}
+        >
           {item.summary}
         </p>
 
-        <div className="pt-2 space-y-2.5">
-          <p className="font-mono text-[10px] tracking-[0.2em] uppercase text-[#8A6D4B] font-medium">
-            CATATAN UTAMA
-          </p>
-          <ul className="space-y-3">
-            {item.highlights.map((hl) => (
-              <li
-                key={hl}
-                className="flex items-start gap-2.5 font-sans text-sm text-[#2E231D] leading-[1.7]"
+        {/* Accordion Trigger + Expandable Verified Notes */}
+        <div className="pt-1.5">
+          <button
+            type="button"
+            onClick={() => setExpanded((prev) => !prev)}
+            aria-expanded={expanded}
+            className={`inline-flex items-center gap-2 min-h-[38px] font-mono text-[10.5px] tracking-[0.16em] uppercase transition-colors cursor-pointer ${
+              isDark
+                ? 'text-[#DFC8A6] hover:text-[#F6F1E9]'
+                : 'text-[#8A6D4B] hover:text-[#211814]'
+            }`}
+          >
+            <span>
+              {expanded
+                ? 'Sembunyikan catatan'
+                : `Lihat catatan utama (${item.highlights.length} poin)`}
+            </span>
+            <ChevronDown
+              className={`size-3.5 transition-transform duration-300 ${
+                expanded ? 'rotate-180' : ''
+              }`}
+              aria-hidden="true"
+            />
+          </button>
+
+          <AnimatePresence initial={false}>
+            {expanded && (
+              <motion.div
+                key="highlights"
+                initial={prefersReducedMotion ? { opacity: 1 } : { height: 0, opacity: 0 }}
+                animate={{ height: 'auto', opacity: 1 }}
+                exit={prefersReducedMotion ? { opacity: 0 } : { height: 0, opacity: 0 }}
+                transition={{ duration: 0.28, ease: EASE_LUXURY }}
+                className="overflow-hidden"
               >
-                <CheckCircle2
-                  className="size-4 text-[#8A6D4B] shrink-0 mt-0.5"
-                  aria-hidden="true"
-                />
-                <span>{hl}</span>
-              </li>
-            ))}
-          </ul>
+                <ul className="pt-3 space-y-2.5">
+                  {item.highlights.map((hl) => (
+                    <li
+                      key={hl}
+                      className={`flex items-start gap-2.5 font-sans text-sm leading-[1.68] ${
+                        isDark ? 'text-[#F6F1E9]/88' : 'text-[#2A1F1A]'
+                      }`}
+                    >
+                      <CheckCircle2
+                        className={`size-4 shrink-0 mt-0.5 ${
+                          isDark ? 'text-[#DFC8A6]' : 'text-[#8A6D4B]'
+                        }`}
+                        aria-hidden="true"
+                      />
+                      <span>{hl}</span>
+                    </li>
+                  ))}
+                </ul>
+              </motion.div>
+            )}
+          </AnimatePresence>
         </div>
       </div>
 
       {/* Subtle Footer Counter */}
-      <div className="mt-5 pt-3.5 border-t border-[#211814]/10 flex items-center justify-between gap-3 font-mono text-[10px] tracking-[0.16em] uppercase text-[#6E6359] tabular-nums">
+      <div
+        className={`mt-5 pt-3.5 border-t flex items-center justify-between gap-3 font-mono text-[10px] tracking-[0.16em] uppercase tabular-nums ${
+          isDark
+            ? 'border-[#DFC8A6]/14 text-[#EAE0D0]/60'
+            : 'border-[#211814]/10 text-[#654B39]/75'
+        }`}
+      >
         <span>
           FASE {String(index + 1).padStart(2, '0')} / {String(total).padStart(2, '0')}
         </span>
-        <span className="text-[#8A6D4B]">AMDZ · RECORD</span>
+        <span className={isDark ? 'text-[#DFC8A6]' : 'text-[#8A6D4B]'}>
+          {item.category}
+        </span>
       </div>
     </motion.article>
   );
@@ -305,17 +429,17 @@ export const JourneyPage: React.FC = () => {
 
   return (
     <div className="w-full overflow-x-clip">
-      {/* Calm Muted Espresso Header with Safe Navbar Clearance */}
-      <section className="relative bg-[#221915] text-ivory pt-28 sm:pt-32 md:pt-36 pb-12 sm:pb-14 md:pb-16 px-5 sm:px-7 md:px-10 lg:px-12 border-b border-[#DFC8A6]/15">
+      {/* Calm Warm Espresso Header with Safe Navbar Clearance */}
+      <section className="relative bg-[#211814] text-ivory pt-28 sm:pt-32 md:pt-36 pb-12 sm:pb-14 md:pb-16 px-5 sm:px-7 md:px-10 lg:px-12 border-b border-[#453227]/80">
         <div className="relative z-10 max-w-[1440px] mx-auto">
           <Reveal
             variant="up"
             className="flex flex-wrap items-center justify-between gap-4"
           >
-            <span className="text-[10px] md:text-xs font-mono uppercase tracking-[0.18em] whitespace-nowrap font-medium text-champagne">
+            <span className="text-[10px] md:text-xs font-mono uppercase tracking-[0.18em] whitespace-nowrap font-medium text-[#DFC8A6]">
               CAREER TIMELINE
             </span>
-            <span className="text-[10px] md:text-xs font-mono uppercase tracking-[0.16em] whitespace-nowrap font-medium text-taupe tabular-nums">
+            <span className="text-[10px] md:text-xs font-mono uppercase tracking-[0.16em] whitespace-nowrap font-medium text-[#B08960] tabular-nums">
               {String(filteredMilestones.length).padStart(2, '0')} FASE TERVERIFIKASI
             </span>
           </Reveal>
@@ -326,18 +450,18 @@ export const JourneyPage: React.FC = () => {
               <TextReveal
                 as="h1"
                 immediate
-                className="font-serif text-3xl sm:text-4xl md:text-5xl leading-[1.08] font-light tracking-tight text-ivory/95"
+                className="font-serif text-3xl sm:text-4xl md:text-5xl leading-[1.08] font-light tracking-tight text-[#F6F1E9]"
                 lines={[
                   <>Rekam Jejak Belajar,</>,
                   <>
-                    <span className="italic text-champagne/90">Magang &amp; Karya</span>
+                    <span className="italic text-[#DFC8A6]">Magang &amp; Karya</span>
                   </>,
                 ]}
               />
             </div>
             <Reveal variant="up" delay={0.12} className="lg:col-span-5">
-              <p className="font-sans text-sm md:text-base text-ivory/80 leading-relaxed">
-                Kronologi pendidikan, magang industri PT Puskomedia, studio klien SatuRuang Creative, dan kepemimpinan kaderisasi HMPSTI.
+              <p className="font-sans text-sm md:text-base text-[#EAE0D0]/82 leading-relaxed">
+                Kronologi pendidikan, magang PT Puskomedia, studio klien SatuRuang Creative, dan kepemimpinan kaderisasi HMPSTI.
               </p>
             </Reveal>
           </div>
@@ -355,41 +479,51 @@ export const JourneyPage: React.FC = () => {
         </div>
       </section>
 
-      {/* Calm Warm Almond Editorial Timeline Body — 0% Card Stacking / 0% Clipping */}
-      <section className="relative bg-[#F5EFE6] text-[#1E1714] py-12 sm:py-16 md:py-20 lg:py-24 px-5 sm:px-7 md:px-10 lg:px-12">
-        <div className="max-w-[1440px] mx-auto grid grid-cols-1 lg:grid-cols-[270px_minmax(0,1fr)] gap-8 lg:gap-12 items-start">
-          {/* LEFT INDEX RAIL (Desktop Sticky Only; Hidden Duplication on Mobile) */}
+      {/* Calm Warm Parchment Timeline Body — 10-Tone Card Differentiation, 0% Clipping */}
+      <section className="relative bg-[#F1E8DB] text-[#211814] py-12 sm:py-16 md:py-20 lg:py-24 px-5 sm:px-7 md:px-10 lg:px-12">
+        <div className="max-w-[1440px] mx-auto grid grid-cols-1 lg:grid-cols-[280px_minmax(0,1fr)] gap-8 lg:gap-12 items-start">
+          {/* LEFT PINNED CHAPTER COLUMN (Desktop Sticky Only; Zero Overlap) */}
           <aside className="hidden lg:block lg:sticky lg:top-28 self-start space-y-6">
-            <div className="space-y-2.5 pb-4 border-b border-[#211814]/10">
-              <div className="flex items-baseline justify-between gap-2">
-                <p className="font-mono text-[10px] tracking-[0.22em] uppercase text-[#8A6D4B] tabular-nums">
-                  INDEKS FASE
-                </p>
-                <div className="flex items-baseline gap-1 font-serif italic text-xl text-[#1E1714] tabular-nums overflow-hidden h-7">
+            <div className="space-y-3 pb-5 border-b border-[#654B39]/18">
+              <p className="font-mono text-[10px] tracking-[0.22em] uppercase text-[#8A6D4B]">
+                FASE AKTIF
+              </p>
+
+              {/* Live Large Serif Chapter Numeral */}
+              <div className="flex items-end justify-between gap-2">
+                <div className="h-14 overflow-hidden flex items-end">
                   <AnimatePresence mode="wait" initial={false}>
                     <motion.span
-                      key={activeIndex}
-                      initial={prefersReducedMotion ? false : { y: 12, opacity: 0 }}
+                      key={activeMilestone?.id ?? activeIndex}
+                      initial={prefersReducedMotion ? false : { y: 20, opacity: 0 }}
                       animate={{ y: 0, opacity: 1 }}
-                      exit={prefersReducedMotion ? { opacity: 0 } : { y: -12, opacity: 0 }}
-                      transition={{ duration: 0.22, ease: EASE_LUXURY }}
-                      className="inline-block text-[#8A6D4B]"
+                      exit={prefersReducedMotion ? { opacity: 0 } : { y: -20, opacity: 0 }}
+                      transition={{ duration: 0.24, ease: EASE_LUXURY }}
+                      className="inline-block font-serif italic text-5xl xl:text-6xl leading-none text-[#8A6D4B] tabular-nums"
                     >
-                      {String(activeIndex + 1).padStart(2, '0')}
+                      {activeMilestone?.chapter ?? String(activeIndex + 1).padStart(2, '0')}
                     </motion.span>
                   </AnimatePresence>
-                  <span className="font-mono text-[10px] not-italic text-[#6E6359]">
-                    / {String(filteredMilestones.length).padStart(2, '0')}
-                  </span>
                 </div>
+                <span className="font-mono text-[10px] tracking-[0.16em] uppercase text-[#654B39] tabular-nums pb-1">
+                  {String(activeIndex + 1).padStart(2, '0')} /{' '}
+                  {String(filteredMilestones.length).padStart(2, '0')}
+                </span>
               </div>
+
+              {activeMilestone && (
+                <p className="font-mono text-[10px] tracking-[0.14em] uppercase text-[#654B39] truncate">
+                  {activeMilestone.periodLabel}
+                </p>
+              )}
+
               <div
                 aria-hidden="true"
-                className="h-[2px] w-full bg-[#211814]/10 overflow-hidden rounded-full"
+                className="h-[2px] w-full bg-[#654B39]/15 overflow-hidden rounded-full"
               >
                 <motion.div
                   style={{ scaleX: prefersReducedMotion ? 1 : smoothRailProgress }}
-                  className="h-full w-full origin-left bg-linear-to-r from-[#8A6D4B] to-[#B98D61] will-change-transform"
+                  className="h-full w-full origin-left bg-linear-to-r from-[#8A6D4B] to-[#B08960] will-change-transform"
                 />
               </div>
             </div>
@@ -406,8 +540,8 @@ export const JourneyPage: React.FC = () => {
                     aria-current={isSelected ? 'step' : undefined}
                     className={`w-full text-left pl-3.5 pr-3 py-2.5 border-l-2 transition-colors duration-200 cursor-pointer rounded-r-lg ${
                       isSelected
-                        ? 'border-[#8A6D4B] bg-[#FCF9F4] text-[#1E1714]'
-                        : 'border-transparent text-[#5F4E41] hover:text-[#1E1714] hover:border-[#8A6D4B]/50'
+                        ? 'border-[#8A6D4B] bg-[#F6F1E9] text-[#211814] shadow-[0_4px_14px_rgba(33,24,20,0.05)]'
+                        : 'border-transparent text-[#654B39] hover:text-[#211814] hover:border-[#B08960]/60'
                     }`}
                   >
                     <span className="block font-mono text-[9.5px] tracking-[0.16em] uppercase text-[#8A6D4B] tabular-nums">
@@ -417,7 +551,7 @@ export const JourneyPage: React.FC = () => {
                       {rolePart}
                     </span>
                     {orgPart && (
-                      <span className="block font-sans text-[11px] text-[#5F4E41] truncate mt-0.5">
+                      <span className="block font-sans text-[11px] text-[#654B39]/85 truncate mt-0.5">
                         {orgPart}
                       </span>
                     )}
@@ -426,11 +560,11 @@ export const JourneyPage: React.FC = () => {
               })}
             </nav>
 
-            <div className="pt-4 border-t border-[#211814]/10">
+            <div className="pt-4 border-t border-[#654B39]/18">
               <Link
                 to="/skills"
                 data-cursor-label="VIEW"
-                className="inline-flex items-center gap-1.5 min-h-[44px] font-mono text-[10.5px] tracking-[0.18em] uppercase text-[#1E1714] hover:text-[#8A6D4B] transition-colors"
+                className="inline-flex items-center gap-1.5 min-h-[44px] font-mono text-[10.5px] tracking-[0.18em] uppercase text-[#211814] hover:text-[#8A6D4B] transition-colors"
               >
                 <span>Explore Skills</span>
                 <ArrowRight className="size-3.5" aria-hidden="true" />
@@ -443,11 +577,11 @@ export const JourneyPage: React.FC = () => {
             {/* Vertical 1px Champagne Hairline Rail */}
             <div
               aria-hidden="true"
-              className="hidden md:block pointer-events-none absolute left-[7px] top-6 bottom-8 w-px bg-[#211814]/12"
+              className="hidden md:block pointer-events-none absolute left-[7px] top-6 bottom-8 w-px bg-[#654B39]/18"
             >
               <motion.div
                 style={{ scaleY: prefersReducedMotion ? 1 : smoothRailProgress }}
-                className="w-full h-full origin-top bg-linear-to-b from-[#8A6D4B] via-[#B98D61] to-[#DFC8A6] will-change-transform"
+                className="w-full h-full origin-top bg-linear-to-b from-[#8A6D4B] via-[#B08960] to-[#DFC8A6] will-change-transform"
               />
             </div>
 

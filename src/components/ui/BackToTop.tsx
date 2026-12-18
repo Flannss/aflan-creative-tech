@@ -69,7 +69,7 @@ export const BackToTop: React.FC = () => {
             duration: prefersReducedMotion ? 0.14 : 0.28,
             ease: EASE_LUXURY,
           }}
-          className="glass-liquid-lens group fixed bottom-5 right-4 sm:bottom-6 sm:right-6 z-40 size-12 rounded-full text-champagne flex items-center justify-center hover:text-ivory transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-brass"
+          className="glass-liquid-lens group fixed bottom-22 right-4 sm:right-6 xl:bottom-6 xl:right-6 z-40 size-12 rounded-full text-champagne flex items-center justify-center hover:text-ivory transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-brass"
         >
           <svg
             aria-hidden="true"
@@ -81,8 +81,8 @@ export const BackToTop: React.FC = () => {
               cy="24"
               r="21.5"
               fill="none"
-              stroke="rgba(201,169,124,0.2)"
-              strokeWidth="1.5"
+              stroke="rgba(176,137,96,0.26)"
+              strokeWidth="1.75"
             />
             <motion.circle
               cx="24"
@@ -90,7 +90,7 @@ export const BackToTop: React.FC = () => {
               r="21.5"
               fill="none"
               stroke="#DFC8A6"
-              strokeWidth="1.5"
+              strokeWidth="1.75"
               strokeLinecap="round"
               style={{
                 pathLength: prefersReducedMotion ? scrollYProgress : smoothProgress,
