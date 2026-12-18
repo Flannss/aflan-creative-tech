@@ -7,23 +7,24 @@ import {
   useTransform,
 } from 'framer-motion';
 import { ArrowRight, ArrowUpRight, FileText } from 'lucide-react';
-import { contactData } from '@/data/contact';
 import { projectsData } from '@/data/projects';
+import { openCvModal } from '@/data/cv';
 import { EASE_LUXURY } from '@/utils/motion';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { AmdzBrandPhilosophy } from '@/components/home/AmdzBrandPhilosophy';
+import { ClosingExpandPortal } from '@/components/home/ClosingExpandPortal';
 import { HeroOrbitField } from '@/components/home/HeroOrbitField';
 import { HeroPortrait } from '@/components/home/HeroPortrait';
+import { InlineMediaManifesto } from '@/components/home/InlineMediaManifesto';
 import { KineticDisplayWord } from '@/components/home/KineticDisplayWord';
 import { LenisSelectedWorks } from '@/components/home/LenisSelectedWorks';
-import { EditorialMarquee } from '@/components/motion/EditorialMarquee';
+import { PinnedCapabilitiesTrack } from '@/components/home/PinnedCapabilitiesTrack';
+import { VerticalPillPortal } from '@/components/home/VerticalPillPortal';
 import { KineticLabel } from '@/components/motion/KineticLabel';
 import { KineticWaveField } from '@/components/motion/KineticWaveField';
 import { MagneticButton } from '@/components/motion/MagneticButton';
 import { HairlineRule } from '@/components/motion/Reveal';
 import { TextReveal } from '@/components/motion/TextReveal';
-import { CopyLinkButton } from '@/components/ui/CopyLinkButton';
-import { openCvModal } from '@/data/cv';
 import { prefetchRoute } from '@/utils/routePrefetch';
 
 interface HomePageProps {
@@ -31,52 +32,10 @@ interface HomePageProps {
 }
 
 const FLAGSHIP_SLUGS = [
+  'asis-builder-page-generator',
   'kompresor-media',
   'satu-ruang-creative',
   'somasii-lost-and-found',
-  'asis-builder-page-generator',
-] as const;
-
-const DOSSIER_PILLARS = [
-  {
-    code: '01',
-    label: 'Fokus',
-    text: 'Web frontend rapi, UI responsif 3 layar, dan uji Software QA berbasis bukti.',
-  },
-  {
-    code: '02',
-    label: 'Rekam Kerja',
-    text: 'Magang ASIS Builder di PT Puskomedia (audit 1.950 komponen) & studio SatuRuang Creative.',
-  },
-  {
-    code: '03',
-    label: 'Interaktif',
-    text: 'Eksperimen Lab, 3 game Arcade online 1v1, dan CV formal siap unduh.',
-  },
-] as const;
-
-const EDITORIAL_FOCUS_ITEMS = [
-  {
-    code: '01',
-    title: 'Interactive Lab',
-    summary: 'Eksperimen animasi, warna, dan mikro-interaksi yang bisa langsung dicoba.',
-    to: '/lab',
-    tag: 'LAB',
-  },
-  {
-    code: '02',
-    title: 'Atelier Arcade',
-    summary: 'Main Catur, Quadra 6×6, dan Velvet Rally — lawan AI, lokal, atau online.',
-    to: '/games',
-    tag: 'GAMES',
-  },
-  {
-    code: '03',
-    title: 'Career Journey',
-    summary: 'Linimasa kuliah Amikom, PKL GT Computer, magang Puskomedia, dan HMPSTI.',
-    to: '/journey',
-    tag: 'JOURNEY',
-  },
 ] as const;
 
 export const HomePage: React.FC<HomePageProps> = ({ introReady = true }) => {
@@ -87,20 +46,10 @@ export const HomePage: React.FC<HomePageProps> = ({ introReady = true }) => {
   const enableHeroParallax = isTabletOrDesktop && !disableMotion;
 
   const heroRef = useRef<HTMLElement | null>(null);
-  const sidewaysRef = useRef<HTMLDivElement | null>(null);
   const { scrollYProgress } = useScroll({
     target: heroRef,
     offset: ['start start', 'end start'],
   });
-  const { scrollYProgress: sidewaysProgress } = useScroll({
-    target: sidewaysRef,
-    offset: ['start end', 'end start'],
-  });
-  const sidewaysX = useTransform(
-    sidewaysProgress,
-    [0, 1],
-    disableMotion ? ['0%', '0%'] : ['5%', '-9%'],
-  );
 
   const portraitY = useTransform(
     scrollYProgress,
@@ -164,7 +113,7 @@ export const HomePage: React.FC<HomePageProps> = ({ introReady = true }) => {
   return (
     <div className="w-full overflow-x-clip">
       {/* =====================================================================
-          SECTION 1 — CENTER-STAGE 3-COLUMN COVER + MULTI-LAYER KINETIC BACKDROP
+          SECTION 1 — COMMANDING 3-COLUMN EDITORIAL HERO (LOCKED ABOVE-THE-FOLD)
       ====================================================================== */}
       <section
         ref={heroRef}
@@ -185,7 +134,7 @@ export const HomePage: React.FC<HomePageProps> = ({ introReady = true }) => {
         <KineticWaveField active={introReady} className="z-[2]" />
         <HeroOrbitField scrollProgress={scrollYProgress} active={introReady} />
 
-        {/* Cover Stage: Phase C Staggered Editorial Settle + Layered Scroll Recession */}
+        {/* Cover Stage: Staggered Editorial Settle + Layered Scroll Recession */}
         <motion.div
           style={{
             scale: heroStageScale,
@@ -207,7 +156,7 @@ export const HomePage: React.FC<HomePageProps> = ({ introReady = true }) => {
             }}
             className="w-full will-change-[transform,opacity]"
           >
-            {/* Commanding Centered Playfair Display Masthead (Zero Distracting Status Pill) */}
+            {/* Commanding Centered Playfair Display Masthead */}
             <motion.div
               style={{ y: wordmarkY }}
               className="w-full text-center mb-3 sm:mb-4 lg:mb-4 will-change-transform"
@@ -219,7 +168,7 @@ export const HomePage: React.FC<HomePageProps> = ({ introReady = true }) => {
               />
             </motion.div>
 
-            {/* 3-Column Center-Stage Grid: Relaxed Editorial Asymmetry (Left Offset | Center Portrait | Right Dossier) */}
+            {/* 3-Column Center-Stage Grid */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_minmax(280px,335px)_minmax(0,1fr)] xl:grid-cols-[minmax(0,1fr)_minmax(330px,380px)_minmax(0,1fr)] gap-6 sm:gap-7 lg:gap-7 xl:gap-10 items-center">
               {/* CENTER ANCHOR: Sculpted Atelier Double-Contour Portrait */}
               <div className="col-span-1 sm:col-span-2 lg:col-span-1 order-1 lg:order-2 flex justify-center">
@@ -230,19 +179,11 @@ export const HomePage: React.FC<HomePageProps> = ({ introReady = true }) => {
                 />
               </div>
 
-              {/* LEFT COLUMN: Phase C Staggered Settle + Relaxed Asymmetric Baseline */}
+              {/* LEFT COLUMN */}
               <motion.div
                 style={{ y: leftColumnY, x: leftColumnX }}
-                initial={
-                  disableMotion
-                    ? false
-                    : { opacity: 0, y: 12 }
-                }
-                animate={
-                  introReady
-                    ? { opacity: 1, y: 0 }
-                    : { opacity: 0, y: 12 }
-                }
+                initial={disableMotion ? false : { opacity: 0, y: 12 }}
+                animate={introReady ? { opacity: 1, y: 0 } : { opacity: 0, y: 12 }}
                 transition={{
                   duration: disableMotion ? 0 : 0.56,
                   delay: disableMotion ? 0 : 0.14,
@@ -279,19 +220,11 @@ export const HomePage: React.FC<HomePageProps> = ({ introReady = true }) => {
                 </div>
               </motion.div>
 
-              {/* RIGHT COLUMN: Phase C Staggered Settle (`+80ms` after Left Column) */}
+              {/* RIGHT COLUMN */}
               <motion.div
                 style={{ y: rightColumnY, x: rightColumnX }}
-                initial={
-                  disableMotion
-                    ? false
-                    : { opacity: 0, y: 12 }
-                }
-                animate={
-                  introReady
-                    ? { opacity: 1, y: 0 }
-                    : { opacity: 0, y: 12 }
-                }
+                initial={disableMotion ? false : { opacity: 0, y: 12 }}
+                animate={introReady ? { opacity: 1, y: 0 } : { opacity: 0, y: 12 }}
                 transition={{
                   duration: disableMotion ? 0 : 0.56,
                   delay: disableMotion ? 0 : 0.22,
@@ -344,7 +277,7 @@ export const HomePage: React.FC<HomePageProps> = ({ introReady = true }) => {
           </motion.div>
         </motion.div>
 
-        {/* Minimal Bottom Anchor & Scroll Cue (Zero Raw GPS Coordinates) */}
+        {/* Minimal Bottom Anchor & Scroll Cue */}
         <motion.div
           initial={disableMotion ? false : { opacity: 0 }}
           animate={introReady ? { opacity: 1 } : { opacity: 0 }}
@@ -369,258 +302,75 @@ export const HomePage: React.FC<HomePageProps> = ({ introReady = true }) => {
       </section>
 
       {/* =====================================================================
-          SECTION 2 — VARIATIVE DUAL-TRACK KINETIC MARQUEE
+          SECTION 2 — VERTICAL PILL PORTAL TRANSITION (`K A R Y A` -> ESPRESSO)
       ====================================================================== */}
-      <EditorialMarquee active={introReady} />
+      <VerticalPillPortal />
 
       {/* =====================================================================
-          SECTION 3 — INTERACTIVE AMDZ MONOGRAM ATELIER (CALM WARM WALNUT)
+          SECTION 3 — 3D-PERSPECTIVE DEPTH STAGE FOR SELECTED WORKS (`#211814`)
+      ====================================================================== */}
+      <section className="relative bg-[#211814] text-[#F6F1E9] pt-10 sm:pt-14 md:pt-16 pb-18 sm:pb-24 md:pb-28 px-5 sm:px-7 md:px-10 lg:px-12 overflow-x-clip">
+        <div className="max-w-[1440px] mx-auto space-y-10 sm:space-y-14">
+          <div className="space-y-5">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+              <div className="space-y-2">
+                <p className="font-mono text-[10px] sm:text-[11px] tracking-[0.22em] uppercase text-[#DFC8A6]/85">
+                  KARYA PILIHAN · 01 — 04
+                </p>
+                <TextReveal
+                  as="h2"
+                  className="font-serif text-3xl sm:text-4xl md:text-5xl font-light tracking-tight leading-[1.08] text-[#F6F1E9]"
+                  lines={[
+                    <>
+                      Selected <span className="italic text-[#DFC8A6]">Works</span>
+                    </>,
+                  ]}
+                />
+              </div>
+
+              <Link
+                to="/projects"
+                data-cursor-label="ARCHIVE"
+                onMouseEnter={() => prefetchRoute('/projects')}
+                onFocus={() => prefetchRoute('/projects')}
+                onTouchStart={() => prefetchRoute('/projects')}
+                className="group self-start sm:self-auto inline-flex items-center gap-2 min-h-[44px] font-mono text-xs tracking-[0.2em] uppercase font-medium text-[#DFC8A6] hover:text-[#F6F1E9] transition-colors"
+              >
+                <span className="border-b border-[#B08960]/65 pb-0.5 group-hover:border-[#DFC8A6] transition-colors">
+                  View Full Archive
+                </span>
+                <ArrowRight
+                  className="size-4 transition-transform duration-300 group-hover:translate-x-1"
+                  aria-hidden="true"
+                />
+              </Link>
+            </div>
+            <HairlineRule tone="champagne" />
+          </div>
+
+          <LenisSelectedWorks projects={flagshipProjects} />
+        </div>
+      </section>
+
+      {/* =====================================================================
+          SECTION 4 — INLINE MICRO-MEDIA MANIFESTO STATEMENT (`#EAE0D0`)
+      ====================================================================== */}
+      <InlineMediaManifesto />
+
+      {/* =====================================================================
+          SECTION 5 — PINNED GIANT HEADLINE + GLIDING GLASS CAPABILITIES (`#F6F1E9`)
+      ====================================================================== */}
+      <PinnedCapabilitiesTrack />
+
+      {/* =====================================================================
+          SECTION 6 — INTERACTIVE AMDZ MONOGRAM ATELIER (WARM WALNUT WASH)
       ====================================================================== */}
       <AmdzBrandPhilosophy />
 
       {/* =====================================================================
-          INTERLUDE — SCROLL-SCRUBBED SIDEWAYS ARCHITECTURAL BAND (120FPS GPU)
+          SECTION 7 — SCROLL-EXPAND CLOSING FRAME -> SOFT-FOCUS CONTACT PORTAL
       ====================================================================== */}
-      <div
-        ref={sidewaysRef}
-        aria-hidden="true"
-        className="relative bg-[#2A1F1A] border-y border-[#453227] py-4 sm:py-5 overflow-hidden select-none"
-      >
-        <motion.p
-          style={{ x: sidewaysX }}
-          className="whitespace-nowrap font-serif italic font-light text-2xl sm:text-3xl md:text-4xl tracking-[0.12em] uppercase text-[#DFC8A6]/[0.16] will-change-transform"
-        >
-          AFLAN DOSSIER · FRONTEND · UI/UX · QA &nbsp;—&nbsp; AFLAN DOSSIER · FRONTEND · UI/UX · QA &nbsp;—&nbsp; AFLAN DOSSIER · FRONTEND · UI/UX · QA
-        </motion.p>
-      </div>
-
-      {/* =====================================================================
-          SECTION 4 — LUMINOUS ALMOND CREAM: HAIRLINE DRAW-IN + STAGGER + WORKS
-      ====================================================================== */}
-      <section className="bg-warm-almond relative text-obsidian py-14 sm:py-16 md:py-20 lg:py-24 px-5 sm:px-7 md:px-10 lg:px-12 border-t border-bronze/20 overflow-x-clip">
-        <div className="relative z-10 max-w-[1440px] mx-auto">
-          <HairlineRule tone="espresso" className="mb-9 sm:mb-11" />
-
-          {/* Part A: Clean Bento Build Snapshot (Warm Walnut & Crisp Ivory Contrast) */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 pb-12 sm:pb-14 border-b border-bronze/20 items-stretch">
-            <div className="lg:col-span-5 rounded-2xl bg-[#33241C] text-ivory p-6 sm:p-8 flex flex-col justify-between gap-6 border border-[#453227] shadow-[0_14px_34px_rgba(33,24,20,0.16)]">
-              <div className="space-y-3">
-                <p className="font-mono text-[10px] tracking-[0.2em] uppercase text-champagne/80">
-                  RINGKASAN
-                </p>
-                <TextReveal
-                  as="h2"
-                  className="font-serif text-3xl sm:text-4xl font-light tracking-tight leading-[1.08] text-ivory"
-                  lines={[
-                    <>
-                      Catatan Karya &amp;{' '}
-                      <span className="italic text-champagne">Rekayasa Web</span>
-                    </>,
-                  ]}
-                />
-                <p className="font-sans text-sm text-ivory/80 leading-[1.68]">
-                  Arsip proyek kuliah di Amikom Purwokerto, magang di PT Puskomedia, dan studio SatuRuang Creative.
-                </p>
-              </div>
-              <div className="flex flex-wrap items-center gap-4 pt-3 border-t border-champagne/15 font-mono text-[10px] tracking-[0.16em] uppercase text-champagne/90 tabular-nums">
-                <span>TI24A · SEM 5</span>
-                <span className="text-taupe/60">·</span>
-                <span>1.950 QA AUDIT</span>
-              </div>
-            </div>
-
-            <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-5">
-              {DOSSIER_PILLARS.map((pillar, idx) => (
-                <motion.div
-                  key={pillar.code}
-                  initial={disableMotion ? false : { opacity: 0, y: 16 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.08, margin: '0px 0px -24px 0px' }}
-                  transition={{
-                    duration: disableMotion ? 0 : 0.48,
-                    delay: disableMotion ? 0 : idx * 0.07,
-                    ease: EASE_LUXURY,
-                  }}
-                  className="rounded-2xl bg-[#FAF7F1] border border-bronze/20 hover:border-bronze/45 p-5 sm:p-6 flex flex-col justify-between gap-4 transition-colors duration-300 will-change-[transform,opacity]"
-                >
-                  <div className="flex items-center justify-between gap-2 font-mono text-[10px] tracking-[0.18em] uppercase">
-                    <span className="text-cognac font-medium">{pillar.label}</span>
-                    <span className="text-bronze/80 tabular-nums">{pillar.code}</span>
-                  </div>
-                  <p className="font-sans text-xs sm:text-sm text-obsidian/80 leading-[1.68]">
-                    {pillar.text}
-                  </p>
-                </motion.div>
-              ))}
-            </div>
-          </div>
-
-          {/* Part B: Compact Curated Works Grid (Architectural Unveil) */}
-          <div className="pt-10 sm:pt-12 space-y-7 sm:space-y-8">
-            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-              <TextReveal
-                as="h2"
-                className="font-serif text-3xl sm:text-4xl font-light tracking-tight leading-[1.08] text-obsidian"
-                lines={[
-                  <>
-                    Selected <span className="italic text-bronze">Works</span>
-                  </>,
-                ]}
-              />
-
-              <motion.div
-                initial={disableMotion ? false : { opacity: 0, x: 12 }}
-                whileInView={{ opacity: 1, x: 0 }}
-                viewport={{ once: true, amount: 0.08, margin: '0px 0px -24px 0px' }}
-                transition={{ duration: disableMotion ? 0 : 0.48, ease: EASE_LUXURY }}
-                className="self-start sm:self-auto"
-              >
-                <Link
-                  to="/projects"
-                  data-cursor-label="ARCHIVE"
-                  onMouseEnter={() => prefetchRoute('/projects')}
-                  onFocus={() => prefetchRoute('/projects')}
-                  onTouchStart={() => prefetchRoute('/projects')}
-                  className="group inline-flex items-center gap-2 min-h-[44px] font-mono text-xs tracking-[0.2em] uppercase font-medium text-obsidian hover:text-cognac transition-colors"
-                >
-                  <span className="border-b border-bronze/55 pb-0.5 group-hover:border-cognac transition-colors">
-                    View Full Archive
-                  </span>
-                  <ArrowRight
-                    className="size-4 transition-transform duration-300 group-hover:translate-x-1"
-                    aria-hidden="true"
-                  />
-                </Link>
-              </motion.div>
-            </div>
-
-            <LenisSelectedWorks projects={flagshipProjects} />
-          </div>
-        </div>
-      </section>
-
-      {/* =====================================================================
-          SECTION 5 — COMPACT EDITORIAL FOCUS STRIP (WARM WALNUT WASH)
-      ====================================================================== */}
-      <section className="bg-warm-walnut-wash relative text-ivory py-14 sm:py-16 md:py-20 px-5 sm:px-7 md:px-10 lg:px-12 border-t border-champagne/20 overflow-x-clip">
-        <div className="max-w-[1440px] mx-auto space-y-6">
-          <HairlineRule tone="champagne" />
-
-          <div className="flex items-center justify-between gap-4 font-mono text-[10px] tracking-[0.22em] uppercase pt-2">
-            <span className="text-champagne">EXPLORE FURTHER</span>
-            <span className="text-taupe">CURATED ROUTES</span>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-            {EDITORIAL_FOCUS_ITEMS.map((item, idx) => (
-              <motion.div
-                key={item.to}
-                initial={disableMotion ? false : { opacity: 0, y: 16 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                whileTap={disableMotion ? undefined : { scale: 0.985 }}
-                viewport={{ once: true, amount: 0.08, margin: '0px 0px -24px 0px' }}
-                transition={{
-                  duration: disableMotion ? 0 : 0.5,
-                  delay: disableMotion ? 0 : idx * 0.08,
-                  ease: EASE_LUXURY,
-                }}
-                className={idx === 2 ? 'md:col-span-2 lg:col-span-1' : ''}
-              >
-                <Link
-                  to={item.to}
-                  data-cursor-label={item.to === '/games' ? 'PLAY' : 'VIEW'}
-                  onMouseEnter={() => prefetchRoute(item.to)}
-                  onFocus={() => prefetchRoute(item.to)}
-                  onTouchStart={() => prefetchRoute(item.to)}
-                  className="glass-prism-card group rounded-2xl hover:border-champagne/60 p-6 flex flex-col justify-between gap-4 h-full min-h-[132px] hover:-translate-y-1 transition-all duration-300"
-                >
-                  <div className="relative z-10 flex items-center justify-between gap-3 font-mono text-[10px] tracking-[0.2em] uppercase">
-                    <span className="text-champagne tabular-nums">{item.code} · {item.tag}</span>
-                    <ArrowUpRight
-                      className="size-4 text-brass transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-champagne"
-                      aria-hidden="true"
-                    />
-                  </div>
-
-                  <div className="relative z-10 space-y-1">
-                    <h3 className="font-serif text-2xl font-light text-ivory group-hover:text-champagne transition-colors">
-                      {item.title}
-                    </h3>
-                    <p className="font-sans text-xs sm:text-sm text-ivory/80 leading-relaxed">
-                      {item.summary}
-                    </p>
-                  </div>
-                </Link>
-              </motion.div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* =====================================================================
-          SECTION 6 — LUMINOUS WARM CLOSING SPREAD (LUXURY SLOW-OUT INTO FOOTER)
-      ====================================================================== */}
-      <section className="bg-warm-closing relative text-obsidian py-14 sm:py-16 md:py-20 lg:py-24 px-5 sm:px-7 md:px-10 lg:px-12 border-t border-bronze/20 overflow-x-clip">
-        <div className="max-w-[1440px] mx-auto space-y-10 sm:space-y-12">
-          <HairlineRule tone="espresso" />
-
-          <motion.div
-            initial={disableMotion ? false : { opacity: 0, y: 14 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.08, margin: '0px 0px -24px 0px' }}
-            transition={{
-              duration: disableMotion ? 0 : 0.72,
-              ease: EASE_LUXURY,
-            }}
-            className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-end pt-2 will-change-[transform,opacity]"
-          >
-            <div className="lg:col-span-8 space-y-4">
-              <p className="font-mono text-[10px] sm:text-xs tracking-[0.22em] uppercase font-medium text-cognac">
-                KOLABORASI
-              </p>
-              <TextReveal
-                as="h2"
-                className="font-serif text-3xl sm:text-4xl lg:text-5xl font-light tracking-tight leading-[1.1] text-obsidian"
-                lines={[
-                  <>Lagi cari partner buat web frontend,</>,
-                  <>
-                    <span className="italic text-bronze">
-                      desain antarmuka, atau uji Software QA?
-                    </span>
-                  </>,
-                ]}
-              />
-            </div>
-
-            <div className="lg:col-span-4 flex flex-wrap lg:justify-end items-center gap-3">
-              <MagneticButton maxPull={6}>
-                <Link
-                  to="/contact"
-                  onMouseEnter={() => prefetchRoute('/contact')}
-                  onFocus={() => prefetchRoute('/contact')}
-                  onTouchStart={() => prefetchRoute('/contact')}
-                  className="group inline-flex items-center gap-2.5 min-h-[48px] px-6 py-3 rounded-full bg-obsidian text-ivory font-mono text-xs tracking-[0.16em] uppercase font-medium hover:bg-cognac active:scale-[0.97] transition-all duration-300 shadow-[0_10px_28px_rgba(33,24,20,0.16)]"
-                >
-                  <KineticLabel>Start a Conversation</KineticLabel>
-                  <ArrowUpRight
-                    className="size-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                    aria-hidden="true"
-                  />
-                </Link>
-              </MagneticButton>
-
-              <CopyLinkButton
-                url={contactData.email}
-                label="Copy Email"
-                copiedLabel="Email Copied"
-                toastTitle="Email Tersalin"
-                surface="light"
-                size="md"
-              />
-            </div>
-          </motion.div>
-        </div>
-      </section>
+      <ClosingExpandPortal />
     </div>
   );
 };
