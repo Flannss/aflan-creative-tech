@@ -19,7 +19,8 @@ import { InlineMediaManifesto } from '@/components/home/InlineMediaManifesto';
 import { KineticDisplayWord } from '@/components/home/KineticDisplayWord';
 import { LenisSelectedWorks } from '@/components/home/LenisSelectedWorks';
 import { PinnedCapabilitiesTrack } from '@/components/home/PinnedCapabilitiesTrack';
-import { VerticalPillPortal } from '@/components/home/VerticalPillPortal';
+import { VelocityMarqueeBridge } from '@/components/home/VelocityMarqueeBridge';
+import { CanvasPaperTexture } from '@/components/motion/CanvasPaperTexture';
 import { KineticLabel } from '@/components/motion/KineticLabel';
 import { KineticWaveField } from '@/components/motion/KineticWaveField';
 import { MagneticButton } from '@/components/motion/MagneticButton';
@@ -123,6 +124,27 @@ export const HomePage: React.FC<HomePageProps> = ({ introReady = true }) => {
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 studio-vignette"
         />
+        <CanvasPaperTexture tone="dark" className="z-[1]" />
+        {/* Warm God Rays — 2 subtle diagonal ambient shafts (GPU-only) */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 z-[1] overflow-hidden"
+        >
+          <div
+            style={{
+              background:
+                'linear-gradient(125deg, rgba(223,200,166,0.075) 0%, rgba(176,137,96,0.032) 38%, transparent 70%)',
+            }}
+            className="aflan-god-ray-primary absolute -top-1/3 -left-1/4 w-[76%] h-[145%]"
+          />
+          <div
+            style={{
+              background:
+                'linear-gradient(132deg, rgba(223,200,166,0.05) 0%, rgba(138,109,75,0.022) 42%, transparent 72%)',
+            }}
+            className="aflan-god-ray-secondary absolute -top-1/4 left-[18%] w-[56%] h-[135%]"
+          />
+        </div>
         <div
           aria-hidden="true"
           style={{
@@ -156,7 +178,7 @@ export const HomePage: React.FC<HomePageProps> = ({ introReady = true }) => {
             }}
             className="w-full will-change-[transform,opacity]"
           >
-            {/* Commanding Centered Playfair Display Masthead */}
+            {/* Commanding Centered Playfair Display Masthead with Per-Letter Parallax */}
             <motion.div
               style={{ y: wordmarkY }}
               className="w-full text-center mb-3 sm:mb-4 lg:mb-4 will-change-transform"
@@ -165,6 +187,7 @@ export const HomePage: React.FC<HomePageProps> = ({ introReady = true }) => {
                 word="AFLAN"
                 ariaLabel="AFLAN"
                 introReady={introReady}
+                scrollProgress={scrollYProgress}
               />
             </motion.div>
 
@@ -248,29 +271,33 @@ export const HomePage: React.FC<HomePageProps> = ({ introReady = true }) => {
                 </dl>
 
                 <div className="flex flex-wrap items-center justify-center sm:justify-end gap-2.5">
-                  <button
-                    type="button"
-                    onClick={openCvModal}
-                    data-cursor-label="CV"
-                    className="inline-flex items-center gap-1.5 min-h-[46px] px-4 py-2.5 rounded-full border border-champagne/30 bg-obsidian/55 text-champagne font-mono text-[11px] tracking-[0.15em] uppercase hover:border-champagne hover:bg-champagne/12 hover:text-ivory active:scale-[0.97] transition-all duration-300 cursor-pointer"
-                  >
-                    <FileText className="size-3.5" aria-hidden="true" />
-                    <span>CV / Resume</span>
-                  </button>
-                  <Link
-                    to="/about"
-                    data-cursor-label="VIEW"
-                    onMouseEnter={() => prefetchRoute('/about')}
-                    onFocus={() => prefetchRoute('/about')}
-                    onTouchStart={() => prefetchRoute('/about')}
-                    className="glass-liquid-lens group inline-flex items-center gap-2 min-h-[46px] px-5 py-2.5 rounded-full text-ivory font-mono text-xs tracking-[0.16em] uppercase hover:text-champagne active:scale-[0.97] transition-all duration-300"
-                  >
-                    <span className="relative z-10">Read Dossier</span>
-                    <ArrowRight
-                      className="relative z-10 size-4 text-champagne transition-transform duration-300 group-hover:translate-x-0.5"
-                      aria-hidden="true"
-                    />
-                  </Link>
+                  <MagneticButton maxPull={5}>
+                    <button
+                      type="button"
+                      onClick={openCvModal}
+                      data-cursor-label="CV"
+                      className="inline-flex items-center gap-1.5 min-h-[46px] px-4 py-2.5 rounded-full border border-champagne/30 bg-obsidian/55 text-champagne font-mono text-[11px] tracking-[0.15em] uppercase hover:border-champagne hover:bg-champagne/12 hover:text-ivory active:scale-[0.97] transition-all duration-300 cursor-pointer"
+                    >
+                      <FileText className="size-3.5" aria-hidden="true" />
+                      <span>CV / Resume</span>
+                    </button>
+                  </MagneticButton>
+                  <MagneticButton maxPull={5}>
+                    <Link
+                      to="/about"
+                      data-cursor-label="VIEW"
+                      onMouseEnter={() => prefetchRoute('/about')}
+                      onFocus={() => prefetchRoute('/about')}
+                      onTouchStart={() => prefetchRoute('/about')}
+                      className="glass-liquid-lens group inline-flex items-center gap-2 min-h-[46px] px-5 py-2.5 rounded-full text-ivory font-mono text-xs tracking-[0.16em] uppercase hover:text-champagne active:scale-[0.97] transition-all duration-300"
+                    >
+                      <span className="relative z-10">Read Dossier</span>
+                      <ArrowRight
+                        className="relative z-10 size-4 text-champagne transition-transform duration-300 group-hover:translate-x-0.5"
+                        aria-hidden="true"
+                      />
+                    </Link>
+                  </MagneticButton>
                 </div>
               </motion.div>
             </div>
@@ -302,15 +329,16 @@ export const HomePage: React.FC<HomePageProps> = ({ introReady = true }) => {
       </section>
 
       {/* =====================================================================
-          SECTION 2 — LIQUID APERTURE PORTAL (`#1A120E` -> `#2A1F1A`)
+          SECTION 2 — SCROLL-VELOCITY DUAL-TRACK MARQUEE BRIDGE (0 EMPTY VOID)
       ====================================================================== */}
-      <VerticalPillPortal />
+      <VelocityMarqueeBridge active={introReady} />
 
       {/* =====================================================================
           SECTION 3 — 3D RECEDING DEPTH DECK FOR SELECTED WORKS (`#2A1F1A`)
       ====================================================================== */}
-      <section className="relative bg-[#2A1F1A] text-[#F6F1E9] pt-10 sm:pt-12 lg:pt-14 pb-16 sm:pb-22 md:pb-26 px-5 sm:px-7 md:px-10 lg:px-12 overflow-x-clip">
-        <div className="max-w-[1440px] mx-auto space-y-10 sm:space-y-14">
+      <section className="relative bg-[#2A1F1A] text-[#F6F1E9] pt-14 sm:pt-18 pb-16 sm:pb-22 md:pb-24 px-5 sm:px-7 md:px-10 lg:px-12 overflow-x-clip">
+        <CanvasPaperTexture tone="dark" />
+        <div className="relative z-10 max-w-[1440px] mx-auto space-y-10 sm:space-y-12">
           <div className="space-y-5">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
               <div className="space-y-2">

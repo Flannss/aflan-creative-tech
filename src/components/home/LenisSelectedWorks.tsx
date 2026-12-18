@@ -10,6 +10,8 @@ import {
 } from 'framer-motion';
 import { ArrowRight } from 'lucide-react';
 import type { ProjectEntry } from '@/data/projects';
+import { MagneticButton } from '@/components/motion/MagneticButton';
+import { SpotlightCard } from '@/components/motion/SpotlightCard';
 import { TypographicDossierPlate } from '@/components/projects/TypographicDossierPlate';
 import { SmoothImage } from '@/components/ui/SmoothImage';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
@@ -31,9 +33,9 @@ interface DesktopDeckCardProps {
 
 /**
  * Desktop Sticky 3D Receding Depth Card (120 FPS Spring-Damped GPU):
- * - Enters with cinema tilt (`rotateX: 10deg -> 0deg`, `scale: 0.91 -> 1.0`).
- * - Smoothly recedes behind subsequent pinned cards (`scale: 1.0 -> 0.93`, `opacity: 1 -> 0.58`)
- *   while internal media glides with subtle parallax (`y: -5% -> 5%`, `scale: 1.07 -> 1.0`).
+ * - Enters with cinema tilt (`rotateX: 10deg -> 0deg`, `scale: 0.91 -> 1.0`), recedes cleanly behind
+ *   incoming cards (`scale: 1 -> 0.93`, `opacity: 1 -> 0.58`), internal media parallax, plus
+ *   Spotlight Hover on the Warm Walnut footer and Magnetic pull on `Lihat Detail`.
  */
 const DesktopDeckCard: React.FC<DesktopDeckCardProps> = ({
   project,
@@ -53,13 +55,11 @@ const DesktopDeckCard: React.FC<DesktopDeckCardProps> = ({
   });
   const slotSmooth = useSpring(slotProgress, LIQUID_SPRING);
 
-  // Incoming 3D tilt + internal media parallax
   const rotateX = useTransform(slotSmooth, [0, 0.42], [10, 0]);
   const entryScale = useTransform(slotSmooth, [0, 0.42], [0.91, 1]);
   const imgY = useTransform(slotSmooth, [0, 1], ['-5%', '5%']);
   const imgScale = useTransform(slotSmooth, [0, 0.85], [1.07, 1]);
 
-  // Receding depth behind incoming cards (last card remains crisp at 1.0)
   const step = 1 / Math.max(1, total);
   const recedeStart = Math.min(0.92, (displayIndex + 0.35) * step);
   const recedeEnd = Math.min(1, recedeStart + step * 1.15);
@@ -134,9 +134,12 @@ const DesktopDeckCard: React.FC<DesktopDeckCardProps> = ({
               )}
             </div>
 
-            {/* Clean Warm Walnut Editorial Footer Bar (Zero Clipping) */}
-            <div className="p-6 md:p-7 flex items-end justify-between gap-6 bg-[#33241C]">
-              <div className="space-y-1.5 min-w-0 max-w-2xl">
+            {/* Warm Walnut Editorial Footer with Spotlight Hover & Magnetic Action */}
+            <SpotlightCard
+              tone="dark"
+              className="p-6 md:p-7 flex items-end justify-between gap-6 bg-[#33241C]"
+            >
+              <div className="relative z-10 space-y-1.5 min-w-0 max-w-2xl">
                 <p className="font-mono text-[11px] tracking-[0.2em] uppercase text-[#DFC8A6]/85 tabular-nums">
                   {indexLabel} · {project.category}
                 </p>
@@ -148,14 +151,18 @@ const DesktopDeckCard: React.FC<DesktopDeckCardProps> = ({
                 </p>
               </div>
 
-              <span className="inline-flex items-center gap-2 shrink-0 min-h-[44px] px-5 py-2.5 rounded-full border border-[#DFC8A6]/38 bg-[#2A1F1A]/85 text-[#F6F1E9] group-hover:border-[#DFC8A6] group-hover:bg-[#DFC8A6] group-hover:text-[#211814] font-mono text-[11px] tracking-[0.16em] uppercase transition-all duration-300">
-                <span>Lihat Detail</span>
-                <ArrowRight
-                  className="size-3.5 transition-transform duration-300 group-hover:translate-x-1"
-                  aria-hidden="true"
-                />
-              </span>
-            </div>
+              <div className="relative z-10 shrink-0">
+                <MagneticButton maxPull={5}>
+                  <span className="inline-flex items-center gap-2 min-h-[44px] px-5 py-2.5 rounded-full border border-[#DFC8A6]/38 bg-[#2A1F1A]/85 text-[#F6F1E9] group-hover:border-[#DFC8A6] group-hover:bg-[#DFC8A6] group-hover:text-[#211814] font-mono text-[11px] tracking-[0.16em] uppercase transition-all duration-300">
+                    <span>Lihat Detail</span>
+                    <ArrowRight
+                      className="size-3.5 transition-transform duration-300 group-hover:translate-x-1"
+                      aria-hidden="true"
+                    />
+                  </span>
+                </MagneticButton>
+              </div>
+            </SpotlightCard>
           </Link>
         </motion.article>
       </motion.div>
@@ -172,7 +179,7 @@ const DesktopSelectedWorksDeck: React.FC<LenisSelectedWorksProps> = ({ projects 
   const deckSmooth = useSpring(scrollYProgress, LIQUID_SPRING);
 
   return (
-    <div ref={deckRef} className="max-w-[1040px] mx-auto space-y-16 pb-20">
+    <div ref={deckRef} className="max-w-[1040px] mx-auto space-y-14 pb-16">
       {projects.map((project, idx) => (
         <DesktopDeckCard
           key={project.slug}
@@ -188,9 +195,9 @@ const DesktopSelectedWorksDeck: React.FC<LenisSelectedWorksProps> = ({ projects 
 
 /**
  * 3D Receding Depth Deck for Selected Works on Velvet Mocha (`#2A1F1A`):
- * - Desktop (`>=1024px`): Spring-damped sticky depth deck with 3D entry tilt, receding backdrop cards,
- *   and internal media parallax.
- * - Mobile & Tablet (`<1024px`) / reduced motion: Non-sticky cards with gentle GPU entrance zoom.
+ * - Desktop (`>=1024px`): Spring-damped sticky depth deck with internal image parallax,
+ *   Spotlight Hover footers, and Magnetic CTA pills.
+ * - Mobile & Tablet (`<1024px`) / reduced motion: Non-sticky cards with crisp GPU entrance zoom.
  */
 export const LenisSelectedWorks: React.FC<LenisSelectedWorksProps> = ({
   projects,
@@ -213,7 +220,7 @@ export const LenisSelectedWorks: React.FC<LenisSelectedWorksProps> = ({
         return (
           <motion.article
             key={project.slug}
-            initial={disableMotion ? false : { opacity: 0, y: 24, scale: 0.95 }}
+            initial={disableMotion ? false : { opacity: 0, y: 24, scale: 0.96 }}
             whileInView={{ opacity: 1, y: 0, scale: 1 }}
             viewport={{ once: true, amount: 0.14 }}
             transition={{ duration: disableMotion ? 0 : 0.56, ease: EASE_LUXURY }}

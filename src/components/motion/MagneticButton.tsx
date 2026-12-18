@@ -28,7 +28,7 @@ export const MagneticButton: React.FC<MagneticButtonProps> = ({
 
   const pullX = useMotionValue(0);
   const pullY = useMotionValue(0);
-  const springConfig = { stiffness: 220, damping: 20, mass: 0.5 };
+  const springConfig = { stiffness: 260, damping: 18, mass: 0.4 };
   const smoothX = useSpring(pullX, springConfig);
   const smoothY = useSpring(pullY, springConfig);
 

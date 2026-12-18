@@ -9,10 +9,12 @@ import {
   type MotionValue,
 } from 'framer-motion';
 import { ArrowRight } from 'lucide-react';
+import { CanvasPaperTexture } from '@/components/motion/CanvasPaperTexture';
+import { MagneticButton } from '@/components/motion/MagneticButton';
 import { HairlineRule } from '@/components/motion/Reveal';
 import { prefetchRoute } from '@/utils/routePrefetch';
 
-const LIQUID_SPRING = { stiffness: 110, damping: 24, mass: 0.35 } as const;
+const LIQUID_SPRING = { stiffness: 125, damping: 24, mass: 0.32 } as const;
 
 type ManifestoToken =
   | { kind: 'word'; text: string; italic?: boolean }
@@ -61,7 +63,7 @@ const ScrubbedWord: React.FC<{
   const opacity = useTransform(
     progress,
     [start, end],
-    disableMotion ? [1, 1] : [0.15, 1],
+    disableMotion ? [1, 1] : [0.2, 1],
   );
   const y = useTransform(
     progress,
@@ -92,7 +94,7 @@ const PopOpenInlineMedia: React.FC<{
   const scale = useTransform(
     progress,
     [start, end],
-    disableMotion ? [1, 1] : [0.35, 1],
+    disableMotion ? [1, 1] : [0.42, 1],
   );
   const rotate = useTransform(
     progress,
@@ -122,9 +124,9 @@ const PopOpenInlineMedia: React.FC<{
 };
 
 /**
- * Scrubbed Word-by-Word Ink Reveal + Kinetic Pop-Open Inline Media (`#F6F1E9`):
- * - Spring-damped `scrollYProgress` sequentially illuminates each word (`opacity: 0.15 -> 1`, `y: 6 -> 0`)
- *   and springs open 2 inline project visual frames (`scale: 0.35 -> 1`, `rotate: -5deg -> 0deg`).
+ * Scrubbed Word-by-Word Editorial Manifesto (`#F6F1E9`):
+ * - Calibrated scroll window (`['start 0.94', 'center 0.52']`) guarantees 100% of every word
+ *   including the closing phrase hits `opacity: 1` cleanly before reaching viewport center.
  */
 export const InlineMediaManifesto: React.FC = () => {
   const sectionRef = useRef<HTMLElement | null>(null);
@@ -133,7 +135,7 @@ export const InlineMediaManifesto: React.FC = () => {
 
   const { scrollYProgress } = useScroll({
     target: sectionRef,
-    offset: ['start 86%', 'center 42%'],
+    offset: ['start 0.94', 'center 0.52'],
   });
   const smoothProgress = useSpring(scrollYProgress, LIQUID_SPRING);
 
@@ -143,9 +145,11 @@ export const InlineMediaManifesto: React.FC = () => {
     <section
       ref={sectionRef}
       aria-label="Ringkasan cara kerja Aflan"
-      className="relative bg-[#F6F1E9] text-[#211814] py-16 sm:py-22 md:py-28 px-5 sm:px-7 md:px-10 lg:px-12 border-t border-[#8A6D4B]/20 overflow-x-clip"
+      className="relative bg-[#F6F1E9] text-[#211814] py-20 sm:py-26 px-5 sm:px-7 md:px-10 lg:px-12 border-t border-[#8A6D4B]/20 overflow-x-clip"
     >
-      <div className="max-w-[1260px] mx-auto space-y-8 sm:space-y-11">
+      <CanvasPaperTexture tone="light" />
+
+      <div className="relative z-10 max-w-[1260px] mx-auto space-y-8 sm:space-y-10">
         <div className="flex items-center justify-between gap-4 font-mono text-[10px] sm:text-[11px] tracking-[0.22em] uppercase text-[#654B39]">
           <span>PROFIL SINGKAT</span>
           <span>PURWOKERTO · TI24A</span>
@@ -159,8 +163,9 @@ export const InlineMediaManifesto: React.FC = () => {
           style={{ fontSize: 'clamp(1.6rem, 3.25vw, 2.8rem)' }}
         >
           {MANIFESTO_TOKENS.map((token, idx) => {
-            const start = (idx / total) * 0.76;
-            const end = Math.min(1, start + 0.22);
+            // Tightened range ensures final tokens finish lighting cleanly by progress 0.88
+            const start = (idx / Math.max(1, total - 1)) * 0.64;
+            const end = Math.min(0.88, start + 0.22);
 
             if (token.kind === 'media') {
               return (
@@ -170,7 +175,7 @@ export const InlineMediaManifesto: React.FC = () => {
                   alt={token.alt}
                   progress={smoothProgress}
                   start={start}
-                  end={Math.min(1, start + 0.26)}
+                  end={Math.min(0.9, start + 0.24)}
                   disableMotion={disableMotion}
                 />
               );
@@ -190,29 +195,31 @@ export const InlineMediaManifesto: React.FC = () => {
           })}
         </h2>
 
-        {/* Concise Factual Note + Clean Link to /about */}
+        {/* Concise Factual Note + Magnetic Link to /about */}
         <div className="pt-5 border-t border-[#8A6D4B]/20 flex flex-col sm:flex-row sm:items-end justify-between gap-5">
           <p className="font-sans text-sm sm:text-[15px] text-[#33241C]/86 leading-[1.7] max-w-xl">
             Mahasiswa S1 Teknologi Informasi (TI24A, Semester 5) Universitas Amikom Purwokerto.
             Aktif magang di PT Puskomedia Indonesia Kreatif sambil menjalankan SatuRuang Creative.
           </p>
 
-          <Link
-            to="/about"
-            data-cursor-label="ABOUT"
-            onMouseEnter={() => prefetchRoute('/about')}
-            onFocus={() => prefetchRoute('/about')}
-            onTouchStart={() => prefetchRoute('/about')}
-            className="group self-start sm:self-auto shrink-0 inline-flex items-center gap-2 min-h-[44px] font-mono text-xs tracking-[0.18em] uppercase font-medium text-[#211814] hover:text-[#654B39] transition-colors"
-          >
-            <span className="border-b border-[#8A6D4B]/65 pb-0.5 group-hover:border-[#211814] transition-colors">
-              Kenal lebih dekat
-            </span>
-            <ArrowRight
-              className="size-4 transition-transform duration-300 group-hover:translate-x-1"
-              aria-hidden="true"
-            />
-          </Link>
+          <MagneticButton maxPull={5}>
+            <Link
+              to="/about"
+              data-cursor-label="ABOUT"
+              onMouseEnter={() => prefetchRoute('/about')}
+              onFocus={() => prefetchRoute('/about')}
+              onTouchStart={() => prefetchRoute('/about')}
+              className="group self-start sm:self-auto shrink-0 inline-flex items-center gap-2 min-h-[44px] font-mono text-xs tracking-[0.18em] uppercase font-medium text-[#211814] hover:text-[#654B39] transition-colors"
+            >
+              <span className="border-b border-[#8A6D4B]/65 pb-0.5 group-hover:border-[#211814] transition-colors">
+                Kenal lebih dekat
+              </span>
+              <ArrowRight
+                className="size-4 transition-transform duration-300 group-hover:translate-x-1"
+                aria-hidden="true"
+              />
+            </Link>
+          </MagneticButton>
         </div>
       </div>
     </section>

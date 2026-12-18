@@ -13,6 +13,8 @@ import {
   StaggerGroup,
   StaggerItem,
 } from '@/components/motion/Reveal';
+import { CanvasPaperTexture } from '@/components/motion/CanvasPaperTexture';
+import { SpotlightCard } from '@/components/motion/SpotlightCard';
 import { TextReveal } from '@/components/motion/TextReveal';
 import { useCanHoverFine } from '@/hooks/useMediaQuery';
 import { EASE_LUXURY } from '@/utils/motion';
@@ -103,7 +105,8 @@ export const AmdzBrandPhilosophy: React.FC = () => {
       aria-label="Filosofi Logo Brand AMDZ"
       className="bg-warm-walnut-wash relative text-ivory py-14 sm:py-18 md:py-22 lg:py-26 px-5 sm:px-7 md:px-10 lg:px-12 border-y border-champagne/15 overflow-x-clip"
     >
-      <div className="max-w-[1440px] mx-auto space-y-10 lg:space-y-12">
+      <CanvasPaperTexture tone="dark" />
+      <div className="relative z-10 max-w-[1440px] mx-auto space-y-10 lg:space-y-12">
         <HairlineRule tone="champagne" />
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
@@ -335,7 +338,8 @@ export const AmdzBrandPhilosophy: React.FC = () => {
                   const active = pillar.id === activeId;
                   return (
                     <StaggerItem key={pillar.id}>
-                      <div
+                      <SpotlightCard
+                        tone="dark"
                         className={`rounded-xl border transition-colors duration-300 ${
                           active
                             ? 'bg-espresso/78 border-champagne/45'
@@ -348,7 +352,7 @@ export const AmdzBrandPhilosophy: React.FC = () => {
                           aria-selected={active}
                           onClick={() => setActiveId(pillar.id)}
                           onMouseEnter={() => setActiveId(pillar.id)}
-                          className="w-full min-h-[54px] py-3.5 px-4 sm:px-5 flex items-center justify-between gap-4 text-left cursor-pointer"
+                          className="relative z-10 w-full min-h-[54px] py-3.5 px-4 sm:px-5 flex items-center justify-between gap-4 text-left cursor-pointer"
                         >
                           <div className="flex items-baseline gap-3.5 sm:gap-5 min-w-0">
                             <span
@@ -396,7 +400,7 @@ export const AmdzBrandPhilosophy: React.FC = () => {
                                 duration: prefersReducedMotion ? 0.1 : 0.3,
                                 ease: EASE_LUXURY,
                               }}
-                              className="overflow-hidden"
+                              className="relative z-10 overflow-hidden"
                             >
                               <p className="pb-4 pt-0.5 pl-4 sm:pl-12 lg:pl-14 pr-5 font-sans text-sm sm:text-[15px] text-ivory/82 leading-[1.7] max-w-2xl">
                                 {pillar.description}
@@ -404,7 +408,7 @@ export const AmdzBrandPhilosophy: React.FC = () => {
                             </motion.div>
                           )}
                         </AnimatePresence>
-                      </div>
+                      </SpotlightCard>
                     </StaggerItem>
                   );
                 })}

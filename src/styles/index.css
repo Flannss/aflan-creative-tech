@@ -909,3 +909,43 @@ html.lenis body {
     opacity: 1 !important;
   }
 }
+
+/* Warm God Rays — GPU-only diagonal ambient light shafts */
+@keyframes aflan-god-ray-a {
+  0%, 100% {
+    transform: translate3d(-2%, -2%, 0) rotate(-14deg) scaleX(1);
+    opacity: 0.72;
+  }
+  50% {
+    transform: translate3d(3%, 2%, 0) rotate(-11deg) scaleX(1.06);
+    opacity: 1;
+  }
+}
+
+@keyframes aflan-god-ray-b {
+  0%, 100% {
+    transform: translate3d(2%, 0%, 0) rotate(-18deg) scaleX(1.04);
+    opacity: 0.58;
+  }
+  50% {
+    transform: translate3d(-3%, 3%, 0) rotate(-15deg) scaleX(0.96);
+    opacity: 0.92;
+  }
+}
+
+.aflan-god-ray-primary {
+  animation: aflan-god-ray-a 18s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.aflan-god-ray-secondary {
+  animation: aflan-god-ray-b 22s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aflan-god-ray-primary,
+  .aflan-god-ray-secondary {
+    animation: none !important;
+  }
+}
