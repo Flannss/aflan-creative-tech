@@ -4,17 +4,127 @@ import {
   motion,
   useReducedMotion,
   useScroll,
+  useSpring,
   useTransform,
+  type MotionValue,
 } from 'framer-motion';
 import { ArrowRight } from 'lucide-react';
 import { HairlineRule } from '@/components/motion/Reveal';
 import { prefetchRoute } from '@/utils/routePrefetch';
 
+const LIQUID_SPRING = { stiffness: 110, damping: 24, mass: 0.35 } as const;
+
+type ManifestoToken =
+  | { kind: 'word'; text: string; italic?: boolean }
+  | { kind: 'media'; src: string; alt: string };
+
+const MANIFESTO_TOKENS: readonly ManifestoToken[] = [
+  { kind: 'word', text: 'Merancang' },
+  { kind: 'word', text: 'antarmuka' },
+  { kind: 'word', text: 'web' },
+  { kind: 'word', text: 'yang' },
+  { kind: 'word', text: 'tenang' },
+  { kind: 'word', text: 'dan' },
+  { kind: 'word', text: 'cepat,' },
+  {
+    kind: 'media',
+    src: '/images/asis-builder.jpg',
+    alt: 'Tampilan editor ASIS Builder',
+  },
+  { kind: 'word', text: 'menguji', italic: true },
+  { kind: 'word', text: 'kualitas', italic: true },
+  { kind: 'word', text: 'produk', italic: true },
+  { kind: 'word', text: 'di', italic: true },
+  { kind: 'word', text: 'perangkat', italic: true },
+  { kind: 'word', text: 'nyata,', italic: true },
+  {
+    kind: 'media',
+    src: '/images/kompresor-media.png',
+    alt: 'Antarmuka studio Kompresor Media BY AMDZ',
+  },
+  { kind: 'word', text: 'dan' },
+  { kind: 'word', text: 'merapikan' },
+  { kind: 'word', text: 'setiap' },
+  { kind: 'word', text: 'detail' },
+  { kind: 'word', text: 'dari' },
+  { kind: 'word', text: 'Purwokerto.' },
+] as const;
+
+const ScrubbedWord: React.FC<{
+  text: string;
+  italic?: boolean;
+  progress: MotionValue<number>;
+  start: number;
+  end: number;
+  disableMotion: boolean;
+}> = ({ text, italic, progress, start, end, disableMotion }) => {
+  const opacity = useTransform(
+    progress,
+    [start, end],
+    disableMotion ? [1, 1] : [0.15, 1],
+  );
+  const y = useTransform(
+    progress,
+    [start, end],
+    disableMotion ? [0, 0] : [6, 0],
+  );
+
+  return (
+    <motion.span
+      style={{ opacity, y }}
+      className={`inline-block mr-[0.26em] will-change-[transform,opacity] ${
+        italic ? 'italic text-[#654B39]' : 'text-[#211814]'
+      }`}
+    >
+      {text}
+    </motion.span>
+  );
+};
+
+const PopOpenInlineMedia: React.FC<{
+  src: string;
+  alt: string;
+  progress: MotionValue<number>;
+  start: number;
+  end: number;
+  disableMotion: boolean;
+}> = ({ src, alt, progress, start, end, disableMotion }) => {
+  const scale = useTransform(
+    progress,
+    [start, end],
+    disableMotion ? [1, 1] : [0.35, 1],
+  );
+  const rotate = useTransform(
+    progress,
+    [start, end],
+    disableMotion ? [0, 0] : [-5, 0],
+  );
+  const opacity = useTransform(
+    progress,
+    [start, end],
+    disableMotion ? [1, 1] : [0, 1],
+  );
+
+  return (
+    <motion.span
+      style={{ scale, rotate, opacity }}
+      className="group inline-flex align-middle overflow-hidden h-[0.95em] w-[1.7em] rounded-lg mr-[0.28em] border border-[#8A6D4B]/35 bg-[#EAE0D0] shadow-[0_8px_18px_rgba(33,24,20,0.14)] -translate-y-[0.06em] select-none will-change-[transform,opacity]"
+    >
+      <img
+        src={src}
+        alt={alt}
+        loading="lazy"
+        decoding="async"
+        className="w-full h-full object-cover object-top transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-108 motion-reduce:transform-none"
+      />
+    </motion.span>
+  );
+};
+
 /**
- * Calm Mixed-Case Editorial Manifesto on Warm Ivory (`#F6F1E9`):
- * - Uses 2 well-proportioned inline rounded visual frames (`asis-builder.jpg` & `kompresor-media.png`)
- *   woven naturally into editorial serif copy (0 ALL-CAPS shouting, 0 AI slop).
- * - Smooth GPU line-by-line scroll-scrubbed reveal (`opacity: 0.25 -> 1`, `y: 12 -> 0`).
+ * Scrubbed Word-by-Word Ink Reveal + Kinetic Pop-Open Inline Media (`#F6F1E9`):
+ * - Spring-damped `scrollYProgress` sequentially illuminates each word (`opacity: 0.15 -> 1`, `y: 6 -> 0`)
+ *   and springs open 2 inline project visual frames (`scale: 0.35 -> 1`, `rotate: -5deg -> 0deg`).
  */
 export const InlineMediaManifesto: React.FC = () => {
   const sectionRef = useRef<HTMLElement | null>(null);
@@ -25,24 +135,15 @@ export const InlineMediaManifesto: React.FC = () => {
     target: sectionRef,
     offset: ['start 86%', 'center 42%'],
   });
+  const smoothProgress = useSpring(scrollYProgress, LIQUID_SPRING);
 
-  const line1Opacity = useTransform(scrollYProgress, [0, 0.42], disableMotion ? [1, 1] : [0.25, 1]);
-  const line1Y = useTransform(scrollYProgress, [0, 0.42], disableMotion ? [0, 0] : [12, 0]);
-
-  const line2Opacity = useTransform(scrollYProgress, [0.24, 0.68], disableMotion ? [1, 1] : [0.25, 1]);
-  const line2Y = useTransform(scrollYProgress, [0.24, 0.68], disableMotion ? [0, 0] : [12, 0]);
-
-  const line3Opacity = useTransform(scrollYProgress, [0.46, 0.92], disableMotion ? [1, 1] : [0.25, 1]);
-  const line3Y = useTransform(scrollYProgress, [0.46, 0.92], disableMotion ? [0, 0] : [12, 0]);
-
-  const frameClass =
-    'group inline-flex align-middle overflow-hidden h-[0.94em] w-[1.68em] rounded-lg mx-1.5 sm:mx-2.5 border border-[#8A6D4B]/30 bg-[#EAE0D0] shadow-[0_6px_16px_rgba(33,24,20,0.12)] -translate-y-[0.06em] select-none';
+  const total = MANIFESTO_TOKENS.length;
 
   return (
     <section
       ref={sectionRef}
       aria-label="Ringkasan cara kerja Aflan"
-      className="relative bg-[#F6F1E9] text-[#211814] py-16 sm:py-22 md:py-26 px-5 sm:px-7 md:px-10 lg:px-12 border-t border-[#8A6D4B]/20 overflow-x-clip"
+      className="relative bg-[#F6F1E9] text-[#211814] py-16 sm:py-22 md:py-28 px-5 sm:px-7 md:px-10 lg:px-12 border-t border-[#8A6D4B]/20 overflow-x-clip"
     >
       <div className="max-w-[1260px] mx-auto space-y-8 sm:space-y-11">
         <div className="flex items-center justify-between gap-4 font-mono text-[10px] sm:text-[11px] tracking-[0.22em] uppercase text-[#654B39]">
@@ -52,51 +153,41 @@ export const InlineMediaManifesto: React.FC = () => {
 
         <HairlineRule tone="espresso" />
 
-        {/* Calm Mixed-Case Serif Editorial Statement with 2 Inline Visual Frames */}
+        {/* Word-by-Word Scrubbed Mixed-Case Serif + 2 Pop-Open Inline Visual Frames */}
         <h2
-          className="font-serif font-light tracking-[-0.01em] leading-[1.32] text-[#211814]"
-          style={{ fontSize: 'clamp(1.6rem, 3.2vw, 2.75rem)' }}
+          className="font-serif font-light tracking-[-0.01em] leading-[1.34] text-[#211814]"
+          style={{ fontSize: 'clamp(1.6rem, 3.25vw, 2.8rem)' }}
         >
-          <motion.span
-            style={{ opacity: line1Opacity, y: line1Y }}
-            className="block will-change-[transform,opacity]"
-          >
-            Merancang antarmuka web yang tenang dan cepat,
-          </motion.span>
+          {MANIFESTO_TOKENS.map((token, idx) => {
+            const start = (idx / total) * 0.76;
+            const end = Math.min(1, start + 0.22);
 
-          <motion.span
-            style={{ opacity: line2Opacity, y: line2Y }}
-            className="block will-change-[transform,opacity]"
-          >
-            <span className={frameClass}>
-              <img
-                src="/images/asis-builder.jpg"
-                alt="Tampilan editor ASIS Builder"
-                loading="lazy"
-                decoding="async"
-                className="w-full h-full object-cover object-top transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105 motion-reduce:transform-none"
-              />
-            </span>
-            <span className="italic text-[#654B39]">
-              menguji kualitas produk di perangkat nyata,
-            </span>
-          </motion.span>
+            if (token.kind === 'media') {
+              return (
+                <PopOpenInlineMedia
+                  key={token.src}
+                  src={token.src}
+                  alt={token.alt}
+                  progress={smoothProgress}
+                  start={start}
+                  end={Math.min(1, start + 0.26)}
+                  disableMotion={disableMotion}
+                />
+              );
+            }
 
-          <motion.span
-            style={{ opacity: line3Opacity, y: line3Y }}
-            className="block will-change-[transform,opacity]"
-          >
-            <span className={frameClass}>
-              <img
-                src="/images/kompresor-media.png"
-                alt="Antarmuka studio Kompresor Media BY AMDZ"
-                loading="lazy"
-                decoding="async"
-                className="w-full h-full object-cover object-top transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105 motion-reduce:transform-none"
+            return (
+              <ScrubbedWord
+                key={`${idx}-${token.text}`}
+                text={token.text}
+                italic={token.italic}
+                progress={smoothProgress}
+                start={start}
+                end={end}
+                disableMotion={disableMotion}
               />
-            </span>
-            dan merapikan setiap detail dari Purwokerto.
-          </motion.span>
+            );
+          })}
         </h2>
 
         {/* Concise Factual Note + Clean Link to /about */}

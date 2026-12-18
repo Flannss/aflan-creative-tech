@@ -2,13 +2,18 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   motion,
+  useMotionValueEvent,
   useReducedMotion,
   useScroll,
+  useSpring,
   useTransform,
+  type MotionValue,
 } from 'framer-motion';
 import { ArrowRight } from 'lucide-react';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { prefetchRoute } from '@/utils/routePrefetch';
+
+const LIQUID_SPRING = { stiffness: 110, damping: 24, mass: 0.35 } as const;
 
 interface CapabilityItem {
   code: string;
@@ -54,7 +59,7 @@ const CapabilityCard: React.FC<{ item: CapabilityItem; className?: string }> = (
   className = '',
 }) => (
   <article
-    className={`group relative overflow-hidden flex flex-col justify-between gap-5 rounded-2xl bg-[#FCF9F4]/86 backdrop-blur-md border border-[#8A6D4B]/22 hover:border-[#654B39]/55 p-6 shadow-[inset_0_1px_0_rgba(255,252,246,0.92),0_16px_36px_-14px_rgba(33,24,20,0.12)] transition-colors duration-300 ${className}`}
+    className={`group relative overflow-hidden flex flex-col justify-between gap-5 rounded-2xl bg-[#FCF9F4]/86 backdrop-blur-md border border-[#8A6D4B]/24 hover:border-[#654B39]/55 p-6 shadow-[inset_0_1px_0_rgba(255,252,246,0.92),0_18px_40px_-14px_rgba(33,24,20,0.14)] transition-colors duration-300 ${className}`}
   >
     <span
       aria-hidden="true"
@@ -98,10 +103,47 @@ const CapabilityCard: React.FC<{ item: CapabilityItem; className?: string }> = (
   </article>
 );
 
+const ArcCapabilityCard: React.FC<{
+  item: CapabilityItem;
+  index: number;
+  total: number;
+  smoothProgress: MotionValue<number>;
+}> = ({ item, index, total, smoothProgress }) => {
+  const center = index / Math.max(1, total - 1);
+  const spread = 0.55;
+
+  // Organic arc choreography: subtle tilt & vertical curve settling flat at center focal zone
+  const rotate = useTransform(
+    smoothProgress,
+    [center - spread, center, center + spread],
+    [2.5, 0, -2.5],
+  );
+  const y = useTransform(
+    smoothProgress,
+    [center - spread, center, center + spread],
+    [16, 0, 16],
+  );
+  const scale = useTransform(
+    smoothProgress,
+    [center - spread, center, center + spread],
+    [0.975, 1.01, 0.975],
+  );
+
+  return (
+    <motion.div
+      style={{ rotate, y, scale }}
+      className="w-[300px] xl:w-[340px] shrink-0 will-change-transform"
+    >
+      <CapabilityCard item={item} className="min-h-[288px] h-full" />
+    </motion.div>
+  );
+};
+
 const DesktopPinnedCapabilities: React.FC = () => {
   const trackRef = useRef<HTMLElement | null>(null);
   const viewportRef = useRef<HTMLDivElement | null>(null);
   const rowRef = useRef<HTMLDivElement | null>(null);
+  const [activeIndex, setActiveIndex] = useState(1);
   const [glideRange, setGlideRange] = useState<{ start: number; end: number }>({
     start: 28,
     end: -220,
@@ -133,19 +175,30 @@ const DesktopPinnedCapabilities: React.FC = () => {
     target: trackRef,
     offset: ['start start', 'end end'],
   });
+  const smoothProgress = useSpring(scrollYProgress, LIQUID_SPRING);
 
-  // Measured GPU horizontal glide guaranteeing 0px cutoff at 1024px, 1280px, and 1440px+
-  const trackX = useTransform(scrollYProgress, [0, 1], [glideRange.start, glideRange.end]);
-  const headlineY = useTransform(scrollYProgress, [0, 1], [10, -10]);
+  useMotionValueEvent(smoothProgress, 'change', (latest) => {
+    const clamped = Math.max(0, Math.min(1, latest));
+    const nextIdx = Math.min(
+      CAPABILITY_ITEMS.length,
+      Math.max(1, Math.round(clamped * (CAPABILITY_ITEMS.length - 1)) + 1),
+    );
+    setActiveIndex((prev) => (prev === nextIdx ? prev : nextIdx));
+  });
+
+  // Measured GPU horizontal glide + counter-parallax giant `FOKUS` backdrop
+  const trackX = useTransform(smoothProgress, [0, 1], [glideRange.start, glideRange.end]);
+  const backdropScale = useTransform(smoothProgress, [0, 1], [0.94, 1.07]);
+  const backdropX = useTransform(smoothProgress, [0, 1], ['3%', '-3%']);
 
   return (
     <section
       ref={trackRef}
       aria-label="Empat fokus keahlian utama"
-      className="relative h-[145vh] bg-linear-to-b from-[#F6F1E9] via-[#EFE7DA] to-[#EAE0D0] text-[#211814] border-t border-[#8A6D4B]/18"
+      className="relative h-[180vh] bg-linear-to-b from-[#F6F1E9] via-[#EFE7DA] to-[#EAE0D0] text-[#211814] border-t border-[#8A6D4B]/18"
     >
       <div className="sticky top-0 h-[100dvh] flex flex-col justify-center overflow-x-clip px-8 lg:px-12">
-        {/* Top Quiet Section Header & GPU Scroll Progress Hairline */}
+        {/* Top Quiet Section Header & Live Kinetic Progress HUD */}
         <div className="w-full max-w-[1440px] mx-auto mb-8 xl:mb-10 flex items-end justify-between gap-6 relative z-10">
           <div className="space-y-1.5">
             <p className="font-mono text-[10px] tracking-[0.22em] uppercase text-[#654B39]">
@@ -157,12 +210,15 @@ const DesktopPinnedCapabilities: React.FC = () => {
           </div>
 
           <div className="flex items-center gap-4 pb-1">
+            <span className="font-mono text-[11px] tracking-[0.2em] uppercase text-[#654B39] tabular-nums">
+              {String(activeIndex).padStart(2, '0')} / {String(CAPABILITY_ITEMS.length).padStart(2, '0')}
+            </span>
             <div
               aria-hidden="true"
-              className="w-24 h-[2px] bg-[#8A6D4B]/20 rounded-full overflow-hidden"
+              className="w-28 h-[2px] bg-[#8A6D4B]/22 rounded-full overflow-hidden"
             >
               <motion.div
-                style={{ scaleX: scrollYProgress }}
+                style={{ scaleX: smoothProgress }}
                 className="h-full w-full origin-left bg-[#8A6D4B] will-change-transform"
               />
             </div>
@@ -179,32 +235,34 @@ const DesktopPinnedCapabilities: React.FC = () => {
           </div>
         </div>
 
-        {/* Restrained Background Pinned Display Word (`FOKUS`) */}
+        {/* Counter-Parallax Giant Pinned Display Word (`FOKUS`) */}
         <motion.div
           aria-hidden="true"
-          style={{ y: headlineY }}
+          style={{ scale: backdropScale, x: backdropX }}
           className="pointer-events-none absolute inset-0 flex items-center justify-center select-none will-change-transform"
         >
           <span
-            className="font-serif italic font-light uppercase tracking-[0.06em] leading-none text-[#33241C]/[0.07]"
+            className="font-serif italic font-light uppercase tracking-[0.06em] leading-none text-[#33241C]/[0.075]"
             style={{ fontSize: 'clamp(6rem, 16vw, 13.5rem)' }}
           >
             FOKUS
           </span>
         </motion.div>
 
-        {/* Foreground Gliding Smoked-Glass Capability Cards (Single-Layer Blur) */}
-        <div ref={viewportRef} className="relative z-10 w-full max-w-[1440px] mx-auto">
+        {/* Foreground Arc-Wave Gliding Smoked-Glass Capability Cards (Single-Layer Blur) */}
+        <div ref={viewportRef} className="relative z-10 w-full max-w-[1440px] mx-auto py-5">
           <motion.div
             ref={rowRef}
             style={{ x: trackX }}
             className="flex w-max items-stretch gap-5 will-change-transform"
           >
-            {CAPABILITY_ITEMS.map((item) => (
-              <CapabilityCard
+            {CAPABILITY_ITEMS.map((item, idx) => (
+              <ArcCapabilityCard
                 key={item.code}
                 item={item}
-                className="w-[300px] xl:w-[340px] min-h-[282px] shrink-0"
+                index={idx}
+                total={CAPABILITY_ITEMS.length}
+                smoothProgress={smoothProgress}
               />
             ))}
           </motion.div>
@@ -215,10 +273,10 @@ const DesktopPinnedCapabilities: React.FC = () => {
 };
 
 /**
- * Compact Pinned Headline + Gliding Glass Capability Track:
- * - Desktop (`>=1024px`): Snappy `h-[145vh]` sticky viewport with ResizeObserver-measured glide.
- * - Mobile & Tablet (`<1024px`): Horizontal swipeable snap carousel with pagination dots (0 sticky trap).
- * - Reduced motion: Calm static 2x2 grid.
+ * Pinned Giant `FOKUS` + Arc-Gliding Frosted Glass Track:
+ * - Desktop (`>=1024px`): Spring-damped `180vh` sticky track with counter-parallax backdrop,
+ *   organic per-card arc choreography, ResizeObserver bounds, and live `01 / 04` HUD.
+ * - Mobile & Tablet (`<1024px`): Horizontal swipeable snap carousel with pagination dots.
  */
 export const PinnedCapabilitiesTrack: React.FC = () => {
   const prefersReducedMotion = useReducedMotion();
