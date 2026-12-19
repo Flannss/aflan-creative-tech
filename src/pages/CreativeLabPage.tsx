@@ -4,7 +4,7 @@ import { AtelierCard3DExhibit } from '@/components/lab/AtelierCard3DExhibit';
 import { MediaCompareSliderExhibit } from '@/components/lab/MediaCompareSliderExhibit';
 import { QaLayoutInspectorExhibit } from '@/components/lab/QaLayoutInspectorExhibit';
 import { NextChapterStrip } from '@/components/layout/NextChapterStrip';
-import { DotMatrixBackdrop } from '@/components/motion/DotMatrixBackdrop';
+import { CalmBackdrop } from '@/components/motion/CalmBackdrop';
 import { HairlineRule, Reveal } from '@/components/motion/Reveal';
 import { TextReveal } from '@/components/motion/TextReveal';
 import { EASE_LUXURY } from '@/utils/motion';
@@ -55,7 +55,7 @@ export const CreativeLabPage: React.FC = () => {
     <div className="w-full overflow-x-clip">
       {/* Compact Studio Lab Header + Single-Row Tab Bar Slide */}
       <section className="relative bg-[#211814] text-[#F6F1E9] pt-28 sm:pt-32 md:pt-36 pb-8 sm:pb-10 px-5 sm:px-7 md:px-10 lg:px-12 border-b border-[#453227] overflow-hidden">
-        <DotMatrixBackdrop tone="dark" />
+        <CalmBackdrop variant="drafting-calm" tone="dark" />
         <div className="relative z-10 max-w-[1440px] mx-auto space-y-6">
           <Reveal variant="up">
             <span className="font-mono text-[10px] sm:text-xs tracking-[0.2em] uppercase text-[#DFC8A6]">
@@ -121,7 +121,7 @@ export const CreativeLabPage: React.FC = () => {
 
       {/* Main Interactive Stage */}
       <section className="relative bg-[#2A1F1A] text-[#F6F1E9] py-8 sm:py-12 md:py-14 px-5 sm:px-7 md:px-10 lg:px-12 min-h-[64vh] overflow-hidden">
-        <DotMatrixBackdrop tone="dark" className="opacity-55" />
+        <CalmBackdrop variant="drafting-calm" tone="dark" className="opacity-55" />
         <div className="relative z-10 max-w-[1280px] mx-auto space-y-5">
           <p className="font-sans text-xs sm:text-sm text-[#EAE0D0]/82 leading-relaxed">
             {activeModule.hint}

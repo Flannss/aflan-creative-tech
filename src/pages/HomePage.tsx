@@ -21,7 +21,7 @@ import { LenisSelectedWorks } from '@/components/home/LenisSelectedWorks';
 import { PinnedCapabilitiesTrack } from '@/components/home/PinnedCapabilitiesTrack';
 import { VelocityMarqueeBridge } from '@/components/home/VelocityMarqueeBridge';
 import { CanvasPaperTexture } from '@/components/motion/CanvasPaperTexture';
-import { FlutedGlassBackdrop } from '@/components/motion/FlutedGlassBackdrop';
+import { SunlitAtelierBackdrop } from '@/components/motion/SunlitAtelierBackdrop';
 import { KineticLabel } from '@/components/motion/KineticLabel';
 import { KineticWaveField } from '@/components/motion/KineticWaveField';
 import { MagneticButton } from '@/components/motion/MagneticButton';
@@ -113,22 +113,14 @@ export const HomePage: React.FC<HomePageProps> = ({ introReady = true }) => {
           className="pointer-events-none absolute inset-0 studio-vignette"
         />
         <CanvasPaperTexture tone="dark" className="z-[1]" />
-        <FlutedGlassBackdrop className="z-[1]" />
-        <div
-          aria-hidden="true"
-          style={{
-            background:
-              'radial-gradient(ellipse 64% 52% at 50% 42%, rgba(223,200,166,0.10) 0%, rgba(185,141,97,0.06) 44%, transparent 74%)',
-          }}
-          className="pointer-events-none absolute inset-0 z-[1]"
-        />
+        <SunlitAtelierBackdrop heroRef={heroRef} className="z-[1]" />
         <KineticWaveField active={introReady} className="z-[2]" />
         <HeroOrbitField scrollProgress={scrollYProgress} active={introReady} />
 
-        {/* Subtle Dark Gradient Seam into VelocityMarqueeBridge */}
+        {/* Silky Bottom Melt Seam into VelocityMarqueeBridge */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-linear-to-b from-transparent to-[#211814] z-[4]"
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-linear-to-b from-transparent via-[#211814]/55 to-[#211814] z-[4]"
         />
 
         {/* Cover Stage: Gentle Vertical Settle Beneath Lifting Curtain (`y: 18px -> 0`) */}

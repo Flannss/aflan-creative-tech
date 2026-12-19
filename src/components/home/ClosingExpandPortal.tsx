@@ -9,7 +9,7 @@ import {
 } from 'framer-motion';
 import { ArrowRight, ArrowUpRight, FileText } from 'lucide-react';
 import { CanvasPaperTexture } from '@/components/motion/CanvasPaperTexture';
-import { ConicGalleryBackdrop } from '@/components/motion/HeroAtmosphere';
+import { CalmBackdrop } from '@/components/motion/CalmBackdrop';
 import { MagneticButton } from '@/components/motion/MagneticButton';
 import { SpotlightCard } from '@/components/motion/SpotlightCard';
 import { contactData } from '@/data/contact';
@@ -101,7 +101,7 @@ export const ClosingExpandPortal: React.FC = () => {
       className="relative bg-[#211814] text-[#F6F1E9] pt-20 sm:pt-28 pb-16 sm:pb-24 px-5 sm:px-7 md:px-10 lg:px-12 border-t border-[#453227]/75 overflow-hidden"
     >
       <CanvasPaperTexture tone="dark" />
-      <ConicGalleryBackdrop tone="dark" />
+      <CalmBackdrop variant="ambient-veil" tone="dark" />
 
       <motion.div
         style={{ scale: plateScale, y: plateY, opacity: plateOpacity }}

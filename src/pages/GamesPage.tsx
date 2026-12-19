@@ -3,7 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Flame, Gamepad2, Maximize2, Minimize2, Sparkles, Volume2, VolumeX } from 'lucide-react';
 import { NextChapterStrip } from '@/components/layout/NextChapterStrip';
-import { LouverWaveBackdrop } from '@/components/motion/HeroAtmosphere';
+import { CalmBackdrop } from '@/components/motion/CalmBackdrop';
 import { HairlineRule, Reveal } from '@/components/motion/Reveal';
 import { TextReveal } from '@/components/motion/TextReveal';
 import { useSmoothScroll } from '@/hooks/useSmoothScroll';
@@ -162,9 +162,9 @@ export const GamesPage: React.FC = () => {
 
   return (
     <div className="w-full overflow-x-clip">
-      {/* Compact Warm Espresso Lounge Header + Louver Wave Backdrop */}
+      {/* Compact Warm Espresso Lounge Header + Calm Quiet Horizon Backdrop */}
       <section className="relative bg-[#211814] text-[#F6F1E9] pt-28 sm:pt-32 md:pt-34 pb-6 sm:pb-7 px-4 sm:px-6 lg:px-10 border-b border-[#453227] overflow-hidden">
-        <LouverWaveBackdrop tone="dark" />
+        <CalmBackdrop variant="quiet-horizon" tone="dark" className="opacity-80" />
         <div className="relative z-10 max-w-[1520px] mx-auto">
           <Reveal variant="up">
             <span className="inline-flex items-center gap-2 text-[10px] md:text-xs font-mono uppercase tracking-[0.18em] whitespace-nowrap font-medium text-[#DFC8A6]">

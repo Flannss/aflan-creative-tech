@@ -1,5 +1,4 @@
 import React from 'react';
-import { useHeroInViewRef } from '@/hooks/useHeroInViewRef';
 
 interface FlutedGlassBackdropProps {
   className?: string;
@@ -7,25 +6,20 @@ interface FlutedGlassBackdropProps {
 }
 
 /**
- * Backdrop 1 (`/` Home Hero) — Architectural Fluted Glass + Moving Warm Light Rays:
- * - Vertical fluted glass ribs (18px cadence) + 2 staggered warm Champagne/Caramel diagonal
- *   light shafts (`14s` & `19s`) sweeping smoothly across the ribs on GPU `transform`/`opacity`.
- * - Auto-pauses via `data-inview` IntersectionObserver; zero WebGL, zero SVG noise filters.
+ * Static vertical architectural fluted glass ribs retained exclusively for
+ * the locked `SplashIntro` curtain surface (zero continuous animation loops).
  */
 export const FlutedGlassBackdrop: React.FC<FlutedGlassBackdropProps> = ({
   className = '',
-  withLightRays = true,
+  withLightRays = false,
 }) => {
-  const stageRef = useHeroInViewRef();
+  void withLightRays;
 
   return (
     <div
-      ref={stageRef}
-      data-inview="true"
       aria-hidden="true"
-      className={`hero-atmos-stage pointer-events-none absolute inset-0 overflow-hidden select-none ${className}`}
+      className={`pointer-events-none absolute inset-0 overflow-hidden select-none ${className}`}
     >
-      {/* Crisp Vertical Fluted Glass Ribs (18px Architectural Cadence) */}
       <div
         style={{
           backgroundImage:
@@ -37,26 +31,6 @@ export const FlutedGlassBackdrop: React.FC<FlutedGlassBackdropProps> = ({
         }}
         className="absolute inset-0"
       />
-
-      {/* Staggered Warm Champagne & Caramel Diagonal Light Shafts */}
-      {withLightRays && (
-        <>
-          <div
-            style={{
-              background:
-                'linear-gradient(122deg, transparent 12%, rgba(223,200,166,0.13) 34%, rgba(176,137,96,0.065) 54%, transparent 78%)',
-            }}
-            className="aflan-god-ray-primary absolute -top-1/3 -left-1/4 w-[82%] h-[155%] will-change-[transform,opacity]"
-          />
-          <div
-            style={{
-              background:
-                'linear-gradient(134deg, transparent 16%, rgba(246,241,233,0.095) 38%, rgba(185,141,97,0.048) 58%, transparent 80%)',
-            }}
-            className="aflan-god-ray-secondary absolute -top-1/4 left-[14%] w-[68%] h-[145%] will-change-[transform,opacity]"
-          />
-        </>
-      )}
     </div>
   );
 };
