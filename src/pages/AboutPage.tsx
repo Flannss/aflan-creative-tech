@@ -1,6 +1,6 @@
 import React, { useMemo, useRef } from 'react';
 import { Link } from 'react-router-dom';
-import { motion, useReducedMotion, useScroll, useSpring } from 'framer-motion';
+import { motion, useReducedMotion, useScroll } from 'framer-motion';
 import {
   ArrowUpRight,
   Award,
@@ -63,11 +63,6 @@ export const AboutPage: React.FC = () => {
   const { scrollYProgress: storyProgress } = useScroll({
     target: narrativeTrackRef,
     offset: ['start 25%', 'end 85%'],
-  });
-  const smoothStoryProgress = useSpring(storyProgress, {
-    stiffness: 180,
-    damping: 30,
-    restDelta: 0.001,
   });
   const satuRuangUrl =
     getProjectBySlug('satu-ruang-creative')?.liveUrl ??
@@ -271,7 +266,7 @@ export const AboutPage: React.FC = () => {
                       aria-hidden="true"
                       className="pointer-events-none absolute inset-2 rounded-[13px] border border-[#DFC8A6]/16 z-20"
                     />
-                    <ParallaxFrame className="aspect-[4/5] rounded-xl overflow-hidden bg-[#211814]" offset={16}>
+                    <ParallaxFrame className="aspect-[4/5] rounded-xl overflow-hidden bg-[#211814]" offset={12}>
                       <SmoothImage
                         src={personalData.portraitPath}
                         alt="Studi potret editorial Aflan Mu'afa Dzulfiqar"
@@ -309,7 +304,7 @@ export const AboutPage: React.FC = () => {
                     className="h-[2px] w-full bg-[#654B39]/18 rounded-full overflow-hidden"
                   >
                     <motion.div
-                      style={{ scaleX: prefersReducedMotion ? 1 : smoothStoryProgress }}
+                      style={{ scaleX: prefersReducedMotion ? 1 : storyProgress }}
                       className="h-full w-full origin-left bg-linear-to-r from-[#8A6D4B] to-[#B08960] will-change-transform"
                     />
                   </div>

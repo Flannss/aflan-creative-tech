@@ -168,7 +168,7 @@ export const AmdzBrandPhilosophy: React.FC = () => {
 
                   {/* LETTER A — Precision Architecture */}
                   <g>
-                    <path
+                    <motion.path
                       d="M36 160 L60 60 L84 160 M45 124 H75"
                       fill="none"
                       stroke="#DFC8A6"
@@ -176,6 +176,10 @@ export const AmdzBrandPhilosophy: React.FC = () => {
                       strokeWidth="1.6"
                       strokeLinecap="round"
                       strokeLinejoin="round"
+                      initial={prefersReducedMotion ? false : { pathLength: 0 }}
+                      whileInView={{ pathLength: 1 }}
+                      viewport={{ once: true, amount: 0.3 }}
+                      transition={{ duration: 0.72, delay: 0.04, ease: EASE_LUXURY }}
                     />
                     {activeId === 'A' && (
                       <motion.path
@@ -201,7 +205,7 @@ export const AmdzBrandPhilosophy: React.FC = () => {
 
                   {/* LETTER M — Modular Craft */}
                   <g>
-                    <path
+                    <motion.path
                       d="M114 160 V60 L140 118 L166 60 V160"
                       fill="none"
                       stroke="#DFC8A6"
@@ -209,6 +213,10 @@ export const AmdzBrandPhilosophy: React.FC = () => {
                       strokeWidth="1.6"
                       strokeLinecap="round"
                       strokeLinejoin="round"
+                      initial={prefersReducedMotion ? false : { pathLength: 0 }}
+                      whileInView={{ pathLength: 1 }}
+                      viewport={{ once: true, amount: 0.3 }}
+                      transition={{ duration: 0.72, delay: 0.12, ease: EASE_LUXURY }}
                     />
                     {activeId === 'M' && (
                       <motion.path
@@ -234,7 +242,7 @@ export const AmdzBrandPhilosophy: React.FC = () => {
 
                   {/* LETTER D — Measured Discipline */}
                   <g>
-                    <path
+                    <motion.path
                       d="M198 60 V160 H220 C246 160 254 138 254 110 C254 82 246 60 220 60 Z"
                       fill="none"
                       stroke="#DFC8A6"
@@ -242,6 +250,10 @@ export const AmdzBrandPhilosophy: React.FC = () => {
                       strokeWidth="1.6"
                       strokeLinecap="round"
                       strokeLinejoin="round"
+                      initial={prefersReducedMotion ? false : { pathLength: 0 }}
+                      whileInView={{ pathLength: 1 }}
+                      viewport={{ once: true, amount: 0.3 }}
+                      transition={{ duration: 0.72, delay: 0.2, ease: EASE_LUXURY }}
                     />
                     {activeId === 'D' && (
                       <motion.path
@@ -267,7 +279,7 @@ export const AmdzBrandPhilosophy: React.FC = () => {
 
                   {/* LETTER Z — Continuity */}
                   <g>
-                    <path
+                    <motion.path
                       d="M276 60 H324 L276 160 H324"
                       fill="none"
                       stroke="#DFC8A6"
@@ -275,6 +287,10 @@ export const AmdzBrandPhilosophy: React.FC = () => {
                       strokeWidth="1.6"
                       strokeLinecap="round"
                       strokeLinejoin="round"
+                      initial={prefersReducedMotion ? false : { pathLength: 0 }}
+                      whileInView={{ pathLength: 1 }}
+                      viewport={{ once: true, amount: 0.3 }}
+                      transition={{ duration: 0.72, delay: 0.28, ease: EASE_LUXURY }}
                     />
                     {activeId === 'Z' && (
                       <motion.path

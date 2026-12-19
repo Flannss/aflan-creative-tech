@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef } from 'react';
-import { useReducedMotion } from 'framer-motion';
+import Lenis from 'lenis';
+import { cancelFrame, frame, useReducedMotion, type FrameData } from 'framer-motion';
 import {
   SmoothScrollContext,
   type SmoothScrollOptions,
@@ -10,18 +11,68 @@ interface SmoothScrollProviderProps {
 }
 
 /**
- * Native 60-120 FPS Compositor Scroll Provider:
- * - Zero JS wheel/touch hijacking: lets the browser compositor drive native 60-120Hz scroll
- *   in perfect lockstep with Framer Motion `useScroll`.
- * - Preserves atomic reference-counted `pauseScroll` / `resumeScroll` for modals/splash
- *   and exposes consistent `scrollTo` helper for anchor jumps & instant route resets.
+ * Frame-Synced 60-120 FPS Desktop Lenis Smooth Scroll Provider:
+ * - Active strictly on Desktop fine-pointer devices (`(pointer: fine)`), disabled on
+ *   touchscreens and `prefers-reduced-motion: reduce`.
+ * - Driven inside Framer Motion's unified `frame.update(..., true)` loop so Lenis inertia
+ *   and every `useScroll` / `useTransform` run in exact same-frame lockstep (zero 120Hz jitter).
+ * - Atomic reference-counted `pauseScroll` / `resumeScroll` stops & resumes Lenis cleanly.
  */
 export const SmoothScrollProvider: React.FC<SmoothScrollProviderProps> = ({
   children,
 }) => {
   const prefersReducedMotion = useReducedMotion();
+  const lenisRef = useRef<Lenis | null>(null);
   const lockCountRef = useRef<number>(0);
   const prevBodyOverflowRef = useRef<string>('');
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const isFinePointer = window.matchMedia('(pointer: fine)').matches;
+    const isCoarseTouch = window.matchMedia('(pointer: coarse)').matches;
+
+    if (prefersReducedMotion || !isFinePointer || isCoarseTouch) {
+      lenisRef.current = null;
+      return;
+    }
+
+    const lenis = new Lenis({
+      lerp: 0.115,
+      wheelMultiplier: 1.0,
+      smoothWheel: true,
+      syncTouch: false,
+      autoRaf: false,
+    });
+
+    lenisRef.current = lenis;
+    if (lockCountRef.current > 0) {
+      lenis.stop();
+    }
+
+    const updateLenis = (data: FrameData) => {
+      if (document.hidden) return;
+      lenis.raf(data.timestamp);
+    };
+
+    frame.update(updateLenis, true);
+
+    const handleVisibility = () => {
+      if (document.hidden) {
+        cancelFrame(updateLenis);
+      } else {
+        frame.update(updateLenis, true);
+      }
+    };
+
+    document.addEventListener('visibilitychange', handleVisibility);
+
+    return () => {
+      document.removeEventListener('visibilitychange', handleVisibility);
+      cancelFrame(updateLenis);
+      lenis.destroy();
+      lenisRef.current = null;
+    };
+  }, [prefersReducedMotion]);
 
   useEffect(() => {
     return () => {
@@ -38,12 +89,16 @@ export const SmoothScrollProvider: React.FC<SmoothScrollProviderProps> = ({
       document.body.style.overflow = 'hidden';
     }
     lockCountRef.current += 1;
+    lenisRef.current?.stop();
   }, []);
 
   const resumeScroll = useCallback(() => {
     lockCountRef.current = Math.max(0, lockCountRef.current - 1);
-    if (lockCountRef.current === 0 && typeof document !== 'undefined') {
-      document.body.style.overflow = prevBodyOverflowRef.current;
+    if (lockCountRef.current === 0) {
+      if (typeof document !== 'undefined') {
+        document.body.style.overflow = prevBodyOverflowRef.current;
+      }
+      lenisRef.current?.start();
     }
   }, []);
 
@@ -52,8 +107,24 @@ export const SmoothScrollProvider: React.FC<SmoothScrollProviderProps> = ({
       target: number | string | HTMLElement,
       options?: SmoothScrollOptions,
     ) => {
-      if (typeof window === 'undefined') return;
+      if (lenisRef.current) {
+        lenisRef.current.scrollTo(target, {
+          offset: options?.offset ?? 0,
+          immediate: options?.immediate ?? false,
+          duration: options?.duration,
+          force: options?.immediate ?? false,
+        });
+        if (options?.immediate && typeof target === 'number' && typeof window !== 'undefined') {
+          window.scrollTo({
+            top: Math.max(0, target + (options?.offset ?? 0)),
+            left: 0,
+            behavior: 'auto',
+          });
+        }
+        return;
+      }
 
+      if (typeof window === 'undefined') return;
       let resolvedTop = 0;
       if (typeof target === 'number') {
         resolvedTop = target;

@@ -16,7 +16,7 @@ export const EASE_PAGE_EXIT: [number, number, number, number] = [0.4, 0, 0.2, 1]
  */
 export const SPRING_NAV_PILL = {
   type: 'spring' as const,
-  stiffness: 320,
+  stiffness: 340,
   damping: 26,
   mass: 0.6,
 };
@@ -26,23 +26,23 @@ export const SPRING_NAV_PILL = {
  */
 export const SPRING_SILK = {
   type: 'spring' as const,
-  stiffness: 320,
+  stiffness: 340,
   damping: 26,
   mass: 0.6,
 };
 
 /**
- * Damped tactile spring for lightbox swipe snapback and draggable frames.
+ * Damped tactile spring for hover micro-motion and draggable frames.
  */
 export const SPRING_TACTILE = {
   type: 'spring' as const,
-  stiffness: 320,
+  stiffness: 340,
   damping: 26,
   mass: 0.6,
 };
 
 /**
- * Calibrated editorial reveal duration matching native 60-120Hz cadence.
+ * Calibrated editorial reveal duration matching 60-120Hz cadence.
  */
 export const MOTION_DURATION = 0.44;
 
@@ -56,7 +56,7 @@ export interface PageTransitionCustom {
 export const biDirectionalPageVariants: Variants = {
   initial: {
     opacity: 0,
-    y: 12,
+    y: 14,
   },
   animate: {
     opacity: 1,

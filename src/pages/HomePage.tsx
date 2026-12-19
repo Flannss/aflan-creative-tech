@@ -4,7 +4,6 @@ import {
   motion,
   useReducedMotion,
   useScroll,
-  useSpring,
   useTransform,
 } from 'framer-motion';
 import { ArrowRight, ArrowUpRight, FileText } from 'lucide-react';
@@ -49,66 +48,67 @@ export const HomePage: React.FC<HomePageProps> = ({ introReady = true }) => {
   const enableHeroParallax = isTabletOrDesktop && !disableMotion;
 
   const heroRef = useRef<HTMLElement | null>(null);
+  const startedHiddenRef = useRef<boolean>(!introReady);
   const { scrollYProgress } = useScroll({
     target: heroRef,
     offset: ['start start', 'end start'],
   });
-  const smoothHeroScroll = useSpring(scrollYProgress, {
-    stiffness: 120,
-    damping: 24,
-    mass: 0.3,
-  });
 
-  // Shrinking Hero (GPU-Only `scale` + `y` — Zero borderRadius Re-Rasterization, 0 Sticky Trap)
+  // GPU-Only Shrinking Hero bound directly to Lenis-synced scrollYProgress (0 double-smoothing, 0 borderRadius anim)
   const enableLassieShrink = isDesktopLayout && !disableMotion;
   const heroFrameScale = useTransform(
-    smoothHeroScroll,
+    scrollYProgress,
     [0, 1],
-    enableLassieShrink ? [1, 0.945] : [1, 1],
+    enableLassieShrink ? [1, 0.935] : [1, 1],
   );
   const heroFrameY = useTransform(
-    smoothHeroScroll,
+    scrollYProgress,
     [0, 1],
-    enableLassieShrink ? [0, 18] : [0, 0],
+    enableLassieShrink ? [0, 22] : [0, 0],
+  );
+  const heroFrameOpacity = useTransform(
+    scrollYProgress,
+    [0, 1],
+    enableLassieShrink ? [1, 0.78] : [1, 1],
   );
   const heroRimOpacity = useTransform(
-    smoothHeroScroll,
+    scrollYProgress,
     [0.06, 0.52],
     enableLassieShrink ? [0, 1] : [0, 0],
   );
 
   const portraitY = useTransform(
-    smoothHeroScroll,
+    scrollYProgress,
     [0, 1],
     [0, enableHeroParallax ? (isDesktopLayout ? 22 : 12) : 0],
   );
   const portraitScale = useTransform(
-    smoothHeroScroll,
+    scrollYProgress,
     [0, 1],
     [1, enableHeroParallax ? 1.032 : 1],
   );
   const wordmarkY = useTransform(
-    smoothHeroScroll,
+    scrollYProgress,
     [0, 1],
-    [0, enableHeroParallax ? (isDesktopLayout ? -20 : -10) : 0],
+    [0, enableHeroParallax ? (isDesktopLayout ? -16 : -8) : 0],
   );
   const leftColumnY = useTransform(
-    smoothHeroScroll,
+    scrollYProgress,
     [0, 1],
     [0, enableHeroParallax && isDesktopLayout ? -10 : 0],
   );
   const leftColumnX = useTransform(
-    smoothHeroScroll,
+    scrollYProgress,
     [0, 1],
     [0, enableHeroParallax && isDesktopLayout ? -8 : 0],
   );
   const rightColumnY = useTransform(
-    smoothHeroScroll,
+    scrollYProgress,
     [0, 1],
     [0, enableHeroParallax && isDesktopLayout ? -14 : 0],
   );
   const rightColumnX = useTransform(
-    smoothHeroScroll,
+    scrollYProgress,
     [0, 1],
     [0, enableHeroParallax && isDesktopLayout ? 8 : 0],
   );
@@ -124,15 +124,35 @@ export const HomePage: React.FC<HomePageProps> = ({ introReady = true }) => {
   return (
     <div className="w-full overflow-x-clip">
       {/* =====================================================================
-          SECTION 1 — SHRINKING ARCHITECTURAL HERO (`Lassie` + `CoMinVi` Aperture)
+          SECTION 1 — ARCHED-APERTURE REVEAL & GPU SHRINKING HERO
       ====================================================================== */}
-      <section ref={heroRef} className="relative bg-[#16100D]">
+      <section ref={heroRef} className="relative bg-[#1A120E]">
+        <motion.div
+          initial={
+            startedHiddenRef.current && !disableMotion
+              ? {
+                  clipPath: 'inset(32% 38% 32% 38% round 999px 999px 24px 24px)',
+                }
+              : false
+          }
+          animate={
+            introReady || disableMotion
+              ? { clipPath: 'inset(0% 0% 0% 0% round 0px)' }
+              : { clipPath: 'inset(32% 38% 32% 38% round 999px 999px 24px 24px)' }
+          }
+          transition={{
+            duration: disableMotion ? 0 : 0.68,
+            ease: EASE_LUXURY,
+          }}
+          className="will-change-[clip-path]"
+        >
         <motion.div
           style={{
             scale: heroFrameScale,
             y: heroFrameY,
+            opacity: heroFrameOpacity,
           }}
-          className="bg-warm-atelier relative min-h-[100svh] text-ivory flex flex-col justify-between pt-[82px] sm:pt-[90px] lg:pt-[94px] pb-5 sm:pb-6 px-5 sm:px-7 md:px-10 lg:px-12 rounded-b-[28px] overflow-hidden will-change-transform origin-top"
+          className="bg-warm-atelier relative min-h-[100svh] text-ivory flex flex-col justify-between pt-[82px] sm:pt-[90px] lg:pt-[94px] pb-5 sm:pb-6 px-5 sm:px-7 md:px-10 lg:px-12 rounded-b-[28px] overflow-hidden will-change-[transform,opacity] origin-top"
         >
           {/* Fading Architectural Rim Border Appearing During Scroll Shrink (Static Radius, Opacity Only) */}
           <motion.div
@@ -156,24 +176,24 @@ export const HomePage: React.FC<HomePageProps> = ({ introReady = true }) => {
             className="pointer-events-none absolute inset-0 z-[1]"
           />
           <KineticWaveField active={introReady} className="z-[2]" />
-          <HeroOrbitField scrollProgress={smoothHeroScroll} active={introReady} />
+          <HeroOrbitField scrollProgress={scrollYProgress} active={introReady} />
 
-          {/* Cover Stage: CoMinVi Aperture Settle (`scale: 0.95 -> 1`) */}
+          {/* Cover Stage: Arched Aperture Settle (`scale: 1.03 -> 1.0`) */}
           <div className="relative z-10 max-w-[1440px] w-full mx-auto my-auto py-2 sm:py-3 lg:py-2">
             <motion.div
-              initial={disableMotion ? false : { opacity: 0, scale: 0.95, y: 12 }}
+              initial={startedHiddenRef.current && !disableMotion ? { opacity: 0.9, scale: 1.03 } : false}
               animate={
                 introReady
-                  ? { opacity: 1, scale: 1, y: 0 }
-                  : { opacity: 0, scale: 0.95, y: 12 }
+                  ? { opacity: 1, scale: 1 }
+                  : { opacity: 0.9, scale: 1.03 }
               }
               transition={{
-                duration: disableMotion ? 0 : 0.64,
+                duration: disableMotion ? 0 : 0.68,
                 ease: EASE_LUXURY,
               }}
               className="w-full will-change-[transform,opacity]"
             >
-            {/* Commanding Centered Playfair Display Masthead with Per-Letter Parallax */}
+            {/* Commanding Centered Playfair Display Masthead with Shared Hero Scroll Letter Parallax */}
             <motion.div
               style={{ y: wordmarkY }}
               className="w-full text-center mb-3 sm:mb-4 lg:mb-4 will-change-transform"
@@ -182,6 +202,7 @@ export const HomePage: React.FC<HomePageProps> = ({ introReady = true }) => {
                 word="AFLAN"
                 ariaLabel="AFLAN"
                 introReady={introReady}
+                scrollProgress={scrollYProgress}
               />
             </motion.div>
 
@@ -193,6 +214,7 @@ export const HomePage: React.FC<HomePageProps> = ({ introReady = true }) => {
                   portraitY={portraitY}
                   portraitScale={portraitScale}
                   introReady={introReady}
+                  heroRef={heroRef}
                 />
               </div>
 
@@ -320,6 +342,7 @@ export const HomePage: React.FC<HomePageProps> = ({ introReady = true }) => {
               </span>
             </div>
           </motion.div>
+        </motion.div>
         </motion.div>
       </section>
 

@@ -264,10 +264,7 @@ const AppShell: React.FC = () => {
 
   useEffect(() => {
     if (showSplash || introReady) return;
-    const reduced =
-      typeof window !== 'undefined' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const handOffDelay = reduced ? 30 : splashExitKind === 'skip' ? 70 : 240;
+    const handOffDelay = splashExitKind === 'skip' ? 0 : 16;
     const timerId = window.setTimeout(() => {
       setIntroReady(true);
     }, handOffDelay);

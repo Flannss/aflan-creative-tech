@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import { useReducedMotion } from 'framer-motion';
 
 interface KineticWaveFieldProps {
   active?: boolean;
@@ -7,59 +8,91 @@ interface KineticWaveFieldProps {
 
 /**
  * Pure CSS/SVG Architectural Meridian Arc Overlay (0 JS Frames Per Second):
- * - Replaces the continuous 2D `<canvas>` `requestAnimationFrame` loop on Hero.
- * - Razor-sharp vector lines at every Retina/120Hz DPR with calm GPU-only rotation
- *   automatically disabled under `prefers-reduced-motion: reduce`.
+ * - Crisp vector lines at every Retina/120Hz DPR.
+ * - Barely-perceptible CSS GPU rotation (`64s linear infinite`) on outer arc ring,
+ *   automatically paused via `IntersectionObserver` when scrolled offscreen or under reduced-motion.
  */
 export const KineticWaveField: React.FC<KineticWaveFieldProps> = ({
   active = true,
   className = '',
-}) => (
-  <div
-    aria-hidden="true"
-    className={`pointer-events-none absolute inset-0 overflow-hidden select-none ${className}`}
-  >
-    <svg
-      viewBox="0 0 1440 900"
-      preserveAspectRatio="xMidYMid slice"
-      fill="none"
-      className="w-full h-full opacity-90"
-    >
-      {/* Gentle Diagonal Architectural Curvature Hairline */}
-      <path
-        d="M-40 650 Q 720 430 1480 250"
-        stroke="rgba(223, 200, 166, 0.11)"
-        strokeWidth="0.9"
-      />
-      <path
-        d="M-40 270 Q 720 490 1480 680"
-        stroke="rgba(185, 141, 97, 0.08)"
-        strokeWidth="0.85"
-        strokeDasharray="4 9"
-      />
+}) => {
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const prefersReducedMotion = useReducedMotion();
+  const [inView, setInView] = useState(true);
 
-      {/* Wide Framing Meridian Arcs (Pure CSS Compositor Drift) */}
-      <g
-        style={{ transformOrigin: '720px 486px' }}
-        className={active ? 'aflan-ring-cw' : ''}
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return;
+    const observer = new IntersectionObserver(
+      ([entry]) => setInView(Boolean(entry?.isIntersecting)),
+      { threshold: 0.01 },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  const shouldRotate = active && inView && !prefersReducedMotion;
+
+  return (
+    <div
+      ref={containerRef}
+      aria-hidden="true"
+      className={`pointer-events-none absolute inset-0 overflow-hidden select-none ${className}`}
+    >
+      <svg
+        viewBox="0 0 1440 900"
+        preserveAspectRatio="xMidYMid slice"
+        fill="none"
+        className="w-full h-full opacity-90"
       >
         <path
-          d="M 380 486 A 340 340 0 0 1 920 212"
-          stroke="rgba(223, 200, 166, 0.13)"
-          strokeWidth="0.95"
+          d="M-40 650 Q 720 430 1480 250"
+          stroke="rgba(223, 200, 166, 0.11)"
+          strokeWidth="0.9"
         />
-      </g>
-      <g
-        style={{ transformOrigin: '720px 486px' }}
-        className={active ? 'aflan-ring-ccw' : ''}
-      >
         <path
-          d="M 1165 486 A 445 445 0 0 1 560 900"
-          stroke="rgba(185, 141, 97, 0.11)"
+          d="M-40 270 Q 720 490 1480 680"
+          stroke="rgba(185, 141, 97, 0.08)"
           strokeWidth="0.85"
-          strokeDasharray="4 10"
+          strokeDasharray="4 9"
         />
-      </g>
-    </svg>
-  </div>
-);
+
+        <g
+          style={{
+            transformOrigin: '720px 486px',
+            animationPlayState: shouldRotate ? 'running' : 'paused',
+          }}
+          className="aflan-ring-cw"
+        >
+          <path
+            d="M 380 486 A 340 340 0 0 1 920 212"
+            stroke="rgba(223, 200, 166, 0.13)"
+            strokeWidth="0.95"
+          />
+          <circle
+            cx="720"
+            cy="486"
+            r="410"
+            stroke="rgba(223, 200, 166, 0.06)"
+            strokeWidth="0.8"
+            strokeDasharray="24 180"
+          />
+        </g>
+        <g
+          style={{
+            transformOrigin: '720px 486px',
+            animationPlayState: shouldRotate ? 'running' : 'paused',
+          }}
+          className="aflan-ring-ccw"
+        >
+          <path
+            d="M 1165 486 A 445 445 0 0 1 560 900"
+            stroke="rgba(185, 141, 97, 0.11)"
+            strokeWidth="0.85"
+            strokeDasharray="4 10"
+          />
+        </g>
+      </svg>
+    </div>
+  );
+};

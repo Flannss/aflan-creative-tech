@@ -4,7 +4,6 @@ import {
   motion,
   useReducedMotion,
   useScroll,
-  useSpring,
   useTransform,
   type MotionValue,
 } from 'framer-motion';
@@ -78,19 +77,19 @@ export const ClosingExpandPortal: React.FC = () => {
     target: sectionRef,
     offset: ['start 92%', 'center 58%'],
   });
-  const smoothProgress = useSpring(scrollYProgress, {
-    stiffness: 120,
-    damping: 24,
-    mass: 0.35,
-  });
 
   const plateScale = useTransform(
-    smoothProgress,
+    scrollYProgress,
     [0, 1],
-    disableMotion ? [1, 1] : [0.96, 1],
+    disableMotion ? [1, 1] : [0.94, 1],
+  );
+  const plateY = useTransform(
+    scrollYProgress,
+    [0, 1],
+    disableMotion ? [0, 0] : [20, 0],
   );
   const plateOpacity = useTransform(
-    smoothProgress,
+    scrollYProgress,
     [0, 1],
     disableMotion ? [1, 1] : [0.8, 1],
   );
@@ -105,7 +104,7 @@ export const ClosingExpandPortal: React.FC = () => {
       <FlutedGlassBackdrop />
 
       <motion.div
-        style={{ scale: plateScale, opacity: plateOpacity }}
+        style={{ scale: plateScale, y: plateY, opacity: plateOpacity }}
         className="relative z-10 max-w-[1200px] mx-auto will-change-[transform,opacity]"
       >
         <SpotlightCard
@@ -139,7 +138,7 @@ export const ClosingExpandPortal: React.FC = () => {
                     key={`${char}-${idx}`}
                     char={char}
                     depth={EYEBROW_DEPTHS[idx % EYEBROW_DEPTHS.length]}
-                    progress={smoothProgress}
+                    progress={scrollYProgress}
                     active={enableParallax}
                   />
                 ))}

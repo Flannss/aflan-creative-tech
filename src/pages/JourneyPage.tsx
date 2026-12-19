@@ -4,7 +4,6 @@ import {
   motion,
   useReducedMotion,
   useScroll,
-  useSpring,
 } from 'framer-motion';
 import { CheckCircle2, ChevronDown, MapPin } from 'lucide-react';
 import {
@@ -113,7 +112,11 @@ const JourneyMilestoneCard: React.FC<JourneyMilestoneCardProps> = ({
       initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.12 }}
-      transition={{ duration: prefersReducedMotion ? 0 : 0.48, ease: EASE_LUXURY }}
+      transition={{
+        duration: prefersReducedMotion ? 0 : 0.48,
+        delay: prefersReducedMotion ? 0 : Math.min(index * 0.04, 0.16),
+        ease: EASE_LUXURY,
+      }}
       className={`relative rounded-2xl border p-5 sm:p-7 md:p-8 transition-[border-color,box-shadow] duration-300 will-change-[transform,opacity] ${surfaceClass}`}
     >
       {/* Left Track Tonal Bar */}
@@ -327,11 +330,6 @@ export const JourneyPage: React.FC = () => {
   const { scrollYProgress: railProgress } = useScroll({
     target: railRef,
     offset: ['start 30%', 'end 82%'],
-  });
-  const smoothRailProgress = useSpring(railProgress, {
-    stiffness: 180,
-    damping: 30,
-    restDelta: 0.001,
   });
 
   const filteredMilestones = useMemo(() => {
@@ -553,7 +551,7 @@ export const JourneyPage: React.FC = () => {
                 className="h-[2px] w-full bg-[#654B39]/15 overflow-hidden rounded-full"
               >
                 <motion.div
-                  style={{ scaleX: prefersReducedMotion ? 1 : smoothRailProgress }}
+                  style={{ scaleX: prefersReducedMotion ? 1 : railProgress }}
                   className="h-full w-full origin-left bg-linear-to-r from-[#8A6D4B] to-[#B08960] will-change-transform"
                 />
               </div>
@@ -600,7 +598,7 @@ export const JourneyPage: React.FC = () => {
               className="hidden md:block pointer-events-none absolute left-[7px] top-6 bottom-8 w-px bg-[#654B39]/18"
             >
               <motion.div
-                style={{ scaleY: prefersReducedMotion ? 1 : smoothRailProgress }}
+                style={{ scaleY: prefersReducedMotion ? 1 : railProgress }}
                 className="w-full h-full origin-top bg-linear-to-b from-[#8A6D4B] via-[#B08960] to-[#DFC8A6] will-change-transform"
               />
             </div>

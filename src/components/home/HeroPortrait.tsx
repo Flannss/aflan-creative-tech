@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   motion,
   useMotionTemplate,
@@ -16,6 +16,7 @@ interface HeroPortraitProps {
   portraitY: MotionValue<number>;
   portraitScale: MotionValue<number>;
   introReady: boolean;
+  heroRef?: React.RefObject<HTMLElement | null>;
 }
 
 const PROGRESSIVE_EDGE_MASK = [
@@ -38,6 +39,7 @@ export const HeroPortrait: React.FC<HeroPortraitProps> = ({
   portraitY,
   portraitScale,
   introReady,
+  heroRef,
 }) => {
   const canHoverFine = useCanHoverFine();
   const prefersReducedMotion = useReducedMotion();
@@ -59,12 +61,12 @@ export const HeroPortrait: React.FC<HeroPortraitProps> = ({
   const cardRotateX = useTransform(
     smoothNormY,
     [-0.5, 0.5],
-    enablePointerParallax ? [4, -4] : [0, 0],
+    enablePointerParallax ? [5, -5] : [0, 0],
   );
   const cardRotateY = useTransform(
     smoothNormX,
     [-0.5, 0.5],
-    enablePointerParallax ? [-4, 4] : [0, 0],
+    enablePointerParallax ? [-5, 5] : [0, 0],
   );
   const photoParallaxX = useTransform(
     smoothNormX,
@@ -113,6 +115,39 @@ export const HeroPortrait: React.FC<HeroPortraitProps> = ({
     pctX.set(50);
     pctY.set(42);
   };
+
+  // Hero-scoped 3D pointer tilt & Champagne rim highlight (0 React re-renders, pauses outside Hero)
+  useEffect(() => {
+    if (!enablePointerParallax) return;
+    const heroEl = heroRef?.current;
+    if (!heroEl) return;
+
+    const onHeroPointerMove = (e: PointerEvent) => {
+      if (e.pointerType && e.pointerType !== 'mouse') return;
+      const rect = heroEl.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) return;
+      const nx = Math.max(-0.5, Math.min(0.5, (e.clientX - rect.left) / rect.width - 0.5));
+      const ny = Math.max(-0.5, Math.min(0.5, (e.clientY - rect.top) / rect.height - 0.5));
+      normX.set(nx);
+      normY.set(ny);
+      pctX.set(Math.min(100, Math.max(0, 50 + nx * 84)));
+      pctY.set(Math.min(100, Math.max(0, 42 + ny * 84)));
+    };
+
+    const onHeroPointerLeave = () => {
+      normX.set(0);
+      normY.set(0);
+      pctX.set(50);
+      pctY.set(42);
+    };
+
+    heroEl.addEventListener('pointermove', onHeroPointerMove, { passive: true });
+    heroEl.addEventListener('pointerleave', onHeroPointerLeave);
+    return () => {
+      heroEl.removeEventListener('pointermove', onHeroPointerMove);
+      heroEl.removeEventListener('pointerleave', onHeroPointerLeave);
+    };
+  }, [enablePointerParallax, heroRef, normX, normY, pctX, pctY]);
 
   return (
     <div
@@ -190,7 +225,7 @@ export const HeroPortrait: React.FC<HeroPortraitProps> = ({
           <motion.div
             aria-hidden="true"
             style={{ background: specularRimLight }}
-            animate={{ opacity: isHovered ? 1 : 0 }}
+            animate={{ opacity: isHovered ? 1 : 0.52 }}
             transition={{ duration: 0.35, ease: EASE_LUXURY }}
             className="pointer-events-none absolute inset-0 z-20"
           />

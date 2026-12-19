@@ -1,6 +1,12 @@
 import React from 'react';
-import { motion, useReducedMotion } from 'framer-motion';
-import { useCanHoverFine } from '@/hooks/useMediaQuery';
+import {
+  motion,
+  useMotionValue,
+  useReducedMotion,
+  useTransform,
+  type MotionValue,
+} from 'framer-motion';
+import { useCanHoverFine, useMediaQuery } from '@/hooks/useMediaQuery';
 import { EASE_LUXURY, SPRING_TACTILE } from '@/utils/motion';
 
 interface KineticDisplayWordProps {
@@ -8,24 +14,86 @@ interface KineticDisplayWordProps {
   ariaLabel?: string;
   className?: string;
   introReady?: boolean;
+  scrollProgress?: MotionValue<number>;
 }
+
+// Staggered per-letter vertical parallax depths driven by Hero's single shared scrollProgress
+const LETTER_PARALLAX_DEPTHS = [-6, -18, -3, -20, -10] as const;
+
+interface ParallaxLetterProps {
+  char: string;
+  index: number;
+  introReady: boolean;
+  enableHover: boolean;
+  enableParallax: boolean;
+  scrollProgress: MotionValue<number>;
+}
+
+const ParallaxLetter: React.FC<ParallaxLetterProps> = ({
+  char,
+  index,
+  introReady,
+  enableHover,
+  enableParallax,
+  scrollProgress,
+}) => {
+  const depth = LETTER_PARALLAX_DEPTHS[index % LETTER_PARALLAX_DEPTHS.length];
+  const letterY = useTransform(
+    scrollProgress,
+    [0, 1],
+    enableParallax ? [0, depth] : [0, 0],
+  );
+
+  return (
+    <motion.span style={{ y: letterY }} className="inline-block will-change-transform">
+      <span className="inline-block overflow-hidden py-2 -my-2">
+        <motion.span
+          initial={{ opacity: 0, y: '100%' }}
+          animate={introReady ? { opacity: 1, y: '0%' } : { opacity: 0, y: '100%' }}
+          whileHover={
+            enableHover
+              ? {
+                  y: -6,
+                  scale: 1.04,
+                  transition: SPRING_TACTILE,
+                }
+              : undefined
+          }
+          transition={{
+            duration: 0.56,
+            delay: 0.02 + index * 0.032,
+            ease: EASE_LUXURY,
+          }}
+          className="inline-block cursor-default will-change-transform bg-linear-to-b from-[#DFC8A6] via-[#F6F1E9] to-[#B08960] bg-clip-text text-transparent px-[0.015em]"
+        >
+          {char}
+        </motion.span>
+      </span>
+    </motion.span>
+  );
+};
 
 /**
  * Commanding Editorial Masthead rendered in Playfair Display:
- * - Zero redundant per-letter scroll listeners & zero layout-thrashing `letterSpacing` animation.
- * - Pure GPU `Mask Rise` entrance (`y: 100% -> 0%`) + tactile hover spring per letter on fine-pointer desktop.
+ * - Shares Hero's 1 single `useScroll` ref directly (no double-smoothing `useSpring` stack).
+ * - Crisp per-letter vertical parallax (`[-6, -18, -3, -20, -10]`) + tactile spring hover lift.
  */
 export const KineticDisplayWord: React.FC<KineticDisplayWordProps> = ({
   word,
   ariaLabel,
   className = '',
   introReady = true,
+  scrollProgress,
 }) => {
   const canHoverFine = useCanHoverFine();
+  const isTabletOrDesktop = useMediaQuery('(min-width: 768px)');
   const prefersReducedMotion = useReducedMotion();
   const disableMotion = Boolean(prefersReducedMotion);
   const enableInteractiveLetters = canHoverFine && !disableMotion;
+  const enableParallax = isTabletOrDesktop && !disableMotion && Boolean(scrollProgress);
 
+  const fallbackProgress = useMotionValue(0);
+  const activeProgress = scrollProgress ?? fallbackProgress;
   const letters = word.split('');
 
   return (
@@ -52,28 +120,15 @@ export const KineticDisplayWord: React.FC<KineticDisplayWordProps> = ({
                 {char}
               </span>
             ) : (
-              <span key={`${char}-${idx}`} className="inline-block overflow-hidden py-2 -my-2">
-                <motion.span
-                  initial={{ opacity: 0, y: '100%' }}
-                  animate={introReady ? { opacity: 1, y: '0%' } : { opacity: 0, y: '100%' }}
-                  whileHover={
-                    enableInteractiveLetters
-                      ? {
-                          y: -6,
-                          transition: SPRING_TACTILE,
-                        }
-                      : undefined
-                  }
-                  transition={{
-                    duration: 0.56,
-                    delay: 0.02 + idx * 0.032,
-                    ease: EASE_LUXURY,
-                  }}
-                  className="inline-block cursor-default will-change-transform bg-linear-to-b from-[#DFC8A6] via-[#F6F1E9] to-[#B08960] bg-clip-text text-transparent px-[0.015em]"
-                >
-                  {char}
-                </motion.span>
-              </span>
+              <ParallaxLetter
+                key={`${char}-${idx}`}
+                char={char}
+                index={idx}
+                introReady={introReady}
+                enableHover={enableInteractiveLetters}
+                enableParallax={enableParallax}
+                scrollProgress={activeProgress}
+              />
             ),
           )}
         </span>
