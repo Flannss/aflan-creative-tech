@@ -10,6 +10,8 @@ import {
 import { ProjectPreviewList } from '@/components/projects/ProjectPreviewList';
 import { ProjectPreviewModal } from '@/components/projects/ProjectPreviewModal';
 import { ProjectVisualGridCard } from '@/components/projects/ProjectVisualGridCard';
+import { CanvasPaperTexture } from '@/components/motion/CanvasPaperTexture';
+import { TopographicLinesBackdrop } from '@/components/motion/DotMatrixBackdrop';
 import { Reveal, HairlineRule } from '@/components/motion/Reveal';
 import { TextReveal } from '@/components/motion/TextReveal';
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
@@ -115,7 +117,9 @@ export const ProjectsPage: React.FC = () => {
 
   return (
     <div className="w-full overflow-x-clip">
-      <section className="relative bg-obsidian text-ivory pt-28 sm:pt-32 md:pt-36 pb-12 sm:pb-16 md:pb-18 px-5 sm:px-7 md:px-10 lg:px-12 border-b border-brass/20">
+      <section className="relative bg-obsidian text-ivory pt-28 sm:pt-32 md:pt-36 pb-12 sm:pb-16 md:pb-18 px-5 sm:px-7 md:px-10 lg:px-12 border-b border-brass/20 overflow-hidden">
+        <CanvasPaperTexture tone="dark" />
+        <TopographicLinesBackdrop tone="dark" />
         <div className="relative z-10 max-w-[1440px] mx-auto">
           <Reveal
             variant="up"

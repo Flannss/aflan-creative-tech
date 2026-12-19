@@ -945,7 +945,28 @@ html.lenis body {
 
 @media (prefers-reduced-motion: reduce) {
   .aflan-god-ray-primary,
-  .aflan-god-ray-secondary {
+  .aflan-god-ray-secondary,
+  .aflan-dot-pulse {
     animation: none !important;
   }
+}
+
+/* Subtle Architectural Dot-Matrix Breathing Pulse (10s GPU Opacity Only) */
+@keyframes aflan-dot-pulse-anim {
+  0%, 100% {
+    opacity: 0.62;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.aflan-dot-pulse {
+  animation: aflan-dot-pulse-anim 10s ease-in-out infinite;
+  will-change: opacity;
+}
+
+/* Clean Global Chrome Isolation During /games Fullscreen Mode (0 Navbar / Pill / BackToTop Overlap) */
+body[data-game-fullscreen="true"] [data-global-chrome="true"] {
+  display: none !important;
 }

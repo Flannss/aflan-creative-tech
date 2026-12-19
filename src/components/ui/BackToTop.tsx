@@ -48,6 +48,7 @@ export const BackToTop: React.FC = () => {
       {visible && (
         <motion.button
           key="aflan-back-to-top"
+          data-global-chrome="true"
           type="button"
           onClick={handleClick}
           aria-label="Kembali ke atas halaman"

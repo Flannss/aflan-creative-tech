@@ -451,8 +451,10 @@ export const AtelierQuadraGame: React.FC<AtelierQuadraGameProps> = ({
       />
 
       <div
-        className={`relative z-10 grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_340px] items-start ${
-          isFullscreen ? 'gap-4 xl:gap-5' : 'gap-6 xl:gap-8'
+        className={`relative z-10 grid grid-cols-1 ${
+          isFullscreen
+            ? 'lg:grid-cols-[minmax(0,1fr)_270px] gap-4 items-center max-w-[1280px] mx-auto w-full'
+            : 'xl:grid-cols-[minmax(0,1fr)_340px] items-start gap-6 xl:gap-8'
         }`}
       >
         {/* LEFT COLUMN — 6x6 Four-Quadrant Architectural Marble Board */}
@@ -462,7 +464,7 @@ export const AtelierQuadraGame: React.FC<AtelierQuadraGameProps> = ({
               isFullscreen
                 ? {
                     maxWidth:
-                      'min(92vw, calc(100dvh - 185px), calc(100vw - 380px), 650px)',
+                      'min(92vw, calc(100dvh - 178px), calc(100vw - 330px), 580px)',
                   }
                 : undefined
             }
@@ -695,7 +697,7 @@ export const AtelierQuadraGame: React.FC<AtelierQuadraGameProps> = ({
         {/* RIGHT COLUMN — Compact Control & Telemetry Panel */}
         <aside
           className={`glass-prism-card rounded-2xl p-4 sm:p-5 space-y-4 ${
-            isFullscreen ? 'xl:max-h-[calc(100dvh-92px)] xl:overflow-y-auto' : ''
+            isFullscreen ? 'lg:max-h-[calc(100dvh-84px)] lg:overflow-y-auto overscroll-contain' : ''
           }`}
         >
           <div className="flex items-center justify-between gap-2 pb-3 border-b border-champagne/15">

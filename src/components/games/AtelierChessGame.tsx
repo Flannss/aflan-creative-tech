@@ -842,8 +842,10 @@ export const AtelierChessGame: React.FC<AtelierChessGameProps> = ({
       />
 
       <div
-        className={`relative z-10 grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_316px] items-start ${
-          isFullscreen ? 'gap-4 xl:gap-5' : 'gap-6'
+        className={`relative z-10 grid grid-cols-1 ${
+          isFullscreen
+            ? 'lg:grid-cols-[minmax(0,1fr)_270px] gap-4 items-center max-w-[1280px] mx-auto w-full'
+            : 'xl:grid-cols-[minmax(0,1fr)_316px] items-start gap-6'
         }`}
       >
         {/* LEFT COLUMN — Significantly Wider Panoramic Staunton Wideboard Stage */}
@@ -853,8 +855,8 @@ export const AtelierChessGame: React.FC<AtelierChessGameProps> = ({
               isFullscreen
                 ? {
                     maxWidth: isWideViewport
-                      ? 'min(calc((100dvh - 205px) * 1.24), calc(100vw - 380px), 960px)'
-                      : 'min(94vw, calc((100dvh - 240px) * 1.06))',
+                      ? 'min(calc((100dvh - 172px) * 1.2), calc(100vw - 330px), 860px)'
+                      : 'min(94vw, calc((100dvh - 230px) * 1.06))',
                   }
                 : undefined
             }
@@ -1263,7 +1265,7 @@ export const AtelierChessGame: React.FC<AtelierChessGameProps> = ({
         {/* RIGHT COLUMN — Clean Simplified Studio Panel (Setup <-> Match Dossier) */}
         <aside
           className={`glass-prism-card rounded-2xl p-4 sm:p-5 flex flex-col w-full ${
-            isFullscreen ? 'xl:max-h-[calc(100dvh-90px)] xl:overflow-y-auto' : ''
+            isFullscreen ? 'lg:max-h-[calc(100dvh-84px)] lg:overflow-y-auto overscroll-contain' : ''
           }`}
         >
           <AnimatePresence mode="wait">

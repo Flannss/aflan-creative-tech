@@ -8,6 +8,7 @@ import {
   type AchievementEntry,
 } from '@/data/achievements';
 import { CertificatePreviewModal } from '@/components/achievements/CertificatePreviewModal';
+import { FlutedGlassBackdrop } from '@/components/motion/FlutedGlassBackdrop';
 import { HairlineRule, Reveal } from '@/components/motion/Reveal';
 import { TextReveal } from '@/components/motion/TextReveal';
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
@@ -64,15 +65,13 @@ export const AchievementsPage: React.FC = () => {
 
   return (
     <div className="w-full overflow-x-clip">
-      <section className="bg-obsidian text-ivory pt-28 sm:pt-32 md:pt-36 pb-12 sm:pb-14 md:pb-16 px-5 sm:px-7 md:px-10 lg:px-12 border-b border-champagne/16">
-        <div className="max-w-[1440px] mx-auto">
+      <section className="relative bg-obsidian text-ivory pt-28 sm:pt-32 md:pt-36 pb-12 sm:pb-14 md:pb-16 px-5 sm:px-7 md:px-10 lg:px-12 border-b border-champagne/16 overflow-hidden">
+        <FlutedGlassBackdrop withLightRays={false} />
+        <div className="relative z-10 max-w-[1440px] mx-auto">
           <Reveal variant="up" className="flex flex-wrap items-center justify-between gap-4">
             <span className="inline-flex items-center gap-2 text-[10px] md:text-xs font-mono uppercase tracking-[0.15em] whitespace-nowrap font-medium text-champagne">
               <Award className="size-4" aria-hidden="true" />
               HONORS &amp; PRESS
-            </span>
-            <span className="text-[10px] md:text-xs font-mono uppercase tracking-[0.15em] whitespace-nowrap font-medium text-taupe">
-              TERVERIFIKASI
             </span>
           </Reveal>
           <HairlineRule tone="champagne" immediate className="mt-5" />

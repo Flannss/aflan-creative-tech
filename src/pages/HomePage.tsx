@@ -4,6 +4,7 @@ import {
   motion,
   useReducedMotion,
   useScroll,
+  useSpring,
   useTransform,
 } from 'framer-motion';
 import { ArrowRight, ArrowUpRight, FileText } from 'lucide-react';
@@ -21,6 +22,7 @@ import { LenisSelectedWorks } from '@/components/home/LenisSelectedWorks';
 import { PinnedCapabilitiesTrack } from '@/components/home/PinnedCapabilitiesTrack';
 import { VelocityMarqueeBridge } from '@/components/home/VelocityMarqueeBridge';
 import { CanvasPaperTexture } from '@/components/motion/CanvasPaperTexture';
+import { FlutedGlassBackdrop } from '@/components/motion/FlutedGlassBackdrop';
 import { KineticLabel } from '@/components/motion/KineticLabel';
 import { KineticWaveField } from '@/components/motion/KineticWaveField';
 import { MagneticButton } from '@/components/motion/MagneticButton';
@@ -51,56 +53,69 @@ export const HomePage: React.FC<HomePageProps> = ({ introReady = true }) => {
     target: heroRef,
     offset: ['start start', 'end start'],
   });
+  const smoothHeroScroll = useSpring(scrollYProgress, {
+    stiffness: 120,
+    damping: 24,
+    mass: 0.3,
+  });
+
+  // Shrinking Hero (`Lassie` Desktop-Only Scroll Framing — 0 Sticky Trap, 0 Dead Void)
+  const enableLassieShrink = isDesktopLayout && !disableMotion;
+  const heroFrameScale = useTransform(
+    smoothHeroScroll,
+    [0, 1],
+    enableLassieShrink ? [1, 0.92] : [1, 1],
+  );
+  const heroFrameRadius = useTransform(
+    smoothHeroScroll,
+    [0, 1],
+    enableLassieShrink ? [0, 28] : [0, 0],
+  );
+  const heroFrameY = useTransform(
+    smoothHeroScroll,
+    [0, 1],
+    enableLassieShrink ? [0, 24] : [0, 0],
+  );
+  const heroRimOpacity = useTransform(
+    smoothHeroScroll,
+    [0.06, 0.52],
+    enableLassieShrink ? [0, 1] : [0, 0],
+  );
 
   const portraitY = useTransform(
-    scrollYProgress,
+    smoothHeroScroll,
     [0, 1],
-    [0, enableHeroParallax ? (isDesktopLayout ? 26 : 12) : 0],
+    [0, enableHeroParallax ? (isDesktopLayout ? 22 : 12) : 0],
   );
   const portraitScale = useTransform(
-    scrollYProgress,
+    smoothHeroScroll,
     [0, 1],
     [1, enableHeroParallax ? 1.032 : 1],
   );
   const wordmarkY = useTransform(
-    scrollYProgress,
+    smoothHeroScroll,
     [0, 1],
-    [0, enableHeroParallax ? (isDesktopLayout ? -24 : -10) : 0],
+    [0, enableHeroParallax ? (isDesktopLayout ? -20 : -10) : 0],
   );
   const leftColumnY = useTransform(
-    scrollYProgress,
-    [0, 1],
-    [0, enableHeroParallax && isDesktopLayout ? -12 : 0],
-  );
-  const leftColumnX = useTransform(
-    scrollYProgress,
+    smoothHeroScroll,
     [0, 1],
     [0, enableHeroParallax && isDesktopLayout ? -10 : 0],
   );
-  const rightColumnY = useTransform(
-    scrollYProgress,
+  const leftColumnX = useTransform(
+    smoothHeroScroll,
     [0, 1],
-    [0, enableHeroParallax && isDesktopLayout ? -18 : 0],
+    [0, enableHeroParallax && isDesktopLayout ? -8 : 0],
+  );
+  const rightColumnY = useTransform(
+    smoothHeroScroll,
+    [0, 1],
+    [0, enableHeroParallax && isDesktopLayout ? -14 : 0],
   );
   const rightColumnX = useTransform(
-    scrollYProgress,
+    smoothHeroScroll,
     [0, 1],
-    [0, enableHeroParallax && isDesktopLayout ? 10 : 0],
-  );
-  const heroStageScale = useTransform(
-    scrollYProgress,
-    [0, 1],
-    [1, enableHeroParallax ? 0.968 : 1],
-  );
-  const heroStageOpacity = useTransform(
-    scrollYProgress,
-    [0, 0.72, 1],
-    [1, 1, disableMotion ? 1 : 0.28],
-  );
-  const heroStageY = useTransform(
-    scrollYProgress,
-    [0, 1],
-    [0, enableHeroParallax ? 28 : 0],
+    [0, enableHeroParallax && isDesktopLayout ? 8 : 0],
   );
 
   const flagshipProjects = useMemo(
@@ -114,81 +129,56 @@ export const HomePage: React.FC<HomePageProps> = ({ introReady = true }) => {
   return (
     <div className="w-full overflow-x-clip">
       {/* =====================================================================
-          SECTION 1 — COMMANDING 3-COLUMN EDITORIAL HERO (LOCKED ABOVE-THE-FOLD)
+          SECTION 1 — SHRINKING ARCHITECTURAL HERO (`Lassie` + `CoMinVi` Aperture)
       ====================================================================== */}
-      <section
-        ref={heroRef}
-        className="bg-warm-atelier relative min-h-[100svh] text-ivory flex flex-col justify-between pt-[82px] sm:pt-[90px] lg:pt-[94px] pb-5 sm:pb-6 px-5 sm:px-7 md:px-10 lg:px-12 overflow-hidden"
-      >
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 studio-vignette"
-        />
-        <CanvasPaperTexture tone="dark" className="z-[1]" />
-        {/* Warm God Rays — 2 subtle diagonal ambient shafts (GPU-only) */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 z-[1] overflow-hidden"
-        >
-          <div
-            style={{
-              background:
-                'linear-gradient(125deg, rgba(223,200,166,0.075) 0%, rgba(176,137,96,0.032) 38%, transparent 70%)',
-            }}
-            className="aflan-god-ray-primary absolute -top-1/3 -left-1/4 w-[76%] h-[145%]"
-          />
-          <div
-            style={{
-              background:
-                'linear-gradient(132deg, rgba(223,200,166,0.05) 0%, rgba(138,109,75,0.022) 42%, transparent 72%)',
-            }}
-            className="aflan-god-ray-secondary absolute -top-1/4 left-[18%] w-[56%] h-[135%]"
-          />
-        </div>
-        <div
-          aria-hidden="true"
-          style={{
-            background:
-              'radial-gradient(ellipse 64% 52% at 50% 42%, rgba(223,200,166,0.11) 0%, rgba(185,141,97,0.07) 44%, transparent 74%)',
-          }}
-          className="pointer-events-none absolute inset-0 z-[1] aflan-studio-warmth will-change-[transform,opacity]"
-        />
-        <KineticWaveField active={introReady} className="z-[2]" />
-        <HeroOrbitField scrollProgress={scrollYProgress} active={introReady} />
-
-        {/* Subtle Architectural Corner Drafting Ticks (Calm Editorial Framing, 0 Clutter) */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none hidden md:block absolute inset-x-10 lg:inset-x-12 top-24 bottom-12 max-w-[1440px] mx-auto z-[3]"
-        >
-          <span className="absolute top-0 left-0 size-3.5 border-t border-l border-[#DFC8A6]/22" />
-          <span className="absolute top-0 right-0 size-3.5 border-t border-r border-[#DFC8A6]/22" />
-          <span className="absolute bottom-0 left-0 size-3.5 border-b border-l border-[#DFC8A6]/22" />
-          <span className="absolute bottom-0 right-0 size-3.5 border-b border-r border-[#DFC8A6]/22" />
-        </div>
-
-        {/* Cover Stage: Staggered Editorial Settle + Layered Scroll Recession */}
+      <section ref={heroRef} className="relative bg-[#16100D]">
         <motion.div
           style={{
-            scale: heroStageScale,
-            opacity: heroStageOpacity,
-            y: heroStageY,
+            scale: heroFrameScale,
+            borderRadius: heroFrameRadius,
+            y: heroFrameY,
           }}
-          className="relative z-10 max-w-[1440px] w-full mx-auto my-auto py-2 sm:py-3 lg:py-2 will-change-[transform,opacity]"
+          className="bg-warm-atelier relative min-h-[100svh] text-ivory flex flex-col justify-between pt-[82px] sm:pt-[90px] lg:pt-[94px] pb-5 sm:pb-6 px-5 sm:px-7 md:px-10 lg:px-12 overflow-hidden will-change-transform origin-top"
         >
+          {/* Fading Architectural Rim Border Appearing During Lassie Scroll Shrink */}
           <motion.div
-            initial={disableMotion ? false : { opacity: 0, scale: 0.985, y: 12 }}
-            animate={
-              introReady
-                ? { opacity: 1, scale: 1, y: 0 }
-                : { opacity: 0, scale: 0.985, y: 12 }
-            }
-            transition={{
-              duration: disableMotion ? 0 : 0.62,
-              ease: EASE_LUXURY,
+            aria-hidden="true"
+            style={{ opacity: heroRimOpacity, borderRadius: heroFrameRadius }}
+            className="pointer-events-none absolute inset-0 z-30 border border-[#DFC8A6]/22"
+          />
+
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 studio-vignette"
+          />
+          <CanvasPaperTexture tone="dark" className="z-[1]" />
+          <FlutedGlassBackdrop className="z-[1]" />
+          <div
+            aria-hidden="true"
+            style={{
+              background:
+                'radial-gradient(ellipse 64% 52% at 50% 42%, rgba(223,200,166,0.11) 0%, rgba(185,141,97,0.07) 44%, transparent 74%)',
             }}
-            className="w-full will-change-[transform,opacity]"
-          >
+            className="pointer-events-none absolute inset-0 z-[1] aflan-studio-warmth will-change-[transform,opacity]"
+          />
+          <KineticWaveField active={introReady} className="z-[2]" />
+          <HeroOrbitField scrollProgress={scrollYProgress} active={introReady} />
+
+          {/* Cover Stage: CoMinVi Aperture Settle (`scale: 0.95 -> 1`) */}
+          <div className="relative z-10 max-w-[1440px] w-full mx-auto my-auto py-2 sm:py-3 lg:py-2">
+            <motion.div
+              initial={disableMotion ? false : { opacity: 0, scale: 0.95, y: 12 }}
+              animate={
+                introReady
+                  ? { opacity: 1, scale: 1, y: 0 }
+                  : { opacity: 0, scale: 0.95, y: 12 }
+              }
+              transition={{
+                duration: disableMotion ? 0 : 0.64,
+                ease: EASE_LUXURY,
+              }}
+              className="w-full will-change-[transform,opacity]"
+            >
             {/* Commanding Centered Playfair Display Masthead with Per-Letter Parallax */}
             <motion.div
               style={{ y: wordmarkY }}
@@ -313,29 +303,30 @@ export const HomePage: React.FC<HomePageProps> = ({ introReady = true }) => {
               </motion.div>
             </div>
           </motion.div>
-        </motion.div>
-
-        {/* Minimal Bottom Anchor & Scroll Cue */}
-        <motion.div
-          initial={disableMotion ? false : { opacity: 0 }}
-          animate={introReady ? { opacity: 1 } : { opacity: 0 }}
-          transition={{ duration: disableMotion ? 0 : 0.48, delay: disableMotion ? 0 : 0.16, ease: EASE_LUXURY }}
-          className="relative z-20 max-w-[1440px] w-full mx-auto pt-1 flex items-center justify-between gap-4"
-        >
-          <span className="font-mono text-[10px] tracking-[0.22em] uppercase text-taupe/85">
-            PURWOKERTO · ID
-          </span>
-          <div className="flex items-center gap-3">
-            <span className="font-mono text-[10px] tracking-[0.24em] uppercase text-champagne/90">
-              Gulir
-            </span>
-            <span
-              className="relative block w-px h-6 bg-champagne/25 overflow-hidden"
-              aria-hidden="true"
-            >
-              <span className="aflan-scroll-line absolute inset-0 bg-champagne" />
-            </span>
           </div>
+
+          {/* Minimal Bottom Anchor & Scroll Cue */}
+          <motion.div
+            initial={disableMotion ? false : { opacity: 0 }}
+            animate={introReady ? { opacity: 1 } : { opacity: 0 }}
+            transition={{ duration: disableMotion ? 0 : 0.48, delay: disableMotion ? 0 : 0.16, ease: EASE_LUXURY }}
+            className="relative z-20 max-w-[1440px] w-full mx-auto pt-1 flex items-center justify-between gap-4"
+          >
+            <span className="font-mono text-[10px] tracking-[0.22em] uppercase text-taupe/85">
+              PURWOKERTO · ID
+            </span>
+            <div className="flex items-center gap-3">
+              <span className="font-mono text-[10px] tracking-[0.24em] uppercase text-champagne/90">
+                Gulir
+              </span>
+              <span
+                className="relative block w-px h-6 bg-champagne/25 overflow-hidden"
+                aria-hidden="true"
+              >
+                <span className="aflan-scroll-line absolute inset-0 bg-champagne" />
+              </span>
+            </div>
+          </motion.div>
         </motion.div>
       </section>
 

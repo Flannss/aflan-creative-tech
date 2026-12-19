@@ -7,6 +7,7 @@ import {
   skillTiers,
   type SkillTier,
 } from '@/data/skills';
+import { DotMatrixBackdrop } from '@/components/motion/DotMatrixBackdrop';
 import { HairlineRule, Reveal, StaggerGroup, StaggerItem } from '@/components/motion/Reveal';
 import { SpotlightCard } from '@/components/motion/SpotlightCard';
 import { TextReveal } from '@/components/motion/TextReveal';
@@ -189,14 +190,12 @@ export const SkillsPage: React.FC = () => {
 
   return (
     <div className="w-full overflow-x-clip">
-      <section className="relative bg-obsidian text-ivory pt-28 sm:pt-32 md:pt-36 pb-12 sm:pb-14 md:pb-16 px-5 sm:px-7 md:px-10 lg:px-12 border-b border-champagne/16">
-        <div className="max-w-[1440px] mx-auto">
+      <section className="relative bg-obsidian text-ivory pt-28 sm:pt-32 md:pt-36 pb-12 sm:pb-14 md:pb-16 px-5 sm:px-7 md:px-10 lg:px-12 border-b border-champagne/16 overflow-hidden">
+        <DotMatrixBackdrop tone="dark" />
+        <div className="relative z-10 max-w-[1440px] mx-auto">
           <Reveal variant="up" className="flex flex-wrap items-center justify-between gap-4">
             <span className="text-[10px] md:text-xs font-mono uppercase tracking-[0.15em] whitespace-nowrap font-medium text-champagne">
-              SKILLS
-            </span>
-            <span className="text-[10px] md:text-xs font-mono uppercase tracking-[0.15em] whitespace-nowrap font-medium text-taupe tabular-nums">
-              {totalDomainsLabel} DOMAIN
+              SKILLS · {totalDomainsLabel} DOMAIN
             </span>
           </Reveal>
           <HairlineRule tone="champagne" immediate className="mt-5" />

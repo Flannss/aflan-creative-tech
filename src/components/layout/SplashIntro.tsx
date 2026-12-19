@@ -10,20 +10,18 @@ interface SplashIntroProps {
   onEnter: (exitKind: SplashExitKind, targetPath?: string) => void;
 }
 
-const COLUMN_INDICES = [0, 1, 2, 3] as const;
+const WORDMARK_LETTERS = ['A', 'F', 'L', 'A', 'N'] as const;
 
 /**
- * Curated Editorial Opening (`~1.9s`, 120fps GPU-Only):
- * - Combo: Split-line Reveal (`AFLAN MU'AFA DZULFIQAR` emerging cleanly between hairlines)
- *   + Sliding Counter (`00 -> 100` monospace odometer via tabular-nums)
- *   + Column Split exit (4 warm muted espresso `#221915` vertical panels sliding apart).
- * - Instant click, tap, or any-key skip with guaranteed scroll unlock.
+ * Signature Editorial Opening (`Telha Clarke` Masked Logo Reveal + `CoMinVi` Curtain Lift):
+ * - Duration `~1.65s` (instant skip on click, tap, or any key with guaranteed scroll unlock).
+ * - Masked letters `A F L A N` rise cleanly over a Champagne hairline, then glide upward as
+ *   the Warm Espresso (`#211814`) curtain lifts seamlessly (`y: 0 -> -100%`) to unveil Hero.
  */
 export const SplashIntro: React.FC<SplashIntroProps> = ({ onEnter }) => {
   const prefersReducedMotion = useReducedMotion();
   const { pauseScroll, resumeScroll } = useSmoothScroll();
   const [isExiting, setIsExiting] = useState(false);
-  const [counter, setCounter] = useState<number>(() => (prefersReducedMotion ? 100 : 0));
   const exitingRef = useRef(false);
   const scrollReleasedRef = useRef(false);
 
@@ -37,7 +35,6 @@ export const SplashIntro: React.FC<SplashIntroProps> = ({ onEnter }) => {
     (exitKind: SplashExitKind) => {
       if (exitingRef.current) return;
       exitingRef.current = true;
-      setCounter(100);
       setIsExiting(true);
       releaseScrollOnce();
       onEnter(exitKind);
@@ -48,26 +45,7 @@ export const SplashIntro: React.FC<SplashIntroProps> = ({ onEnter }) => {
   useEffect(() => {
     pauseScroll();
 
-    let rafId = 0;
-    const durationMs = 1420;
-    const startAt = performance.now();
-
-    if (!prefersReducedMotion) {
-      const tick = (now: number) => {
-        if (exitingRef.current) return;
-        const progress = Math.min(1, (now - startAt) / durationMs);
-        // Smooth cubic ease-out odometer progression 00 -> 100
-        const eased = 1 - Math.pow(1 - progress, 3);
-        const nextVal = Math.min(100, Math.round(eased * 100));
-        setCounter((prev) => (prev === nextVal ? prev : nextVal));
-        if (progress < 1) {
-          rafId = window.requestAnimationFrame(tick);
-        }
-      };
-      rafId = window.requestAnimationFrame(tick);
-    }
-
-    const autoEnterDelayMs = prefersReducedMotion ? 200 : 1740;
+    const autoEnterDelayMs = prefersReducedMotion ? 180 : 1620;
     const autoTimerId = window.setTimeout(
       () => triggerEnter('auto'),
       autoEnterDelayMs,
@@ -83,14 +61,11 @@ export const SplashIntro: React.FC<SplashIntroProps> = ({ onEnter }) => {
 
     window.addEventListener('keydown', handleKeyDown);
     return () => {
-      if (rafId) window.cancelAnimationFrame(rafId);
       window.clearTimeout(autoTimerId);
       releaseScrollOnce();
       window.removeEventListener('keydown', handleKeyDown);
     };
   }, [pauseScroll, prefersReducedMotion, releaseScrollOnce, triggerEnter]);
-
-  const counterText = String(counter).padStart(2, '0');
 
   return (
     <motion.div
@@ -102,119 +77,102 @@ export const SplashIntro: React.FC<SplashIntroProps> = ({ onEnter }) => {
       animate="animate"
       exit="exit"
       variants={{
-        initial: { opacity: 1 },
-        animate: { opacity: 1 },
-        exit: (kind: SplashExitKind = 'auto') => ({
-          opacity: 1,
-          transition: {
-            duration: prefersReducedMotion ? 0.14 : kind === 'skip' ? 0.34 : 0.68,
-          },
-        }),
+        initial: { y: '0%', opacity: 1 },
+        animate: { y: '0%', opacity: 1 },
+        exit: (kind: SplashExitKind = 'auto') =>
+          prefersReducedMotion
+            ? { opacity: 0, transition: { duration: 0.14 } }
+            : {
+                y: '-100%',
+                transition: {
+                  duration: kind === 'skip' ? 0.34 : 0.62,
+                  ease: EASE_LUXURY,
+                },
+              },
       }}
-      className={`fixed inset-0 h-dvh z-[9990] text-ivory overflow-hidden select-none cursor-pointer flex flex-col items-center justify-center ${
+      className={`fixed inset-0 h-dvh z-[9990] bg-[#211814] text-[#F6F1E9] overflow-hidden select-none cursor-pointer flex flex-col items-center justify-center will-change-transform ${
         isExiting ? 'pointer-events-none' : ''
       }`}
     >
-      {/* 4-Column Split Curtain Backdrop (`#221915`) */}
+      {/* Subtle Fluted Glass Architectural Ribbing */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 grid grid-cols-4"
-      >
-        {COLUMN_INDICES.map((colIdx) => (
-          <motion.div
-            key={colIdx}
-            variants={{
-              initial: { y: '0%' },
-              animate: { y: '0%' },
-              exit: (kind: SplashExitKind = 'auto') =>
-                prefersReducedMotion
-                  ? { opacity: 0, transition: { duration: 0.14 } }
-                  : {
-                      y: colIdx % 2 === 0 ? '-102%' : '102%',
-                      transition: {
-                        duration: kind === 'skip' ? 0.32 : 0.56,
-                        delay: kind === 'skip' ? colIdx * 0.02 : colIdx * 0.045,
-                        ease: EASE_LUXURY,
-                      },
-                    },
-            }}
-            className="relative h-full w-full bg-[#221915] border-r last:border-r-0 border-[#DFC8A6]/[0.06] will-change-transform"
-          />
-        ))}
-      </div>
+        style={{
+          backgroundImage:
+            'repeating-linear-gradient(90deg, rgba(223,200,166,0.035) 0px, rgba(223,200,166,0.01) 1px, transparent 1px, transparent 20px)',
+        }}
+        className="pointer-events-none absolute inset-0"
+      />
 
-      {/* Center Editorial Content: Monogram + Split-Line Reveal + Sliding Counter */}
+      {/* Centered Masked Logo Reveal (`Telha Clarke` Baseline Alignment) */}
       <motion.div
         variants={{
           initial: { opacity: 1, y: 0 },
           animate: { opacity: 1, y: 0 },
           exit: (kind: SplashExitKind = 'auto') => ({
             opacity: 0,
-            y: prefersReducedMotion ? 0 : -14,
+            y: prefersReducedMotion ? 0 : -28,
             transition: {
-              duration: prefersReducedMotion ? 0.1 : kind === 'skip' ? 0.16 : 0.24,
+              duration: prefersReducedMotion ? 0.1 : kind === 'skip' ? 0.16 : 0.28,
               ease: EASE_LUXURY,
             },
           }),
         }}
-        className="relative z-10 w-full max-w-xl px-6 flex flex-col items-center gap-5 will-change-[transform,opacity]"
+        className="relative z-10 w-full max-w-lg px-6 flex flex-col items-center gap-5 will-change-[transform,opacity]"
       >
         <motion.div
-          initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.92 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.45, ease: EASE_LUXURY }}
+          initial={prefersReducedMotion ? false : { opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.42, ease: EASE_LUXURY }}
           className="flex flex-col items-center gap-2"
         >
-          <MonogramMark size={36} className="text-[#DFC8A6]" />
-          <span className="font-mono text-[10px] tracking-[0.34em] uppercase text-[#DFC8A6]/80 pl-[0.34em]">
-            AMDZ · DOSSIER
-          </span>
+          <MonogramMark size={30} className="text-[#DFC8A6]" />
         </motion.div>
 
-        {/* Split-Line Masked Editorial Reveal */}
-        <div className="w-full space-y-2.5">
-          <motion.span
-            aria-hidden="true"
-            initial={prefersReducedMotion ? { scaleX: 1 } : { scaleX: 0 }}
-            animate={{ scaleX: 1 }}
-            transition={{ duration: 0.56, ease: EASE_LUXURY }}
-            className="block h-px w-full origin-center bg-[#DFC8A6]/25 will-change-transform"
-          />
-
-          <div className="overflow-hidden py-1 text-center">
-            <motion.p
-              initial={prefersReducedMotion ? false : { y: '108%', opacity: 0 }}
-              animate={{ y: '0%', opacity: 1 }}
-              transition={{
-                duration: prefersReducedMotion ? 0.12 : 0.62,
-                delay: prefersReducedMotion ? 0 : 0.16,
-                ease: EASE_LUXURY,
-              }}
-              className="font-serif text-xl sm:text-2xl md:text-[1.75rem] tracking-[0.14em] uppercase text-[#F6F1E9] font-light will-change-[transform,opacity]"
-            >
-              AFLAN MU&apos;AFA DZULFIQAR
-            </motion.p>
+        {/* Masked Letters A F L A N Rising into Baseline Alignment */}
+        <div className="w-full flex flex-col items-center gap-3">
+          <div className="overflow-hidden py-1">
+            <div className="flex items-baseline justify-center gap-3 sm:gap-5 font-masthead font-semibold text-4xl sm:text-5xl md:text-6xl tracking-[0.16em] pl-[0.16em] leading-none text-[#F6F1E9]">
+              {WORDMARK_LETTERS.map((char, idx) => (
+                <motion.span
+                  key={`${char}-${idx}`}
+                  initial={prefersReducedMotion ? false : { y: '115%', opacity: 0 }}
+                  animate={{ y: '0%', opacity: 1 }}
+                  transition={{
+                    duration: prefersReducedMotion ? 0 : 0.62,
+                    delay: prefersReducedMotion ? 0 : 0.12 + idx * 0.055,
+                    ease: EASE_LUXURY,
+                  }}
+                  className="inline-block bg-linear-to-b from-[#DFC8A6] via-[#F6F1E9] to-[#B08960] bg-clip-text text-transparent will-change-[transform,opacity]"
+                >
+                  {char}
+                </motion.span>
+              ))}
+            </div>
           </div>
 
+          {/* Crisp Champagne Baseline Hairline */}
           <motion.span
             aria-hidden="true"
             initial={prefersReducedMotion ? { scaleX: 1 } : { scaleX: 0 }}
             animate={{ scaleX: 1 }}
-            transition={{ duration: 0.56, delay: 0.08, ease: EASE_LUXURY }}
-            className="block h-px w-full origin-center bg-[#DFC8A6]/25 will-change-transform"
+            transition={{
+              duration: prefersReducedMotion ? 0 : 0.68,
+              delay: prefersReducedMotion ? 0 : 0.1,
+              ease: EASE_LUXURY,
+            }}
+            className="block h-px w-full max-w-[280px] origin-center bg-linear-to-r from-transparent via-[#DFC8A6]/65 to-transparent will-change-transform"
           />
         </div>
 
-        {/* Crisp Sliding Odometer Counter (`00` -> `100`) */}
-        <div className="w-full flex items-center justify-between gap-4 font-mono text-[10px] tracking-[0.22em] uppercase text-[#B99E82]">
-          <span>PURWOKERTO · ID</span>
-          <span className="inline-flex items-baseline gap-1 text-[#DFC8A6] tabular-nums">
-            <span className="text-sm sm:text-base font-medium tracking-[0.12em]">
-              {counterText}
-            </span>
-            <span className="text-[9px] text-[#B99E82]">/ 100</span>
-          </span>
-        </div>
+        <motion.p
+          initial={prefersReducedMotion ? false : { opacity: 0 }}
+          animate={{ opacity: 0.8 }}
+          transition={{ duration: 0.45, delay: 0.48, ease: EASE_LUXURY }}
+          className="font-mono text-[10px] tracking-[0.28em] uppercase text-[#C2AA91] pl-[0.28em]"
+        >
+          AMDZ · DOSSIER
+        </motion.p>
       </motion.div>
     </motion.div>
   );

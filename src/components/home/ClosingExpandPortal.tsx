@@ -10,6 +10,7 @@ import {
 } from 'framer-motion';
 import { ArrowRight, ArrowUpRight, FileText } from 'lucide-react';
 import { CanvasPaperTexture } from '@/components/motion/CanvasPaperTexture';
+import { FlutedGlassBackdrop } from '@/components/motion/FlutedGlassBackdrop';
 import { MagneticButton } from '@/components/motion/MagneticButton';
 import { SpotlightCard } from '@/components/motion/SpotlightCard';
 import { contactData } from '@/data/contact';
@@ -101,27 +102,7 @@ export const ClosingExpandPortal: React.FC = () => {
       className="relative bg-[#211814] text-[#F6F1E9] pt-20 sm:pt-28 pb-16 sm:pb-24 px-5 sm:px-7 md:px-10 lg:px-12 border-t border-[#453227]/75 overflow-x-clip"
     >
       <CanvasPaperTexture tone="dark" />
-
-      {/* Subtle Warm God Rays (GPU-only diagonal shafts) */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 overflow-hidden"
-      >
-        <div
-          style={{
-            background:
-              'linear-gradient(125deg, rgba(223,200,166,0.07) 0%, rgba(176,137,96,0.03) 38%, transparent 70%)',
-          }}
-          className="aflan-god-ray-primary absolute -top-1/3 -left-1/4 w-[78%] h-[150%]"
-        />
-        <div
-          style={{
-            background:
-              'linear-gradient(132deg, rgba(223,200,166,0.05) 0%, rgba(138,109,75,0.02) 40%, transparent 72%)',
-          }}
-          className="aflan-god-ray-secondary absolute -top-1/4 right-[-15%] w-[60%] h-[140%]"
-        />
-      </div>
+      <FlutedGlassBackdrop />
 
       <motion.div
         style={{ scale: plateScale, opacity: plateOpacity }}
@@ -139,12 +120,6 @@ export const ClosingExpandPortal: React.FC = () => {
                 'radial-gradient(ellipse 68% 58% at 50% 0%, rgba(223,200,166,0.14) 0%, rgba(176,137,96,0.05) 48%, transparent 78%)',
             }}
             className="pointer-events-none absolute inset-0"
-          />
-
-          {/* Fine Inset Champagne Architectural Hairline */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-2.5 sm:inset-3.5 rounded-xl border border-[#DFC8A6]/15"
           />
 
           {/* Subtle Etched AMDZ Geometric Monogram Watermark */}

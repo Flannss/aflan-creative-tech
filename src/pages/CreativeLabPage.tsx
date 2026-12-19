@@ -5,6 +5,7 @@ import { AmbientBeatPadExhibit } from '@/components/lab/AmbientBeatPadExhibit';
 import { AtelierCard3DExhibit } from '@/components/lab/AtelierCard3DExhibit';
 import { KineticTypeExhibit } from '@/components/lab/KineticTypeExhibit';
 import { SilkFlowFieldExhibit } from '@/components/lab/SilkFlowFieldExhibit';
+import { DotMatrixBackdrop } from '@/components/motion/DotMatrixBackdrop';
 import { HairlineRule, Reveal } from '@/components/motion/Reveal';
 import { TextReveal } from '@/components/motion/TextReveal';
 import { EASE_LUXURY } from '@/utils/motion';
@@ -60,15 +61,13 @@ export const CreativeLabPage: React.FC = () => {
   return (
     <div className="w-full overflow-x-clip">
       {/* Compact Playground Header + Tab Bar Slide */}
-      <section className="relative bg-[#211814] text-[#F6F1E9] pt-28 sm:pt-32 md:pt-36 pb-8 sm:pb-10 px-5 sm:px-7 md:px-10 lg:px-12 border-b border-[#453227]">
-        <div className="max-w-[1440px] mx-auto space-y-6">
+      <section className="relative bg-[#211814] text-[#F6F1E9] pt-28 sm:pt-32 md:pt-36 pb-8 sm:pb-10 px-5 sm:px-7 md:px-10 lg:px-12 border-b border-[#453227] overflow-hidden">
+        <DotMatrixBackdrop tone="dark" />
+        <div className="relative z-10 max-w-[1440px] mx-auto space-y-6">
           <Reveal variant="up" className="flex flex-wrap items-center justify-between gap-3">
             <span className="inline-flex items-center gap-2 font-mono text-[10px] sm:text-xs tracking-[0.2em] uppercase text-[#DFC8A6]">
               <Sparkles className="size-3.5" aria-hidden="true" />
-              CREATIVE PLAYGROUND · 04 INTERACTIVE EXHIBITS
-            </span>
-            <span className="font-mono text-[10px] sm:text-xs tracking-[0.18em] uppercase text-[#C2AA91]">
-              CANVAS · 3D RIG · TYPE PHYSICS · WEB AUDIO
+              CREATIVE PLAYGROUND · 04 EXHIBITS
             </span>
           </Reveal>
 
@@ -129,16 +128,12 @@ export const CreativeLabPage: React.FC = () => {
       </section>
 
       {/* Main Interactive Playground Stage */}
-      <section className="relative bg-[#2A1F1A] text-[#F6F1E9] py-8 sm:py-12 md:py-14 px-5 sm:px-7 md:px-10 lg:px-12 min-h-[68vh]">
-        <div className="max-w-[1280px] mx-auto space-y-6">
-          <div className="rounded-xl border border-[#453227] bg-[#211814]/80 px-4 py-3 flex flex-wrap items-center justify-between gap-2">
-            <p className="font-sans text-xs sm:text-sm text-[#EAE0D0]/86 leading-relaxed">
-              {activeTab.hint}
-            </p>
-            <span className="font-mono text-[10px] tracking-[0.18em] uppercase text-[#DFC8A6] shrink-0 tabular-nums">
-              EXHIBIT {activeTab.code} / 04
-            </span>
-          </div>
+      <section className="relative bg-[#2A1F1A] text-[#F6F1E9] py-8 sm:py-12 md:py-14 px-5 sm:px-7 md:px-10 lg:px-12 min-h-[68vh] overflow-hidden">
+        <DotMatrixBackdrop tone="dark" className="opacity-65" />
+        <div className="relative z-10 max-w-[1280px] mx-auto space-y-5">
+          <p className="font-sans text-xs sm:text-sm text-[#EAE0D0]/82 leading-relaxed">
+            {activeTab.hint}
+          </p>
 
           <AnimatePresence mode="wait">
             <motion.div

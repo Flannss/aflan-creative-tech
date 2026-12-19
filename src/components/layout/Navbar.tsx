@@ -185,6 +185,7 @@ const NavbarComponent: React.FC<NavbarProps> = ({ onOpenCommandPalette, onOpenCv
   return (
     <>
       <header
+        data-global-chrome="true"
         className={`fixed top-0 inset-x-0 z-50 transition-all duration-400 ${
           isLightHeaderRoute
             ? scrolled
@@ -345,6 +346,7 @@ const NavbarComponent: React.FC<NavbarProps> = ({ onOpenCommandPalette, onOpenCv
 
       {/* Mobile & Tablet (<1280px) Floating Pill Bottom Tab Bar (Thumb-Friendly 5-Item Dock) */}
       <nav
+        data-global-chrome="true"
         aria-label="Navigasi cepat bawah"
         style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
         className="xl:hidden fixed bottom-3.5 left-1/2 -translate-x-1/2 z-50 w-[min(94vw,430px)] pointer-events-none"

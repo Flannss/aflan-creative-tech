@@ -349,14 +349,9 @@ export const AboutPage: React.FC = () => {
 
               {/* Sekarang Sedang Fokus & Cara Kerja — SpotlightCard Editorial Grid */}
               <div className="pt-2">
-                <div className="flex items-center justify-between gap-3 mb-4">
-                  <p className="font-mono text-[10px] md:text-[11px] tracking-[0.22em] uppercase text-bronze font-medium">
-                    SEKARANG SEDANG FOKUS · CARA KERJA
-                  </p>
-                  <span className="font-mono text-[10px] tracking-[0.16em] uppercase text-bronze/75 tabular-nums">
-                    04 POIN
-                  </span>
-                </div>
+                <p className="font-mono text-[10px] md:text-[11px] tracking-[0.22em] uppercase text-bronze font-medium mb-4">
+                  SEKARANG SEDANG FOKUS · CARA KERJA
+                </p>
                 <StaggerGroup className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   {NOW_FOCUS_ITEMS.map((item) => (
                     <StaggerItem key={item.code}>

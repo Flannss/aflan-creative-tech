@@ -1148,8 +1148,10 @@ export const VelvetRallyGame: React.FC<VelvetRallyGameProps> = ({
         }}
       />
       <div
-        className={`relative z-10 grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_340px] xl:grid-cols-[minmax(0,1fr)_360px] items-start ${
-          isFullscreen ? 'gap-4 xl:gap-6' : 'gap-6 xl:gap-8'
+        className={`relative z-10 grid grid-cols-1 ${
+          isFullscreen
+            ? 'lg:grid-cols-[minmax(0,1fr)_270px] gap-4 items-center max-w-[1280px] mx-auto w-full'
+            : 'lg:grid-cols-[minmax(0,1fr)_340px] xl:grid-cols-[minmax(0,1fr)_360px] items-start gap-6 xl:gap-8'
         }`}
       >
         {/* LEFT COLUMN — Widescreen Luxury Stadium (Desktop) / Portrait Arena (Mobile) */}
@@ -1159,8 +1161,8 @@ export const VelvetRallyGame: React.FC<VelvetRallyGameProps> = ({
               isFullscreen
                 ? {
                     maxWidth: isPortrait
-                      ? 'min(92vw, calc((100dvh - 195px) * 0.625), 420px)'
-                      : 'min(calc((100dvh - 165px) * 1.6), calc(100vw - 400px), 1040px)',
+                      ? 'min(92vw, calc((100dvh - 190px) * 0.625), 400px)'
+                      : 'min(calc((100dvh - 156px) * 1.6), calc(100vw - 330px), 940px)',
                   }
                 : undefined
             }
@@ -1270,7 +1272,7 @@ export const VelvetRallyGame: React.FC<VelvetRallyGameProps> = ({
         {/* RIGHT COLUMN — Compact Stadium Controls */}
         <aside
           className={`glass-prism-card rounded-2xl p-4 sm:p-5 flex flex-col gap-4 w-full ${
-            isFullscreen ? 'lg:max-h-[calc(100dvh-92px)] lg:overflow-y-auto' : ''
+            isFullscreen ? 'lg:max-h-[calc(100dvh-84px)] lg:overflow-y-auto overscroll-contain' : ''
           }`}
         >
           <div className="flex items-center justify-between gap-2 pb-3 border-b border-champagne/15">

@@ -15,6 +15,8 @@ import {
   type JourneyCategory,
   type JourneyMilestone,
 } from '@/data/journey';
+import { CanvasPaperTexture } from '@/components/motion/CanvasPaperTexture';
+import { TopographicLinesBackdrop } from '@/components/motion/DotMatrixBackdrop';
 import { HairlineRule, Reveal } from '@/components/motion/Reveal';
 import { TextReveal } from '@/components/motion/TextReveal';
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
@@ -438,8 +440,10 @@ export const JourneyPage: React.FC = () => {
 
   return (
     <div className="w-full overflow-x-clip">
-      {/* Calm Warm Espresso Header with Safe Navbar Clearance */}
-      <section className="relative bg-[#211814] text-ivory pt-28 sm:pt-32 md:pt-36 pb-12 sm:pb-14 md:pb-16 px-5 sm:px-7 md:px-10 lg:px-12 border-b border-[#453227]/80">
+      {/* Calm Warm Espresso Header with Topographic Contour Backdrop */}
+      <section className="relative bg-[#211814] text-ivory pt-28 sm:pt-32 md:pt-36 pb-12 sm:pb-14 md:pb-16 px-5 sm:px-7 md:px-10 lg:px-12 border-b border-[#453227]/80 overflow-hidden">
+        <CanvasPaperTexture tone="dark" />
+        <TopographicLinesBackdrop tone="dark" />
         <div className="relative z-10 max-w-[1440px] mx-auto">
           <Reveal
             variant="up"
@@ -490,7 +494,8 @@ export const JourneyPage: React.FC = () => {
 
       {/* Calm Warm Parchment Timeline Body — 10-Tone Card Differentiation, 0% Clipping */}
       <section className="relative bg-[#F1E8DB] text-[#211814] py-12 sm:py-16 md:py-20 lg:py-24 px-5 sm:px-7 md:px-10 lg:px-12">
-        <div className="max-w-[1440px] mx-auto grid grid-cols-1 lg:grid-cols-[280px_minmax(0,1fr)] gap-8 lg:gap-12 items-start">
+        <CanvasPaperTexture tone="light" />
+        <div className="relative z-10 max-w-[1440px] mx-auto grid grid-cols-1 lg:grid-cols-[280px_minmax(0,1fr)] gap-8 lg:gap-12 items-start">
           {/* LEFT PINNED CHAPTER COLUMN (Desktop Sticky Only; Live Documentary Era Watermark) */}
           <aside className="hidden lg:block lg:sticky lg:top-28 self-start space-y-6">
             <div className="relative overflow-hidden rounded-2xl bg-[#EAE0D0]/65 border border-[#8A6D4B]/24 p-4 space-y-3">

@@ -1,7 +1,7 @@
 import React, { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Flame, Gamepad2, Maximize2, Minimize2, Sparkles } from 'lucide-react';
+import { Flame, Gamepad2, Maximize2, Minimize2, Sparkles, Volume2, VolumeX } from 'lucide-react';
 import { HairlineRule, Reveal } from '@/components/motion/Reveal';
 import { TextReveal } from '@/components/motion/TextReveal';
 import { useSmoothScroll } from '@/hooks/useSmoothScroll';
@@ -34,6 +34,12 @@ const GAME_OPTIONS: ReadonlyArray<{ value: ArcadeGameId; code: string; label: st
   { value: 'quadra', code: '02', label: 'Atelier Quadra' },
   { value: 'rally', code: '03', label: 'Velvet Rally' },
 ];
+
+const GAME_TITLES: Record<ArcadeGameId, string> = {
+  chess: 'Atelier Chess',
+  quadra: 'Atelier Quadra',
+  rally: 'Velvet Rally',
+};
 
 const GAME_SUBTITLES: Record<ArcadeGameId, string> = {
   chess:
@@ -73,9 +79,19 @@ export const GamesPage: React.FC = () => {
   );
   const [isNativeFullscreen, setIsNativeFullscreen] = useState(false);
   const [isTheaterMode, setIsTheaterMode] = useState(false);
+  const [soundMuted, setSoundMuted] = useState(false);
   const stageRef = useRef<HTMLDivElement | null>(null);
 
   const isExpanded = isNativeFullscreen || isTheaterMode;
+
+  // Isolate global Navbar, Mobile Floating Pill, and BackToTop whenever Fullscreen / Theater is active
+  useEffect(() => {
+    if (typeof document === 'undefined') return;
+    document.body.dataset.gameFullscreen = isExpanded ? 'true' : 'false';
+    return () => {
+      document.body.dataset.gameFullscreen = 'false';
+    };
+  }, [isExpanded]);
 
   const exitExpandedMode = useCallback(() => {
     setIsTheaterMode(false);
@@ -217,71 +233,108 @@ export const GamesPage: React.FC = () => {
         </div>
       </section>
 
-      {/* Unified Full-Stage Game Arena + Dedicated Fullscreen / Theater Mode */}
+      {/* Unified Full-Stage Game Arena + Clean Zero-Overlap Fullscreen / Theater Mode */}
       <section className="relative bg-[#2A1F1A] text-[#F6F1E9] py-6 sm:py-8 px-4 sm:px-6 lg:px-10 min-h-[76vh]">
         <div
           ref={stageRef}
           data-lenis-prevent={isExpanded ? true : undefined}
           className={
             isExpanded
-              ? 'fixed inset-0 z-[75] h-[100dvh] w-full bg-[#1A120E] overflow-y-auto xl:overflow-hidden overscroll-contain px-3 sm:px-5 lg:px-6 py-2 sm:py-2.5 flex flex-col gap-2'
+              ? 'fixed inset-0 z-[90] h-[100dvh] w-screen bg-[#1A120E] overflow-hidden flex flex-col'
               : 'max-w-[1520px] mx-auto w-full flex flex-col gap-5'
           }
         >
-          {/* Compact Single-Row Stage Bar: Quick-Start Hint + Session Points/Streak + Fullscreen Toggle */}
-          <div
-            className={`w-full max-w-[1520px] mx-auto rounded-xl border border-[#453227] bg-[#211814]/88 flex flex-wrap items-center justify-between gap-2.5 shrink-0 ${
-              isExpanded ? 'px-3 py-1.5' : 'px-4 py-2.5'
-            }`}
-          >
-            <p className="font-sans text-xs sm:text-[13px] text-[#EAE0D0]/86 leading-snug min-w-0 flex-1">
-              {GAME_QUICK_HINTS[activeGame]}
-            </p>
-
-            <div className="flex flex-wrap items-center gap-2 shrink-0">
-              <div
-                aria-label={`Skor sesi arcade ${arcadeScore.points} poin`}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-[#B08960]/35 bg-[#33241C] font-mono text-[10px] tracking-[0.14em] uppercase text-[#DFC8A6] tabular-nums"
-              >
-                <Sparkles className="size-3 text-[#DFC8A6]" aria-hidden="true" />
-                <span>POIN {arcadeScore.points}</span>
-                {arcadeScore.streak >= 2 && (
-                  <span className="inline-flex items-center gap-0.5 pl-1.5 ml-1 border-l border-[#DFC8A6]/25 text-[#F6F1E9]">
-                    <Flame className="size-3 text-[#DFC8A6]" aria-hidden="true" />
-                    ×{arcadeScore.streak >= 3 ? '2' : '1.5'}
-                  </span>
-                )}
+          {isExpanded ? (
+            /* Single Razor-Thin 44px Fullscreen Top Bar (0 Clutter, 0 Helper Wall) */
+            <div className="h-11 shrink-0 px-4 flex items-center justify-between gap-3 border-b border-[#DFC8A6]/12 bg-[#211814]">
+              <div className="flex items-center gap-3 min-w-0">
+                <span className="font-serif text-base sm:text-lg text-[#F6F1E9] truncate">
+                  {GAME_TITLES[activeGame]}
+                </span>
+                <span
+                  aria-label={`Skor sesi arcade ${arcadeScore.points} poin`}
+                  className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border border-[#B08960]/35 bg-[#33241C] font-mono text-[10px] tracking-[0.14em] uppercase text-[#DFC8A6] tabular-nums shrink-0"
+                >
+                  <Sparkles className="size-3 text-[#DFC8A6]" aria-hidden="true" />
+                  <span>POIN {arcadeScore.points}</span>
+                  {arcadeScore.streak >= 2 && (
+                    <span className="inline-flex items-center gap-0.5 pl-1.5 ml-0.5 border-l border-[#DFC8A6]/25 text-[#F6F1E9]">
+                      <Flame className="size-3 text-[#DFC8A6]" aria-hidden="true" />
+                      ×{arcadeScore.streak >= 3 ? '2' : '1.5'}
+                    </span>
+                  )}
+                </span>
               </div>
 
-              <button
-                type="button"
-                onClick={toggleExpandedMode}
-                aria-pressed={isExpanded}
-                aria-label={isExpanded ? 'Keluar dari Mode Penuh' : 'Buka Mode Penuh'}
-                className="inline-flex items-center gap-1.5 min-h-[38px] px-3.5 py-1.5 rounded-full border border-[#B08960]/45 bg-[#211814] text-[#DFC8A6] hover:border-[#DFC8A6] hover:bg-[#DFC8A6] hover:text-[#211814] font-mono text-[10px] tracking-[0.14em] uppercase font-medium transition-colors cursor-pointer"
-              >
-                {isExpanded ? (
-                  <>
-                    <Minimize2 className="size-3.5" aria-hidden="true" />
-                    <span>Keluar Penuh</span>
-                  </>
-                ) : (
-                  <>
-                    <Maximize2 className="size-3.5" aria-hidden="true" />
-                    <span>Mode Penuh</span>
-                  </>
-                )}
-              </button>
+              <div className="flex items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => setSoundMuted((prev) => !prev)}
+                  aria-pressed={soundMuted}
+                  aria-label={soundMuted ? 'Aktifkan suara arena' : 'Bisukan suara arena'}
+                  className="inline-flex items-center justify-center size-8 rounded-full border border-[#453227] bg-[#1A120E] text-[#DFC8A6] hover:border-[#DFC8A6] transition-colors cursor-pointer"
+                >
+                  {soundMuted ? (
+                    <VolumeX className="size-3.5" aria-hidden="true" />
+                  ) : (
+                    <Volume2 className="size-3.5" aria-hidden="true" />
+                  )}
+                </button>
+                <button
+                  type="button"
+                  onClick={toggleExpandedMode}
+                  aria-label="Keluar dari Mode Penuh"
+                  className="inline-flex items-center gap-1.5 h-8 px-3 rounded-full border border-[#B08960]/50 bg-[#33241C] text-[#DFC8A6] hover:border-[#DFC8A6] hover:bg-[#DFC8A6] hover:text-[#211814] font-mono text-[10px] tracking-[0.14em] uppercase font-medium transition-colors cursor-pointer"
+                >
+                  <Minimize2 className="size-3.5" aria-hidden="true" />
+                  <span>Keluar Penuh (Esc)</span>
+                </button>
+              </div>
             </div>
-          </div>
+          ) : (
+            /* Compact Single-Row Stage Bar in Standard Lounge Mode */
+            <div className="w-full max-w-[1520px] mx-auto rounded-xl border border-[#453227] bg-[#211814]/88 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2.5 shrink-0">
+              <p className="font-sans text-xs sm:text-[13px] text-[#EAE0D0]/86 leading-snug min-w-0 flex-1">
+                {GAME_QUICK_HINTS[activeGame]}
+              </p>
+
+              <div className="flex flex-wrap items-center gap-2 shrink-0">
+                <div
+                  aria-label={`Skor sesi arcade ${arcadeScore.points} poin`}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-[#B08960]/35 bg-[#33241C] font-mono text-[10px] tracking-[0.14em] uppercase text-[#DFC8A6] tabular-nums"
+                >
+                  <Sparkles className="size-3 text-[#DFC8A6]" aria-hidden="true" />
+                  <span>POIN {arcadeScore.points}</span>
+                  {arcadeScore.streak >= 2 && (
+                    <span className="inline-flex items-center gap-0.5 pl-1.5 ml-1 border-l border-[#DFC8A6]/25 text-[#F6F1E9]">
+                      <Flame className="size-3 text-[#DFC8A6]" aria-hidden="true" />
+                      ×{arcadeScore.streak >= 3 ? '2' : '1.5'}
+                    </span>
+                  )}
+                </div>
+
+                <button
+                  type="button"
+                  onClick={toggleExpandedMode}
+                  aria-pressed={isExpanded}
+                  aria-label="Buka Mode Penuh"
+                  className="inline-flex items-center gap-1.5 min-h-[38px] px-3.5 py-1.5 rounded-full border border-[#B08960]/45 bg-[#211814] text-[#DFC8A6] hover:border-[#DFC8A6] hover:bg-[#DFC8A6] hover:text-[#211814] font-mono text-[10px] tracking-[0.14em] uppercase font-medium transition-colors cursor-pointer"
+                >
+                  <Maximize2 className="size-3.5" aria-hidden="true" />
+                  <span>Mode Penuh</span>
+                </button>
+              </div>
+            </div>
+          )}
 
           <div
             className={
               isExpanded
-                ? 'w-full max-w-[1520px] mx-auto flex-1 min-h-0 flex flex-col justify-center'
+                ? 'flex-1 min-h-0 w-full overflow-y-auto lg:overflow-hidden overscroll-contain p-3 sm:p-4 flex items-start lg:items-center justify-center'
                 : 'w-full'
             }
           >
+            <div className={isExpanded ? 'w-full max-w-[1280px] mx-auto lg:h-full flex flex-col justify-center' : 'w-full'}>
             <Suspense fallback={<GameStageFallback />}>
               {activeGame === 'chess' && (
                 <AtelierChessGame
@@ -305,6 +358,7 @@ export const GamesPage: React.FC = () => {
                 />
               )}
             </Suspense>
+            </div>
           </div>
         </div>
       </section>

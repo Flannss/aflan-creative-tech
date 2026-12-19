@@ -15,7 +15,6 @@ import {
   FileText,
   Github,
   Instagram,
-  Link2,
   Linkedin,
   Loader2,
   Mail,
@@ -419,14 +418,9 @@ export const ContactPage: React.FC = () => {
 
             {/* Kontainer Kontak Cepat terpisah secara visual dari Form */}
             <div className="space-y-4 pt-2">
-              <div className="flex items-center justify-between gap-3">
-                <p className="text-[10px] md:text-xs font-mono uppercase tracking-[0.25em] whitespace-nowrap font-medium text-champagne">
-                  DIRECT CHANNELS
-                </p>
-                <span className="text-[10px] font-mono uppercase tracking-[0.15em] whitespace-nowrap text-taupe">
-                  COPY &amp; DIRECT LINKS
-                </span>
-              </div>
+              <p className="text-[10px] md:text-xs font-mono uppercase tracking-[0.25em] whitespace-nowrap font-medium text-champagne">
+                DIRECT CHANNELS
+              </p>
 
               {/* Primary Email Copy Card */}
               <SpotlightCard
@@ -604,60 +598,6 @@ export const ContactPage: React.FC = () => {
                     aria-hidden="true"
                   />
                 </a>
-              </div>
-
-              {/* Portfolio Link Quick Copy */}
-              <div className="w-full max-w-full min-w-0 overflow-hidden rounded-2xl bg-[#33241C] border border-[#453227] p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
-                <div className="relative z-10 min-w-0">
-                  <span className="block text-[10px] font-mono uppercase tracking-[0.15em] text-champagne">
-                    TAUTAN RESMI DOSSIER
-                  </span>
-                  <span className="block font-sans text-xs text-ivory/80 truncate mt-0.5">
-                    {personalData.siteDomain}
-                  </span>
-                </div>
-                <button
-                  type="button"
-                  data-cursor="copy"
-                  onClick={() =>
-                    copyValue(
-                      'site-link',
-                      personalData.siteUrl,
-                      'Tautan Portofolio Tersalin',
-                      personalData.siteUrl,
-                    )
-                  }
-                  aria-label="Salin tautan portofolio"
-                  className="relative z-10 inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 py-2 rounded-full border border-champagne/30 text-[10px] md:text-xs font-mono uppercase tracking-[0.15em] whitespace-nowrap text-champagne hover:border-champagne hover:text-ivory active:scale-[0.97] transition-all cursor-pointer"
-                >
-                  <AnimatePresence mode="wait" initial={false}>
-                    {copiedId === 'site-link' ? (
-                      <motion.span
-                        key="site-copied"
-                        initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.7 }}
-                        animate={{ opacity: 1, scale: 1 }}
-                        exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.7 }}
-                        transition={{ duration: 0.18, ease: EASE_LUXURY }}
-                        className="inline-flex items-center gap-1.5"
-                      >
-                        <Check className="size-3.5 stroke-[2.3]" aria-hidden="true" />
-                        Tersalin
-                      </motion.span>
-                    ) : (
-                      <motion.span
-                        key="site-copy"
-                        initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.85 }}
-                        animate={{ opacity: 1, scale: 1 }}
-                        exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.85 }}
-                        transition={{ duration: 0.18, ease: EASE_LUXURY }}
-                        className="inline-flex items-center gap-1.5"
-                      >
-                        <Link2 className="size-3.5" aria-hidden="true" />
-                        Salin Link
-                      </motion.span>
-                    )}
-                  </AnimatePresence>
-                </button>
               </div>
             </div>
           </Reveal>
