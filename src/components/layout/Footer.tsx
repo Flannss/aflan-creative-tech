@@ -76,17 +76,17 @@ const FooterComponent: React.FC<FooterProps> = ({
       className="relative bg-deep-roast text-ivory border-t border-champagne/18 overflow-hidden"
     >
       <div
-        className={`relative z-10 max-w-[1440px] mx-auto px-5 sm:px-7 md:px-10 lg:px-12 pb-28 xl:pb-16 ${
-          shouldHideTopCta ? 'pt-2 sm:pt-4' : 'pt-14 sm:pt-20 lg:pt-24'
+        className={`relative z-10 max-w-[1440px] mx-auto px-4 sm:px-7 md:px-10 lg:px-12 pb-28 xl:pb-16 ${
+          shouldHideTopCta ? 'pt-2 sm:pt-4' : 'pt-10 sm:pt-14 lg:pt-16'
         }`}
       >
         {!shouldHideTopCta && (
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 pb-12 sm:pb-14 border-b border-champagne/15 items-end">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 pb-9 sm:pb-11 border-b border-champagne/15 items-end">
             <div className="lg:col-span-7">
-              <p className="text-[10px] md:text-xs font-mono uppercase tracking-[0.18em] font-medium text-champagne mb-3">
+              <p className="text-[10px] md:text-xs font-mono uppercase tracking-[0.18em] font-medium text-champagne mb-2.5">
                 TERBUKA UNTUK KOLABORASI
               </p>
-              <h2 className="font-serif text-3xl sm:text-4xl md:text-5xl leading-[1.08] font-light tracking-tight text-ivory/95">
+              <h2 className="font-serif text-2xl sm:text-3xl md:text-4xl leading-[1.1] font-light tracking-tight text-ivory/95">
                 Mari Bangun Karya{' '}
                 <span className="italic text-champagne/90">yang Terukur.</span>
               </h2>

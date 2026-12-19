@@ -264,7 +264,7 @@ const AppShell: React.FC = () => {
 
   useEffect(() => {
     if (showSplash || introReady) return;
-    const handOffDelay = splashExitKind === 'skip' ? 0 : 16;
+    const handOffDelay = splashExitKind === 'skip' ? 0 : 120;
     const timerId = window.setTimeout(() => {
       setIntroReady(true);
     }, handOffDelay);
@@ -273,7 +273,7 @@ const AppShell: React.FC = () => {
 
   useEffect(() => {
     if (showSplash) return;
-    return warmUpCoreRoutes(260);
+    return warmUpCoreRoutes(150);
   }, [showSplash]);
 
   const handleEnterPortfolio = useCallback(

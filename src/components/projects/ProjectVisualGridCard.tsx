@@ -110,31 +110,49 @@ export const ProjectVisualGridCard: React.FC<ProjectVisualGridCardProps> = ({
         >
           <ApertureFrame className="w-full h-full">
             {project.previewImage ? (
-              <div
-                className="relative w-full h-full"
-                style={{ backgroundColor: project.previewBg ?? '#33241C' }}
-              >
-                <SmoothImage
-                  src={project.previewImage}
-                  alt={project.previewCaption}
-                  loading="lazy"
-                  decoding="async"
-                  style={{
-                    objectPosition: project.previewObjectPosition ?? 'center',
-                  }}
-                  className={`w-full h-full transition-transform duration-700 ease-out group-hover:scale-[1.045] motion-reduce:transform-none ${
-                    project.previewImageFit === 'contain'
-                      ? 'object-contain p-6'
-                      : 'object-cover'
-                  }`}
-                />
-                {hasWarmGlaze && (
-                  <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-0 bg-[#33241C]/26 mix-blend-multiply group-hover:opacity-0 transition-opacity duration-500"
+              project.slug === 'somasii-lost-and-found' ? (
+                <div className="relative w-full h-full bg-[#16100D] p-4 sm:p-5 flex items-center justify-center">
+                  <div className="relative w-full h-full rounded-xl overflow-hidden border border-[#DFC8A6]/24 bg-[#231A15] shadow-[0_14px_30px_rgba(0,0,0,0.48)]">
+                    <SmoothImage
+                      src={project.previewImage}
+                      alt={project.previewCaption}
+                      loading="lazy"
+                      decoding="async"
+                      className="w-full h-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.045] motion-reduce:transform-none"
+                    />
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-0 bg-linear-to-t from-[#1A120E]/42 via-transparent to-[#1A120E]/18"
+                    />
+                  </div>
+                </div>
+              ) : (
+                <div
+                  className="relative w-full h-full"
+                  style={{ backgroundColor: project.previewBg ?? '#33241C' }}
+                >
+                  <SmoothImage
+                    src={project.previewImage}
+                    alt={project.previewCaption}
+                    loading="lazy"
+                    decoding="async"
+                    style={{
+                      objectPosition: project.previewObjectPosition ?? 'center',
+                    }}
+                    className={`w-full h-full transition-transform duration-700 ease-out group-hover:scale-[1.045] motion-reduce:transform-none ${
+                      project.previewImageFit === 'contain'
+                        ? 'object-contain p-6'
+                        : 'object-cover'
+                    }`}
                   />
-                )}
-              </div>
+                  {hasWarmGlaze && (
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-0 bg-[#33241C]/26 mix-blend-multiply group-hover:opacity-0 transition-opacity duration-500"
+                    />
+                  )}
+                </div>
+              )
             ) : (
               <TypographicDossierPlate
                 project={project}

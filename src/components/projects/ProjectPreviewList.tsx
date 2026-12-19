@@ -17,19 +17,22 @@ interface ProjectPreviewListProps {
 
 const CARD_WIDTH = 280;
 const CARD_HEIGHT = 225;
-const OFFSET_X = 28;
-const VIEWPORT_MARGIN = 20;
+const OFFSET_X = 36;
+const VIEWPORT_MARGIN = 24;
 const MIN_VIEWPORT_Y = 92;
 
 function getClampedFloatingPos(clientX: number, clientY: number) {
   const viewportW = window.innerWidth;
   const viewportH = window.innerHeight;
+  const maxRightX = viewportW - CARD_WIDTH - VIEWPORT_MARGIN;
 
-  let x = clientX + OFFSET_X;
-  if (x + CARD_WIDTH > viewportW - VIEWPORT_MARGIN) {
-    x = clientX - CARD_WIDTH - OFFSET_X;
+  // Keep preview cleanly over the right metadata column so it never obscures left project titles
+  const preferredRightLaneX = Math.min(maxRightX, Math.round(viewportW * 0.56));
+  let x = Math.max(clientX + OFFSET_X, preferredRightLaneX);
+  if (x > maxRightX) {
+    x = maxRightX;
   }
-  x = Math.max(VIEWPORT_MARGIN, Math.min(x, viewportW - CARD_WIDTH - VIEWPORT_MARGIN));
+  x = Math.max(VIEWPORT_MARGIN, x);
 
   const maxY = Math.max(MIN_VIEWPORT_Y, viewportH - CARD_HEIGHT - VIEWPORT_MARGIN);
   const y = Math.max(MIN_VIEWPORT_Y, Math.min(clientY - CARD_HEIGHT / 2, maxY));
@@ -228,30 +231,47 @@ export const ProjectPreviewList: React.FC<ProjectPreviewListProps> = ({ projects
                   >
                     <ApertureFrame className="aspect-[16/10] border border-champagne/20 rounded-xl md:rounded-lg overflow-hidden">
                       {project.previewImage ? (
-                        <div
-                          className="relative w-full h-full overflow-hidden"
-                          style={{ backgroundColor: project.previewBg ?? '#33241C' }}
-                        >
-                          <SmoothImage
-                            src={project.previewImage}
-                            alt={project.previewCaption}
-                            loading="lazy"
-                            decoding="async"
-                            style={{ objectPosition: project.previewObjectPosition ?? 'center' }}
-                            className={`w-full h-full transition-transform duration-700 ease-out group-hover:scale-[1.03] motion-reduce:transform-none ${
-                              project.previewImageFit === 'contain'
-                                ? 'object-contain p-5'
-                                : 'object-cover'
-                            }`}
-                          />
-                          {(project.slug === 'kompresor-media' ||
-                            project.slug === 'somasii-lost-and-found') && (
-                            <div
-                              aria-hidden="true"
-                              className="pointer-events-none absolute inset-0 bg-[#33241C]/26 mix-blend-multiply group-hover:opacity-0 transition-opacity duration-500"
+                        project.slug === 'somasii-lost-and-found' ? (
+                          <div className="relative w-full h-full bg-[#16100D] p-3.5 sm:p-4 flex items-center justify-center">
+                            <div className="relative w-full h-full rounded-lg overflow-hidden border border-[#DFC8A6]/22 bg-[#231A15] shadow-[0_12px_26px_rgba(0,0,0,0.45)]">
+                              <SmoothImage
+                                src={project.previewImage}
+                                alt={project.previewCaption}
+                                loading="lazy"
+                                decoding="async"
+                                className="w-full h-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.03] motion-reduce:transform-none"
+                              />
+                              <div
+                                aria-hidden="true"
+                                className="pointer-events-none absolute inset-0 bg-linear-to-t from-[#1A120E]/40 via-transparent to-[#1A120E]/18"
+                              />
+                            </div>
+                          </div>
+                        ) : (
+                          <div
+                            className="relative w-full h-full overflow-hidden"
+                            style={{ backgroundColor: project.previewBg ?? '#33241C' }}
+                          >
+                            <SmoothImage
+                              src={project.previewImage}
+                              alt={project.previewCaption}
+                              loading="lazy"
+                              decoding="async"
+                              style={{ objectPosition: project.previewObjectPosition ?? 'center' }}
+                              className={`w-full h-full transition-transform duration-700 ease-out group-hover:scale-[1.03] motion-reduce:transform-none ${
+                                project.previewImageFit === 'contain'
+                                  ? 'object-contain p-5'
+                                  : 'object-cover'
+                              }`}
                             />
-                          )}
-                        </div>
+                            {project.slug === 'kompresor-media' && (
+                              <div
+                                aria-hidden="true"
+                                className="pointer-events-none absolute inset-0 bg-[#33241C]/22 mix-blend-multiply group-hover:opacity-0 transition-opacity duration-500"
+                              />
+                            )}
+                          </div>
+                        )
                       ) : (
                         <TypographicDossierPlate
                           project={project}

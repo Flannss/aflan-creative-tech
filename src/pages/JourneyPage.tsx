@@ -636,6 +636,7 @@ export const JourneyPage: React.FC = () => {
         chapterCode="04 · SKILLS"
         label="Keahlian Teknis"
         subtitle="Stack web, mobile, QA, UI/UX, jaringan, dan alur AI."
+        tone="light"
       />
     </div>
   );

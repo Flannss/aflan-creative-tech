@@ -54,48 +54,26 @@ export const HomePage: React.FC<HomePageProps> = ({ introReady = true }) => {
     offset: ['start start', 'end start'],
   });
 
-  // GPU-Only Shrinking Hero bound directly to Lenis-synced scrollYProgress (0 double-smoothing, 0 borderRadius anim)
-  const enableLassieShrink = isDesktopLayout && !disableMotion;
-  const heroFrameScale = useTransform(
-    scrollYProgress,
-    [0, 1],
-    enableLassieShrink ? [1, 0.935] : [1, 1],
-  );
-  const heroFrameY = useTransform(
-    scrollYProgress,
-    [0, 1],
-    enableLassieShrink ? [0, 22] : [0, 0],
-  );
-  const heroFrameOpacity = useTransform(
-    scrollYProgress,
-    [0, 1],
-    enableLassieShrink ? [1, 0.78] : [1, 1],
-  );
-  const heroRimOpacity = useTransform(
-    scrollYProgress,
-    [0.06, 0.52],
-    enableLassieShrink ? [0, 1] : [0, 0],
-  );
-
+  // Pure Internal GPU Parallax on Flat Anchored Hero (Zero whole-viewport scale hitch, zero clip-path slicing)
   const portraitY = useTransform(
     scrollYProgress,
     [0, 1],
-    [0, enableHeroParallax ? (isDesktopLayout ? 22 : 12) : 0],
+    [0, enableHeroParallax ? (isDesktopLayout ? 24 : 12) : 0],
   );
   const portraitScale = useTransform(
     scrollYProgress,
     [0, 1],
-    [1, enableHeroParallax ? 1.032 : 1],
+    [1, enableHeroParallax ? 1.03 : 1],
   );
   const wordmarkY = useTransform(
     scrollYProgress,
     [0, 1],
-    [0, enableHeroParallax ? (isDesktopLayout ? -16 : -8) : 0],
+    [0, enableHeroParallax ? (isDesktopLayout ? -28 : -12) : 0],
   );
   const leftColumnY = useTransform(
     scrollYProgress,
     [0, 1],
-    [0, enableHeroParallax && isDesktopLayout ? -10 : 0],
+    [0, enableHeroParallax && isDesktopLayout ? -14 : 0],
   );
   const leftColumnX = useTransform(
     scrollYProgress,
@@ -105,7 +83,7 @@ export const HomePage: React.FC<HomePageProps> = ({ introReady = true }) => {
   const rightColumnY = useTransform(
     scrollYProgress,
     [0, 1],
-    [0, enableHeroParallax && isDesktopLayout ? -14 : 0],
+    [0, enableHeroParallax && isDesktopLayout ? -16 : 0],
   );
   const rightColumnX = useTransform(
     scrollYProgress,
@@ -124,75 +102,46 @@ export const HomePage: React.FC<HomePageProps> = ({ introReady = true }) => {
   return (
     <div className="w-full overflow-x-clip">
       {/* =====================================================================
-          SECTION 1 — ARCHED-APERTURE REVEAL & GPU SHRINKING HERO
+          SECTION 1 — UNCROPPED FLAT-ANCHORED HERO WITH LAYERED GPU PARALLAX
       ====================================================================== */}
-      <section ref={heroRef} className="relative bg-[#1A120E]">
-        <motion.div
-          initial={
-            startedHiddenRef.current && !disableMotion
-              ? {
-                  clipPath: 'inset(32% 38% 32% 38% round 999px 999px 24px 24px)',
-                }
-              : false
-          }
-          animate={
-            introReady || disableMotion
-              ? { clipPath: 'inset(0% 0% 0% 0% round 0px)' }
-              : { clipPath: 'inset(32% 38% 32% 38% round 999px 999px 24px 24px)' }
-          }
-          transition={{
-            duration: disableMotion ? 0 : 0.68,
-            ease: EASE_LUXURY,
-          }}
-          className="will-change-[clip-path]"
-        >
-        <motion.div
+      <section
+        ref={heroRef}
+        className="bg-warm-atelier relative min-h-[100svh] text-ivory flex flex-col justify-between pt-[78px] sm:pt-[90px] lg:pt-[94px] pb-5 sm:pb-6 px-4 sm:px-7 md:px-10 lg:px-12 overflow-hidden"
+      >
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 studio-vignette"
+        />
+        <CanvasPaperTexture tone="dark" className="z-[1]" />
+        <FlutedGlassBackdrop className="z-[1]" />
+        <div
+          aria-hidden="true"
           style={{
-            scale: heroFrameScale,
-            y: heroFrameY,
-            opacity: heroFrameOpacity,
+            background:
+              'radial-gradient(ellipse 64% 52% at 50% 42%, rgba(223,200,166,0.10) 0%, rgba(185,141,97,0.06) 44%, transparent 74%)',
           }}
-          className="bg-warm-atelier relative min-h-[100svh] text-ivory flex flex-col justify-between pt-[82px] sm:pt-[90px] lg:pt-[94px] pb-5 sm:pb-6 px-5 sm:px-7 md:px-10 lg:px-12 rounded-b-[28px] overflow-hidden will-change-[transform,opacity] origin-top"
-        >
-          {/* Fading Architectural Rim Border Appearing During Scroll Shrink (Static Radius, Opacity Only) */}
+          className="pointer-events-none absolute inset-0 z-[1]"
+        />
+        <KineticWaveField active={introReady} className="z-[2]" />
+        <HeroOrbitField scrollProgress={scrollYProgress} active={introReady} />
+
+        {/* Subtle Dark Gradient Seam into VelocityMarqueeBridge */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-linear-to-b from-transparent to-[#211814] z-[4]"
+        />
+
+        {/* Cover Stage: Gentle Vertical Settle Beneath Lifting Curtain (`y: 18px -> 0`) */}
+        <div className="relative z-10 max-w-[1440px] w-full mx-auto my-auto py-2 sm:py-3 lg:py-2">
           <motion.div
-            aria-hidden="true"
-            style={{ opacity: heroRimOpacity }}
-            className="pointer-events-none absolute inset-0 z-30 rounded-b-[28px] border border-[#DFC8A6]/22"
-          />
-
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 studio-vignette"
-          />
-          <CanvasPaperTexture tone="dark" className="z-[1]" />
-          <FlutedGlassBackdrop className="z-[1]" />
-          <div
-            aria-hidden="true"
-            style={{
-              background:
-                'radial-gradient(ellipse 64% 52% at 50% 42%, rgba(223,200,166,0.10) 0%, rgba(185,141,97,0.06) 44%, transparent 74%)',
+            initial={startedHiddenRef.current && !disableMotion ? { opacity: 0.9, y: 18 } : false}
+            animate={introReady ? { opacity: 1, y: 0 } : { opacity: 0.9, y: 18 }}
+            transition={{
+              duration: disableMotion ? 0 : 0.6,
+              ease: EASE_LUXURY,
             }}
-            className="pointer-events-none absolute inset-0 z-[1]"
-          />
-          <KineticWaveField active={introReady} className="z-[2]" />
-          <HeroOrbitField scrollProgress={scrollYProgress} active={introReady} />
-
-          {/* Cover Stage: Arched Aperture Settle (`scale: 1.03 -> 1.0`) */}
-          <div className="relative z-10 max-w-[1440px] w-full mx-auto my-auto py-2 sm:py-3 lg:py-2">
-            <motion.div
-              initial={startedHiddenRef.current && !disableMotion ? { opacity: 0.9, scale: 1.03 } : false}
-              animate={
-                introReady
-                  ? { opacity: 1, scale: 1 }
-                  : { opacity: 0.9, scale: 1.03 }
-              }
-              transition={{
-                duration: disableMotion ? 0 : 0.68,
-                ease: EASE_LUXURY,
-              }}
-              className="w-full will-change-[transform,opacity]"
-            >
+            className="w-full will-change-[transform,opacity]"
+          >
             {/* Commanding Centered Playfair Display Masthead with Shared Hero Scroll Letter Parallax */}
             <motion.div
               style={{ y: wordmarkY }}
@@ -342,9 +291,7 @@ export const HomePage: React.FC<HomePageProps> = ({ introReady = true }) => {
               </span>
             </div>
           </motion.div>
-        </motion.div>
-        </motion.div>
-      </section>
+        </section>
 
       {/* =====================================================================
           SECTION 2 — SCROLL-VELOCITY DUAL-TRACK MARQUEE BRIDGE (0 EMPTY VOID)

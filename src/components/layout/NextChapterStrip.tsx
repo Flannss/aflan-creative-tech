@@ -12,9 +12,9 @@ interface NextChapterStripProps {
 }
 
 /**
- * Minimal Connected Next-Chapter Editorial Strip:
- * Links all 9 routes into one continuous reading sequence (`About -> Journey -> Skills ->
- * Projects -> Lab -> Games -> Honors -> Contact -> Home`) with subtle Tracking Expand hover.
+ * Whisper-Clean Connected Next-Chapter Editorial Divider Bar:
+ * Matches the active page's light or dark tone cleanly so sub-pages never stack
+ * two heavy dark CTA banners back-to-back above Footer.
  */
 export const NextChapterStrip: React.FC<NextChapterStripProps> = ({
   to,
@@ -28,10 +28,10 @@ export const NextChapterStrip: React.FC<NextChapterStripProps> = ({
   return (
     <section
       aria-label={`Lanjut ke ${label}`}
-      className={`border-t px-5 sm:px-7 md:px-10 lg:px-12 py-10 sm:py-12 ${
+      className={`border-t px-4 sm:px-7 md:px-10 lg:px-12 py-8 sm:py-10 ${
         isLight
-          ? 'bg-[#EAE0D0] text-[#211814] border-[#8A6D4B]/22'
-          : 'bg-[#211814] text-[#F6F1E9] border-[#453227]'
+          ? 'bg-[#F1E8DB] text-[#211814] border-[#8A6D4B]/20'
+          : 'bg-[#261C17] text-[#F6F1E9] border-[#DFC8A6]/12'
       }`}
     >
       <div className="max-w-[1440px] mx-auto">
@@ -41,19 +41,19 @@ export const NextChapterStrip: React.FC<NextChapterStripProps> = ({
           onMouseEnter={() => prefetchRoute(to)}
           onFocus={() => prefetchRoute(to)}
           onTouchStart={() => prefetchRoute(to)}
-          className="group flex flex-col sm:flex-row sm:items-center justify-between gap-4 py-2"
+          className="group flex flex-col sm:flex-row sm:items-center justify-between gap-3 py-1"
         >
-          <div className="space-y-1.5 min-w-0">
+          <div className="space-y-1 min-w-0">
             <p
               className={`font-mono text-[10px] tracking-[0.22em] uppercase tabular-nums ${
-                isLight ? 'text-[#654B39]' : 'text-[#DFC8A6]/80'
+                isLight ? 'text-[#8A6D4B]' : 'text-[#DFC8A6]/75'
               }`}
             >
               LANJUT KE · {chapterCode}
             </p>
             <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
               <span
-                className={`font-serif text-2xl sm:text-3xl md:text-4xl font-light tracking-tight transition-[letter-spacing,color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:tracking-[0.03em] ${
+                className={`font-serif text-2xl sm:text-3xl font-light tracking-tight transition-[letter-spacing,color] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:tracking-[0.03em] ${
                   isLight
                     ? 'text-[#211814] group-hover:text-[#654B39]'
                     : 'text-[#F6F1E9] group-hover:text-[#DFC8A6]'
@@ -63,7 +63,7 @@ export const NextChapterStrip: React.FC<NextChapterStripProps> = ({
               </span>
               <span
                 className={`font-sans text-xs sm:text-sm ${
-                  isLight ? 'text-[#33241C]/75' : 'text-[#EAE0D0]/68'
+                  isLight ? 'text-[#33241C]/72' : 'text-[#EAE0D0]/66'
                 }`}
               >
                 {subtitle}
@@ -72,13 +72,21 @@ export const NextChapterStrip: React.FC<NextChapterStripProps> = ({
           </div>
 
           <span
-            className={`self-start sm:self-center shrink-0 inline-flex items-center gap-2 min-h-[44px] px-5 py-2 rounded-full border font-mono text-[10.5px] tracking-[0.16em] uppercase transition-colors ${
+            className={`self-start sm:self-center shrink-0 inline-flex items-center gap-2 min-h-[44px] font-mono text-[10.5px] tracking-[0.16em] uppercase transition-colors ${
               isLight
-                ? 'border-[#8A6D4B]/40 text-[#211814] group-hover:bg-[#211814] group-hover:text-[#F6F1E9] group-hover:border-[#211814]'
-                : 'border-[#DFC8A6]/32 text-[#DFC8A6] group-hover:bg-[#DFC8A6] group-hover:text-[#211814] group-hover:border-[#DFC8A6]'
+                ? 'text-[#211814] group-hover:text-[#8A6D4B]'
+                : 'text-[#DFC8A6] group-hover:text-[#F6F1E9]'
             }`}
           >
-            <span>Buka Halaman</span>
+            <span
+              className={`border-b pb-0.5 transition-colors ${
+                isLight
+                  ? 'border-[#8A6D4B]/55 group-hover:border-[#211814]'
+                  : 'border-[#DFC8A6]/45 group-hover:border-[#F6F1E9]'
+              }`}
+            >
+              Buka Halaman
+            </span>
             <ArrowRight
               className="size-3.5 transition-transform duration-300 group-hover:translate-x-1"
               aria-hidden="true"

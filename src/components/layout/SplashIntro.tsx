@@ -1,8 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
-import { MonogramMark } from '@/components/brand/Monogram';
+import { FlutedGlassBackdrop } from '@/components/motion/FlutedGlassBackdrop';
 import { useSmoothScroll } from '@/hooks/useSmoothScroll';
-import { EASE_LUXURY } from '@/utils/motion';
 
 export type SplashExitKind = 'auto' | 'skip';
 
@@ -11,14 +10,17 @@ interface SplashIntroProps {
 }
 
 const WORDMARK_LETTERS = ['A', 'F', 'L', 'A', 'N'] as const;
+const EASE_CURTAIN: [number, number, number, number] = [0.76, 0, 0.24, 1];
+const EASE_RISE: [number, number, number, number] = [0.16, 1, 0.3, 1];
 
 /**
- * Signature Arched-Aperture Opening (~1.45s total with Hero arch bloom):
- * - Beat 1 (0–0.68s): Masked `A F L A N` rises staggered (`0.03s`) over a razor-thin
- *   Champagne hairline + quiet DOM-ref `00 -> 100` counter on Warm Espresso (`#1A120E`).
- * - Beat 2 (0.72–1.42s): Wordmark glides upward (`y: -26px`, `opacity: 0`) while the
- *   central arch silhouette blooms outward seamlessly into the live Hero aperture.
- * - Instant click/tap/Esc skip with guaranteed Lenis scroll unlock.
+ * Full-Canvas Dual-Layer Editorial Curtain Opening (~1.55s total):
+ * - Composed from frame 1: Fluted Glass ribs, thin Champagne architectural perimeter hairline,
+ *   corner index (`AMDZ · DOSSIER`, `PURWOKERTO`, `00% -> 100%` DOM-ref counter), masked `A F L A N`
+ *   wordmark, full-width 1px hairline, and 1 calm discipline line.
+ * - Exits cleanly via two stacked GPU curtains (Warm Espresso primary + Warm Walnut accent wipe
+ *   trailing 70ms behind) using pure `translate3d`, zero `clip-path` slicing on Hero.
+ * - Instant skip on click/tap/Esc with guaranteed Lenis scroll unlock.
  */
 export const SplashIntro: React.FC<SplashIntroProps> = ({ onEnter }) => {
   const prefersReducedMotion = useReducedMotion();
@@ -48,8 +50,8 @@ export const SplashIntro: React.FC<SplashIntroProps> = ({ onEnter }) => {
   useEffect(() => {
     pauseScroll();
 
-    const counterDurationMs = prefersReducedMotion ? 100 : 660;
-    const autoEnterDelayMs = prefersReducedMotion ? 140 : 740;
+    const counterDurationMs = prefersReducedMotion ? 100 : 740;
+    const autoEnterDelayMs = prefersReducedMotion ? 150 : 850;
     const startAt = performance.now();
     let rafId = 0;
 
@@ -59,7 +61,7 @@ export const SplashIntro: React.FC<SplashIntroProps> = ({ onEnter }) => {
       const progress = Math.min(1, elapsed / counterDurationMs);
       const eased = 1 - (1 - progress) ** 3;
       if (counterRef.current) {
-        counterRef.current.textContent = String(Math.round(eased * 100)).padStart(2, '0');
+        counterRef.current.textContent = `${String(Math.round(eased * 100)).padStart(2, '0')}%`;
       }
       if (progress < 1) {
         rafId = window.requestAnimationFrame(tickCounter);
@@ -67,7 +69,7 @@ export const SplashIntro: React.FC<SplashIntroProps> = ({ onEnter }) => {
     };
 
     if (prefersReducedMotion) {
-      if (counterRef.current) counterRef.current.textContent = '100';
+      if (counterRef.current) counterRef.current.textContent = '100%';
     } else {
       rafId = window.requestAnimationFrame(tickCounter);
     }
@@ -107,105 +109,168 @@ export const SplashIntro: React.FC<SplashIntroProps> = ({ onEnter }) => {
         initial: { opacity: 1 },
         animate: { opacity: 1 },
         exit: (kind: SplashExitKind = 'auto') => ({
-          opacity: 0,
+          opacity: 1,
           transition: {
-            duration: prefersReducedMotion ? 0.12 : kind === 'skip' ? 0.18 : 0.3,
-            ease: EASE_LUXURY,
+            duration: prefersReducedMotion ? 0.14 : kind === 'skip' ? 0.44 : 0.68,
           },
         }),
       }}
-      className={`fixed inset-0 h-dvh z-[9990] bg-[#1A120E] text-[#F6F1E9] overflow-hidden select-none cursor-pointer flex items-center justify-center will-change-opacity ${
+      className={`fixed inset-0 h-dvh z-[100] text-[#F6F1E9] overflow-hidden select-none cursor-pointer ${
         isExiting ? 'pointer-events-none' : ''
       }`}
     >
-      {/* Delicate Central Arch Portal Hairline Echoing Hero Silhouette */}
+      {/* Layer 2 (Trailing 70ms Behind): Warm Walnut Accent Wipe */}
       <motion.div
         aria-hidden="true"
         variants={{
-          initial: { opacity: 0, scale: 0.94 },
-          animate: {
-            opacity: 1,
-            scale: 1,
-            transition: { duration: 0.56, ease: EASE_LUXURY },
-          },
-          exit: (kind: SplashExitKind = 'auto') => ({
-            opacity: 0,
-            scale: prefersReducedMotion ? 1 : 2.6,
-            transition: {
-              duration: prefersReducedMotion ? 0.12 : kind === 'skip' ? 0.24 : 0.44,
-              ease: EASE_LUXURY,
-            },
-          }),
+          initial: { transform: 'translate3d(0, 0%, 0)' },
+          animate: { transform: 'translate3d(0, 0%, 0)' },
+          exit: (kind: SplashExitKind = 'auto') =>
+            prefersReducedMotion
+              ? { opacity: 0, transition: { duration: 0.14 } }
+              : {
+                  transform: 'translate3d(0, -102%, 0)',
+                  transition: {
+                    delay: kind === 'skip' ? 0.06 : 0.15,
+                    duration: kind === 'skip' ? 0.36 : 0.52,
+                    ease: EASE_CURTAIN,
+                  },
+                },
         }}
-        className="pointer-events-none absolute w-[min(62vw,280px)] sm:w-[300px] aspect-[4/5] rounded-t-[999px] rounded-b-[24px] border border-[#DFC8A6]/18 will-change-[transform,opacity]"
+        className="absolute inset-0 bg-[#2B1F18] border-b border-[#DFC8A6]/32 will-change-transform"
       />
 
-      {/* Beat 1: Centered Masked `A F L A N` + Hairline + Quiet Counter */}
+      {/* Layer 1 (Primary): Warm Espresso Fluted Editorial Curtain */}
       <motion.div
         variants={{
-          initial: { opacity: 1, y: 0 },
-          animate: { opacity: 1, y: 0 },
-          exit: (kind: SplashExitKind = 'auto') => ({
-            opacity: 0,
-            y: prefersReducedMotion ? 0 : -26,
-            transition: {
-              duration: prefersReducedMotion ? 0.1 : kind === 'skip' ? 0.14 : 0.24,
-              ease: EASE_LUXURY,
-            },
-          }),
+          initial: { transform: 'translate3d(0, 0%, 0)' },
+          animate: { transform: 'translate3d(0, 0%, 0)' },
+          exit: (kind: SplashExitKind = 'auto') =>
+            prefersReducedMotion
+              ? { opacity: 0, transition: { duration: 0.14 } }
+              : {
+                  transform: 'translate3d(0, -102%, 0)',
+                  transition: {
+                    delay: kind === 'skip' ? 0.0 : 0.08,
+                    duration: kind === 'skip' ? 0.34 : 0.52,
+                    ease: EASE_CURTAIN,
+                  },
+                },
         }}
-        className="relative z-10 w-full max-w-sm px-6 flex flex-col items-center gap-4 will-change-[transform,opacity]"
+        className="relative w-full h-full bg-[#1A120E] border-b border-[#DFC8A6]/22 overflow-hidden flex flex-col justify-between p-7 sm:p-11 will-change-transform"
       >
+        <FlutedGlassBackdrop withLightRays={false} />
+
+        {/* Architectural Perimeter Hairline Frame */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-4 sm:inset-7 border border-[#DFC8A6]/15 rounded-xl"
+        />
+
+        {/* Top Editorial Corner Index */}
         <motion.div
-          initial={prefersReducedMotion ? false : { opacity: 0, y: 6 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.36, ease: EASE_LUXURY }}
+          variants={{
+            initial: { opacity: 0 },
+            animate: {
+              opacity: 1,
+              transition: { duration: 0.42, ease: EASE_RISE },
+            },
+            exit: {
+              opacity: 0,
+              transition: { duration: 0.16, ease: EASE_RISE },
+            },
+          }}
+          className="relative z-10 flex items-center justify-between gap-4 font-mono text-[10px] sm:text-[11px] tracking-[0.22em] uppercase text-[#DFC8A6]/80"
         >
-          <MonogramMark size={26} className="text-[#DFC8A6]" />
+          <span>AMDZ · DOSSIER</span>
+          <span className="text-[#C2AA91]/75">PURWOKERTO</span>
         </motion.div>
 
-        {/* Staggered Masked Serif Wordmark `A F L A N` */}
-        <div className="overflow-hidden py-1">
-          <div className="flex items-baseline justify-center gap-3 sm:gap-4 font-masthead font-semibold text-4xl sm:text-5xl md:text-[3.4rem] tracking-[0.14em] pl-[0.14em] leading-none">
-            {WORDMARK_LETTERS.map((char, idx) => (
-              <motion.span
-                key={`${char}-${idx}`}
-                initial={prefersReducedMotion ? false : { y: '112%', opacity: 0 }}
-                animate={{ y: '0%', opacity: 1 }}
-                transition={{
-                  duration: prefersReducedMotion ? 0 : 0.48,
-                  delay: prefersReducedMotion ? 0 : 0.04 + idx * 0.03,
-                  ease: EASE_LUXURY,
-                }}
-                className="inline-block bg-linear-to-b from-[#DFC8A6] via-[#F6F1E9] to-[#B08960] bg-clip-text text-transparent will-change-[transform,opacity]"
-              >
-                {char}
-              </motion.span>
-            ))}
+        {/* Center Composed Wordmark + Full-Width Architectural Hairline + Subtitle */}
+        <motion.div
+          variants={{
+            initial: { opacity: 1, y: 0 },
+            animate: { opacity: 1, y: 0 },
+            exit: (kind: SplashExitKind = 'auto') => ({
+              opacity: 0,
+              y: prefersReducedMotion ? 0 : -36,
+              transition: {
+                duration: prefersReducedMotion ? 0.1 : kind === 'skip' ? 0.14 : 0.22,
+                ease: EASE_RISE,
+              },
+            }),
+          }}
+          className="relative z-10 w-full max-w-3xl mx-auto flex flex-col items-center gap-4 sm:gap-5 will-change-[transform,opacity]"
+        >
+          <div className="overflow-hidden py-1.5">
+            <div className="flex items-baseline justify-center gap-3 sm:gap-6 font-masthead font-semibold text-5xl sm:text-7xl md:text-8xl tracking-[0.14em] pl-[0.14em] leading-none">
+              {WORDMARK_LETTERS.map((char, idx) => (
+                <motion.span
+                  key={`${char}-${idx}`}
+                  initial={prefersReducedMotion ? false : { y: '108%', opacity: 0 }}
+                  animate={{ y: '0%', opacity: 1 }}
+                  transition={{
+                    duration: prefersReducedMotion ? 0 : 0.54,
+                    delay: prefersReducedMotion ? 0 : 0.05 + idx * 0.04,
+                    ease: EASE_RISE,
+                  }}
+                  className="inline-block bg-linear-to-b from-[#DFC8A6] via-[#F6F1E9] to-[#B08960] bg-clip-text text-transparent will-change-[transform,opacity]"
+                >
+                  {char}
+                </motion.span>
+              ))}
+            </div>
           </div>
-        </div>
 
-        {/* Razor-Thin Champagne Hairline + Whisper-Quiet Monospace Counter */}
-        <div className="w-full max-w-[236px] flex items-center gap-3">
-          <div className="relative h-px flex-1 bg-[#DFC8A6]/18 overflow-hidden">
-            <motion.span
-              aria-hidden="true"
-              initial={prefersReducedMotion ? { scaleX: 1 } : { scaleX: 0 }}
-              animate={{ scaleX: 1 }}
-              transition={{
-                duration: prefersReducedMotion ? 0 : 0.64,
-                ease: EASE_LUXURY,
-              }}
-              className="block h-full w-full origin-left bg-linear-to-r from-[#B08960] via-[#DFC8A6] to-[#FAF3E6] will-change-transform"
-            />
-          </div>
+          <motion.span
+            aria-hidden="true"
+            initial={prefersReducedMotion ? { scaleX: 1 } : { scaleX: 0 }}
+            animate={{ scaleX: 1 }}
+            transition={{
+              duration: prefersReducedMotion ? 0 : 0.68,
+              delay: prefersReducedMotion ? 0 : 0.08,
+              ease: EASE_RISE,
+            }}
+            className="block h-px w-full origin-center bg-linear-to-r from-transparent via-[#DFC8A6]/48 to-transparent will-change-transform"
+          />
+
+          <motion.p
+            initial={prefersReducedMotion ? false : { opacity: 0, y: 8 }}
+            animate={{ opacity: 0.88, y: 0 }}
+            transition={{
+              duration: prefersReducedMotion ? 0 : 0.45,
+              delay: prefersReducedMotion ? 0 : 0.24,
+              ease: EASE_RISE,
+            }}
+            className="font-mono text-[10px] sm:text-xs tracking-[0.26em] uppercase text-[#DFC8A6]/88 text-center"
+          >
+            Frontend · UI/UX · Software QA
+          </motion.p>
+        </motion.div>
+
+        {/* Bottom Index & Quiet DOM-Ref Counter */}
+        <motion.div
+          variants={{
+            initial: { opacity: 0 },
+            animate: {
+              opacity: 1,
+              transition: { duration: 0.42, ease: EASE_RISE },
+            },
+            exit: {
+              opacity: 0,
+              transition: { duration: 0.16, ease: EASE_RISE },
+            },
+          }}
+          className="relative z-10 flex items-center justify-between gap-4 font-mono text-[10px] sm:text-[11px] tracking-[0.2em] uppercase text-[#C2AA91]/70"
+        >
+          <span>KLIK UNTUK LEWATI</span>
           <span
             ref={counterRef}
-            className="font-mono text-[10px] tracking-[0.2em] text-[#DFC8A6]/80 tabular-nums w-6 text-right"
+            className="text-[#DFC8A6] tabular-nums"
           >
-            00
+            00%
           </span>
-        </div>
+        </motion.div>
       </motion.div>
     </motion.div>
   );

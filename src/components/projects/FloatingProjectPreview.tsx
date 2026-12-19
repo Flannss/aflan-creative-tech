@@ -17,6 +17,16 @@ interface FloatingProjectPreviewProps {
  * Rendered directly into document.body so ancestor CSS transforms (e.g., PageTransition)
  * never hijack `position: fixed` coordinates during scroll.
  */
+function getShortPreviewBadge(project: ProjectEntry): string {
+  if (project.slug === 'asis-builder-page-generator') return 'QA AUDIT';
+  if (project.slug === 'kompresor-media') return 'WEB APP';
+  if (project.slug === 'satu-ruang-creative') return 'STUDIO WEB';
+  if (project.slug === 'somasii-lost-and-found') return 'MOBILE APP';
+  if (project.category === 'Mobile Application') return 'MOBILE APP';
+  if (project.category === 'QA & Evaluation') return 'QA AUDIT';
+  return 'WEB DOSSIER';
+}
+
 export const FloatingProjectPreview: React.FC<FloatingProjectPreviewProps> = ({
   project,
   x,
@@ -57,22 +67,39 @@ export const FloatingProjectPreview: React.FC<FloatingProjectPreviewProps> = ({
                 transition={{ duration: prefersReducedMotion ? 0 : 0.18, ease: EASE_LUXURY }}
               >
                 {project.previewImage ? (
-                  <div
-                    className="relative h-[185px] w-full overflow-hidden"
-                    style={{ backgroundColor: project.previewBg ?? '#33241C' }}
-                  >
-                    <SmoothImage
-                      src={project.previewImage}
-                      alt=""
-                      decoding="async"
-                      style={{ objectPosition: project.previewObjectPosition ?? 'center' }}
-                      className={`w-full h-full ${
-                        project.previewImageFit === 'contain'
-                          ? 'object-contain p-5'
-                          : 'object-cover'
-                      }`}
-                    />
-                  </div>
+                  project.slug === 'somasii-lost-and-found' ? (
+                    <div className="relative h-[185px] w-full bg-[#16100D] p-3 flex items-center justify-center overflow-hidden">
+                      <div className="relative w-full h-full rounded-lg overflow-hidden border border-[#DFC8A6]/22 bg-[#231A15]">
+                        <SmoothImage
+                          src={project.previewImage}
+                          alt=""
+                          decoding="async"
+                          className="w-full h-full object-cover object-center"
+                        />
+                        <div
+                          aria-hidden="true"
+                          className="pointer-events-none absolute inset-0 bg-linear-to-t from-[#1A120E]/42 via-transparent to-[#1A120E]/16"
+                        />
+                      </div>
+                    </div>
+                  ) : (
+                    <div
+                      className="relative h-[185px] w-full overflow-hidden"
+                      style={{ backgroundColor: project.previewBg ?? '#33241C' }}
+                    >
+                      <SmoothImage
+                        src={project.previewImage}
+                        alt=""
+                        decoding="async"
+                        style={{ objectPosition: project.previewObjectPosition ?? 'center' }}
+                        className={`w-full h-full ${
+                          project.previewImageFit === 'contain'
+                            ? 'object-contain p-5'
+                            : 'object-cover'
+                        }`}
+                      />
+                    </div>
+                  )
                 ) : (
                   <TypographicDossierPlate
                     project={project}
@@ -83,11 +110,11 @@ export const FloatingProjectPreview: React.FC<FloatingProjectPreviewProps> = ({
               </motion.div>
             </AnimatePresence>
             <div className="px-4 py-3 bg-obsidian border-t border-champagne/15 flex items-center justify-between gap-3">
-              <span className="font-mono text-[10px] tracking-[0.18em] uppercase text-champagne truncate">
-                {project.platform}
+              <span className="font-mono text-[10px] tracking-[0.18em] uppercase text-champagne whitespace-nowrap">
+                {getShortPreviewBadge(project)}
               </span>
               <span className="font-mono text-[10px] tracking-[0.16em] uppercase text-taupe shrink-0">
-                Preview Dossier →
+                Preview →
               </span>
             </div>
           </motion.div>

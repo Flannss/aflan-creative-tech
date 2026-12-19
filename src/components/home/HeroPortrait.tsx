@@ -181,7 +181,7 @@ export const HeroPortrait: React.FC<HeroPortraitProps> = ({
         onMouseEnter={handleMouseEnter}
         onMouseLeave={handleMouseLeave}
         data-cursor-label="DOSSIER"
-        className="group relative z-10 w-full max-w-[255px] sm:max-w-[285px] md:max-w-[300px] lg:max-w-[min(320px,36vh)] xl:max-w-[min(365px,42vh)] aspect-[4/5] rounded-t-[195px] rounded-b-[24px] border border-champagne/32 hover:border-champagne/65 bg-[#231914]/82 p-2.5 sm:p-3 transition-colors duration-500 overflow-hidden will-change-transform shadow-[0_22px_56px_rgba(12,8,6,0.42)]"
+        className="group relative z-10 w-full max-w-[232px] sm:max-w-[278px] md:max-w-[300px] lg:max-w-[min(320px,36vh)] xl:max-w-[min(365px,42vh)] aspect-[4/5] rounded-t-[195px] rounded-b-[24px] border border-champagne/32 hover:border-champagne/65 bg-[#231914]/82 p-2.5 sm:p-3 transition-colors duration-500 overflow-hidden will-change-transform shadow-[0_22px_56px_rgba(12,8,6,0.42)]"
       >
         {/* Subtle Champagne-to-Caramel Bronze Rim Wash */}
         <div

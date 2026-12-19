@@ -434,6 +434,7 @@ export const AchievementsPage: React.FC = () => {
         chapterCode="09 · CONTACT"
         label="Hubungi Aflan"
         subtitle="Kirim pesan langsung atau salin email untuk diskusi proyek."
+        tone="light"
       />
     </div>
   );

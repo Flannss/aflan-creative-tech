@@ -80,7 +80,16 @@ export const QaLayoutInspectorExhibit: React.FC = () => {
   };
 
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType !== 'mouse') {
+      e.currentTarget.setPointerCapture(e.pointerId);
+    }
     updateLensCoords(e.clientX, e.clientY);
+  };
+
+  const handlePointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+      e.currentTarget.releasePointerCapture(e.pointerId);
+    }
   };
 
   const handlePointerLeave = () => {
@@ -198,6 +207,8 @@ export const QaLayoutInspectorExhibit: React.FC = () => {
             data-xray-hover="false"
             onPointerMove={handlePointerMove}
             onPointerDown={handlePointerDown}
+            onPointerUp={handlePointerUp}
+            onPointerCancel={handlePointerUp}
             onPointerLeave={handlePointerLeave}
             style={
               {

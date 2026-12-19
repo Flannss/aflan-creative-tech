@@ -2,9 +2,9 @@ import React, { useMemo, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, useReducedMotion, useScroll } from 'framer-motion';
 import {
+  ArrowRight,
   ArrowUpRight,
   Award,
-  Briefcase,
   Calendar,
   Download,
   ExternalLink,
@@ -372,87 +372,64 @@ export const AboutPage: React.FC = () => {
                 </StaggerGroup>
               </div>
 
-              <Reveal variant="up" delay={0.14} className="space-y-4">
-                <div className="bg-obsidian hover:bg-umber text-ivory p-6 sm:p-7 rounded-2xl border border-champagne/18 transition-colors duration-300 space-y-3.5">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="inline-flex items-center gap-2 font-mono text-[10px] tracking-[0.24em] uppercase text-champagne">
-                      <Briefcase className="size-3.5" aria-hidden="true" />
-                      MAGANG PROFESIONAL TERVERIFIKASI
-                    </span>
-                    <span className="inline-flex max-w-full px-2.5 py-0.5 rounded-full border border-champagne/30 font-mono text-[10px] tracking-[0.18em] uppercase text-champagne/90">
-                      Aktif · {personalData.internship.period}
-                    </span>
-                  </div>
-                  <h2 className="font-serif text-xl sm:text-2xl md:text-3xl font-light text-ivory">
-                    {personalData.internship.role} ·{' '}
-                    <span className="italic text-champagne">
-                      {personalData.internship.company}
-                    </span>
-                  </h2>
-                  <p className="font-sans text-sm md:text-base text-ivory/80 leading-relaxed">
-                    {personalData.internship.focus}
-                  </p>
-                  <div className="pt-3 border-t border-champagne/14 flex flex-wrap items-center gap-x-6 gap-y-2 font-mono text-[11px] tracking-[0.14em] uppercase">
-                    <span className="text-champagne">
-                      <CountUpNumber value={1950} className="text-ivory font-medium" /> Komponen Diaudit
-                    </span>
-                    <span className="text-taupe">
-                      <CountUpNumber value={769} className="text-champagne font-medium" /> Lolos Standar
-                    </span>
-                  </div>
-                </div>
+              {/* Verified 3-Stat Snapshot Strip (Replaces duplicated /journey Experience Cards) */}
+              <Reveal variant="up" delay={0.14}>
+                <div className="rounded-2xl bg-[#211814] text-[#F6F1E9] border border-[#8A6D4B]/30 p-5 sm:p-6 space-y-5">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-5 divide-y sm:divide-y-0 sm:divide-x divide-[#DFC8A6]/15">
+                    <div className="pt-0 sm:pr-4 space-y-1">
+                      <p className="font-mono text-[9.5px] tracking-[0.2em] uppercase text-[#DFC8A6]/80">
+                        PENDIDIKAN AKTIF
+                      </p>
+                      <p className="font-serif text-xl sm:text-2xl font-light text-[#F6F1E9]">
+                        Semester 5 TI24A
+                      </p>
+                      <p className="font-sans text-xs text-[#EAE0D0]/72">
+                        Amikom Purwokerto
+                      </p>
+                    </div>
 
-                <div className="bg-offwhite hover:bg-ivory text-espresso p-6 sm:p-7 rounded-2xl border border-bronze/20 transition-colors duration-300 space-y-3">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="inline-flex items-center gap-2 font-mono text-[10px] tracking-[0.22em] uppercase text-bronze font-medium">
-                      <Briefcase className="size-3.5" aria-hidden="true" />
-                      PKL SMK · {personalData.vocationalInternship.school}
-                    </span>
-                    <span className="font-mono text-[10px] tracking-[0.18em] uppercase text-bronze">
-                      {personalData.vocationalInternship.period}
-                    </span>
-                  </div>
-                  <h3 className="font-serif text-xl sm:text-2xl font-light text-espresso">
-                    {personalData.vocationalInternship.role} ·{' '}
-                    <span className="italic text-mocha">
-                      {personalData.vocationalInternship.company}
-                    </span>
-                  </h3>
-                  <p className="font-sans text-sm md:text-base text-espresso/80 leading-relaxed">
-                    {personalData.vocationalInternship.focus}
-                  </p>
-                </div>
+                    <div className="pt-4 sm:pt-0 sm:px-4 space-y-1">
+                      <p className="font-mono text-[9.5px] tracking-[0.2em] uppercase text-[#DFC8A6]/80">
+                        MAGANG PUSKOMEDIA
+                      </p>
+                      <p className="font-serif text-xl sm:text-2xl font-light text-[#DFC8A6]">
+                        <CountUpNumber value={1950} /> Audit QA
+                      </p>
+                      <p className="font-sans text-xs text-[#EAE0D0]/72">
+                        <CountUpNumber value={769} /> komponen lolos standar
+                      </p>
+                    </div>
 
-                {/* Organisasi & Kepemimpinan Kampus (HMPSTI & TECH4FEST) */}
-                <div className="bg-offwhite hover:bg-ivory text-espresso p-6 sm:p-7 rounded-2xl border border-bronze/20 transition-colors duration-300 space-y-4">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="inline-flex items-center gap-2 font-mono text-[10px] tracking-[0.22em] uppercase text-bronze font-medium">
-                      <Award className="size-3.5" aria-hidden="true" />
-                      ORGANISASI &amp; KEPANITIAAN KAMPUS
-                    </span>
-                    <span className="font-mono text-[10px] tracking-[0.18em] uppercase text-bronze">
-                      2025 – Sekarang
-                    </span>
+                    <div className="pt-4 sm:pt-0 sm:pl-4 space-y-1">
+                      <p className="font-mono text-[9.5px] tracking-[0.2em] uppercase text-[#DFC8A6]/80">
+                        STUDIO &amp; KAMPUS
+                      </p>
+                      <p className="font-serif text-xl sm:text-2xl font-light text-[#F6F1E9]">
+                        SatuRuang &amp; HMPSTI
+                      </p>
+                      <p className="font-sans text-xs text-[#EAE0D0]/72">
+                        Co-Founder · Kabid Kaderisasi
+                      </p>
+                    </div>
                   </div>
-                  <div className="space-y-3.5">
-                    {personalData.organizations.map((org) => (
-                      <div
-                        key={org.id}
-                        className="pt-3 first:pt-0 border-t first:border-t-0 border-bronze/15 space-y-1.5"
-                      >
-                        <div className="flex flex-wrap items-baseline justify-between gap-2">
-                          <h3 className="font-serif text-lg sm:text-xl font-light text-espresso">
-                            {org.role} · <span className="italic text-mocha">{org.organization}</span>
-                          </h3>
-                          <span className="font-mono text-[10px] tracking-[0.14em] uppercase text-bronze">
-                            {org.period}
-                          </span>
-                        </div>
-                        <p className="font-sans text-xs sm:text-sm text-espresso/80 leading-relaxed">
-                          {org.summary}
-                        </p>
-                      </div>
-                    ))}
+
+                  <div className="pt-4 border-t border-[#DFC8A6]/15 flex flex-wrap items-center justify-between gap-3">
+                    <span className="font-sans text-xs sm:text-sm text-[#EAE0D0]/78">
+                      Rincian magang PT Puskomedia, PKL GT Computer, HMPSTI, dan TECH4FEST tersedia lengkap di halaman Journey.
+                    </span>
+                    <Link
+                      to="/journey"
+                      data-cursor="view"
+                      className="group inline-flex items-center gap-1.5 min-h-[40px] font-mono text-[10.5px] tracking-[0.16em] uppercase text-[#DFC8A6] hover:text-[#F6F1E9] transition-colors shrink-0"
+                    >
+                      <span className="border-b border-[#DFC8A6]/45 pb-0.5 group-hover:border-[#F6F1E9]">
+                        Lihat Kronologi Lengkap di Journey
+                      </span>
+                      <ArrowRight
+                        className="size-3.5 transition-transform duration-300 group-hover:translate-x-1"
+                        aria-hidden="true"
+                      />
+                    </Link>
                   </div>
                 </div>
               </Reveal>
@@ -562,7 +539,7 @@ export const AboutPage: React.FC = () => {
             <EditorialAccordion
               items={aboutAccordionItems}
               surface="light"
-              defaultOpenIds={['faq-role-focus']}
+              defaultOpenIds={[]}
             />
           </Reveal>
 
@@ -667,6 +644,7 @@ export const AboutPage: React.FC = () => {
         chapterCode="03 · JOURNEY"
         label="Rekam Jejak"
         subtitle="Kronologi kuliah, magang PT Puskomedia, SatuRuang Creative, dan HMPSTI."
+        tone="light"
       />
     </div>
   );

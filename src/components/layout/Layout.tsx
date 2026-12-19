@@ -72,7 +72,7 @@ export const Layout: React.FC<LayoutProps> = ({ children, splashActive = false }
       <Footer
         onOpenCommandPalette={() => setCommandOpen(true)}
         onOpenCv={() => setCvOpen(true)}
-        hideTopCta={location.pathname === '/'}
+        hideTopCta={location.pathname === '/' || location.pathname === '/contact'}
       />
       <CommandPalette
         open={commandOpen}
