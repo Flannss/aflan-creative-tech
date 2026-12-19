@@ -1,5 +1,4 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
 import {
   AnimatePresence,
   motion,
@@ -8,15 +7,17 @@ import {
   useSpring,
   useTransform,
 } from 'framer-motion';
-import { ArrowRight, CheckCircle2, ChevronDown, MapPin } from 'lucide-react';
+import { CheckCircle2, ChevronDown, MapPin } from 'lucide-react';
 import {
   journeyCategories,
   journeyMilestones,
   type JourneyCategory,
   type JourneyMilestone,
 } from '@/data/journey';
+import { NextChapterStrip } from '@/components/layout/NextChapterStrip';
 import { CanvasPaperTexture } from '@/components/motion/CanvasPaperTexture';
 import { TopographicLinesBackdrop } from '@/components/motion/DotMatrixBackdrop';
+import { CountUpNumber } from '@/components/motion/EditorialText';
 import { HairlineRule, Reveal } from '@/components/motion/Reveal';
 import { TextReveal } from '@/components/motion/TextReveal';
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
@@ -230,6 +231,17 @@ const JourneyMilestoneCard: React.FC<JourneyMilestoneCardProps> = ({
         >
           {item.summary}
         </p>
+
+        {item.id === 'intern-puskomedia' && (
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-2 py-2.5 px-3.5 rounded-xl bg-[#211814]/70 border border-[#DFC8A6]/16 font-mono text-[10.5px] tracking-[0.14em] uppercase">
+            <span className="text-[#EAE0D0]/80">
+              <CountUpNumber value={1950} className="text-[#DFC8A6] font-medium" /> Komponen Diaudit
+            </span>
+            <span className="text-[#EAE0D0]/70">
+              <CountUpNumber value={769} className="text-[#F6F1E9] font-medium" /> Lolos Standar
+            </span>
+          </div>
+        )}
 
         {/* Accordion Trigger + Expandable Verified Notes */}
         <div className="pt-1.5">
@@ -445,15 +457,9 @@ export const JourneyPage: React.FC = () => {
         <CanvasPaperTexture tone="dark" />
         <TopographicLinesBackdrop tone="dark" />
         <div className="relative z-10 max-w-[1440px] mx-auto">
-          <Reveal
-            variant="up"
-            className="flex flex-wrap items-center justify-between gap-4"
-          >
+          <Reveal variant="up">
             <span className="text-[10px] md:text-xs font-mono uppercase tracking-[0.18em] whitespace-nowrap font-medium text-[#DFC8A6]">
-              CAREER TIMELINE
-            </span>
-            <span className="text-[10px] md:text-xs font-mono uppercase tracking-[0.16em] whitespace-nowrap font-medium text-[#B08960] tabular-nums">
-              {String(filteredMilestones.length).padStart(2, '0')} FASE TERVERIFIKASI
+              JOURNEY
             </span>
           </Reveal>
           <HairlineRule tone="champagne" immediate className="mt-5" />
@@ -608,17 +614,6 @@ export const JourneyPage: React.FC = () => {
                 );
               })}
             </nav>
-
-            <div className="pt-4 border-t border-[#654B39]/18">
-              <Link
-                to="/skills"
-                data-cursor-label="VIEW"
-                className="inline-flex items-center gap-1.5 min-h-[44px] font-mono text-[10.5px] tracking-[0.18em] uppercase text-[#211814] hover:text-[#8A6D4B] transition-colors"
-              >
-                <span>Explore Skills</span>
-                <ArrowRight className="size-3.5" aria-hidden="true" />
-              </Link>
-            </div>
           </aside>
 
           {/* RIGHT NON-OVERLAPPING TIMELINE CARDS */}
@@ -661,6 +656,13 @@ export const JourneyPage: React.FC = () => {
           </div>
         </div>
       </section>
+
+      <NextChapterStrip
+        to="/skills"
+        chapterCode="04 · SKILLS"
+        label="Keahlian Teknis"
+        subtitle="Stack web, mobile, QA, UI/UX, jaringan, dan alur AI."
+      />
     </div>
   );
 };

@@ -125,6 +125,9 @@ export const SmoothScrollProvider: React.FC<SmoothScrollProviderProps> = ({
           duration: options?.duration,
           force: options?.immediate ?? false,
         });
+        if (options?.immediate && typeof target === 'number' && typeof window !== 'undefined') {
+          window.scrollTo({ top: Math.max(0, target + (options?.offset ?? 0)), left: 0, behavior: 'auto' });
+        }
         return;
       }
 

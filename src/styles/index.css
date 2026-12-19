@@ -298,79 +298,71 @@
     z-index: 0;
   }
 
-  /* Compact Floating Pill Badge (non-blurred parents only) */
+  /* Compact Floating Pill Badge (Zero backdrop-filter for 120 FPS scrolling) */
   .glass-liquid-badge {
     position: relative;
-    background: rgba(36, 27, 22, 0.72);
-    -webkit-backdrop-filter: blur(12px) saturate(125%);
-    backdrop-filter: blur(12px) saturate(125%);
-    border: 1px solid rgba(223, 200, 166, 0.18);
+    background: rgba(33, 24, 20, 0.9);
+    border: 1px solid rgba(223, 200, 166, 0.24);
     box-shadow:
       inset 0 1px 0 rgba(246, 241, 233, 0.14),
-      0 10px 26px -10px rgba(12, 8, 6, 0.50);
+      0 8px 20px -10px rgba(12, 8, 6, 0.45);
   }
 
-  /* Tier B: Refined Smoked Champagne Card Surface (Dark Mode) */
+  /* Tier B: Crisp Solid Warm Brown Card Surface (Dark Mode — Zero backdrop-filter for locked 120 FPS scroll) */
   .glass-prism-card {
     position: relative;
-    background: rgba(36, 27, 22, 0.72);
-    -webkit-backdrop-filter: blur(12px) saturate(125%);
-    backdrop-filter: blur(12px) saturate(125%);
+    background: linear-gradient(155deg, #33241C 0%, #2A1F1A 100%);
     border: 1px solid rgba(223, 200, 166, 0.18);
     box-shadow:
-      inset 0 1px 0 rgba(246, 241, 233, 0.14),
-      inset 0 -1px 0 rgba(185, 141, 97, 0.08),
-      0 12px 32px -12px rgba(12, 8, 6, 0.55);
+      inset 0 1px 0 rgba(246, 241, 233, 0.12),
+      0 12px 28px -12px rgba(12, 8, 6, 0.48);
+    contain: layout paint;
     transition:
-      transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
-      border-color 0.32s ease,
-      box-shadow 0.32s ease;
+      transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 0.28s ease,
+      box-shadow 0.28s ease;
   }
 
-  /* Tier B: Refined Satin Ivory Card Surface (Light Mode) */
+  /* Tier B: Crisp Solid Warm Ivory Card Surface (Light Mode — Zero backdrop-filter for locked 120 FPS scroll) */
   .glass-prism-card-light {
     position: relative;
-    background: rgba(251, 248, 243, 0.82);
-    -webkit-backdrop-filter: blur(12px) saturate(125%);
-    backdrop-filter: blur(12px) saturate(125%);
-    border: 1px solid rgba(138, 109, 75, 0.20);
+    background: #FAF7F1;
+    border: 1px solid rgba(138, 109, 75, 0.22);
     box-shadow:
-      inset 0 1px 0 rgba(255, 253, 249, 0.78),
-      inset 0 -1px 0 rgba(138, 109, 75, 0.08),
-      0 12px 28px -12px rgba(33, 24, 20, 0.12);
+      inset 0 1px 0 rgba(255, 253, 249, 0.9),
+      0 10px 24px -12px rgba(33, 24, 20, 0.1);
+    contain: layout paint;
     transition:
-      transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
-      border-color 0.32s ease,
-      box-shadow 0.32s ease;
+      transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 0.28s ease,
+      box-shadow 0.28s ease;
   }
 
   @media (hover: hover) and (pointer: fine) {
     .glass-prism-card:hover {
       transform: translateY(-2px);
-      border-color: rgba(223, 200, 166, 0.32);
+      border-color: rgba(223, 200, 166, 0.36);
       box-shadow:
-        inset 0 1px 0 rgba(246, 241, 233, 0.22),
-        inset 0 -1px 0 rgba(185, 141, 97, 0.14),
-        0 18px 40px -12px rgba(10, 7, 5, 0.62);
+        inset 0 1px 0 rgba(246, 241, 233, 0.2),
+        0 16px 36px -12px rgba(10, 7, 5, 0.56);
     }
 
     .glass-prism-card-light:hover {
       transform: translateY(-2px);
-      border-color: rgba(138, 109, 75, 0.36);
+      border-color: rgba(138, 109, 75, 0.38);
       box-shadow:
-        inset 0 1px 0 rgba(255, 253, 249, 0.90),
-        inset 0 -1px 0 rgba(138, 109, 75, 0.12),
-        0 16px 34px -10px rgba(33, 24, 20, 0.15);
+        inset 0 1px 0 rgba(255, 253, 249, 0.96),
+        0 14px 30px -10px rgba(33, 24, 20, 0.14);
     }
   }
 
-  /* Tier C: Smoked Champagne Overlay Sheet (Modals, Dialogs & Lightbox Chrome) */
+  /* Tier C: Smoked Champagne Overlay Sheet (Fixed Modals, Dialogs & Lightbox Only) */
   .glass-atelier-sheet {
     position: relative;
-    background: rgba(28, 20, 16, 0.86);
-    -webkit-backdrop-filter: blur(14px) saturate(125%);
-    backdrop-filter: blur(14px) saturate(125%);
-    border: 1px solid rgba(223, 200, 166, 0.20);
+    background: rgba(28, 20, 16, 0.9);
+    -webkit-backdrop-filter: blur(12px) saturate(120%);
+    backdrop-filter: blur(12px) saturate(120%);
+    border: 1px solid rgba(223, 200, 166, 0.22);
     box-shadow:
       inset 0 1px 0 rgba(246, 241, 233, 0.16),
       0 26px 72px -12px rgba(8, 5, 4, 0.72);
@@ -381,8 +373,8 @@
     position: relative;
     background: linear-gradient(
       150deg,
-      rgba(50, 36, 28, 0.48) 0%,
-      rgba(30, 21, 16, 0.44) 100%
+      rgba(50, 36, 28, 0.58) 0%,
+      rgba(30, 21, 16, 0.52) 100%
     );
     border: 1px solid rgba(223, 200, 166, 0.18);
     box-shadow: inset 0 1px 0 rgba(223, 200, 166, 0.18);
@@ -390,120 +382,36 @@
 
   .glass-inner-rim-light {
     position: relative;
-    background: rgba(244, 237, 226, 0.58);
+    background: rgba(244, 237, 226, 0.75);
     border: 1px solid rgba(138, 109, 75, 0.22);
-    box-shadow: inset 0 1px 0 rgba(255, 251, 245, 0.60);
-  }
-
-  /* Luminous Full-Stage Intro Glass (SplashIntro Outer Curved Frame Only) */
-  .glass-intro-stage {
-    position: relative;
-    background: linear-gradient(
-      155deg,
-      rgba(54, 38, 29, 0.44) 0%,
-      rgba(30, 21, 16, 0.48) 52%,
-      rgba(22, 15, 12, 0.56) 100%
-    );
-    -webkit-backdrop-filter: blur(24px) saturate(155%) brightness(1.04);
-    backdrop-filter: blur(24px) saturate(155%) brightness(1.04);
-    box-shadow:
-      inset 0 1.5px 3px rgba(235, 214, 182, 0.22),
-      inset 0 -2px 6px rgba(185, 141, 97, 0.18),
-      0 24px 64px rgba(10, 7, 5, 0.48);
-  }
-
-  .glass-intro-stage::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    padding: 1.25px;
-    background: linear-gradient(
-      135deg,
-      rgba(235, 214, 182, 0.42) 0%,
-      rgba(185, 141, 97, 0.12) 50%,
-      rgba(223, 200, 166, 0.28) 100%
-    );
-    -webkit-mask:
-      linear-gradient(#fff 0 0) content-box,
-      linear-gradient(#fff 0 0);
-    mask:
-      linear-gradient(#fff 0 0) content-box,
-      linear-gradient(#fff 0 0);
-    -webkit-mask-composite: xor;
-    mask-composite: exclude;
-    pointer-events: none;
-    z-index: 0;
+    box-shadow: inset 0 1px 0 rgba(255, 251, 245, 0.65);
   }
 
   @media (max-width: 767px) {
     .glass-liquid-lens {
-      -webkit-backdrop-filter: blur(12px) saturate(140%);
-      backdrop-filter: blur(12px) saturate(140%);
+      -webkit-backdrop-filter: blur(10px) saturate(125%);
+      backdrop-filter: blur(10px) saturate(125%);
     }
 
     .glass-liquid-lens-light {
-      -webkit-backdrop-filter: blur(12px) saturate(130%);
-      backdrop-filter: blur(12px) saturate(130%);
+      -webkit-backdrop-filter: blur(10px) saturate(120%);
+      backdrop-filter: blur(10px) saturate(120%);
     }
 
     .glass-atelier-sheet {
-      -webkit-backdrop-filter: blur(16px) saturate(130%);
-      backdrop-filter: blur(16px) saturate(130%);
-    }
-
-    .glass-prism-card,
-    .glass-prism-card-light {
-      -webkit-backdrop-filter: blur(10px) saturate(130%);
-      backdrop-filter: blur(10px) saturate(130%);
-    }
-
-    .glass-liquid-badge {
-      -webkit-backdrop-filter: blur(10px) saturate(135%);
-      backdrop-filter: blur(10px) saturate(135%);
-    }
-
-    .glass-intro-stage {
-      -webkit-backdrop-filter: blur(13px) saturate(140%);
-      backdrop-filter: blur(13px) saturate(140%);
+      -webkit-backdrop-filter: blur(12px) saturate(120%);
+      backdrop-filter: blur(12px) saturate(120%);
     }
   }
 
   @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
     .glass-liquid-lens,
-    .glass-prism-card,
-    .glass-atelier-sheet,
-    .glass-liquid-badge,
-    .glass-intro-stage {
+    .glass-atelier-sheet {
       background: rgba(30, 22, 18, 0.96);
     }
 
-    .glass-liquid-lens-light,
-    .glass-prism-card-light {
-      background: rgba(240, 231, 217, 0.96);
-    }
-  }
-
-  /* Subtle Warm Champagne Specular Elevation on Interactive Cards */
-  .glass-prism-card {
-    transition:
-      border-color 280ms cubic-bezier(0.22, 1, 0.36, 1),
-      box-shadow 320ms cubic-bezier(0.22, 1, 0.36, 1),
-      transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
-  }
-
-  @media (hover: hover) and (pointer: fine) {
-    .glass-prism-card:hover {
-      box-shadow:
-        inset 0 1px 0 rgba(235, 214, 182, 0.32),
-        inset 0 -1px 0 rgba(185, 141, 97, 0.18),
-        0 18px 42px rgba(10, 7, 5, 0.42);
-    }
-
-    .glass-prism-card-light:hover {
-      box-shadow:
-        inset 0 1px 0 rgba(255, 252, 246, 0.85),
-        0 14px 34px rgba(33, 24, 20, 0.12);
+    .glass-liquid-lens-light {
+      background: rgba(246, 241, 233, 0.96);
     }
   }
 }
@@ -966,7 +874,104 @@ html.lenis body {
   will-change: opacity;
 }
 
-/* Clean Global Chrome Isolation During /games Fullscreen Mode (0 Navbar / Pill / BackToTop Overlap) */
+/* Single-Pass Champagne Text Shimmer for SplashIntro Wordmark (GPU-only) */
+@keyframes aflan-intro-shimmer-once {
+  0% {
+    background-position: 170% 0;
+  }
+  100% {
+    background-position: -70% 0;
+  }
+}
+
+.aflan-intro-shimmer {
+  background-image: linear-gradient(
+    106deg,
+    #DFC8A6 0%,
+    #DFC8A6 34%,
+    #FFFBF2 50%,
+    #DFC8A6 64%,
+    #B08960 100%
+  );
+  background-size: 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: aflan-intro-shimmer-once 1.15s cubic-bezier(0.22, 1, 0.36, 1) 0.2s forwards;
+}
+
+/* Atelier Loupe 4-State Cursor Styles (Zero React Re-renders, 160ms GPU Transitions) */
+@keyframes aflan-loupe-orbit {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.atelier-loupe-shell {
+  transition:
+    transform 160ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 160ms ease;
+  transform-origin: 5px 5px;
+}
+
+.atelier-loupe-root[data-cursor-state="default"] .atelier-loupe-shell {
+  transform: translate(-5px, -5px) scale(1) rotate(0deg);
+}
+
+.atelier-loupe-root[data-cursor-state="hover"] .atelier-loupe-shell {
+  transform: translate(-5px, -5px) scale(1.12) rotate(0deg);
+}
+
+.atelier-loupe-root[data-cursor-state="click"] .atelier-loupe-shell {
+  transform: translate(-5px, -5px) scale(0.92) rotate(-6deg);
+}
+
+.atelier-loupe-root[data-cursor-state="active"] .atelier-loupe-shell {
+  transform: translate(-5px, -5px) scale(1.08) rotate(0deg);
+}
+
+.atelier-loupe-hover-glow,
+.atelier-loupe-click-flash,
+.atelier-loupe-click-ticks,
+.atelier-loupe-active-halo {
+  opacity: 0;
+  transition: opacity 160ms ease, transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.atelier-loupe-root[data-cursor-state="hover"] .atelier-loupe-hover-glow {
+  opacity: 1;
+}
+
+.atelier-loupe-root[data-cursor-state="click"] .atelier-loupe-click-flash {
+  opacity: 0.72;
+}
+
+.atelier-loupe-root[data-cursor-state="click"] .atelier-loupe-click-ticks {
+  opacity: 1;
+  transform: scale(1.14);
+}
+
+.atelier-loupe-root[data-cursor-state="active"] .atelier-loupe-active-halo {
+  opacity: 1;
+  animation: aflan-loupe-orbit 7.5s linear infinite;
+  transform-origin: 12px 12px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aflan-intro-shimmer {
+    animation: none;
+    background-image: none;
+    color: #F6F1E9;
+  }
+  .atelier-loupe-active-halo {
+    animation: none !important;
+  }
+}
+
+/* Clean Global Chrome Isolation During /games Fullscreen Mode (0 Navbar / Pill / BackToTop / ScrollProgress Overlap) */
 body[data-game-fullscreen="true"] [data-global-chrome="true"] {
   display: none !important;
 }

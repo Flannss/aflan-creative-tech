@@ -46,7 +46,7 @@ export const FloatingProjectPreview: React.FC<FloatingProjectPreviewProps> = ({
                 ? { duration: 0.14 }
                 : { duration: 0.24, ease: EASE_LUXURY }
             }
-            className="glass-atelier-sheet overflow-hidden rounded-xl"
+            className="bg-[#211814] border border-[#DFC8A6]/28 shadow-[0_24px_60px_rgba(8,5,3,0.68)] overflow-hidden rounded-xl"
           >
             <AnimatePresence mode="wait" initial={false}>
               <motion.div

@@ -83,8 +83,8 @@ const FooterComponent: React.FC<FooterProps> = ({
         {!shouldHideTopCta && (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 pb-12 sm:pb-14 border-b border-champagne/15 items-end">
             <div className="lg:col-span-7">
-              <p className="text-[10px] md:text-xs font-mono uppercase tracking-[0.15em] font-medium text-champagne mb-3">
-                AVAILABLE FOR FRONTEND, UI/UX &amp; CREATIVE TECH COLLABORATION
+              <p className="text-[10px] md:text-xs font-mono uppercase tracking-[0.18em] font-medium text-champagne mb-3">
+                TERBUKA UNTUK KOLABORASI
               </p>
               <h2 className="font-serif text-3xl sm:text-4xl md:text-5xl leading-[1.08] font-light tracking-tight text-ivory/95">
                 Mari Bangun Karya{' '}
@@ -208,7 +208,7 @@ const FooterComponent: React.FC<FooterProps> = ({
                     onMouseEnter={() => prefetchRoute(route.path)}
                     onFocus={() => prefetchRoute(route.path)}
                     onTouchStart={() => prefetchRoute(route.path)}
-                    className="group inline-flex items-baseline gap-2.5 py-0.5 text-[15px] md:text-sm text-ivory/75 hover:text-champagne transition-colors"
+                    className="group inline-flex items-baseline gap-2.5 py-0.5 text-[15px] md:text-sm text-ivory/75 hover:text-champagne hover:tracking-[0.03em] transition-[color,letter-spacing] duration-300"
                   >
                     <span className="font-mono text-[10px] text-taupe tabular-nums group-hover:text-champagne transition-colors">
                       {route.index}

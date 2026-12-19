@@ -157,9 +157,9 @@ export const HomePage: React.FC<HomePageProps> = ({ introReady = true }) => {
             aria-hidden="true"
             style={{
               background:
-                'radial-gradient(ellipse 64% 52% at 50% 42%, rgba(223,200,166,0.11) 0%, rgba(185,141,97,0.07) 44%, transparent 74%)',
+                'radial-gradient(ellipse 64% 52% at 50% 42%, rgba(223,200,166,0.10) 0%, rgba(185,141,97,0.06) 44%, transparent 74%)',
             }}
-            className="pointer-events-none absolute inset-0 z-[1] aflan-studio-warmth will-change-[transform,opacity]"
+            className="pointer-events-none absolute inset-0 z-[1]"
           />
           <KineticWaveField active={introReady} className="z-[2]" />
           <HeroOrbitField scrollProgress={scrollYProgress} active={introReady} />
@@ -290,7 +290,7 @@ export const HomePage: React.FC<HomePageProps> = ({ introReady = true }) => {
                       onMouseEnter={() => prefetchRoute('/about')}
                       onFocus={() => prefetchRoute('/about')}
                       onTouchStart={() => prefetchRoute('/about')}
-                      className="glass-liquid-lens group inline-flex items-center gap-2 min-h-[46px] px-5 py-2.5 rounded-full text-ivory font-mono text-xs tracking-[0.16em] uppercase hover:text-champagne active:scale-[0.97] transition-all duration-300"
+                      className="group inline-flex items-center gap-2 min-h-[46px] px-5 py-2.5 rounded-full bg-[#33241C]/92 border border-[#DFC8A6]/28 shadow-[inset_0_1px_0_rgba(246,241,233,0.16)] text-ivory font-mono text-xs tracking-[0.16em] uppercase hover:border-[#DFC8A6]/60 hover:text-champagne active:scale-[0.97] transition-all duration-300"
                     >
                       <span className="relative z-10">Read Dossier</span>
                       <ArrowRight
@@ -345,7 +345,7 @@ export const HomePage: React.FC<HomePageProps> = ({ introReady = true }) => {
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
               <div className="space-y-2">
                 <p className="font-mono text-[10px] sm:text-[11px] tracking-[0.22em] uppercase text-[#DFC8A6]/85">
-                  KARYA PILIHAN · 01 — 04
+                  KARYA PILIHAN
                 </p>
                 <TextReveal
                   as="h2"

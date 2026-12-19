@@ -1,12 +1,13 @@
 import React, { useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
-import { Bookmark, LayoutGrid, List, ShieldCheck } from 'lucide-react';
+import { Bookmark, LayoutGrid, List } from 'lucide-react';
 import {
   projectCategories,
   projectsData,
   type ProjectCategory,
   type ProjectEntry,
 } from '@/data/projects';
+import { NextChapterStrip } from '@/components/layout/NextChapterStrip';
 import { ProjectPreviewList } from '@/components/projects/ProjectPreviewList';
 import { ProjectPreviewModal } from '@/components/projects/ProjectPreviewModal';
 import { ProjectVisualGridCard } from '@/components/projects/ProjectVisualGridCard';
@@ -121,20 +122,14 @@ export const ProjectsPage: React.FC = () => {
         <CanvasPaperTexture tone="dark" />
         <TopographicLinesBackdrop tone="dark" />
         <div className="relative z-10 max-w-[1440px] mx-auto">
-          <Reveal
-            variant="up"
-            className="flex flex-wrap items-center justify-between gap-4"
-          >
-            <span className="text-[10px] md:text-xs font-mono uppercase tracking-[0.15em] whitespace-nowrap font-medium text-champagne">
-              SELECTED WORKS
-            </span>
-            <span className="text-[10px] md:text-xs font-mono uppercase tracking-[0.15em] whitespace-nowrap font-medium text-taupe tabular-nums">
-              {String(filteredProjects.length).padStart(2, '0')} ENTRI DITAMPILKAN
+          <Reveal variant="up">
+            <span className="text-[10px] md:text-xs font-mono uppercase tracking-[0.18em] whitespace-nowrap font-medium text-champagne">
+              PROJECTS
             </span>
           </Reveal>
-          <HairlineRule tone="champagne" immediate className="mt-6" />
+          <HairlineRule tone="champagne" immediate className="mt-5" />
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 pt-10 lg:pt-12 items-end">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 pt-8 lg:pt-10 items-end">
             <div className="lg:col-span-7">
               <TextReveal
                 as="h1"
@@ -149,42 +144,27 @@ export const ProjectsPage: React.FC = () => {
               />
             </div>
 
-            <Reveal variant="up" delay={0.14} className="lg:col-span-5 space-y-3">
+            <Reveal variant="up" delay={0.12} className="lg:col-span-5">
               <p className="font-sans text-sm md:text-base text-ivory/80 leading-[1.7]">
-                Karya pilihan mulai dari Kompresor Media, SatuRuang Creative, SOMASII, ASIS Builder (demo NDA), sampai situs ini.
-              </p>
-              <p className="flex items-start gap-2 pt-2.5 border-t border-champagne/15 text-xs text-champagne/85 leading-relaxed">
-                <ShieldCheck className="size-3.5 text-brass shrink-0 mt-0.5" aria-hidden="true" />
-                <span>
-                  ASIS Builder memakai halaman demo publik sesuai NDA; SOMASII adalah proyek tugas akhir kampus.
-                </span>
+                Karya pilihan mulai dari ASIS Builder (NDA), Kompresor Media, SatuRuang Creative, SOMASII, hingga situs ini.
               </p>
             </Reveal>
           </div>
 
-          {/* Quiet Editorial Filter Bar & Compact View Switcher (0 box-in-box, 0 clipping) */}
-          <div className="mt-8 sm:mt-10 lg:mt-12 space-y-1 min-w-0">
-            <div className="flex md:hidden items-center justify-between gap-4">
-              <span className="font-mono text-[10px] tracking-[0.2em] uppercase text-taupe">
-                FILTER KARYA
-              </span>
+          {/* Single Clean Control Row: Filter Tabs + Inline View Switcher */}
+          <div className="mt-8 lg:mt-10 flex items-stretch justify-between gap-4 min-w-0">
+            <SegmentedControl
+              options={categoryOptions}
+              value={selectedCategory}
+              onChange={setSelectedCategory}
+              layoutId="projects-category-pill"
+              ariaLabel="Filter proyek berdasarkan kategori"
+              surface="dark"
+              className="flex-1"
+            />
+
+            <div className="flex items-center gap-3 pl-3 sm:pl-4 border-l border-b border-[#DFC8A6]/15 shrink-0">
               {renderViewSwitcher()}
-            </div>
-
-            <div className="flex items-stretch justify-between gap-4 min-w-0">
-              <SegmentedControl
-                options={categoryOptions}
-                value={selectedCategory}
-                onChange={setSelectedCategory}
-                layoutId="projects-category-pill"
-                ariaLabel="Filter proyek berdasarkan kategori"
-                surface="dark"
-                className="flex-1"
-              />
-
-              <div className="hidden md:flex items-center gap-4 pl-4 border-l border-b border-[#DFC8A6]/15 shrink-0">
-                {renderViewSwitcher()}
-              </div>
             </div>
           </div>
         </div>
@@ -260,6 +240,13 @@ export const ProjectsPage: React.FC = () => {
       <ProjectPreviewModal
         project={previewProject}
         onClose={() => setPreviewProject(null)}
+      />
+
+      <NextChapterStrip
+        to="/lab"
+        chapterCode="06 · STUDIO LAB"
+        label="Studio Lab"
+        subtitle="Uji langsung demo QA Layout Inspector, Media Compare, dan Kartu 3D."
       />
     </div>
   );

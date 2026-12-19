@@ -128,7 +128,7 @@ export const PinnedCapabilitiesTrack: React.FC = () => {
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div className="space-y-1.5">
             <p className="font-mono text-[10px] sm:text-[11px] tracking-[0.22em] uppercase text-[#654B39]">
-              BIDANG KEAHLIAN · 01 — 04
+              KEAHLIAN UTAMA
             </p>
             <h2 className="font-serif text-3xl sm:text-4xl lg:text-[2.75rem] font-light text-[#211814] leading-tight">
               Fokus <span className="italic text-[#654B39]">Keahlian Utama</span>
@@ -175,7 +175,7 @@ export const PinnedCapabilitiesTrack: React.FC = () => {
                 <SpotlightCard
                   as="article"
                   tone="light"
-                  className="group flex flex-col justify-between gap-6 rounded-2xl bg-[#FCF9F4]/86 backdrop-blur-md border border-[#8A6D4B]/24 hover:border-[#654B39]/55 p-6 sm:p-7 shadow-[inset_0_1px_0_rgba(255,252,246,0.92),0_18px_40px_-14px_rgba(33,24,20,0.12)] transition-colors duration-300 min-h-[268px]"
+                  className="group flex flex-col justify-between gap-6 rounded-2xl bg-[#FAF7F1] border border-[#8A6D4B]/24 hover:border-[#654B39]/55 p-6 sm:p-7 shadow-[inset_0_1px_0_rgba(255,252,246,0.95),0_14px_30px_-14px_rgba(33,24,20,0.1)] transition-colors duration-300 min-h-[248px]"
                 >
                   <span
                     aria-hidden="true"

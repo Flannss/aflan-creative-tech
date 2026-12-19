@@ -7,8 +7,12 @@ import {
   useSpring,
   useTransform,
 } from 'framer-motion';
-import { RefreshCw } from 'lucide-react';
+import { Check, Copy, ExternalLink, FileText, RefreshCw } from 'lucide-react';
 import { MonogramMark } from '@/components/brand/Monogram';
+import { contactData } from '@/data/contact';
+import { openCvModal } from '@/data/cv';
+import { useToast } from '@/hooks/useToast';
+import { copyTextSafely } from '@/utils/clipboard';
 
 type CardMaterial = 'walnut' | 'champagne' | 'obsidian';
 
@@ -55,8 +59,20 @@ const SPRING_RIG = { stiffness: 220, damping: 20, mass: 0.45 } as const;
  */
 export const AtelierCard3DExhibit: React.FC = () => {
   const prefersReducedMotion = useReducedMotion();
+  const { showToast } = useToast();
   const [material, setMaterial] = useState<CardMaterial>('walnut');
   const [flipped, setFlipped] = useState(false);
+  const [copiedEmail, setCopiedEmail] = useState(false);
+
+  const handleCopyEmail = async (e: React.MouseEvent<HTMLButtonElement>) => {
+    e.stopPropagation();
+    const ok = await copyTextSafely(contactData.email);
+    if (ok) {
+      setCopiedEmail(true);
+      showToast('Email Tersalin', contactData.email);
+      window.setTimeout(() => setCopiedEmail(false), 2400);
+    }
+  };
 
   const normX = useMotionValue(0);
   const normY = useMotionValue(0);
@@ -123,6 +139,7 @@ export const AtelierCard3DExhibit: React.FC = () => {
       <div
         onPointerMove={handlePointerMove}
         onPointerLeave={resetTilt}
+        data-cursor="active"
         style={{ perspective: 1200 }}
         className="relative min-h-[360px] sm:min-h-[430px] rounded-2xl border border-[#453227] bg-[#211814] flex flex-col items-center justify-center p-6 sm:p-10 select-none touch-none overflow-hidden"
       >
@@ -233,12 +250,48 @@ export const AtelierCard3DExhibit: React.FC = () => {
                 </svg>
               </div>
 
-              <div className={`relative z-20 space-y-1 text-xs ${mat.inkMuted}`}>
-                <p>PT Puskomedia Indonesia Kreatif · ASIS Builder (1.950 QA Audit)</p>
-                <p>SatuRuang Creative · CCNA Cisco · JPMBA 2026</p>
+              <div className="relative z-20 flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={handleCopyEmail}
+                  className="inline-flex items-center gap-1.5 min-h-[34px] px-3 py-1 rounded-full bg-[#211814]/85 text-[#DFC8A6] border border-[#DFC8A6]/35 hover:bg-[#DFC8A6] hover:text-[#211814] font-mono text-[9.5px] tracking-[0.14em] uppercase transition-colors cursor-pointer"
+                >
+                  {copiedEmail ? (
+                    <>
+                      <Check className="size-3" aria-hidden="true" />
+                      <span>Tersalin</span>
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="size-3" aria-hidden="true" />
+                      <span>Salin Email</span>
+                    </>
+                  )}
+                </button>
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    openCvModal();
+                  }}
+                  className="inline-flex items-center gap-1.5 min-h-[34px] px-3 py-1 rounded-full bg-[#211814]/85 text-[#F6F1E9] border border-[#DFC8A6]/35 hover:bg-[#DFC8A6] hover:text-[#211814] font-mono text-[9.5px] tracking-[0.14em] uppercase transition-colors cursor-pointer"
+                >
+                  <FileText className="size-3" aria-hidden="true" />
+                  <span>Lihat CV</span>
+                </button>
+                <a
+                  href={contactData.linkedinHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={(e) => e.stopPropagation()}
+                  className="inline-flex items-center gap-1 min-h-[34px] px-3 py-1 rounded-full bg-[#211814]/85 text-[#F6F1E9] border border-[#DFC8A6]/35 hover:bg-[#DFC8A6] hover:text-[#211814] font-mono text-[9.5px] tracking-[0.14em] uppercase transition-colors"
+                >
+                  <span>LinkedIn</span>
+                  <ExternalLink className="size-2.5" aria-hidden="true" />
+                </a>
               </div>
 
-              <div className={`relative z-20 pt-2.5 border-t border-current/15 flex items-center justify-between font-mono text-[9.5px] tracking-[0.18em] uppercase ${mat.inkMuted}`}>
+              <div className={`relative z-20 pt-2 border-t border-current/15 flex items-center justify-between font-mono text-[9.5px] tracking-[0.18em] uppercase ${mat.inkMuted}`}>
                 <span>aflandossier.vercel.app</span>
                 <span>AMDZ</span>
               </div>

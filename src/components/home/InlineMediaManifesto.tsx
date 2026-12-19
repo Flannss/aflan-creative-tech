@@ -10,6 +10,7 @@ import {
 } from 'framer-motion';
 import { ArrowRight } from 'lucide-react';
 import { CanvasPaperTexture } from '@/components/motion/CanvasPaperTexture';
+import { MarkerHighlight } from '@/components/motion/EditorialText';
 import { MagneticButton } from '@/components/motion/MagneticButton';
 import { HairlineRule } from '@/components/motion/Reveal';
 import { prefetchRoute } from '@/utils/routePrefetch';
@@ -152,7 +153,6 @@ export const InlineMediaManifesto: React.FC = () => {
       <div className="relative z-10 max-w-[1260px] mx-auto space-y-8 sm:space-y-10">
         <div className="flex items-center justify-between gap-4 font-mono text-[10px] sm:text-[11px] tracking-[0.22em] uppercase text-[#654B39]">
           <span>PROFIL SINGKAT</span>
-          <span>PURWOKERTO · TI24A</span>
         </div>
 
         <HairlineRule tone="espresso" />
@@ -195,11 +195,12 @@ export const InlineMediaManifesto: React.FC = () => {
           })}
         </h2>
 
-        {/* Concise Factual Note + Magnetic Link to /about */}
+        {/* Concise Factual Note with Marker Highlight + Magnetic Link to /about */}
         <div className="pt-5 border-t border-[#8A6D4B]/20 flex flex-col sm:flex-row sm:items-end justify-between gap-5">
           <p className="font-sans text-sm sm:text-[15px] text-[#33241C]/86 leading-[1.7] max-w-xl">
-            Mahasiswa S1 Teknologi Informasi (TI24A, Semester 5) Universitas Amikom Purwokerto.
-            Aktif magang di PT Puskomedia Indonesia Kreatif sambil menjalankan SatuRuang Creative.
+            Mahasiswa TI24A Semester 5 Universitas Amikom Purwokerto. Aktif magang di{' '}
+            <MarkerHighlight tone="light">PT Puskomedia Indonesia Kreatif</MarkerHighlight>{' '}
+            sambil membangun SatuRuang Creative.
           </p>
 
           <MagneticButton maxPull={5}>

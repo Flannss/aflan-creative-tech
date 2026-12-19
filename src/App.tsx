@@ -1,4 +1,4 @@
-import React, { Suspense, lazy, useCallback, useEffect, useState } from 'react';
+import React, { Suspense, lazy, useCallback, useEffect, useLayoutEffect, useState } from 'react';
 import {
   BrowserRouter,
   Navigate,
@@ -202,6 +202,13 @@ const AppRoutes: React.FC<{ introReady: boolean }> = ({ introReady }) => {
 
   const routeKind = getRouteKind(location.pathname);
 
+  useLayoutEffect(() => {
+    scrollTo(0, { immediate: true });
+    if (typeof window !== 'undefined') {
+      window.scrollTo(0, 0);
+    }
+  }, [location.pathname, scrollTo]);
+
   return (
     <>
       <RouteSweepIndicator
@@ -209,39 +216,30 @@ const AppRoutes: React.FC<{ introReady: boolean }> = ({ introReady }) => {
         direction={navTrack.dir}
         visible={true}
       />
-      <AnimatePresence
-        mode="wait"
-        initial={false}
-        custom={{ direction: navTrack.dir, kind: routeKind }}
-        onExitComplete={() => {
-          scrollTo(0, { immediate: true });
-        }}
+      <PageTransition
+        key={location.pathname}
+        direction={navTrack.dir}
+        kind={routeKind}
       >
-        <PageTransition
-          key={location.pathname}
-          direction={navTrack.dir}
-          kind={routeKind}
-        >
-          <Suspense fallback={<RouteFallback pathname={location.pathname} />}>
-            <Routes location={location}>
-              <Route path="/" element={<HomePage introReady={introReady} />} />
-              <Route path="/about" element={<AboutPage />} />
-              <Route path="/journey" element={<JourneyPage />} />
-              <Route path="/skills" element={<SkillsPage />} />
-              <Route path="/projects" element={<ProjectsPage />} />
-              <Route path="/projects/:slug" element={<ProjectDetailPage />} />
-              <Route path="/lab" element={<CreativeLabPage />} />
-              <Route path="/creative-lab" element={<Navigate to="/lab" replace />} />
-              <Route path="/games" element={<GamesPage />} />
-              <Route path="/gallery" element={<Navigate to="/games" replace />} />
-              <Route path="/achievements" element={<AchievementsPage />} />
-              <Route path="/honors" element={<Navigate to="/achievements" replace />} />
-              <Route path="/contact" element={<ContactPage />} />
-              <Route path="*" element={<NotFoundPage />} />
-            </Routes>
-          </Suspense>
-        </PageTransition>
-      </AnimatePresence>
+        <Suspense fallback={<RouteFallback pathname={location.pathname} />}>
+          <Routes location={location}>
+            <Route path="/" element={<HomePage introReady={introReady} />} />
+            <Route path="/about" element={<AboutPage />} />
+            <Route path="/journey" element={<JourneyPage />} />
+            <Route path="/skills" element={<SkillsPage />} />
+            <Route path="/projects" element={<ProjectsPage />} />
+            <Route path="/projects/:slug" element={<ProjectDetailPage />} />
+            <Route path="/lab" element={<CreativeLabPage />} />
+            <Route path="/creative-lab" element={<Navigate to="/lab" replace />} />
+            <Route path="/games" element={<GamesPage />} />
+            <Route path="/gallery" element={<Navigate to="/games" replace />} />
+            <Route path="/achievements" element={<AchievementsPage />} />
+            <Route path="/honors" element={<Navigate to="/achievements" replace />} />
+            <Route path="/contact" element={<ContactPage />} />
+            <Route path="*" element={<NotFoundPage />} />
+          </Routes>
+        </Suspense>
+      </PageTransition>
     </>
   );
 };

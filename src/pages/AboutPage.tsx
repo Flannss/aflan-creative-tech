@@ -2,7 +2,6 @@ import React, { useMemo, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, useReducedMotion, useScroll, useSpring } from 'framer-motion';
 import {
-  ArrowRight,
   ArrowUpRight,
   Award,
   Briefcase,
@@ -19,6 +18,8 @@ import { personalData } from '@/data/personal';
 import { contactData } from '@/data/contact';
 import { getProjectBySlug } from '@/data/projects';
 import { calculateExactAge } from '@/utils/age';
+import { NextChapterStrip } from '@/components/layout/NextChapterStrip';
+import { CountUpNumber, MarkerHighlight } from '@/components/motion/EditorialText';
 import { KineticLabel } from '@/components/motion/KineticLabel';
 import { HairlineRule, Reveal, StaggerGroup, StaggerItem } from '@/components/motion/Reveal';
 import { SpotlightCard } from '@/components/motion/SpotlightCard';
@@ -183,12 +184,9 @@ export const AboutPage: React.FC = () => {
     <div className="w-full overflow-x-clip">
       <section className="relative bg-warm-paper text-espresso pt-28 sm:pt-32 md:pt-36 pb-14 sm:pb-16 md:pb-20 lg:pb-24 px-5 sm:px-7 md:px-10 lg:px-12 border-b border-bronze/20">
         <div className="max-w-[1440px] mx-auto">
-          <Reveal variant="up" className="flex flex-wrap items-center justify-between gap-4">
-            <span className="text-[10px] md:text-xs font-mono uppercase tracking-[0.15em] font-medium text-bronze">
-              PERSONAL DOSSIER
-            </span>
-            <span className="text-[10px] md:text-xs font-mono uppercase tracking-[0.15em] font-medium text-bronze">
-              {personalData.positioning}
+          <Reveal variant="up">
+            <span className="text-[10px] md:text-xs font-mono uppercase tracking-[0.18em] font-medium text-bronze">
+              ABOUT
             </span>
           </Reveal>
           <HairlineRule tone="espresso" immediate className="mt-6" />
@@ -335,14 +333,16 @@ export const AboutPage: React.FC = () => {
                 </div>
               </Reveal>
 
-              {/* Magazine Editorial Pull-Quote Interrupting Narrative Cleanly */}
+              {/* Magazine Editorial Pull-Quote with Marker Highlight */}
               <Reveal variant="up" delay={0.1}>
                 <blockquote className="relative border-y border-[#8A6D4B]/32 py-6 sm:py-7 px-1">
                   <p className="font-serif italic text-2xl sm:text-[1.85rem] lg:text-[2.05rem] leading-[1.32] font-light text-[#211814]">
-                    &ldquo;Antarmuka yang rapi baru benar-benar terasa saat dipakai dan diuji langsung di layar orang lain.&rdquo;
+                    &ldquo;Antarmuka yang rapi baru benar-benar terasa saat{' '}
+                    <MarkerHighlight tone="light">dipakai dan diuji langsung</MarkerHighlight> di
+                    layar orang lain.&rdquo;
                   </p>
                   <footer className="mt-3 font-mono text-[10px] tracking-[0.2em] uppercase text-[#8A6D4B]">
-                    — CATATAN KERJA · FRONTEND &amp; SOFTWARE QA
+                    — FRONTEND &amp; SOFTWARE QA
                   </footer>
                 </blockquote>
               </Reveal>
@@ -397,6 +397,14 @@ export const AboutPage: React.FC = () => {
                   <p className="font-sans text-sm md:text-base text-ivory/80 leading-relaxed">
                     {personalData.internship.focus}
                   </p>
+                  <div className="pt-3 border-t border-champagne/14 flex flex-wrap items-center gap-x-6 gap-y-2 font-mono text-[11px] tracking-[0.14em] uppercase">
+                    <span className="text-champagne">
+                      <CountUpNumber value={1950} className="text-ivory font-medium" /> Komponen Diaudit
+                    </span>
+                    <span className="text-taupe">
+                      <CountUpNumber value={769} className="text-champagne font-medium" /> Lolos Standar
+                    </span>
+                  </div>
                 </div>
 
                 <div className="bg-offwhite hover:bg-ivory text-espresso p-6 sm:p-7 rounded-2xl border border-bronze/20 transition-colors duration-300 space-y-3">
@@ -615,30 +623,17 @@ export const AboutPage: React.FC = () => {
               </div>
             </aside>
 
-            <div className="flex flex-wrap gap-3 pt-2">
-              <Link
-                to="/journey"
-                className="group inline-flex items-center gap-2 min-h-[44px] px-5 py-3 rounded-full bg-espresso text-ivory font-mono text-xs tracking-[0.18em] uppercase hover:bg-mocha active:scale-[0.985] transition-all"
-              >
-                <KineticLabel>Jelajahi Perjalanan</KineticLabel>
-                <ArrowRight
-                  className="size-4 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-1 motion-reduce:transform-none"
-                  aria-hidden="true"
-                />
-              </Link>
+            <div className="flex flex-wrap items-center gap-4 pt-3 border-t border-espresso/15 font-mono text-[11px] tracking-[0.18em] uppercase text-espresso/80">
               <Link
                 to="/achievements"
-                className="group inline-flex items-center gap-2 min-h-[44px] px-5 py-3 rounded-full border border-espresso/30 text-espresso font-mono text-xs tracking-[0.18em] uppercase hover:border-espresso hover:bg-ivory active:scale-[0.985] transition-all"
+                className="group inline-flex items-center gap-1.5 min-h-[44px] hover:text-mocha transition-colors"
               >
-                <KineticLabel>Pencapaian &amp; Sertifikasi</KineticLabel>
+                <KineticLabel>Sertifikasi &amp; Publikasi</KineticLabel>
                 <ArrowUpRight
-                  className="size-4 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 motion-reduce:transform-none"
+                  className="size-3.5 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 motion-reduce:transform-none"
                   aria-hidden="true"
                 />
               </Link>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-5 pt-3 border-t border-espresso/15 font-mono text-[11px] tracking-[0.18em] uppercase text-espresso/80">
               <a
                 href={contactData.linkedinHref}
                 target="_blank"
@@ -671,6 +666,13 @@ export const AboutPage: React.FC = () => {
           </Reveal>
         </div>
       </section>
+
+      <NextChapterStrip
+        to="/journey"
+        chapterCode="03 · JOURNEY"
+        label="Rekam Jejak"
+        subtitle="Kronologi kuliah, magang PT Puskomedia, SatuRuang Creative, dan HMPSTI."
+      />
     </div>
   );
 };

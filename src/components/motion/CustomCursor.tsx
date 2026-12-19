@@ -8,6 +8,8 @@ interface FullscreenDocument extends Document {
   webkitFullscreenElement?: Element | null;
 }
 
+type CursorVisualState = 'default' | 'hover' | 'click' | 'active';
+
 function getActiveFullscreenElement(): HTMLElement | null {
   if (typeof document === 'undefined') return null;
   const doc = document as FullscreenDocument;
@@ -15,40 +17,22 @@ function getActiveFullscreenElement(): HTMLElement | null {
   return el instanceof HTMLElement ? el : null;
 }
 
-const CURSOR_LABEL_MAP: Record<string, string> = {
-  view: 'VIEW',
-  open: 'OPEN ↗',
-  zoom: 'ZOOM',
-  copy: 'COPY',
-  play: 'PLAY',
-  cv: 'CV',
-  pdf: 'PDF',
-  archive: 'ARCHIVE',
-  dossier: 'DOSSIER',
-  contact: 'CONTACT',
-};
-
 const CURSOR_CLASS = 'aflan-cursor-active';
 const NATIVE_CURSOR_SELECTOR =
-  'input, textarea, select, [contenteditable="true"], [data-cursor-native="true"], iframe, object, embed';
-const INTERACTIVE_TARGET_SELECTOR =
-  'a, button, [role="button"], label[for], [tabindex]:not([tabindex="-1"]), [data-cursor], [data-cursor-label]';
-
-function resolveCursorLabel(rawValue: string): string {
-  const trimmed = rawValue.trim();
-  if (!trimmed) return '';
-  return CURSOR_LABEL_MAP[trimmed.toLowerCase()] ?? trimmed.toUpperCase();
-}
+  'input:not([type="range"]), textarea, select, [contenteditable="true"], [data-cursor-native="true"], iframe, object, embed';
+const ACTIVE_STAGE_SELECTOR =
+  '[data-cursor="active"], [data-cursor-interactive="true"], [role="slider"], input[type="range"], canvas';
+const HOVER_TARGET_SELECTOR =
+  'a, button, [role="button"], label[for], [tabindex]:not([tabindex="-1"]), [data-cursor], [data-cursor-label], article[role="button"]';
 
 /**
- * 120fps Delta-Time AMDZ Precision Reticle (Fine-Pointer Desktop Only):
- * - Zero-lag rotated Burgundy × Champagne diamond core + exponentially damped
- *   Champagne hairline reticle halo with 4 corner calibration ticks (`0` idle rAF burn).
- * - Context-aware morph into a refined Deep Burgundy × Champagne pill when hovering
- *   `data-cursor-label` / `data-cursor` elements (`VIEW`, `OPEN`, `PLAY`, `CV`, `COPY`).
- * - Brief GPU-only click shockwave ring on pointer down.
- * - Restores native OS cursor instantaneously over inputs, textareas, selects,
- *   PDF embeds, and `[data-cursor-native="true"]` canvases.
+ * Bespoke 4-State "Atelier Loupe" Cursor (120 FPS Zero React Re-Render Architecture):
+ * - Direct DOM `translate3d` updates inside a self-idling `requestAnimationFrame` loop.
+ * - Visual states (`default | hover | click | active`) controlled via `data-cursor-state`
+ *   with crisp 160ms CSS GPU transitions.
+ * - Sculpted Warm Champagne / Caramel Bronze magnifying loupe with micro-Burgundy collar gem,
+ *   precisely hotspot-aligned at upper-left lens reticle `(5, 5)` so clicking feels exact.
+ * - Preserves Fullscreen Top-Layer portal & native cursor fallback on touch/inputs.
  */
 export const CustomCursor: React.FC = () => {
   const { pathname } = useLocation();
@@ -59,7 +43,8 @@ export const CustomCursor: React.FC = () => {
     () => getActiveFullscreenElement(),
   );
 
-  // Move custom reticle portal into active Fullscreen element so Top Layer never hides cursor
+  const cursorRef = useRef<HTMLDivElement | null>(null);
+
   useEffect(() => {
     if (typeof document === 'undefined') return;
     let prevMarked: HTMLElement | null = null;
@@ -89,18 +74,11 @@ export const CustomCursor: React.FC = () => {
     };
   }, [enabled]);
 
-  const coreWrapRef = useRef<HTMLDivElement | null>(null);
-  const haloWrapRef = useRef<HTMLDivElement | null>(null);
-  const coreRef = useRef<HTMLDivElement | null>(null);
-  const haloRef = useRef<HTMLDivElement | null>(null);
-  const shockRef = useRef<HTMLDivElement | null>(null);
-  const pillRef = useRef<HTMLDivElement | null>(null);
-  const labelRef = useRef<HTMLSpanElement | null>(null);
-
   useEffect(() => {
-    if (coreRef.current) coreRef.current.style.opacity = '0';
-    if (haloRef.current) haloRef.current.style.opacity = '0';
-    if (pillRef.current) pillRef.current.style.opacity = '0';
+    const el = cursorRef.current;
+    if (el) {
+      el.dataset.cursorState = 'default';
+    }
   }, [pathname]);
 
   useEffect(() => {
@@ -110,87 +88,28 @@ export const CustomCursor: React.FC = () => {
       return;
     }
 
-    let isVisible = false;
-    let isInteractive = false;
-    let isPressed = false;
-    let currentLabel = '';
-    let targetX = -180;
-    let targetY = -180;
-    let smoothX = -180;
-    let smoothY = -180;
-    let rafId = 0;
-    let lastTime = performance.now();
-
     const rootEl = document.documentElement;
+    let isVisible = false;
+    let isPressed = false;
+    let baseState: Exclude<CursorVisualState, 'click'> = 'default';
+    let targetX = -120;
+    let targetY = -120;
+    let renderX = -120;
+    let renderY = -120;
+    let rafId = 0;
 
     const setCursorActiveClass = (active: boolean) => {
       if (active) rootEl.classList.add(CURSOR_CLASS);
       else rootEl.classList.remove(CURSOR_CLASS);
     };
 
-    const applyPositions = () => {
-      if (coreWrapRef.current) {
-        coreWrapRef.current.style.transform = `translate3d(${targetX}px, ${targetY}px, 0)`;
-      }
-      if (haloWrapRef.current) {
-        haloWrapRef.current.style.transform = `translate3d(${smoothX}px, ${smoothY}px, 0)`;
-      }
-    };
-
-    const triggerShockwave = () => {
-      const el = shockRef.current;
-      if (!el || typeof el.animate !== 'function') return;
-      el.animate(
-        [
-          { opacity: 0.72, transform: 'translate(-50%, -50%) scale(0.55)' },
-          { opacity: 0, transform: 'translate(-50%, -50%) scale(2.35)' },
-        ],
-        {
-          duration: 380,
-          easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
-          fill: 'forwards',
-        },
-      );
-    };
-
-    const syncVisualState = () => {
-      const core = coreRef.current;
-      const halo = haloRef.current;
-      const pill = pillRef.current;
-      const labelEl = labelRef.current;
-
-      if (core) {
-        core.style.opacity = isVisible ? '1' : '0';
-        const coreScale = isPressed ? 0.72 : isInteractive ? 1.18 : 1;
-        const rot = isInteractive ? 135 : 45;
-        core.style.transform = `translate(-50%, -50%) rotate(${rot}deg) scale(${coreScale})`;
-      }
-
-      if (halo) {
-        if (!isVisible) {
-          halo.style.opacity = '0';
-          halo.style.transform = 'translate(-50%, -50%) scale(0.8)';
-        } else if (currentLabel) {
-          halo.style.opacity = '0.24';
-          halo.style.transform = `translate(-50%, -50%) scale(${isPressed ? 0.85 : 1.32})`;
-          halo.dataset.interactive = 'true';
-        } else {
-          const haloScale = isPressed ? 0.82 : isInteractive ? 1.4 : 1;
-          halo.style.opacity = isInteractive ? '0.96' : '0.82';
-          halo.style.transform = `translate(-50%, -50%) scale(${haloScale})`;
-          halo.dataset.interactive = isInteractive ? 'true' : 'false';
-        }
-      }
-
-      if (pill && labelEl) {
-        if (isVisible && currentLabel) {
-          labelEl.textContent = currentLabel;
-          pill.style.opacity = '1';
-          pill.style.transform = `translate(16px, 16px) scale(${isPressed ? 0.93 : 1})`;
-        } else {
-          pill.style.opacity = '0';
-          pill.style.transform = 'translate(16px, 16px) scale(0.88)';
-        }
+    const syncStateAttr = () => {
+      const el = cursorRef.current;
+      if (!el) return;
+      el.style.opacity = isVisible ? '1' : '0';
+      const nextState: CursorVisualState = isPressed ? 'click' : baseState;
+      if (el.dataset.cursorState !== nextState) {
+        el.dataset.cursorState = nextState;
       }
     };
 
@@ -201,36 +120,27 @@ export const CustomCursor: React.FC = () => {
       }
     };
 
-    const tick = (now: number) => {
+    const flushPosition = () => {
       rafId = 0;
       if (document.hidden || !isVisible) return;
-
-      const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
-      lastTime = now;
-
-      // Frame-rate independent exponential damping (identical feel across 60Hz/120Hz/144Hz+)
-      const alpha = 1 - Math.exp(-20 * dt);
-      smoothX += (targetX - smoothX) * alpha;
-      smoothY += (targetY - smoothY) * alpha;
-
-      const dx = targetX - smoothX;
-      const dy = targetY - smoothY;
-      if (Math.abs(dx) < 0.25 && Math.abs(dy) < 0.25) {
-        smoothX = targetX;
-        smoothY = targetY;
-        applyPositions();
-        return; // Sleep with 0 idle rAF burn once settled
-      }
-
-      applyPositions();
-      rafId = window.requestAnimationFrame(tick);
+      const el = cursorRef.current;
+      if (!el) return;
+      renderX = targetX;
+      renderY = targetY;
+      el.style.transform = `translate3d(${renderX}px, ${renderY}px, 0)`;
     };
 
-    const startLoop = () => {
+    const schedulePosition = () => {
       if (!rafId && isVisible && !document.hidden) {
-        lastTime = performance.now();
-        rafId = window.requestAnimationFrame(tick);
+        rafId = window.requestAnimationFrame(flushPosition);
       }
+    };
+
+    const resolveBaseState = (target: HTMLElement | null): Exclude<CursorVisualState, 'click'> => {
+      if (!target) return 'default';
+      if (target.closest(ACTIVE_STAGE_SELECTOR)) return 'active';
+      if (target.closest(HOVER_TARGET_SELECTOR)) return 'hover';
+      return 'default';
     };
 
     const handlePointerMove = (e: PointerEvent) => {
@@ -242,35 +152,23 @@ export const CustomCursor: React.FC = () => {
       if (target?.closest(NATIVE_CURSOR_SELECTOR)) {
         setCursorActiveClass(false);
         isVisible = false;
-        isInteractive = false;
-        currentLabel = '';
+        isPressed = false;
+        baseState = 'default';
         stopLoop();
-        syncVisualState();
+        syncStateAttr();
         return;
       }
 
       setCursorActiveClass(true);
-
-      const wasHidden = !isVisible;
       isVisible = true;
       targetX = e.clientX;
       targetY = e.clientY;
-      if (wasHidden) {
-        smoothX = targetX;
-        smoothY = targetY;
-      }
-      applyPositions();
-      startLoop();
+      schedulePosition();
 
-      const labeledEl = target?.closest<HTMLElement>('[data-cursor-label], [data-cursor]');
-      const rawAttr = labeledEl?.dataset.cursorLabel || labeledEl?.dataset.cursor || '';
-      const nextLabel = resolveCursorLabel(rawAttr);
-      const nextInteractive = Boolean(target?.closest(INTERACTIVE_TARGET_SELECTOR));
-
-      if (wasHidden || nextLabel !== currentLabel || nextInteractive !== isInteractive) {
-        currentLabel = nextLabel;
-        isInteractive = nextInteractive;
-        syncVisualState();
+      const nextBase = resolveBaseState(target);
+      if (nextBase !== baseState || cursorRef.current?.style.opacity !== '1') {
+        baseState = nextBase;
+        syncStateAttr();
       }
     };
 
@@ -278,24 +176,22 @@ export const CustomCursor: React.FC = () => {
       const target = e.target as HTMLElement | null;
       if (target?.closest(NATIVE_CURSOR_SELECTOR)) return;
       isPressed = true;
-      triggerShockwave();
-      syncVisualState();
+      syncStateAttr();
     };
 
     const handlePointerUp = () => {
       if (!isPressed) return;
       isPressed = false;
-      syncVisualState();
+      syncStateAttr();
     };
 
     const handleLeave = () => {
       setCursorActiveClass(false);
       isVisible = false;
-      isInteractive = false;
       isPressed = false;
-      currentLabel = '';
+      baseState = 'default';
       stopLoop();
-      syncVisualState();
+      syncStateAttr();
     };
 
     const handleMouseOut = (e: MouseEvent) => {
@@ -332,68 +228,156 @@ export const CustomCursor: React.FC = () => {
   }
 
   return createPortal(
-    <>
-      {/* Zero-lag Diamond Core + Click Shockwave */}
-      <div
-        ref={coreWrapRef}
-        aria-hidden="true"
-        style={{ transform: 'translate3d(-180px, -180px, 0)' }}
-        className="pointer-events-none fixed top-0 left-0 z-[10000] will-change-transform"
-      >
-        <div
-          ref={shockRef}
-          style={{
-            opacity: 0,
-            transform: 'translate(-50%, -50%) scale(0.55)',
-          }}
-          className="absolute top-0 left-0 size-7 rounded-full border border-[#DFC8A6]/85 shadow-[0_0_14px_rgba(158,42,55,0.5)]"
-        />
-        <div
-          ref={coreRef}
-          style={{
-            opacity: 0,
-            transform: 'translate(-50%, -50%) rotate(45deg) scale(1)',
-          }}
-          className="relative size-[8px] rounded-[1.5px] bg-linear-to-br from-[#B53442] to-[#6B1922] border border-[#DFC8A6] shadow-[0_0_10px_rgba(33,24,20,0.72)] transition-[opacity,transform] duration-180 ease-[cubic-bezier(0.22,1,0.36,1)]"
-        />
-      </div>
-
-      {/* Lagging AMDZ Precision Reticle Halo with Corner Ticks + Context Pill */}
-      <div
-        ref={haloWrapRef}
-        aria-hidden="true"
-        style={{ transform: 'translate3d(-180px, -180px, 0)' }}
-        className="pointer-events-none fixed top-0 left-0 z-[9999] will-change-transform"
-      >
-        <div
-          ref={haloRef}
-          data-interactive="false"
-          style={{ opacity: 0, transform: 'translate(-50%, -50%) scale(1)' }}
-          className="relative size-8 rounded-full border border-[#DFC8A6]/75 bg-[#211814]/15 shadow-[0_0_0_1px_rgba(122,32,41,0.36),0_6px_18px_rgba(10,7,5,0.28)] data-[interactive=true]:border-[#DFC8A6] data-[interactive=true]:bg-[#7A2029]/28 transition-[opacity,transform,background-color,border-color] duration-200 ease-out"
+    <div
+      ref={cursorRef}
+      aria-hidden="true"
+      data-cursor-state="default"
+      style={{
+        opacity: 0,
+        transform: 'translate3d(-120px, -120px, 0)',
+      }}
+      className="atelier-loupe-root pointer-events-none fixed top-0 left-0 z-[10000] will-change-transform"
+    >
+      <div className="atelier-loupe-shell relative size-8">
+        <svg
+          width="32"
+          height="32"
+          viewBox="0 0 32 32"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+          className="overflow-visible drop-shadow-[0_4px_10px_rgba(12,8,6,0.52)]"
         >
-          {/* 4 Precision Architectural Reticle Ticks */}
-          <span className="absolute -top-[3px] left-1/2 -translate-x-1/2 w-px h-[5px] bg-[#DFC8A6]/85" />
-          <span className="absolute -bottom-[3px] left-1/2 -translate-x-1/2 w-px h-[5px] bg-[#DFC8A6]/85" />
-          <span className="absolute top-1/2 -left-[3px] -translate-y-1/2 h-px w-[5px] bg-[#DFC8A6]/85" />
-          <span className="absolute top-1/2 -right-[3px] -translate-y-1/2 h-px w-[5px] bg-[#DFC8A6]/85" />
-        </div>
+          <defs>
+            <linearGradient id="loupeBezelOuter" x1="3" y1="3" x2="21" y2="21" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stopColor="#FAF3E6" />
+              <stop offset="42%" stopColor="#DFC8A6" />
+              <stop offset="78%" stopColor="#B08960" />
+              <stop offset="100%" stopColor="#654B39" />
+            </linearGradient>
+            <linearGradient id="loupeBezelInner" x1="5" y1="5" x2="19" y2="19" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stopColor="#654B39" />
+              <stop offset="50%" stopColor="#DFC8A6" />
+              <stop offset="100%" stopColor="#453227" />
+            </linearGradient>
+            <linearGradient id="loupeHandle" x1="19.5" y1="19.5" x2="30" y2="30" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stopColor="#5C4131" />
+              <stop offset="28%" stopColor="#33241C" />
+              <stop offset="100%" stopColor="#160F0C" />
+            </linearGradient>
+            <radialGradient id="loupeLensSmoke" cx="35%" cy="32%" r="70%">
+              <stop offset="0%" stopColor="rgba(246, 241, 233, 0.24)" />
+              <stop offset="48%" stopColor="rgba(33, 24, 20, 0.34)" />
+              <stop offset="100%" stopColor="rgba(18, 12, 9, 0.56)" />
+            </radialGradient>
+          </defs>
 
-        <div
-          ref={pillRef}
-          style={{ opacity: 0, transform: 'translate(16px, 16px) scale(0.88)' }}
-          className="inline-flex items-center gap-1.5 rounded-full bg-linear-to-r from-[#2A1718]/95 via-[#4A181F]/92 to-[#211814]/95 border border-[#DFC8A6]/65 shadow-[inset_0_1px_0_rgba(246,241,233,0.22),0_12px_28px_rgba(10,7,5,0.55)] px-3 py-1 transition-[opacity,transform] duration-200 ease-out"
-        >
-          <span
-            aria-hidden="true"
-            className="size-1.5 rotate-45 bg-[#DFC8A6] shrink-0"
+          {/* State 4 (Active): Rotating Fine Hairline Halo + Twin 4-Point Champagne Micro-Sparks */}
+          <g className="atelier-loupe-active-halo">
+            <circle
+              cx="12"
+              cy="12"
+              r="11.5"
+              stroke="#DFC8A6"
+              strokeOpacity="0.65"
+              strokeWidth="0.75"
+              strokeDasharray="3 3.5"
+            />
+            <path d="M12 -1.2 L12.55 0.3 L14.05 0.85 L12.55 1.4 L12 2.9 L11.45 1.4 L9.95 0.85 L11.45 0.3 Z" fill="#FAF3E6" />
+            <path d="M23.2 10.5 L23.65 11.6 L24.75 12.05 L23.65 12.5 L23.2 13.6 L22.75 12.5 L21.65 12.05 L22.75 11.6 Z" fill="#DFC8A6" />
+          </g>
+
+          {/* State 2 (Hover): Warm Golden Rim Glow + Inner Lens Highlight */}
+          <g className="atelier-loupe-hover-glow">
+            <circle
+              cx="12"
+              cy="12"
+              r="10.2"
+              stroke="#DFC8A6"
+              strokeOpacity="0.58"
+              strokeWidth="1.2"
+            />
+            <circle cx="12" cy="12" r="7.2" fill="rgba(223, 200, 166, 0.16)" />
+          </g>
+
+          {/* State 3 (Click): Two Outward Precision Impact Ticks */}
+          <g className="atelier-loupe-click-ticks" stroke="#DFC8A6" strokeWidth="1.15" strokeLinecap="round">
+            <line x1="2.2" y1="2.2" x2="0.2" y2="0.2" />
+            <line x1="5.2" y1="0.8" x2="4.6" y2="-1.2" />
+          </g>
+
+          {/* Tapered Deep Espresso Handle with Champagne Ferrule */}
+          <path
+            d="M18.6 18.6 L29.2 29.2"
+            stroke="url(#loupeHandle)"
+            strokeWidth="3.6"
+            strokeLinecap="round"
           />
-          <span
-            ref={labelRef}
-            className="font-mono text-[9px] font-medium tracking-[0.2em] uppercase text-[#F6F1E9] whitespace-nowrap"
+          <path
+            d="M18.6 18.6 L29.2 29.2"
+            stroke="#DFC8A6"
+            strokeOpacity="0.32"
+            strokeWidth="0.7"
+            strokeLinecap="round"
           />
-        </div>
+          {/* Bronze Collar Ferrule */}
+          <path
+            d="M17.8 17.8 L21.2 21.2"
+            stroke="url(#loupeBezelOuter)"
+            strokeWidth="4.2"
+            strokeLinecap="round"
+          />
+          {/* Micro-Burgundy Gemstone Dot at Collar (#8C2430) */}
+          <circle
+            cx="19.6"
+            cy="19.6"
+            r="1.35"
+            fill="#8C2430"
+            stroke="#DFC8A6"
+            strokeWidth="0.55"
+          />
+
+          {/* Smoked Glass Lens Interior */}
+          <circle cx="12" cy="12" r="7.8" fill="url(#loupeLensSmoke)" />
+
+          {/* State 3 (Click): Subtle Burgundy Lens Flash */}
+          <circle
+            cx="12"
+            cy="12"
+            r="7.4"
+            fill="#8C2430"
+            className="atelier-loupe-click-flash"
+          />
+
+          {/* Metallic Champagne-to-Caramel Bronze Double Bezel */}
+          <circle
+            cx="12"
+            cy="12"
+            r="8.4"
+            stroke="url(#loupeBezelOuter)"
+            strokeWidth="2.1"
+          />
+          <circle
+            cx="12"
+            cy="12"
+            r="6.9"
+            stroke="url(#loupeBezelInner)"
+            strokeWidth="0.75"
+          />
+
+          {/* Steady Upper-Left Champagne Specular Glint */}
+          <path
+            d="M7.6 9.8 A5.1 5.1 0 0 1 10.6 6.8"
+            stroke="#FAF3E6"
+            strokeWidth="1.25"
+            strokeLinecap="round"
+            strokeOpacity="0.9"
+          />
+
+          {/* Exact Hotspot Reticle Pin at Upper-Left Lens Rim (5, 5) */}
+          <circle cx="5.2" cy="5.2" r="1.25" fill="#FAF3E6" stroke="#211814" strokeWidth="0.5" />
+        </svg>
       </div>
-    </>,
+    </div>,
     fullscreenContainer ?? document.body,
   );
 };

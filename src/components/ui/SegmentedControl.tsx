@@ -167,8 +167,10 @@ export function SegmentedControl<T extends string>({
         role={roleMode}
         aria-label={ariaLabel}
         onKeyDown={handleKeyDown}
-        className={`relative isolate inline-flex flex-nowrap items-center gap-1 sm:gap-1.5 p-1 sm:p-1.5 rounded-full w-max whitespace-nowrap ${
-          isLight ? 'glass-liquid-lens-light' : 'glass-liquid-lens'
+        className={`relative isolate inline-flex flex-nowrap items-center gap-1 sm:gap-1.5 p-1 sm:p-1.5 rounded-full w-max whitespace-nowrap border ${
+          isLight
+            ? 'bg-[#FAF7F1] border-[#8A6D4B]/24'
+            : 'bg-[#33241C] border-[#DFC8A6]/20'
         }`}
       >
         {options.map((option) => {

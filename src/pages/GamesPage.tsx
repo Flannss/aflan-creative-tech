@@ -2,6 +2,7 @@ import React, { Suspense, lazy, useCallback, useEffect, useRef, useState } from 
 import { useSearchParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Flame, Gamepad2, Maximize2, Minimize2, Sparkles, Volume2, VolumeX } from 'lucide-react';
+import { NextChapterStrip } from '@/components/layout/NextChapterStrip';
 import { HairlineRule, Reveal } from '@/components/motion/Reveal';
 import { TextReveal } from '@/components/motion/TextReveal';
 import { useSmoothScroll } from '@/hooks/useSmoothScroll';
@@ -163,16 +164,10 @@ export const GamesPage: React.FC = () => {
       {/* Compact Warm Espresso Lounge Header + Unified Tab Bar Slide Switcher */}
       <section className="relative bg-[#211814] text-[#F6F1E9] pt-28 sm:pt-32 md:pt-34 pb-6 sm:pb-7 px-4 sm:px-6 lg:px-10 border-b border-[#453227]">
         <div className="relative z-10 max-w-[1520px] mx-auto">
-          <Reveal
-            variant="up"
-            className="flex flex-wrap items-center justify-between gap-3"
-          >
-            <span className="inline-flex items-center gap-2 text-[10px] md:text-xs font-mono uppercase tracking-[0.16em] whitespace-nowrap font-medium text-[#DFC8A6]">
+          <Reveal variant="up">
+            <span className="inline-flex items-center gap-2 text-[10px] md:text-xs font-mono uppercase tracking-[0.18em] whitespace-nowrap font-medium text-[#DFC8A6]">
               <Gamepad2 className="size-3.5" aria-hidden="true" />
-              ATELIER ARCADE · 03 GAMES
-            </span>
-            <span className="text-[10px] md:text-xs font-mono uppercase tracking-[0.16em] whitespace-nowrap font-medium text-[#C2AA91]">
-              VS AI · LOKAL 2P · ONLINE 1V1 LIVE
+              ATELIER ARCADE
             </span>
           </Reveal>
           <HairlineRule tone="champagne" immediate className="mt-3.5" />
@@ -362,6 +357,15 @@ export const GamesPage: React.FC = () => {
           </div>
         </div>
       </section>
+
+      {!isExpanded && (
+        <NextChapterStrip
+          to="/achievements"
+          chapterCode="08 · HONORS"
+          label="Sertifikasi & Publikasi"
+          subtitle="Sertifikasi CCNA Cisco, jurnal JPMBA Garuda, dan rekam jejak resmi."
+        />
+      )}
     </div>
   );
 };

@@ -25,6 +25,7 @@ import {
 import { contactData } from '@/data/contact';
 import { cvData, openCvModal } from '@/data/cv';
 import { personalData } from '@/data/personal';
+import { NextChapterStrip } from '@/components/layout/NextChapterStrip';
 import { HairlineRule, Reveal } from '@/components/motion/Reveal';
 import { SpotlightCard } from '@/components/motion/SpotlightCard';
 import { TextReveal } from '@/components/motion/TextReveal';
@@ -322,8 +323,8 @@ export const ContactPage: React.FC = () => {
             variant="up"
             className="flex flex-wrap items-center justify-between gap-4"
           >
-            <span className="text-[10px] md:text-xs font-mono uppercase tracking-[0.15em] whitespace-nowrap font-medium text-cognac">
-              GET IN TOUCH
+            <span className="text-[10px] md:text-xs font-mono uppercase tracking-[0.18em] whitespace-nowrap font-medium text-cognac">
+              CONTACT
             </span>
             <span className="inline-flex items-center gap-2 text-[10px] md:text-xs font-mono uppercase tracking-[0.15em] whitespace-nowrap font-medium text-cognac tabular-nums">
               <Clock className="size-3.5" aria-hidden="true" />
@@ -349,7 +350,7 @@ export const ContactPage: React.FC = () => {
 
             <Reveal variant="up" delay={0.12} className="lg:col-span-5">
               <p className="font-sans text-sm md:text-base text-espresso/80 leading-[1.72] max-w-prose">
-                {contactData.availabilityNote} Pilih formulir pesan langsung atau hubungi lewat kanal cepat di bawah.
+                {contactData.availabilityNote}
               </p>
             </Reveal>
           </div>
@@ -614,7 +615,7 @@ export const ContactPage: React.FC = () => {
                     Langsung ke Inbox Aflan
                   </h2>
                   <p className="font-sans text-sm md:text-base text-espresso/80 leading-[1.72] max-w-prose">
-                    Pilih topik cepat di bawah untuk mengisi pembuka pesan otomatis, lalu kirim langsung ke email saya.
+                    Pilih topik cepat di bawah untuk mulai menulis pesan.
                   </p>
                 </div>
 
@@ -1011,6 +1012,13 @@ export const ContactPage: React.FC = () => {
           </Reveal>
         </div>
       </section>
+
+      <NextChapterStrip
+        to="/"
+        chapterCode="01 · HOME"
+        label="Kembali ke Beranda"
+        subtitle="Ringkasan karya pilihan, fokus keahlian, dan profil AFLAN DOSSIER."
+      />
     </div>
   );
 };

@@ -8,6 +8,7 @@ import {
   type AchievementEntry,
 } from '@/data/achievements';
 import { CertificatePreviewModal } from '@/components/achievements/CertificatePreviewModal';
+import { NextChapterStrip } from '@/components/layout/NextChapterStrip';
 import { FlutedGlassBackdrop } from '@/components/motion/FlutedGlassBackdrop';
 import { HairlineRule, Reveal } from '@/components/motion/Reveal';
 import { TextReveal } from '@/components/motion/TextReveal';
@@ -68,10 +69,10 @@ export const AchievementsPage: React.FC = () => {
       <section className="relative bg-obsidian text-ivory pt-28 sm:pt-32 md:pt-36 pb-12 sm:pb-14 md:pb-16 px-5 sm:px-7 md:px-10 lg:px-12 border-b border-champagne/16 overflow-hidden">
         <FlutedGlassBackdrop withLightRays={false} />
         <div className="relative z-10 max-w-[1440px] mx-auto">
-          <Reveal variant="up" className="flex flex-wrap items-center justify-between gap-4">
-            <span className="inline-flex items-center gap-2 text-[10px] md:text-xs font-mono uppercase tracking-[0.15em] whitespace-nowrap font-medium text-champagne">
+          <Reveal variant="up">
+            <span className="inline-flex items-center gap-2 text-[10px] md:text-xs font-mono uppercase tracking-[0.18em] whitespace-nowrap font-medium text-champagne">
               <Award className="size-4" aria-hidden="true" />
-              HONORS &amp; PRESS
+              HONORS
             </span>
           </Reveal>
           <HairlineRule tone="champagne" immediate className="mt-5" />
@@ -135,8 +136,8 @@ export const AchievementsPage: React.FC = () => {
                   } ${
                     isHighlightGlass
                       ? isSelected
-                        ? 'glass-atelier-sheet text-ivory'
-                        : 'glass-prism-card-light text-espresso'
+                        ? 'bg-[#2A1F1A] border border-[#DFC8A6]/32 text-ivory shadow-[0_14px_30px_rgba(12,8,6,0.22)]'
+                        : 'bg-[#FAF7F1] border border-[#8A6D4B]/26 text-espresso shadow-[0_6px_18px_rgba(33,24,20,0.06)]'
                       : `border ${
                           isSelected
                             ? 'bg-obsidian text-ivory border-brass/35'
@@ -259,7 +260,7 @@ export const AchievementsPage: React.FC = () => {
           </div>
 
           {activeEntry && (
-            <aside className="hidden md:block lg:col-span-5 lg:sticky lg:top-24 glass-atelier-sheet rounded-2xl text-ivory p-7 sm:p-9">
+            <aside className="hidden md:block lg:col-span-5 lg:sticky lg:top-24 bg-[#2A1F1A] border border-[#DFC8A6]/22 shadow-[0_22px_54px_rgba(12,8,6,0.3)] rounded-2xl text-ivory p-7 sm:p-9">
               <AnimatePresence mode="wait">
                 <motion.div
                   key={activeEntry.id}
@@ -426,6 +427,13 @@ export const AchievementsPage: React.FC = () => {
       <CertificatePreviewModal
         entry={previewCertEntry}
         onClose={() => setPreviewCertEntry(null)}
+      />
+
+      <NextChapterStrip
+        to="/contact"
+        chapterCode="09 · CONTACT"
+        label="Hubungi Aflan"
+        subtitle="Kirim pesan langsung atau salin email untuk diskusi proyek."
       />
     </div>
   );

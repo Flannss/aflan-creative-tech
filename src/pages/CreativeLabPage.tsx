@@ -1,73 +1,65 @@
 import React, { useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { Sparkles } from 'lucide-react';
-import { AmbientBeatPadExhibit } from '@/components/lab/AmbientBeatPadExhibit';
 import { AtelierCard3DExhibit } from '@/components/lab/AtelierCard3DExhibit';
-import { KineticTypeExhibit } from '@/components/lab/KineticTypeExhibit';
-import { SilkFlowFieldExhibit } from '@/components/lab/SilkFlowFieldExhibit';
+import { MediaCompareSliderExhibit } from '@/components/lab/MediaCompareSliderExhibit';
+import { QaLayoutInspectorExhibit } from '@/components/lab/QaLayoutInspectorExhibit';
+import { NextChapterStrip } from '@/components/layout/NextChapterStrip';
 import { DotMatrixBackdrop } from '@/components/motion/DotMatrixBackdrop';
 import { HairlineRule, Reveal } from '@/components/motion/Reveal';
 import { TextReveal } from '@/components/motion/TextReveal';
 import { EASE_LUXURY } from '@/utils/motion';
 
-type ExhibitId = 'silk' | 'card3d' | 'type' | 'beatpad';
+type LabModuleId = 'qa-inspector' | 'media-compare' | 'card3d';
 
-interface PlaygroundTab {
-  id: ExhibitId;
+interface LabModuleTab {
+  id: LabModuleId;
   code: string;
   label: string;
   hint: string;
 }
 
-const PLAYGROUND_TABS: readonly PlaygroundTab[] = [
+const LAB_MODULES: readonly LabModuleTab[] = [
   {
-    id: 'silk',
+    id: 'qa-inspector',
     code: '01',
-    label: 'Silk Flow Field',
-    hint: 'Kanvas 120 FPS interaktif: arahkan kursor atau sentuh untuk mengarahkan aliran emas, lalu simpan hasilnya sebagai PNG.',
+    label: 'QA Layout Inspector',
+    hint: 'Uji perubahan layout Before QA vs After QA di 3 ukuran layar — contoh langsung dari alur audit ASIS Builder.',
+  },
+  {
+    id: 'media-compare',
+    code: '02',
+    label: 'Media Compare Slider',
+    hint: 'Geser garis pemisah untuk melihat pratinjau perbandingan kejernihan & ukuran berkas ala Kompresor Media.',
   },
   {
     id: 'card3d',
-    code: '02',
-    label: '3D Identity Card',
-    hint: 'Kartu identitas fisik ber-specular light: miringkan dengan kursor/sentuhan, ganti 3 material, dan klik untuk membalik.',
-  },
-  {
-    id: 'type',
     code: '03',
-    label: 'Kinetic Type',
-    hint: 'Ketik kata pilihan Anda lalu uji 3 fisika huruf spring 120 FPS (Magnetik, Gelombang, dan Gravitasi Klik).',
-  },
-  {
-    id: 'beatpad',
-    code: '04',
-    label: 'Ambient Beat Pad',
-    hint: 'Sequencer pentatonik 4×4 berbasis Web Audio API (tanpa file audio eksternal) dengan loop 8-step dan kontrol BPM.',
+    label: '3D Identity Card',
+    hint: 'Miringkan kartu identitas 3D untuk menguji pantulan cahaya specular, ganti material, lalu balik untuk akses cepat kontak.',
   },
 ] as const;
 
 /**
- * Interactive Creative Playground (`/lab`):
- * - Four tactile, memorable Creative-Technologist exhibits styled in the 10-tone Warm Brown system.
- * - Clean `Tab Bar Slide` (`layoutId`) switcher + concise 1-line interaction hint.
+ * STUDIO LAB (`/lab`) — Interactive Frontend & QA Proof:
+ * Three purposeful, immediately understandable modules proving real QA workflow,
+ * media comparison engineering, and 3D UI interaction craft.
  */
 export const CreativeLabPage: React.FC = () => {
   const prefersReducedMotion = useReducedMotion();
-  const [activeId, setActiveId] = useState<ExhibitId>('silk');
+  const [activeId, setActiveId] = useState<LabModuleId>('qa-inspector');
 
-  const activeTab =
-    PLAYGROUND_TABS.find((t) => t.id === activeId) ?? PLAYGROUND_TABS[0];
+  const activeModule =
+    LAB_MODULES.find((item) => item.id === activeId) ?? LAB_MODULES[0];
 
   return (
     <div className="w-full overflow-x-clip">
-      {/* Compact Playground Header + Tab Bar Slide */}
+      {/* Compact Studio Lab Header + Single-Row Tab Bar Slide */}
       <section className="relative bg-[#211814] text-[#F6F1E9] pt-28 sm:pt-32 md:pt-36 pb-8 sm:pb-10 px-5 sm:px-7 md:px-10 lg:px-12 border-b border-[#453227] overflow-hidden">
         <DotMatrixBackdrop tone="dark" />
         <div className="relative z-10 max-w-[1440px] mx-auto space-y-6">
-          <Reveal variant="up" className="flex flex-wrap items-center justify-between gap-3">
-            <span className="inline-flex items-center gap-2 font-mono text-[10px] sm:text-xs tracking-[0.2em] uppercase text-[#DFC8A6]">
-              <Sparkles className="size-3.5" aria-hidden="true" />
-              CREATIVE PLAYGROUND · 04 EXHIBITS
+          <Reveal variant="up">
+            <span className="font-mono text-[10px] sm:text-xs tracking-[0.2em] uppercase text-[#DFC8A6]">
+              STUDIO LAB
             </span>
           </Reveal>
 
@@ -81,23 +73,23 @@ export const CreativeLabPage: React.FC = () => {
                 className="font-serif text-3xl sm:text-4xl md:text-5xl font-light tracking-tight leading-[1.08] text-[#F6F1E9]"
                 lines={[
                   <>
-                    Interactive <span className="italic text-[#DFC8A6]">Creative Lab</span>
+                    Studio <span className="italic text-[#DFC8A6]">Lab</span>
                   </>,
                 ]}
               />
             </div>
-            <Reveal variant="up" delay={0.1} className="lg:col-span-5">
-              <p className="font-sans text-sm sm:text-base text-[#EAE0D0]/82 leading-[1.7]">
-                Empat ruang eksperimen ringan 120 FPS untuk langsung dicoba—dari kanvas partikel emas, kartu 3D, fisika huruf, sampai synth pentatonik.
+            <Reveal variant="up" delay={0.08} className="lg:col-span-5">
+              <p className="font-sans text-sm sm:text-base text-[#EAE0D0]/84 leading-[1.7]">
+                Coba langsung cara saya menguji layout, membandingkan kualitas media, dan merancang interaksi antarmuka.
               </p>
             </Reveal>
           </div>
 
           <nav
-            aria-label="Pilih eksperimen Creative Lab"
-            className="pt-1 inline-flex max-w-full items-center gap-1 rounded-full bg-[#33241C]/80 border border-[#453227] p-1 overflow-x-auto scrollbar-hide"
+            aria-label="Pilih modul Studio Lab"
+            className="pt-1 inline-flex max-w-full items-center gap-1 rounded-full bg-[#33241C]/85 border border-[#453227] p-1 overflow-x-auto scrollbar-hide"
           >
-            {PLAYGROUND_TABS.map((tab) => {
+            {LAB_MODULES.map((tab) => {
               const isActive = tab.id === activeId;
               return (
                 <button
@@ -113,7 +105,7 @@ export const CreativeLabPage: React.FC = () => {
                 >
                   {isActive && (
                     <motion.span
-                      layoutId="lab-playground-tab"
+                      layoutId="studio-lab-tab"
                       transition={{ type: 'spring', stiffness: 360, damping: 32 }}
                       className="absolute inset-0 z-0 rounded-full bg-[#DFC8A6]"
                     />
@@ -127,31 +119,37 @@ export const CreativeLabPage: React.FC = () => {
         </div>
       </section>
 
-      {/* Main Interactive Playground Stage */}
-      <section className="relative bg-[#2A1F1A] text-[#F6F1E9] py-8 sm:py-12 md:py-14 px-5 sm:px-7 md:px-10 lg:px-12 min-h-[68vh] overflow-hidden">
-        <DotMatrixBackdrop tone="dark" className="opacity-65" />
+      {/* Main Interactive Stage */}
+      <section className="relative bg-[#2A1F1A] text-[#F6F1E9] py-8 sm:py-12 md:py-14 px-5 sm:px-7 md:px-10 lg:px-12 min-h-[64vh] overflow-hidden">
+        <DotMatrixBackdrop tone="dark" className="opacity-55" />
         <div className="relative z-10 max-w-[1280px] mx-auto space-y-5">
           <p className="font-sans text-xs sm:text-sm text-[#EAE0D0]/82 leading-relaxed">
-            {activeTab.hint}
+            {activeModule.hint}
           </p>
 
           <AnimatePresence mode="wait">
             <motion.div
               key={activeId}
-              initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 10 }}
+              initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
               exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -6 }}
-              transition={{ duration: 0.22, ease: EASE_LUXURY }}
+              transition={{ duration: 0.2, ease: EASE_LUXURY }}
               className="rounded-2xl bg-[#33241C] border border-[#453227] p-5 sm:p-7 md:p-8 shadow-[0_24px_60px_rgba(10,6,4,0.36)]"
             >
-              {activeId === 'silk' && <SilkFlowFieldExhibit />}
+              {activeId === 'qa-inspector' && <QaLayoutInspectorExhibit />}
+              {activeId === 'media-compare' && <MediaCompareSliderExhibit />}
               {activeId === 'card3d' && <AtelierCard3DExhibit />}
-              {activeId === 'type' && <KineticTypeExhibit />}
-              {activeId === 'beatpad' && <AmbientBeatPadExhibit />}
             </motion.div>
           </AnimatePresence>
         </div>
       </section>
+
+      <NextChapterStrip
+        to="/games"
+        chapterCode="07 · GAMES"
+        label="Atelier Arcade"
+        subtitle="Tiga game interaktif dengan AI, Lokal 2P, dan Online 1v1."
+      />
     </div>
   );
 };
