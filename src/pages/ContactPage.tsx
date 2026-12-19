@@ -26,6 +26,7 @@ import { contactData } from '@/data/contact';
 import { cvData, openCvModal } from '@/data/cv';
 import { personalData } from '@/data/personal';
 import { NextChapterStrip } from '@/components/layout/NextChapterStrip';
+import { ConicGalleryBackdrop } from '@/components/motion/HeroAtmosphere';
 import { HairlineRule, Reveal } from '@/components/motion/Reveal';
 import { SpotlightCard } from '@/components/motion/SpotlightCard';
 import { TextReveal } from '@/components/motion/TextReveal';
@@ -317,8 +318,9 @@ export const ContactPage: React.FC = () => {
 
   return (
     <div className="w-full overflow-x-clip">
-      <section className="bg-ivory text-espresso pt-28 sm:pt-32 md:pt-36 pb-14 sm:pb-16 md:pb-20 px-5 sm:px-7 md:px-10 lg:px-12 border-b border-espresso/15">
-        <div className="max-w-[1440px] mx-auto">
+      <section className="relative bg-ivory text-espresso pt-28 sm:pt-32 md:pt-36 pb-14 sm:pb-16 md:pb-20 px-5 sm:px-7 md:px-10 lg:px-12 border-b border-espresso/15 overflow-hidden">
+        <ConicGalleryBackdrop tone="light" />
+        <div className="relative z-10 max-w-[1440px] mx-auto">
           <Reveal
             variant="up"
             className="flex flex-wrap items-center justify-between gap-4"

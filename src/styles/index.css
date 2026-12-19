@@ -819,43 +819,196 @@ html.lenis body {
   }
 }
 
-/* Warm God Rays — GPU-only diagonal ambient light shafts */
+/* Warm God Rays — GPU-only diagonal ambient light shafts (14s & 19s staggered) */
 @keyframes aflan-god-ray-a {
   0%, 100% {
-    transform: translate3d(-2%, -2%, 0) rotate(-14deg) scaleX(1);
-    opacity: 0.72;
+    transform: translate3d(-5%, -3%, 0) rotate(-14deg) scaleX(1);
+    opacity: 0.65;
   }
   50% {
-    transform: translate3d(3%, 2%, 0) rotate(-11deg) scaleX(1.06);
+    transform: translate3d(7%, 3%, 0) rotate(-11deg) scaleX(1.07);
     opacity: 1;
   }
 }
 
 @keyframes aflan-god-ray-b {
   0%, 100% {
-    transform: translate3d(2%, 0%, 0) rotate(-18deg) scaleX(1.04);
-    opacity: 0.58;
+    transform: translate3d(6%, 0%, 0) rotate(-18deg) scaleX(1.05);
+    opacity: 0.55;
   }
   50% {
-    transform: translate3d(-3%, 3%, 0) rotate(-15deg) scaleX(0.96);
-    opacity: 0.92;
+    transform: translate3d(-6%, 4%, 0) rotate(-15deg) scaleX(0.95);
+    opacity: 0.94;
   }
 }
 
 .aflan-god-ray-primary {
-  animation: aflan-god-ray-a 18s ease-in-out infinite;
+  animation: aflan-god-ray-a 14s ease-in-out infinite;
   will-change: transform, opacity;
 }
 
 .aflan-god-ray-secondary {
-  animation: aflan-god-ray-b 22s ease-in-out infinite;
+  animation: aflan-god-ray-b 19s ease-in-out infinite;
   will-change: transform, opacity;
+}
+
+/* Living Architectural Hero Atmosphere Keyframes (100% GPU Compositor Only) */
+@keyframes aflan-flow-drift-x-a {
+  0%, 100% {
+    transform: translate3d(-2.5%, 0, 0);
+  }
+  50% {
+    transform: translate3d(2.5%, 0.8%, 0);
+  }
+}
+
+@keyframes aflan-flow-drift-x-b {
+  0%, 100% {
+    transform: translate3d(2.2%, 0.5%, 0);
+  }
+  50% {
+    transform: translate3d(-2.2%, -0.6%, 0);
+  }
+}
+
+@keyframes aflan-stroke-flow {
+  0% {
+    stroke-dashoffset: 0;
+  }
+  100% {
+    stroke-dashoffset: -128;
+  }
+}
+
+@keyframes aflan-topo-a {
+  0%, 100% {
+    transform: translate3d(-1.6%, -1%, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(1.6%, 1.2%, 0) scale(1.03);
+  }
+}
+
+@keyframes aflan-topo-b {
+  0%, 100% {
+    transform: translate3d(1.5%, 1%, 0) scale(1.03);
+  }
+  50% {
+    transform: translate3d(-1.5%, -1.1%, 0) scale(1);
+  }
+}
+
+@keyframes aflan-dot-radar-sweep {
+  0%, 100% {
+    transform: translate3d(-32%, -32%, 0);
+  }
+  50% {
+    transform: translate3d(32%, 32%, 0);
+  }
+}
+
+@keyframes aflan-louver-shift {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(22.6px, 22.6px, 0);
+  }
+}
+
+@keyframes aflan-louver-veil {
+  0%, 100% {
+    transform: translate3d(-14%, -8%, 0);
+  }
+  50% {
+    transform: translate3d(14%, 8%, 0);
+  }
+}
+
+@keyframes aflan-conic-rotate {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes aflan-radial-ring-pulse {
+  0%, 100% {
+    transform: scale(0.86);
+    opacity: 0.48;
+  }
+  50% {
+    transform: scale(1.16);
+    opacity: 0.14;
+  }
+}
+
+.aflan-flow-drift-a {
+  animation: aflan-flow-drift-x-a 18s ease-in-out infinite;
+}
+
+.aflan-flow-drift-b {
+  animation: aflan-flow-drift-x-b 24s ease-in-out infinite;
+}
+
+.aflan-stroke-flow-a {
+  animation: aflan-stroke-flow 20s linear infinite;
+}
+
+.aflan-stroke-flow-b {
+  animation: aflan-stroke-flow 26s linear infinite reverse;
+}
+
+.aflan-topo-drift-a {
+  animation: aflan-topo-a 20s ease-in-out infinite;
+}
+
+.aflan-topo-drift-b {
+  animation: aflan-topo-b 28s ease-in-out infinite;
+}
+
+.aflan-dot-radar {
+  animation: aflan-dot-radar-sweep 9s ease-in-out infinite;
+}
+
+.aflan-louver-glide {
+  animation: aflan-louver-shift 16s linear infinite;
+}
+
+.aflan-louver-halftone {
+  animation: aflan-louver-veil 16s ease-in-out infinite;
+}
+
+.aflan-conic-sweep {
+  animation: aflan-conic-rotate 24s linear infinite;
+}
+
+.aflan-radial-pulse {
+  animation: aflan-radial-ring-pulse 8s ease-in-out infinite;
+}
+
+/* Automatic Zero-Rerender Compositor Pause When Scrolled Past Hero */
+.hero-atmos-stage[data-inview="false"] * {
+  animation-play-state: paused !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .aflan-god-ray-primary,
   .aflan-god-ray-secondary,
-  .aflan-dot-pulse {
+  .aflan-dot-pulse,
+  .aflan-flow-drift-a,
+  .aflan-flow-drift-b,
+  .aflan-stroke-flow-a,
+  .aflan-stroke-flow-b,
+  .aflan-topo-drift-a,
+  .aflan-topo-drift-b,
+  .aflan-dot-radar,
+  .aflan-louver-glide,
+  .aflan-louver-halftone,
+  .aflan-conic-sweep,
+  .aflan-radial-pulse {
     animation: none !important;
   }
 }

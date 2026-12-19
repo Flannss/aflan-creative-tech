@@ -9,7 +9,7 @@ import {
 } from '@/data/achievements';
 import { CertificatePreviewModal } from '@/components/achievements/CertificatePreviewModal';
 import { NextChapterStrip } from '@/components/layout/NextChapterStrip';
-import { FlutedGlassBackdrop } from '@/components/motion/FlutedGlassBackdrop';
+import { LouverWaveBackdrop } from '@/components/motion/HeroAtmosphere';
 import { HairlineRule, Reveal } from '@/components/motion/Reveal';
 import { TextReveal } from '@/components/motion/TextReveal';
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
@@ -67,7 +67,7 @@ export const AchievementsPage: React.FC = () => {
   return (
     <div className="w-full overflow-x-clip">
       <section className="relative bg-obsidian text-ivory pt-28 sm:pt-32 md:pt-36 pb-12 sm:pb-14 md:pb-16 px-5 sm:px-7 md:px-10 lg:px-12 border-b border-champagne/16 overflow-hidden">
-        <FlutedGlassBackdrop withLightRays={false} />
+        <LouverWaveBackdrop tone="dark" />
         <div className="relative z-10 max-w-[1440px] mx-auto">
           <Reveal variant="up">
             <span className="inline-flex items-center gap-2 text-[10px] md:text-xs font-mono uppercase tracking-[0.18em] whitespace-nowrap font-medium text-champagne">

@@ -96,17 +96,17 @@ export const personalData = {
   shortBio:
     'Mahasiswa S1 Teknologi Informasi (TI24A, Semester 5) Universitas Amikom Purwokerto yang suka membangun web frontend, aplikasi Flutter, dan menguji Software QA. Pernah menjalani Magang Kampus Berdampak di PT Puskomedia untuk ASIS Builder (audit 1.950 komponen) dan kini memimpin Bidang Kaderisasi di HMPSTI.',
   extendedStory: [
-    'Awalnya saya banyak berkutat di perangkat keras—bongkar-pasang, cek kerusakan, dan bantu pengadaan PC/laptop selama PKL 3 bulan di GT Computer Purwokerto saat masih di SMK Wiworotomo. Dari situ kebiasaan merunut masalah pelan-pelan terbawa sampai sekarang kuliah S1 Teknologi Informasi (TI24A, Semester 5) di Universitas Amikom Purwokerto.',
-    'Waktu ikut Magang Kampus Berdampak sebagai Programmer Intern di PT Puskomedia Indonesia Kreatif, saya banyak membantu pengembangan dan pengujian ASIS Builder—alat bantu bikin website sekolah dan yayasan tanpa ngoding. Saya ikut merancang alur penerapan templat, bikin pengisian data akun lembaga otomatis, lalu memeriksa 1.950 komponen satu per satu: 769 lolos standar, sementara 1.181 sisanya saya catat lengkap dengan tangkapan layar supaya tim dev gampang menindaklanjuti.',
-    'Di luar kuliah dan magang, saya bangun Kompresor Media · BY AMDZ, ikut menggerakkan studio kecil SatuRuang Creative, dan ngerjain aplikasi mobile kampus SOMASII. Sisa waktunya saya bagi buat mengawal kaderisasi di HMPSTI (Bonding & Upgrading, Evaluasi Kinerja, Makrab TI), sempat ikut jadi panitia TECH4FEST, belajar jaringan lewat CCNA, mengajar dasar Python untuk siswa SMP (terbit di JPMBA), dan bereksperimen membangun proyek lebih cepat lewat alur AI-assisted coding.',
+    'Halo, saya Aflan Mu\'afa Dzulfiqar. Saat ini saya mahasiswa aktif Semester 5 Program Studi Teknologi Informasi (kelas TI24A), Fakultas Ilmu Komputer, Universitas Amikom Purwokerto, dan tinggal di Purwokerto / Banyumas, Jawa Tengah. Sebelumnya saya lulusan SMK Wiworotomo Purwokerto dan pernah PKL 3 bulan di GT Computer Purwokerto mengurus perawatan perangkat keras serta dukungan teknis—kebiasaan merunut masalah dari situ kebawa sampai sekarang.',
+    'Sehari-hari saya fokus bikin tampilan web yang rapi dan enteng dipakai di HP maupun laptop, sekalian ikut menguji kualitas aplikasi sebelum dipakai pengguna beneran. Waktu magang di PT Puskomedia Indonesia Kreatif, saya ikut merancang alur templat dan memeriksa langsung ASIS Builder dengan total 1.950 komponen—769 komponen lolos standar dan 1.181 catatan perbaikan terdokumentasi rapi lengkap dengan tangkapan layar.',
+    'Di luar kuliah dan magang, saya ikut mendirikan SatuRuang Creative bareng tim buat mengerjakan web dan desain visual, aktif sebagai Kepala Bidang Kaderisasi HMPSTI (2025–sekarang), dan sempat ikut kepanitiaan TECH4FEST. Saya juga membuat Kompresor Media (kompres foto dan video langsung di browser) serta aplikasi mobile SOMASII pakai Flutter dan Firebase, memegang sertifikasi jaringan CCNA dari Cisco (Juli 2026), dan menerbitkan artikel pelatihan dasar Python untuk siswa SMP Muhammadiyah 1 Purwokerto di jurnal JPMBA (Vol. 3 No. 11, 2026).',
   ],
   traits: [
-    'Web Developer',
-    'Software QA & Audit',
-    'System Requirement Analysis',
-    'Flutter & Firebase',
-    'Network & Security (CCNA)',
-    'Leadership · HMPSTI',
+    'Tampilan Web & UI/UX',
+    'Uji Kualitas Aplikasi (QA)',
+    'Analisis Kebutuhan Sistem',
+    'Aplikasi Mobile Flutter & Firebase',
+    'Dasar Jaringan (CCNA Cisco)',
+    'Kerja Tim & Kaderisasi HMPSTI',
   ],
   philosophyPillars: [
     {

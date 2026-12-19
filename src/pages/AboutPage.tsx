@@ -20,6 +20,7 @@ import { getProjectBySlug } from '@/data/projects';
 import { calculateExactAge } from '@/utils/age';
 import { NextChapterStrip } from '@/components/layout/NextChapterStrip';
 import { CountUpNumber, MarkerHighlight } from '@/components/motion/EditorialText';
+import { FlowingLinesBackdrop } from '@/components/motion/HeroAtmosphere';
 import { KineticLabel } from '@/components/motion/KineticLabel';
 import { HairlineRule, Reveal, StaggerGroup, StaggerItem } from '@/components/motion/Reveal';
 import { SpotlightCard } from '@/components/motion/SpotlightCard';
@@ -33,26 +34,26 @@ import {
   type EditorialAccordionItem,
 } from '@/components/ui/EditorialAccordion';
 
-const NOW_FOCUS_ITEMS = [
+const DAILY_FOCUS_ITEMS = [
   {
     code: '01',
-    title: 'Kuliah TI24A & Fondasi Jaringan',
-    body: 'Menjalani Semester 5 S1 Teknologi Informasi di Universitas Amikom Purwokerto sambil memperdalam dasar jaringan (CCNA) dan berbagi materi dasar Python untuk siswa SMP (terbit di JPMBA).',
+    title: 'Tampilan Web & UI/UX',
+    body: 'Menyusun halaman web pakai React, TypeScript, dan Tailwind CSS supaya enak dibaca serta nyaman dibuka di HP, tablet, maupun laptop.',
   },
   {
     code: '02',
-    title: 'Frontend & Software QA Berbasis Bukti',
-    body: 'Terbiasa menulis antarmuka responsif sekaligus menguji secara teliti—berangkat dari audit 1.950 komponen ASIS Builder di PT Puskomedia dan proyek klien di SatuRuang Creative.',
+    title: 'Uji Kualitas Aplikasi (QA)',
+    body: 'Terbiasa memeriksa tombol, alur, dan tampilan satu per satu sambil mencatat tangkapan layar bug—berangkat dari pemeriksaan 1.950 komponen ASIS Builder.',
   },
   {
     code: '03',
-    title: 'Organisasi & Kerja Tim HMPSTI',
-    body: 'Mengawal program kaderisasi sebagai Kepala Bidang Kaderisasi HMPSTI (Bonding & Upgrading, Evaluasi Kinerja, Makrab TI) serta aktif mendukung agenda kampus seperti TECH4FEST.',
+    title: 'Kuliah, Jaringan & Aplikasi',
+    body: 'Menjalani Semester 5 TI24A sambil mengasah dasar jaringan (CCNA Cisco), aplikasi mobile Flutter & Firebase (SOMASII), dan berbagi materi dasar Python (JPMBA).',
   },
   {
     code: '04',
-    title: 'Belajar Cepat Lewat AI-Assisted Coding',
-    body: 'Memakai alur Vibe Coding secara sadar—menulis spesifikasi yang jelas, membaca ulang kode yang dihasilkan AI, lalu menguji sendiri di 3 ukuran layar sebelum dirilis.',
+    title: 'Organisasi & Kerja Bareng',
+    body: 'Mengawal kaderisasi anggota sebagai Kepala Bidang Kaderisasi HMPSTI, pernah ikut kepanitiaan TECH4FEST, dan berkolaborasi bersama tim SatuRuang Creative.',
   },
 ] as const;
 
@@ -68,57 +69,52 @@ export const AboutPage: React.FC = () => {
     getProjectBySlug('satu-ruang-creative')?.liveUrl ??
     'https://saturuangcreative.framer.website/';
 
-  const dossierRows = [
+  const bioRows = [
     { id: 'about-fullname', label: 'Nama Lengkap', value: personalData.fullName },
-    { id: 'about-positioning', label: 'Posisi Fokus', value: personalData.positioning },
-    {
-      id: 'about-brand',
-      label: 'Identitas Brand',
-      value: `${personalData.brandName} · ${personalData.monogram}`,
-    },
+    { id: 'about-initials', label: 'Inisial', value: `${personalData.brandName} · ${personalData.monogram}` },
     { id: 'about-birthdate', label: 'Tanggal Lahir', value: '2 Desember 2005' },
     {
       id: 'about-age',
-      label: 'Usia Aktual',
+      label: 'Usia Saat Ini',
       value: ageInfo.isBirthdayToday
         ? `${ageInfo.age} Tahun · Berulang Tahun Hari Ini`
-        : `${ageInfo.age} Tahun (${ageInfo.daysUntilNextBirthday} hari menuju usia ${ageInfo.age + 1})`,
+        : `${ageInfo.age} Tahun (${ageInfo.daysUntilNextBirthday} hari lagi menuju ${ageInfo.age + 1})`,
     },
     { id: 'about-birthplace', label: 'Tempat Lahir', value: personalData.birthplace },
-    { id: 'about-domicile', label: 'Domisili Saat Ini', value: personalData.currentLocation },
-    { id: 'about-university', label: 'Universitas', value: `${personalData.university} · ${personalData.faculty}` },
+    { id: 'about-domicile', label: 'Domisili', value: personalData.currentLocation },
+    { id: 'about-university', label: 'Kampus', value: `${personalData.university} · ${personalData.faculty}` },
     { id: 'about-program', label: 'Program Studi', value: `${personalData.studyProgram} · ${personalData.studyPeriod}` },
-    { id: 'about-vocational', label: 'Pendidikan Menengah', value: personalData.vocationalSchool },
+    { id: 'about-vocational', label: 'Sekolah Menengah', value: personalData.vocationalSchool },
     {
       id: 'about-internship',
       label: 'Magang Industri',
-      value: `${personalData.internship.role} · ${personalData.internship.company} (${personalData.internship.period})`,
-    },
-    {
-      id: 'about-organization',
-      label: 'Organisasi',
-      value: 'Kepala Bidang Kaderisasi · HMPSTI (2025 – Sekarang) & Panitia TECH4FEST',
+      value: `PT Puskomedia Indonesia Kreatif — ASIS Builder (1.950 komponen diperiksa)`,
     },
     {
       id: 'about-pkl',
       label: 'PKL SMK (3 Bulan)',
-      value: `${personalData.vocationalInternship.role} · ${personalData.vocationalInternship.company} (${personalData.vocationalInternship.period})`,
+      value: `GT Computer Purwokerto — Perawatan perangkat keras & dukungan teknis`,
+    },
+    {
+      id: 'about-organization',
+      label: 'Organisasi Kampus',
+      value: 'Kepala Bidang Kaderisasi HMPSTI (2025 – Sekarang) & Panitia TECH4FEST',
     },
     {
       id: 'about-studio',
-      label: 'Inisiatif Studio',
-      value: 'Co-Founder · Developer & Visual Designer · SatuRuang Creative (Purwokerto)',
+      label: 'Tim Studio',
+      value: 'Ikut mendirikan SatuRuang Creative (Web & Desain Visual · Purwokerto)',
     },
   ];
 
   const aboutAccordionItems: EditorialAccordionItem[] = [
     {
-      id: 'about-dossier-specs',
-      eyebrow: '01 · BIODATA LENGKAP',
-      title: 'Spesifikasi Identitas & Riwayat Pendidikan (14 Entri)',
+      id: 'about-biodata',
+      eyebrow: '01 · BIODATA & LATAR BELAKANG',
+      title: 'Ringkasan Biodata, Kuliah & Riwayat Singkat (13 Poin)',
       content: (
         <dl className="divide-y divide-espresso/12 border-t border-espresso/12 pt-1">
-          {dossierRows.map((row) => (
+          {bioRows.map((row) => (
             <div
               key={row.id}
               className="py-2.5 grid grid-cols-1 sm:grid-cols-12 gap-1 sm:gap-4"
@@ -142,34 +138,34 @@ export const AboutPage: React.FC = () => {
     },
     {
       id: 'faq-role-focus',
-      eyebrow: '02 · FOKUS PERAN',
-      title: 'Fokus Peran & Kontribusi Utama',
+      eyebrow: '02 · FOKUS PEKERJAAN',
+      title: 'Bidang apa yang paling sering dikerjakan?',
       content: (
         <p>
-          Ngoding antarmuka web modern ({personalData.positioning}), membuat aplikasi
-          mobile Flutter, serta pengujian Software QA yang rapi dengan bukti visual.
+          Pembuatan tampilan web dengan React, TypeScript, dan Tailwind CSS, aplikasi mobile
+          memakai Flutter dan Firebase, serta pengujian kualitas (QA) yang rapi dengan bukti tangkapan layar.
         </p>
       ),
     },
     {
       id: 'faq-workflow-qa',
-      eyebrow: '03 · METODE KERJA',
-      title: 'Alur Kerja Frontend & Pengujian QA',
+      eyebrow: '03 · CARA KERJA',
+      title: 'Bagaimana kebiasaan saat mengecek halaman sebelum dirilis?',
       content: (
         <p>
-          Membangun UI pakai React, TypeScript, Tailwind CSS, dan Framer Motion yang
-          selalu dicek di tiga ukuran layar (Mobile, Tablet, Desktop) serta aksesibilitasnya.
+          Setiap halaman selalu diuji ulang di layar HP, tablet, dan laptop, dicek kontras tulisannya,
+          dan dicoba semua tombol serta alurnya supaya tidak membingungkan waktu dipakai orang lain.
         </p>
       ),
     },
     {
       id: 'faq-availability',
-      eyebrow: '04 · KETERSEDIAAN',
-      title: 'Ketersediaan Proyek, Magang & Kolaborasi',
+      eyebrow: '04 · KOLABORASI',
+      title: 'Apakah terbuka untuk proyek, magang, atau kerja bareng?',
       content: (
         <p>
-          Berdomisili di {personalData.currentLocation}, terbiasa kerja jarak jauh maupun
-          hybrid bareng tim kampus atau profesional ({contactData.availabilityStatus}).
+          Ya, saya berdomisili di {personalData.currentLocation} dan terbiasa kerja jarak jauh maupun
+          langsung bareng tim kampus atau perusahaan ({contactData.availabilityStatus}).
         </p>
       ),
     },
@@ -177,35 +173,44 @@ export const AboutPage: React.FC = () => {
 
   return (
     <div className="w-full overflow-x-clip">
-      <section className="relative bg-warm-paper text-espresso pt-28 sm:pt-32 md:pt-36 pb-14 sm:pb-16 md:pb-20 lg:pb-24 px-5 sm:px-7 md:px-10 lg:px-12 border-b border-bronze/20">
-        <div className="max-w-[1440px] mx-auto">
+      <section className="relative bg-warm-paper text-espresso pt-28 sm:pt-32 md:pt-36 pb-14 sm:pb-16 md:pb-20 lg:pb-24 px-4 sm:px-7 md:px-10 lg:px-12 border-b border-bronze/20">
+        {/* Isolated Flowing Lines Animated Backdrop (Top Header Area Only — Keeps Portrait Sticky Safe) */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 h-[440px] sm:h-[490px] overflow-hidden"
+        >
+          <FlowingLinesBackdrop tone="light" />
+          <div className="absolute inset-x-0 bottom-0 h-28 bg-linear-to-b from-transparent to-[#F6F1E9]" />
+        </div>
+
+        <div className="relative z-10 max-w-[1440px] mx-auto">
           <Reveal variant="up">
             <span className="text-[10px] md:text-xs font-mono uppercase tracking-[0.18em] font-medium text-bronze">
-              ABOUT
+              TENTANG SAYA
             </span>
           </Reveal>
-          <HairlineRule tone="espresso" immediate className="mt-6" />
+          <HairlineRule tone="espresso" immediate className="mt-5" />
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 pt-10 lg:pt-12 items-start">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-10 pt-9 lg:pt-11 items-start">
             <div className="lg:col-span-8">
               <TextReveal
                 as="h1"
                 immediate
-                className="font-serif text-3xl sm:text-4xl md:text-5xl leading-[1.08] font-light tracking-tight text-espresso/90"
+                className="font-serif text-3xl sm:text-4xl md:text-5xl leading-[1.08] font-light tracking-tight text-espresso/95"
                 lines={[
-                  <>Editorial Craft &amp;</>,
+                  <>Bikin tampilan web yang rapi,</>,
                   <>
-                    <span className="italic text-mocha">Frontend Engineering</span>.
+                    <span className="italic text-mocha">enak dipakai, dan teruji</span>.
                   </>,
                 ]}
               />
             </div>
 
-            <Reveal variant="up" delay={0.14} className="lg:col-span-4 lg:pt-2 space-y-5">
-              <p className="font-sans text-sm md:text-base leading-[1.72] text-espresso/80">
-                Mahasiswa TI semester 5 yang senang membangun antarmuka web yang rapi dan nguji sistem pakai bukti nyata.
+            <Reveal variant="up" delay={0.12} className="lg:col-span-4 lg:pt-1 space-y-5">
+              <p className="font-sans text-sm md:text-base leading-[1.72] text-espresso/82">
+                Mahasiswa Semester 5 Teknologi Informasi di Universitas Amikom Purwokerto yang sehari-hari fokus di pembuatan tampilan web dan pengujian kualitas aplikasi.
               </p>
-              <div className="flex flex-wrap gap-3 font-mono text-[11px] uppercase tracking-[0.16em] text-mocha">
+              <div className="flex flex-wrap gap-3 font-mono text-[11px] uppercase tracking-[0.14em] text-mocha">
                 <span className="inline-flex items-center gap-1.5">
                   <MapPin className="size-3.5" aria-hidden="true" />
                   Purwokerto
@@ -224,7 +229,7 @@ export const AboutPage: React.FC = () => {
                   type="button"
                   onClick={openCvModal}
                   data-cursor-label="CV"
-                  className="inline-flex items-center gap-2 min-h-[44px] px-5 py-2.5 rounded-full bg-espresso text-ivory font-mono text-[11px] tracking-[0.16em] uppercase hover:bg-mocha active:scale-[0.97] transition-all cursor-pointer"
+                  className="inline-flex items-center gap-2 min-h-[44px] px-5 py-2.5 rounded-full bg-espresso text-ivory font-mono text-[11px] tracking-[0.14em] uppercase hover:bg-mocha active:scale-[0.97] transition-all cursor-pointer"
                 >
                   <FileText className="size-3.5 text-champagne" aria-hidden="true" />
                   <span>Lihat &amp; Unduh CV</span>
@@ -233,17 +238,17 @@ export const AboutPage: React.FC = () => {
                   href={cvData.pdfPath}
                   download={cvData.pdfFilename}
                   data-cursor-label="PDF"
-                  className="inline-flex items-center gap-1.5 min-h-[44px] px-4 py-2.5 rounded-full border border-espresso/25 text-espresso font-mono text-[11px] tracking-[0.15em] uppercase hover:border-espresso hover:bg-espresso/5 active:scale-[0.97] transition-all"
+                  className="inline-flex items-center gap-1.5 min-h-[44px] px-4 py-2.5 rounded-full border border-espresso/25 text-espresso font-mono text-[11px] tracking-[0.14em] uppercase hover:border-espresso hover:bg-espresso/5 active:scale-[0.97] transition-all"
                 >
                   <Download className="size-3.5" aria-hidden="true" />
-                  <span>PDF</span>
+                  <span>Unduh CV</span>
                 </a>
                 <a
                   href={contactData.linkedinHref}
                   target="_blank"
                   rel="noopener noreferrer"
                   data-cursor="open"
-                  className="inline-flex items-center gap-1.5 min-h-[44px] px-4 py-2.5 rounded-full border border-espresso/25 text-espresso font-mono text-[11px] tracking-[0.15em] uppercase hover:border-espresso hover:bg-espresso/5 active:scale-[0.97] transition-all"
+                  className="inline-flex items-center gap-1.5 min-h-[44px] px-4 py-2.5 rounded-full border border-espresso/25 text-espresso font-mono text-[11px] tracking-[0.14em] uppercase hover:border-espresso hover:bg-espresso/5 active:scale-[0.97] transition-all"
                 >
                   <Linkedin className="size-3.5" aria-hidden="true" />
                   <span>LinkedIn</span>
@@ -261,7 +266,6 @@ export const AboutPage: React.FC = () => {
               <div className="w-full max-w-[350px] lg:max-w-[385px] space-y-4">
                 <Reveal variant="clip">
                   <figure className="group relative bg-[#211814] p-4 sm:p-5 rounded-2xl border border-[#8A6D4B]/30 shadow-[0_24px_56px_rgba(33,24,20,0.2)]">
-                    {/* Subtle Double-Hairline Inner Architectural Frame */}
                     <span
                       aria-hidden="true"
                       className="pointer-events-none absolute inset-2 rounded-[13px] border border-[#DFC8A6]/16 z-20"
@@ -269,7 +273,7 @@ export const AboutPage: React.FC = () => {
                     <ParallaxFrame className="aspect-[4/5] rounded-xl overflow-hidden bg-[#211814]" offset={12}>
                       <SmoothImage
                         src={personalData.portraitPath}
-                        alt="Studi potret editorial Aflan Mu'afa Dzulfiqar"
+                        alt="Potret Aflan Mu'afa Dzulfiqar"
                         loading="lazy"
                         decoding="async"
                         className="w-full h-full object-cover object-top sepia-[18%] contrast-105 group-hover:sepia-0 group-hover:contrast-100 transition-all duration-700"
@@ -293,11 +297,11 @@ export const AboutPage: React.FC = () => {
                   </figure>
                 </Reveal>
 
-                {/* Compact Editorial Reading Progress Strip beneath Sticky Portrait */}
+                {/* Compact Reading Progress Bar beneath Sticky Portrait */}
                 <div className="rounded-xl bg-[#EAE0D0]/70 border border-[#8A6D4B]/24 p-4 space-y-2.5">
                   <div className="flex items-center justify-between gap-2 font-mono text-[9.5px] tracking-[0.18em] uppercase text-[#654B39]">
                     <span>PROGRES BACA</span>
-                    <span className="text-[#211814]">PURWOKERTO · ID</span>
+                    <span className="text-[#211814]">PURWOKERTO</span>
                   </div>
                   <div
                     aria-hidden="true"
@@ -318,37 +322,37 @@ export const AboutPage: React.FC = () => {
 
             <div className="lg:col-span-7 space-y-9">
               <Reveal variant="up" delay={0.08}>
-                <p className="font-mono text-[10px] md:text-xs tracking-[0.22em] uppercase text-bronze font-medium mb-4">
-                  CERITA SINGKAT
+                <p className="font-mono text-[10px] md:text-xs tracking-[0.2em] uppercase text-bronze font-medium mb-4">
+                  RINGKASAN SINGKAT
                 </p>
-                <div className="space-y-4 font-sans text-sm md:text-base leading-[1.74] text-espresso/85">
+                <div className="space-y-4 font-sans text-sm md:text-base leading-[1.76] text-espresso/88">
                   {personalData.extendedStory.map((paragraph, idx) => (
                     <p key={`story-${idx}`}>{paragraph}</p>
                   ))}
                 </div>
               </Reveal>
 
-              {/* Magazine Editorial Pull-Quote with Marker Highlight */}
+              {/* Relaxed Quote with Marker Highlight */}
               <Reveal variant="up" delay={0.1}>
                 <blockquote className="relative border-y border-[#8A6D4B]/32 py-6 sm:py-7 px-1">
-                  <p className="font-serif italic text-2xl sm:text-[1.85rem] lg:text-[2.05rem] leading-[1.32] font-light text-[#211814]">
-                    &ldquo;Antarmuka yang rapi baru benar-benar terasa saat{' '}
-                    <MarkerHighlight tone="light">dipakai dan diuji langsung</MarkerHighlight> di
-                    layar orang lain.&rdquo;
+                  <p className="font-serif italic text-2xl sm:text-[1.85rem] lg:text-[2.05rem] leading-[1.34] font-light text-[#211814]">
+                    &ldquo;Tampilan enak dilihat itu penting, tapi jauh lebih penting kalau semua tombol dan alurnya{' '}
+                    <MarkerHighlight tone="light">jalan lancar tanpa bikin bingung</MarkerHighlight>{' '}
+                    saat dipakai orang lain.&rdquo;
                   </p>
-                  <footer className="mt-3 font-mono text-[10px] tracking-[0.2em] uppercase text-[#8A6D4B]">
-                    — FRONTEND &amp; SOFTWARE QA
+                  <footer className="mt-3 font-mono text-[10px] tracking-[0.18em] uppercase text-[#8A6D4B]">
+                    — CARA KERJA SEHARI-HARI
                   </footer>
                 </blockquote>
               </Reveal>
 
-              {/* Sekarang Sedang Fokus & Cara Kerja — SpotlightCard Editorial Grid */}
-              <div className="pt-2">
-                <p className="font-mono text-[10px] md:text-[11px] tracking-[0.22em] uppercase text-bronze font-medium mb-4">
-                  SEKARANG SEDANG FOKUS · CARA KERJA
+              {/* 4 Fokus Sehari-hari — Natural Indonesian Cards */}
+              <div className="pt-1">
+                <p className="font-mono text-[10px] md:text-[11px] tracking-[0.2em] uppercase text-bronze font-medium mb-4">
+                  FOKUS SEHARI-HARI
                 </p>
                 <StaggerGroup className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  {NOW_FOCUS_ITEMS.map((item) => (
+                  {DAILY_FOCUS_ITEMS.map((item) => (
                     <StaggerItem key={item.code}>
                       <SpotlightCard
                         as="article"
@@ -372,58 +376,58 @@ export const AboutPage: React.FC = () => {
                 </StaggerGroup>
               </div>
 
-              {/* Verified 3-Stat Snapshot Strip (Replaces duplicated /journey Experience Cards) */}
+              {/* Verified 3-Stat Snapshot Strip Linking Cleanly to /journey */}
               <Reveal variant="up" delay={0.14}>
                 <div className="rounded-2xl bg-[#211814] text-[#F6F1E9] border border-[#8A6D4B]/30 p-5 sm:p-6 space-y-5">
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-5 divide-y sm:divide-y-0 sm:divide-x divide-[#DFC8A6]/15">
                     <div className="pt-0 sm:pr-4 space-y-1">
-                      <p className="font-mono text-[9.5px] tracking-[0.2em] uppercase text-[#DFC8A6]/80">
-                        PENDIDIKAN AKTIF
+                      <p className="font-mono text-[9.5px] tracking-[0.18em] uppercase text-[#DFC8A6]/80">
+                        KULIAH AKTIF
                       </p>
                       <p className="font-serif text-xl sm:text-2xl font-light text-[#F6F1E9]">
-                        Semester 5 TI24A
+                        Semester 5 · TI24A
                       </p>
-                      <p className="font-sans text-xs text-[#EAE0D0]/72">
+                      <p className="font-sans text-xs text-[#EAE0D0]/74">
                         Amikom Purwokerto
                       </p>
                     </div>
 
                     <div className="pt-4 sm:pt-0 sm:px-4 space-y-1">
-                      <p className="font-mono text-[9.5px] tracking-[0.2em] uppercase text-[#DFC8A6]/80">
+                      <p className="font-mono text-[9.5px] tracking-[0.18em] uppercase text-[#DFC8A6]/80">
                         MAGANG PUSKOMEDIA
                       </p>
                       <p className="font-serif text-xl sm:text-2xl font-light text-[#DFC8A6]">
-                        <CountUpNumber value={1950} /> Audit QA
+                        <CountUpNumber value={1950} /> Komponen QA
                       </p>
-                      <p className="font-sans text-xs text-[#EAE0D0]/72">
-                        <CountUpNumber value={769} /> komponen lolos standar
+                      <p className="font-sans text-xs text-[#EAE0D0]/74">
+                        <CountUpNumber value={769} /> lolos · 1.181 catatan
                       </p>
                     </div>
 
                     <div className="pt-4 sm:pt-0 sm:pl-4 space-y-1">
-                      <p className="font-mono text-[9.5px] tracking-[0.2em] uppercase text-[#DFC8A6]/80">
-                        STUDIO &amp; KAMPUS
+                      <p className="font-mono text-[9.5px] tracking-[0.18em] uppercase text-[#DFC8A6]/80">
+                        TIM &amp; ORGANISASI
                       </p>
                       <p className="font-serif text-xl sm:text-2xl font-light text-[#F6F1E9]">
                         SatuRuang &amp; HMPSTI
                       </p>
-                      <p className="font-sans text-xs text-[#EAE0D0]/72">
-                        Co-Founder · Kabid Kaderisasi
+                      <p className="font-sans text-xs text-[#EAE0D0]/74">
+                        Tim Pendiri · Kabid Kaderisasi
                       </p>
                     </div>
                   </div>
 
                   <div className="pt-4 border-t border-[#DFC8A6]/15 flex flex-wrap items-center justify-between gap-3">
                     <span className="font-sans text-xs sm:text-sm text-[#EAE0D0]/78">
-                      Rincian magang PT Puskomedia, PKL GT Computer, HMPSTI, dan TECH4FEST tersedia lengkap di halaman Journey.
+                      Cerita lengkap soal magang PT Puskomedia, PKL GT Computer, HMPSTI, dan TECH4FEST ada di halaman perjalanan.
                     </span>
                     <Link
                       to="/journey"
                       data-cursor="view"
-                      className="group inline-flex items-center gap-1.5 min-h-[40px] font-mono text-[10.5px] tracking-[0.16em] uppercase text-[#DFC8A6] hover:text-[#F6F1E9] transition-colors shrink-0"
+                      className="group inline-flex items-center gap-1.5 min-h-[44px] sm:min-h-[40px] font-mono text-[10.5px] tracking-[0.15em] uppercase text-[#DFC8A6] hover:text-[#F6F1E9] transition-colors shrink-0"
                     >
                       <span className="border-b border-[#DFC8A6]/45 pb-0.5 group-hover:border-[#F6F1E9]">
-                        Lihat Kronologi Lengkap di Journey
+                        Lihat Perjalanan Lengkap
                       </span>
                       <ArrowRight
                         className="size-3.5 transition-transform duration-300 group-hover:translate-x-1"
@@ -433,61 +437,36 @@ export const AboutPage: React.FC = () => {
                   </div>
                 </div>
               </Reveal>
-
-              <div className="pt-4 border-t border-espresso/15">
-                <p className="font-mono text-[11px] tracking-[0.26em] uppercase text-bronze font-medium mb-4">
-                  KARAKTER KERJA · ARCHITECTURAL SPEC
-                </p>
-                <StaggerGroup className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                  {personalData.traits.map((trait, index) => (
-                    <StaggerItem
-                      key={trait}
-                      className="group relative overflow-hidden rounded-xl flex items-center justify-between p-4 sm:px-5 sm:py-4 bg-offwhite hover:bg-ivory border border-bronze/18 hover:border-bronze/55 transition-colors duration-300"
-                    >
-                      <span
-                        aria-hidden="true"
-                        className="pointer-events-none absolute top-0 inset-x-0 h-[2px] bg-bronze origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:hidden"
-                      />
-                      <span className="font-serif text-lg sm:text-xl text-espresso group-hover:text-mocha transition-colors">
-                        {trait}
-                      </span>
-                      <span className="font-mono text-[10px] tracking-[0.2em] text-bronze tabular-nums">
-                        0{index + 1}
-                      </span>
-                    </StaggerItem>
-                  ))}
-                </StaggerGroup>
-              </div>
             </div>
           </div>
         </div>
       </section>
 
+      {/* Prinsip Kerja — Natural Clear Indonesian */}
       <section
         data-nav-surface="dark"
-        className="relative bg-umber text-ivory py-14 sm:py-16 md:py-20 lg:py-24 px-5 sm:px-7 md:px-10 lg:px-12"
+        className="relative bg-umber text-ivory py-14 sm:py-16 md:py-20 lg:py-24 px-4 sm:px-7 md:px-10 lg:px-12"
       >
         <div className="max-w-[1440px] mx-auto">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 pb-10 sm:pb-14 lg:pb-16 border-b border-champagne/15 items-end">
             <div className="lg:col-span-7">
-              <p className="font-mono text-[11px] tracking-[0.28em] uppercase text-champagne mb-4">
-                BEHIND THE BUILD · PRINSIP KERJA
+              <p className="font-mono text-[11px] tracking-[0.24em] uppercase text-champagne mb-4">
+                PRINSIP KERJA
               </p>
               <TextReveal
                 as="h2"
                 className="font-serif text-3xl md:text-5xl font-light tracking-tight leading-[1.08] text-ivory"
                 lines={[
-                  <>Kebiasaan di balik setiap</>,
+                  <>Kebiasaan yang selalu saya jaga</>,
                   <>
-                    <span className="italic text-champagne/90">build &amp; evaluasi</span>
+                    <span className="italic text-champagne/90">di setiap proyek</span>
                   </>,
                 ]}
               />
             </div>
             <Reveal variant="up" delay={0.08} className="lg:col-span-5">
               <p className="font-sans text-sm md:text-base text-ivory/80 leading-relaxed">
-                Memadukan ketelitian Software QA dan kepekaan antarmuka menjaga setiap
-                implementasi tetap rapi, teruji, dan jelas ruang lingkupnya.
+                Menggabungkan ketelitian pengujian QA dengan rasa desain yang tenang supaya hasilnya rapi, mudah dipakai, dan jelas batasannya.
               </p>
             </Reveal>
           </div>
@@ -524,15 +503,16 @@ export const AboutPage: React.FC = () => {
         </div>
       </section>
 
-      <section className="relative bg-linen text-espresso py-14 sm:py-16 md:py-20 px-5 sm:px-7 md:px-10 lg:px-12 border-t border-bronze/20">
+      {/* Biodata & Latar Belakang (Collapsed by Default) + Ringkasan Bukti Belajar */}
+      <section className="relative bg-linen text-espresso py-14 sm:py-16 md:py-20 px-4 sm:px-7 md:px-10 lg:px-12 border-t border-bronze/20">
         <div className="max-w-[1440px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
           <Reveal variant="up" className="lg:col-span-7 space-y-6">
             <div>
-              <p className="font-mono text-[10px] tracking-[0.22em] uppercase text-bronze font-medium mb-2">
-                DETAIL &amp; FAQ
+              <p className="font-mono text-[10px] tracking-[0.2em] uppercase text-bronze font-medium mb-2">
+                BIODATA &amp; TANYA JAWAB
               </p>
               <h2 className="font-serif text-3xl md:text-4xl font-light tracking-tight text-espresso/95">
-                Biodata Lengkap &amp; <span className="italic text-mocha">Cara Kolaborasi</span>
+                Biodata &amp; <span className="italic text-mocha">Latar Belakang</span>
               </h2>
             </div>
 
@@ -546,48 +526,47 @@ export const AboutPage: React.FC = () => {
           <Reveal variant="up" delay={0.12} className="lg:col-span-5 space-y-6">
             <aside className="bg-obsidian text-ivory rounded-2xl border border-champagne/18 p-6 sm:p-8 lg:p-10 space-y-7 sm:space-y-8 shadow-xl">
               <div className="flex items-center justify-between border-b border-champagne/15 pb-5">
-                <span className="font-mono text-[10px] tracking-[0.26em] uppercase text-champagne">
-                  SOROTAN TERVERIFIKASI · 2026
+                <span className="font-mono text-[10px] tracking-[0.22em] uppercase text-champagne">
+                  CATATAN BELAJAR · 2026
                 </span>
                 <MonogramMark size={28} className="text-champagne/80" />
               </div>
 
               <div className="space-y-6">
                 <div className="space-y-2">
-                  <span className="inline-flex items-center gap-1.5 font-mono text-[10px] tracking-[0.2em] uppercase text-taupe">
+                  <span className="inline-flex items-center gap-1.5 font-mono text-[10px] tracking-[0.18em] uppercase text-taupe">
                     <Award className="size-3.5 text-champagne" aria-hidden="true" />
-                    KREDENSIAL &amp; PUBLIKASI
+                    SERTIFIKASI &amp; PUBLIKASI
                   </span>
                   <h3 className="font-serif text-xl md:text-2xl font-light text-ivory leading-snug">
-                    CCNA: Introduction to Networks &amp; Publikasi Jurnal JPMBA
+                    CCNA Cisco &amp; Artikel Jurnal JPMBA
                   </h3>
                   <p className="font-sans text-sm text-ivory/75 leading-relaxed">
-                    Cisco Networking Academy (Jul 2026) serta artikel &ldquo;Pelatihan Dasar
-                    Pemrograman Bahasa Python untuk Siswa SMP Muhammadiyah 1 Purwokerto&rdquo;
-                    di JPMBA Vol. 3 No. 11 (2026 · Terindeks Garuda).
+                    Sertifikasi jaringan CCNA dari Cisco (Juli 2026) serta artikel pengabdian
+                    masyarakat tentang pelatihan dasar Python untuk siswa SMP Muhammadiyah 1
+                    Purwokerto di jurnal JPMBA Vol. 3 No. 11 (2026).
                   </p>
                 </div>
 
                 <div className="pt-5 border-t border-champagne/15 space-y-2.5">
-                  <span className="block font-mono text-[10px] tracking-[0.2em] uppercase text-taupe">
-                    INISIATIF STUDIO MAHASISWA
+                  <span className="block font-mono text-[10px] tracking-[0.18em] uppercase text-taupe">
+                    PROYEK BERSAMA TIM
                   </span>
                   <h3 className="font-serif text-xl md:text-2xl font-light text-champagne italic leading-snug">
                     SatuRuang Creative
                   </h3>
                   <p className="font-sans text-sm text-ivory/75 leading-relaxed">
-                    Co-Founder, Developer &amp; Visual Designer · &ldquo;Satu Ruang, Banyak Ide, Satu
-                    Cerita&rdquo;.
+                    Studio kecil yang ikut saya dirikan bareng tim di Purwokerto untuk mengerjakan web dan desain visual dari konsep sampai siap produksi.
                   </p>
                   <a
                     href={satuRuangUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="group inline-flex items-center gap-1.5 min-h-[44px] max-w-full min-w-0 pt-1 font-mono text-[10px] tracking-[0.18em] uppercase text-champagne hover:text-ivory transition-colors"
+                    className="group inline-flex items-center gap-1.5 min-h-[44px] max-w-full min-w-0 pt-1 font-mono text-[10px] tracking-[0.16em] uppercase text-champagne hover:text-ivory transition-colors"
                   >
                     <span className="truncate">saturuangcreative.framer.website</span>
                     <ExternalLink
-                      className="size-3 shrink-0 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 motion-reduce:transform-none"
+                      className="size-3 shrink-0 transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 motion-reduce:transform-none"
                       aria-hidden="true"
                     />
                   </a>
@@ -595,14 +574,14 @@ export const AboutPage: React.FC = () => {
               </div>
             </aside>
 
-            <div className="flex flex-wrap items-center gap-4 pt-3 border-t border-espresso/15 font-mono text-[11px] tracking-[0.18em] uppercase text-espresso/80">
+            <div className="flex flex-wrap items-center gap-4 pt-3 border-t border-espresso/15 font-mono text-[11px] tracking-[0.16em] uppercase text-espresso/80">
               <Link
                 to="/achievements"
                 className="group inline-flex items-center gap-1.5 min-h-[44px] hover:text-mocha transition-colors"
               >
                 <KineticLabel>Sertifikasi &amp; Publikasi</KineticLabel>
                 <ArrowUpRight
-                  className="size-3.5 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 motion-reduce:transform-none"
+                  className="size-3.5 transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 motion-reduce:transform-none"
                   aria-hidden="true"
                 />
               </Link>
@@ -616,7 +595,7 @@ export const AboutPage: React.FC = () => {
                 <Linkedin className="size-3.5" aria-hidden="true" />
                 <span>LinkedIn</span>
                 <ArrowUpRight
-                  className="size-3.5 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 motion-reduce:transform-none"
+                  className="size-3.5 transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 motion-reduce:transform-none"
                   aria-hidden="true"
                 />
               </a>
@@ -630,7 +609,7 @@ export const AboutPage: React.FC = () => {
                 <Github className="size-3.5" aria-hidden="true" />
                 <span>GitHub ({contactData.githubHandle})</span>
                 <ArrowUpRight
-                  className="size-3.5 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 motion-reduce:transform-none"
+                  className="size-3.5 transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 motion-reduce:transform-none"
                   aria-hidden="true"
                 />
               </a>
@@ -641,9 +620,9 @@ export const AboutPage: React.FC = () => {
 
       <NextChapterStrip
         to="/journey"
-        chapterCode="03 · JOURNEY"
-        label="Rekam Jejak"
-        subtitle="Kronologi kuliah, magang PT Puskomedia, SatuRuang Creative, dan HMPSTI."
+        chapterCode="03 · PERJALANAN"
+        label="Perjalanan Lengkap"
+        subtitle="Urutan kuliah, magang PT Puskomedia, PKL SMK, SatuRuang Creative, dan HMPSTI."
         tone="light"
       />
     </div>
