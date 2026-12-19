@@ -755,22 +755,9 @@
   background: #B98D61;
 }
 
-/* Lenis Smooth Scroll Compatibility */
-html.lenis,
-html.lenis body {
-  height: auto;
-}
-
-.lenis.lenis-smooth {
-  scroll-behavior: auto !important;
-}
-
-.lenis.lenis-smooth [data-lenis-prevent] {
+/* Native Compositor Smooth Scroll Guard */
+[data-lenis-prevent] {
   overscroll-behavior: contain;
-}
-
-.lenis.lenis-stopped {
-  overflow: clip;
 }
 
 /* Bespoke Burgundy-Champagne Custom Cursor Guardrails (Fine-Pointer Desktop Only) */

@@ -1,151 +1,63 @@
-import React, { useRef } from 'react';
+import React from 'react';
 import { Link } from 'react-router-dom';
-import {
-  motion,
-  useReducedMotion,
-  useScroll,
-  useSpring,
-  useTransform,
-  type MotionValue,
-} from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
 import { ArrowRight } from 'lucide-react';
 import { CanvasPaperTexture } from '@/components/motion/CanvasPaperTexture';
 import { MarkerHighlight } from '@/components/motion/EditorialText';
 import { MagneticButton } from '@/components/motion/MagneticButton';
 import { HairlineRule } from '@/components/motion/Reveal';
+import { EASE_LUXURY } from '@/utils/motion';
 import { prefetchRoute } from '@/utils/routePrefetch';
 
-const LIQUID_SPRING = { stiffness: 125, damping: 24, mass: 0.32 } as const;
-
-type ManifestoToken =
-  | { kind: 'word'; text: string; italic?: boolean }
-  | { kind: 'media'; src: string; alt: string };
-
-const MANIFESTO_TOKENS: readonly ManifestoToken[] = [
-  { kind: 'word', text: 'Merancang' },
-  { kind: 'word', text: 'antarmuka' },
-  { kind: 'word', text: 'web' },
-  { kind: 'word', text: 'yang' },
-  { kind: 'word', text: 'tenang' },
-  { kind: 'word', text: 'dan' },
-  { kind: 'word', text: 'cepat,' },
-  {
-    kind: 'media',
-    src: '/images/asis-builder.jpg',
-    alt: 'Tampilan editor ASIS Builder',
-  },
-  { kind: 'word', text: 'menguji', italic: true },
-  { kind: 'word', text: 'kualitas', italic: true },
-  { kind: 'word', text: 'produk', italic: true },
-  { kind: 'word', text: 'di', italic: true },
-  { kind: 'word', text: 'perangkat', italic: true },
-  { kind: 'word', text: 'nyata,', italic: true },
-  {
-    kind: 'media',
-    src: '/images/kompresor-media.png',
-    alt: 'Antarmuka studio Kompresor Media BY AMDZ',
-  },
-  { kind: 'word', text: 'dan' },
-  { kind: 'word', text: 'merapikan' },
-  { kind: 'word', text: 'setiap' },
-  { kind: 'word', text: 'detail' },
-  { kind: 'word', text: 'dari' },
-  { kind: 'word', text: 'Purwokerto.' },
-] as const;
-
-const ScrubbedWord: React.FC<{
-  text: string;
-  italic?: boolean;
-  progress: MotionValue<number>;
-  start: number;
-  end: number;
-  disableMotion: boolean;
-}> = ({ text, italic, progress, start, end, disableMotion }) => {
-  const opacity = useTransform(
-    progress,
-    [start, end],
-    disableMotion ? [1, 1] : [0.2, 1],
-  );
-  const y = useTransform(
-    progress,
-    [start, end],
-    disableMotion ? [0, 0] : [6, 0],
-  );
-
-  return (
-    <motion.span
-      style={{ opacity, y }}
-      className={`inline-block mr-[0.26em] will-change-[transform,opacity] ${
-        italic ? 'italic text-[#654B39]' : 'text-[#211814]'
-      }`}
-    >
-      {text}
-    </motion.span>
-  );
-};
-
-const PopOpenInlineMedia: React.FC<{
+interface InlineThumbProps {
   src: string;
   alt: string;
-  progress: MotionValue<number>;
-  start: number;
-  end: number;
+  delay: number;
   disableMotion: boolean;
-}> = ({ src, alt, progress, start, end, disableMotion }) => {
-  const scale = useTransform(
-    progress,
-    [start, end],
-    disableMotion ? [1, 1] : [0.42, 1],
-  );
-  const rotate = useTransform(
-    progress,
-    [start, end],
-    disableMotion ? [0, 0] : [-5, 0],
-  );
-  const opacity = useTransform(
-    progress,
-    [start, end],
-    disableMotion ? [1, 1] : [0, 1],
-  );
+}
 
-  return (
-    <motion.span
-      style={{ scale, rotate, opacity }}
-      className="group inline-flex align-middle overflow-hidden h-[0.95em] w-[1.7em] rounded-lg mr-[0.28em] border border-[#8A6D4B]/35 bg-[#EAE0D0] shadow-[0_8px_18px_rgba(33,24,20,0.14)] -translate-y-[0.06em] select-none will-change-[transform,opacity]"
-    >
-      <img
-        src={src}
-        alt={alt}
-        loading="lazy"
-        decoding="async"
-        className="w-full h-full object-cover object-top transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-108 motion-reduce:transform-none"
-      />
-    </motion.span>
-  );
-};
+const InlineThumb: React.FC<InlineThumbProps> = ({ src, alt, delay, disableMotion }) => (
+  <motion.span
+    initial={disableMotion ? false : { opacity: 0, scale: 0.72, rotate: -3 }}
+    whileInView={{ opacity: 1, scale: 1, rotate: 0 }}
+    viewport={{ once: true, amount: 0.35 }}
+    transition={{ duration: disableMotion ? 0 : 0.52, delay: disableMotion ? 0 : delay, ease: EASE_LUXURY }}
+    className="group inline-flex align-middle overflow-hidden h-[0.95em] w-[1.7em] rounded-lg mx-[0.22em] border border-[#8A6D4B]/35 bg-[#EAE0D0] shadow-[0_8px_18px_rgba(33,24,20,0.14)] -translate-y-[0.06em] select-none will-change-[transform,opacity]"
+  >
+    <img
+      src={src}
+      alt={alt}
+      loading="lazy"
+      decoding="async"
+      className="w-full h-full object-cover object-top transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-108 motion-reduce:transform-none"
+    />
+  </motion.span>
+);
 
 /**
- * Scrubbed Word-by-Word Editorial Manifesto (`#F6F1E9`):
- * - Calibrated scroll window (`['start 0.94', 'center 0.52']`) guarantees 100% of every word
- *   including the closing phrase hits `opacity: 1` cleanly before reaching viewport center.
+ * Phrase-Level Editorial Manifesto (`#F6F1E9`):
+ * - Uses 3 crisp GPU phrase reveals (replacing 21 per-word scroll hooks) for locked 120 FPS
+ *   compositor scrolling paired with 2 inline micro-media frames and warm Marker Highlight.
  */
 export const InlineMediaManifesto: React.FC = () => {
-  const sectionRef = useRef<HTMLElement | null>(null);
   const prefersReducedMotion = useReducedMotion();
   const disableMotion = Boolean(prefersReducedMotion);
 
-  const { scrollYProgress } = useScroll({
-    target: sectionRef,
-    offset: ['start 0.94', 'center 0.52'],
+  const phraseProps = (delay: number) => ({
+    initial: disableMotion ? false : { opacity: 0, y: 14 },
+    whileInView: { opacity: 1, y: 0 },
+    viewport: { once: true, amount: 0.35 },
+    transition: {
+      duration: disableMotion ? 0 : 0.56,
+      delay: disableMotion ? 0 : delay,
+      ease: EASE_LUXURY,
+    },
   });
-  const smoothProgress = useSpring(scrollYProgress, LIQUID_SPRING);
-
-  const total = MANIFESTO_TOKENS.length;
 
   return (
     <section
-      ref={sectionRef}
       aria-label="Ringkasan cara kerja Aflan"
+      style={{ contain: 'layout paint' }}
       className="relative bg-[#F6F1E9] text-[#211814] py-20 sm:py-26 px-5 sm:px-7 md:px-10 lg:px-12 border-t border-[#8A6D4B]/20 overflow-x-clip"
     >
       <CanvasPaperTexture tone="light" />
@@ -157,42 +69,35 @@ export const InlineMediaManifesto: React.FC = () => {
 
         <HairlineRule tone="espresso" />
 
-        {/* Word-by-Word Scrubbed Mixed-Case Serif + 2 Pop-Open Inline Visual Frames */}
+        {/* 3 Crisp Phrase Reveals + 2 Inline Visual Frames (0 Scroll Observer Churn) */}
         <h2
-          className="font-serif font-light tracking-[-0.01em] leading-[1.34] text-[#211814]"
+          className="font-serif font-light tracking-[-0.01em] leading-[1.36] text-[#211814]"
           style={{ fontSize: 'clamp(1.6rem, 3.25vw, 2.8rem)' }}
         >
-          {MANIFESTO_TOKENS.map((token, idx) => {
-            // Tightened range ensures final tokens finish lighting cleanly by progress 0.88
-            const start = (idx / Math.max(1, total - 1)) * 0.64;
-            const end = Math.min(0.88, start + 0.22);
-
-            if (token.kind === 'media') {
-              return (
-                <PopOpenInlineMedia
-                  key={token.src}
-                  src={token.src}
-                  alt={token.alt}
-                  progress={smoothProgress}
-                  start={start}
-                  end={Math.min(0.9, start + 0.24)}
-                  disableMotion={disableMotion}
-                />
-              );
-            }
-
-            return (
-              <ScrubbedWord
-                key={`${idx}-${token.text}`}
-                text={token.text}
-                italic={token.italic}
-                progress={smoothProgress}
-                start={start}
-                end={end}
-                disableMotion={disableMotion}
-              />
-            );
-          })}
+          <motion.span {...phraseProps(0)} className="inline will-change-[transform,opacity]">
+            Merancang antarmuka web yang tenang dan cepat,
+          </motion.span>
+          <InlineThumb
+            src="/images/asis-builder.jpg"
+            alt="Tampilan editor ASIS Builder"
+            delay={0.08}
+            disableMotion={disableMotion}
+          />
+          <motion.span
+            {...phraseProps(0.1)}
+            className="inline italic text-[#654B39] will-change-[transform,opacity]"
+          >
+            menguji kualitas produk di perangkat nyata,
+          </motion.span>
+          <InlineThumb
+            src="/images/kompresor-media.png"
+            alt="Antarmuka studio Kompresor Media BY AMDZ"
+            delay={0.16}
+            disableMotion={disableMotion}
+          />
+          <motion.span {...phraseProps(0.18)} className="inline will-change-[transform,opacity]">
+            dan merapikan setiap detail dari Purwokerto.
+          </motion.span>
         </h2>
 
         {/* Concise Factual Note with Marker Highlight + Magnetic Link to /about */}

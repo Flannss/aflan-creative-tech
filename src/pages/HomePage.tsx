@@ -59,22 +59,17 @@ export const HomePage: React.FC<HomePageProps> = ({ introReady = true }) => {
     mass: 0.3,
   });
 
-  // Shrinking Hero (`Lassie` Desktop-Only Scroll Framing — 0 Sticky Trap, 0 Dead Void)
+  // Shrinking Hero (GPU-Only `scale` + `y` — Zero borderRadius Re-Rasterization, 0 Sticky Trap)
   const enableLassieShrink = isDesktopLayout && !disableMotion;
   const heroFrameScale = useTransform(
     smoothHeroScroll,
     [0, 1],
-    enableLassieShrink ? [1, 0.92] : [1, 1],
-  );
-  const heroFrameRadius = useTransform(
-    smoothHeroScroll,
-    [0, 1],
-    enableLassieShrink ? [0, 28] : [0, 0],
+    enableLassieShrink ? [1, 0.945] : [1, 1],
   );
   const heroFrameY = useTransform(
     smoothHeroScroll,
     [0, 1],
-    enableLassieShrink ? [0, 24] : [0, 0],
+    enableLassieShrink ? [0, 18] : [0, 0],
   );
   const heroRimOpacity = useTransform(
     smoothHeroScroll,
@@ -135,16 +130,15 @@ export const HomePage: React.FC<HomePageProps> = ({ introReady = true }) => {
         <motion.div
           style={{
             scale: heroFrameScale,
-            borderRadius: heroFrameRadius,
             y: heroFrameY,
           }}
-          className="bg-warm-atelier relative min-h-[100svh] text-ivory flex flex-col justify-between pt-[82px] sm:pt-[90px] lg:pt-[94px] pb-5 sm:pb-6 px-5 sm:px-7 md:px-10 lg:px-12 overflow-hidden will-change-transform origin-top"
+          className="bg-warm-atelier relative min-h-[100svh] text-ivory flex flex-col justify-between pt-[82px] sm:pt-[90px] lg:pt-[94px] pb-5 sm:pb-6 px-5 sm:px-7 md:px-10 lg:px-12 rounded-b-[28px] overflow-hidden will-change-transform origin-top"
         >
-          {/* Fading Architectural Rim Border Appearing During Lassie Scroll Shrink */}
+          {/* Fading Architectural Rim Border Appearing During Scroll Shrink (Static Radius, Opacity Only) */}
           <motion.div
             aria-hidden="true"
-            style={{ opacity: heroRimOpacity, borderRadius: heroFrameRadius }}
-            className="pointer-events-none absolute inset-0 z-30 border border-[#DFC8A6]/22"
+            style={{ opacity: heroRimOpacity }}
+            className="pointer-events-none absolute inset-0 z-30 rounded-b-[28px] border border-[#DFC8A6]/22"
           />
 
           <div
@@ -162,7 +156,7 @@ export const HomePage: React.FC<HomePageProps> = ({ introReady = true }) => {
             className="pointer-events-none absolute inset-0 z-[1]"
           />
           <KineticWaveField active={introReady} className="z-[2]" />
-          <HeroOrbitField scrollProgress={scrollYProgress} active={introReady} />
+          <HeroOrbitField scrollProgress={smoothHeroScroll} active={introReady} />
 
           {/* Cover Stage: CoMinVi Aperture Settle (`scale: 0.95 -> 1`) */}
           <div className="relative z-10 max-w-[1440px] w-full mx-auto my-auto py-2 sm:py-3 lg:py-2">
@@ -188,7 +182,6 @@ export const HomePage: React.FC<HomePageProps> = ({ introReady = true }) => {
                 word="AFLAN"
                 ariaLabel="AFLAN"
                 introReady={introReady}
-                scrollProgress={scrollYProgress}
               />
             </motion.div>
 

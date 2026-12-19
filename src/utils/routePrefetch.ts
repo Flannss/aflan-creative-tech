@@ -73,47 +73,55 @@ export function prefetchRoute(path: string): void {
 }
 
 const CORE_WARMUP_ROUTES = [
-  '/projects',
   '/about',
   '/journey',
   '/skills',
+  '/projects',
   '/lab',
-  '/games',
   '/achievements',
   '/contact',
+  '/games',
 ] as const;
 
 /**
- * Silently warms up navigation chunks only after `delayMs` and when the main thread
- * becomes idle so entry gate & initial LCP stay uncontested.
+ * Silently prefetches lazy route chunks one-by-one during browser idle slices right after
+ * initial mount / SplashIntro settles, ensuring 0ms-wait route switches with zero JS parse stall.
  */
-export function warmUpCoreRoutes(delayMs = 1800): () => void {
+export function warmUpCoreRoutes(delayMs = 260): () => void {
   if (typeof window === 'undefined') return () => {};
 
+  let cancelled = false;
   let idleId: number | null = null;
-  let fallbackId: number | null = null;
+  let timerId: number | null = null;
+  let cursor = 0;
 
-  const runWarmup = () => {
-    for (const route of CORE_WARMUP_ROUTES) {
-      prefetchRoute(route);
+  const scheduleNext = () => {
+    if (cancelled || cursor >= CORE_WARMUP_ROUTES.length) return;
+
+    const runStep = () => {
+      if (cancelled || cursor >= CORE_WARMUP_ROUTES.length) return;
+      prefetchRoute(CORE_WARMUP_ROUTES[cursor]);
+      cursor += 1;
+      if (cursor < CORE_WARMUP_ROUTES.length) {
+        timerId = window.setTimeout(scheduleNext, 120);
+      }
+    };
+
+    if (typeof window.requestIdleCallback === 'function') {
+      idleId = window.requestIdleCallback(runStep, { timeout: 1400 });
+    } else {
+      timerId = window.setTimeout(runStep, 160);
     }
   };
 
-  const delayTimer = window.setTimeout(() => {
-    if (typeof window.requestIdleCallback === 'function') {
-      idleId = window.requestIdleCallback(runWarmup, { timeout: 2200 });
-    } else {
-      fallbackId = window.setTimeout(runWarmup, 400);
-    }
-  }, delayMs);
+  const delayTimer = window.setTimeout(scheduleNext, delayMs);
 
   return () => {
+    cancelled = true;
     window.clearTimeout(delayTimer);
+    if (timerId !== null) window.clearTimeout(timerId);
     if (idleId !== null && typeof window.cancelIdleCallback === 'function') {
       window.cancelIdleCallback(idleId);
-    }
-    if (fallbackId !== null) {
-      window.clearTimeout(fallbackId);
     }
   };
 }

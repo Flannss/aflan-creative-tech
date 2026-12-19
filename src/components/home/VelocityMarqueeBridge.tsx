@@ -119,6 +119,7 @@ export const VelocityMarqueeBridge: React.FC<VelocityMarqueeBridgeProps> = ({
     <section
       ref={sectionRef}
       aria-label="Ringkasan disiplin dan afiliasi Aflan"
+      style={{ contain: 'layout paint' }}
       className="relative w-full bg-linear-to-b from-[#211814] via-[#251B16] to-[#2A1F1A] py-6 sm:py-8 border-y border-[#DFC8A6]/12 overflow-x-clip select-none"
     >
       <div className="space-y-3 sm:space-y-3.5 overflow-hidden">

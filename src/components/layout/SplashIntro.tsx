@@ -44,8 +44,8 @@ export const SplashIntro: React.FC<SplashIntroProps> = ({ onEnter }) => {
   useEffect(() => {
     pauseScroll();
 
-    const durationMs = prefersReducedMotion ? 160 : 1420;
-    const autoEnterDelayMs = prefersReducedMotion ? 190 : 1640;
+    const durationMs = prefersReducedMotion ? 140 : 1320;
+    const autoEnterDelayMs = prefersReducedMotion ? 170 : 1540;
     const startAt = performance.now();
     let rafId = 0;
 
@@ -115,19 +115,19 @@ export const SplashIntro: React.FC<SplashIntroProps> = ({ onEnter }) => {
         isExiting ? 'pointer-events-none' : ''
       }`}
     >
-      {/* Top Split Half Panel */}
+      {/* Top Split Half Panel (GPU translate3d only) */}
       <motion.div
         aria-hidden="true"
         variants={{
-          initial: { y: '0%' },
-          animate: { y: '0%' },
+          initial: { transform: 'translate3d(0, 0%, 0)' },
+          animate: { transform: 'translate3d(0, 0%, 0)' },
           exit: (kind: SplashExitKind = 'auto') =>
             prefersReducedMotion
               ? { opacity: 0, transition: { duration: 0.14 } }
               : {
-                  y: '-100%',
+                  transform: 'translate3d(0, -100%, 0)',
                   transition: {
-                    duration: kind === 'skip' ? 0.34 : 0.6,
+                    duration: kind === 'skip' ? 0.32 : 0.56,
                     ease: EASE_LUXURY,
                   },
                 },
@@ -135,19 +135,19 @@ export const SplashIntro: React.FC<SplashIntroProps> = ({ onEnter }) => {
         className="absolute inset-x-0 top-0 h-1/2 bg-[#211814] border-b border-[#DFC8A6]/12 will-change-transform"
       />
 
-      {/* Bottom Split Half Panel */}
+      {/* Bottom Split Half Panel (GPU translate3d only) */}
       <motion.div
         aria-hidden="true"
         variants={{
-          initial: { y: '0%' },
-          animate: { y: '0%' },
+          initial: { transform: 'translate3d(0, 0%, 0)' },
+          animate: { transform: 'translate3d(0, 0%, 0)' },
           exit: (kind: SplashExitKind = 'auto') =>
             prefersReducedMotion
               ? { opacity: 0, transition: { duration: 0.14 } }
               : {
-                  y: '100%',
+                  transform: 'translate3d(0, 100%, 0)',
                   transition: {
-                    duration: kind === 'skip' ? 0.34 : 0.6,
+                    duration: kind === 'skip' ? 0.32 : 0.56,
                     ease: EASE_LUXURY,
                   },
                 },
@@ -203,7 +203,7 @@ export const SplashIntro: React.FC<SplashIntroProps> = ({ onEnter }) => {
               initial={prefersReducedMotion ? { scaleX: 1 } : { scaleX: 0 }}
               animate={{ scaleX: 1 }}
               transition={{
-                duration: prefersReducedMotion ? 0 : 1.42,
+                duration: prefersReducedMotion ? 0 : 1.32,
                 ease: EASE_LUXURY,
               }}
               className="block h-full w-full origin-left bg-linear-to-r from-[#B08960] via-[#DFC8A6] to-[#FAF3E6] will-change-transform"

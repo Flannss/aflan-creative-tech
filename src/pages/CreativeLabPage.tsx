@@ -22,19 +22,19 @@ const LAB_MODULES: readonly LabModuleTab[] = [
   {
     id: 'qa-inspector',
     code: '01',
-    label: 'QA Layout Inspector',
-    hint: 'Uji perubahan layout Before QA vs After QA di 3 ukuran layar — contoh langsung dari alur audit ASIS Builder.',
+    label: 'QA X-Ray Loupe',
+    hint: 'Arahkan kursor atau sentuh kartu untuk membuka lensa X-Ray QA — bandingkan temuan bug vs perbaikan layout di 3 ukuran layar.',
   },
   {
     id: 'media-compare',
     code: '02',
-    label: 'Media Compare Slider',
-    hint: 'Geser garis pemisah untuk melihat pratinjau perbandingan kejernihan & ukuran berkas ala Kompresor Media.',
+    label: 'Kompresor WebP Nyata',
+    hint: 'Kompresi gambar lokal nyata di browser via Canvas API — unggah foto sendiri, atur kualitas, geser pembanding, lalu unduh hasilnya.',
   },
   {
     id: 'card3d',
     code: '03',
-    label: '3D Identity Card',
+    label: '3D Identity Pass',
     hint: 'Miringkan kartu identitas 3D untuk menguji pantulan cahaya specular, ganti material, lalu balik untuk akses cepat kontak.',
   },
 ] as const;

@@ -276,7 +276,7 @@ const AppShell: React.FC = () => {
 
   useEffect(() => {
     if (showSplash) return;
-    return warmUpCoreRoutes(1800);
+    return warmUpCoreRoutes(260);
   }, [showSplash]);
 
   const handleEnterPortfolio = useCallback(

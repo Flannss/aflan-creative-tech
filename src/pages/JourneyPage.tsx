@@ -5,7 +5,6 @@ import {
   useReducedMotion,
   useScroll,
   useSpring,
-  useTransform,
 } from 'framer-motion';
 import { CheckCircle2, ChevronDown, MapPin } from 'lucide-react';
 import {
@@ -89,32 +88,10 @@ const JourneyMilestoneCard: React.FC<JourneyMilestoneCardProps> = ({
   prefersReducedMotion,
   registerRef,
 }) => {
-  const localRef = useRef<HTMLElement | null>(null);
   const tone = getMilestoneTone(item);
   const isDark = tone.surface === 'walnut';
   const [expanded, setExpanded] = useState<boolean>(
     item.id === 'intern-puskomedia' || index === 0,
-  );
-
-  const { scrollYProgress } = useScroll({
-    target: localRef,
-    offset: ['start 92%', 'center center', 'end 8%'],
-  });
-
-  const cardScale = useTransform(
-    scrollYProgress,
-    [0, 0.5, 1],
-    prefersReducedMotion ? [1, 1, 1] : [0.988, 1, 0.994],
-  );
-  const cardOpacity = useTransform(
-    scrollYProgress,
-    [0, 0.25, 0.78, 1],
-    prefersReducedMotion ? [1, 1, 1, 1] : [0.8, 1, 1, 0.9],
-  );
-  const chapterY = useTransform(
-    scrollYProgress,
-    [0, 0.5, 1],
-    prefersReducedMotion ? [0, 0, 0] : [6, 0, -5],
   );
 
   const surfaceClass = isDark
@@ -132,11 +109,11 @@ const JourneyMilestoneCard: React.FC<JourneyMilestoneCardProps> = ({
   return (
     <motion.article
       id={`journey-card-${item.id}`}
-      ref={(el) => {
-        localRef.current = el;
-        registerRef(el);
-      }}
-      style={{ scale: cardScale, opacity: cardOpacity }}
+      ref={registerRef}
+      initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.12 }}
+      transition={{ duration: prefersReducedMotion ? 0 : 0.48, ease: EASE_LUXURY }}
       className={`relative rounded-2xl border p-5 sm:p-7 md:p-8 transition-[border-color,box-shadow] duration-300 will-change-[transform,opacity] ${surfaceClass}`}
     >
       {/* Left Track Tonal Bar */}
@@ -164,8 +141,7 @@ const JourneyMilestoneCard: React.FC<JourneyMilestoneCardProps> = ({
         }`}
       >
         <div className="flex items-baseline gap-3.5 min-w-0">
-          <motion.span
-            style={{ y: chapterY }}
+          <span
             className={`font-serif italic text-2xl sm:text-3xl leading-none tabular-nums shrink-0 transition-colors duration-300 ${
               isDark
                 ? 'text-[#DFC8A6]'
@@ -175,7 +151,7 @@ const JourneyMilestoneCard: React.FC<JourneyMilestoneCardProps> = ({
             }`}
           >
             {item.chapter}
-          </motion.span>
+          </span>
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 font-mono text-[10px] tracking-[0.16em] uppercase">
               <span className={isDark ? 'text-[#DFC8A6] font-medium' : 'text-[#654B39] font-medium'}>

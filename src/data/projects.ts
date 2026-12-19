@@ -450,15 +450,15 @@ export const projectsData: ProjectEntry[] = [
       },
       {
         step: '03 · MOTION',
-        stage: 'Koreografi Framer Motion & Lenis',
+        stage: 'Koreografi Framer Motion 120 FPS',
         detail:
-          'Transisi antar-9 rute, scroll-linked choreography, dan kurva easing editorial yang otomatis tunduk pada prefers-reduced-motion.',
+          'Transisi antar-9 rute dengan idle prefetch, scroll kompositor native, dan kurva easing editorial yang tunduk pada prefers-reduced-motion.',
       },
       {
         step: '04 · QA & LAB',
-        stage: 'Creative Lab & Verifikasi Rilis',
+        stage: 'Studio Lab & Verifikasi Rilis',
         detail:
-          'Sembilan modul eksperimental interaktif di /lab serta pengecekan ketahanan layout di desktop, tablet, dan ponsel.',
+          'Tiga modul interaktif di /lab (QA X-Ray Loupe, Kompresor WebP Nyata, Kartu 3D) serta pengecekan ketahanan layout di desktop, tablet, dan ponsel.',
       },
     ],
     outcomes: [

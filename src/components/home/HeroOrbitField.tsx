@@ -43,6 +43,7 @@ export const HeroOrbitField: React.FC<HeroOrbitFieldProps> = ({
     if (!enableInteractive) return;
     const handleMove = (e: PointerEvent) => {
       if (e.pointerType && e.pointerType !== 'mouse') return;
+      if (window.scrollY > window.innerHeight) return;
       const nx = e.clientX / Math.max(1, window.innerWidth) - 0.5;
       const ny = e.clientY / Math.max(1, window.innerHeight) - 0.5;
       rawX.set(nx * -18);

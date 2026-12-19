@@ -1,10 +1,9 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useState } from 'react';
 import {
   motion,
   useMotionTemplate,
   useMotionValue,
   useReducedMotion,
-  useScroll,
   useSpring,
   useTransform,
   type MotionValue,
@@ -24,7 +23,7 @@ const PROGRESSIVE_EDGE_MASK = [
   'linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.68) 10%, #000 26%, #000 66%, rgba(0, 0, 0, 0.45) 86%, transparent 100%)',
 ].join(', ');
 
-const TILT_SPRING = { stiffness: 145, damping: 24, mass: 0.65 };
+const TILT_SPRING = { stiffness: 280, damping: 26, mass: 0.6 };
 
 /**
  * Center-Stage Sculpted Atelier Double-Contour Portrait Frame:
@@ -40,7 +39,6 @@ export const HeroPortrait: React.FC<HeroPortraitProps> = ({
   portraitScale,
   introReady,
 }) => {
-  const frameRef = useRef<HTMLDivElement | null>(null);
   const canHoverFine = useCanHoverFine();
   const prefersReducedMotion = useReducedMotion();
   const disableMotion = Boolean(prefersReducedMotion);
@@ -91,16 +89,6 @@ export const HeroPortrait: React.FC<HeroPortraitProps> = ({
 
   const specularRimLight = useMotionTemplate`radial-gradient(280px circle at ${smoothPctX}% ${smoothPctY}%, rgba(244,238,228,0.16) 0%, rgba(176,135,94,0.10) 42%, transparent 72%)`;
 
-  const { scrollYProgress: touchScrollProgress } = useScroll({
-    target: frameRef,
-    offset: ['start end', 'end start'],
-  });
-  const touchPortraitDrift = useTransform(
-    touchScrollProgress,
-    [0, 1],
-    !canHoverFine && !disableMotion ? [-8, 8] : [0, 0],
-  );
-
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
     if (!enablePointerParallax) return;
     const rect = e.currentTarget.getBoundingClientRect();
@@ -126,25 +114,8 @@ export const HeroPortrait: React.FC<HeroPortraitProps> = ({
     pctY.set(42);
   };
 
-  // Subtle ambient hero-wide pointer tilt so the portrait feels tangibly alive across the Hero
-  useEffect(() => {
-    if (!enablePointerParallax) return;
-    const onWindowPointerMove = (e: PointerEvent) => {
-      if (window.scrollY > window.innerHeight * 0.9) return;
-      const nx = (e.clientX / Math.max(1, window.innerWidth) - 0.5) * 0.72;
-      const ny = (e.clientY / Math.max(1, window.innerHeight) - 0.5) * 0.72;
-      normX.set(Math.max(-0.5, Math.min(0.5, nx)));
-      normY.set(Math.max(-0.5, Math.min(0.5, ny)));
-      pctX.set(Math.min(100, Math.max(0, 50 + nx * 70)));
-      pctY.set(Math.min(100, Math.max(0, 42 + ny * 70)));
-    };
-    window.addEventListener('pointermove', onWindowPointerMove, { passive: true });
-    return () => window.removeEventListener('pointermove', onWindowPointerMove);
-  }, [enablePointerParallax, normX, normY, pctX, pctY]);
-
   return (
     <div
-      ref={frameRef}
       style={enablePointerParallax ? { perspective: 1100 } : undefined}
       className="relative w-full flex items-center justify-center"
     >
@@ -252,10 +223,7 @@ export const HeroPortrait: React.FC<HeroPortraitProps> = ({
           }}
         >
           <motion.div
-            style={{
-              scale: portraitScale,
-              y: canHoverFine ? 0 : touchPortraitDrift,
-            }}
+            style={{ scale: portraitScale }}
             className="w-full h-full will-change-transform"
           >
             <motion.div

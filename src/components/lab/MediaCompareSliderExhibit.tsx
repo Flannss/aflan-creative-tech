@@ -1,82 +1,265 @@
-import React, { useCallback, useRef, useState } from 'react';
-import { ExternalLink, MoveHorizontal } from 'lucide-react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { Download, ExternalLink, MoveHorizontal, Upload } from 'lucide-react';
+import { useToast } from '@/hooks/useToast';
 
-type MediaAssetId = 'kompresor' | 'asis';
-type CompressionPresetId = 'webp82' | 'webp68' | 'avif75';
+type PresetSampleId = 'asis' | 'kompresor' | 'custom';
 
-const MEDIA_ASSETS: ReadonlyArray<{
-  id: MediaAssetId;
+interface LoadedSource {
+  id: PresetSampleId;
+  name: string;
+  url: string;
+  isObjectUrl: boolean;
+  bytes: number;
+  width: number;
+  height: number;
+  imageEl: HTMLImageElement;
+}
+
+interface EncodedOutput {
+  url: string;
+  bytes: number;
+  mime: 'image/webp' | 'image/jpeg';
+  sourceUrl: string;
+  quality: number;
+}
+
+const PRESET_SAMPLES: ReadonlyArray<{
+  id: Exclude<PresetSampleId, 'custom'>;
   label: string;
   src: string;
-  alt: string;
-  originalKb: number;
-  resolution: string;
+  filename: string;
 }> = [
-  {
-    id: 'kompresor',
-    label: 'Kompresor Media UI',
-    src: '/images/kompresor-media.png',
-    alt: 'Tampilan studio Kompresor Media BY AMDZ',
-    originalKb: 1480,
-    resolution: '1920 × 1080',
-  },
   {
     id: 'asis',
-    label: 'ASIS Builder Canvas',
+    label: 'ASIS Builder',
     src: '/images/asis-builder.jpg',
-    alt: 'Tampilan editor halaman ASIS Builder',
-    originalKb: 920,
-    resolution: '1600 × 900',
+    filename: 'asis-builder.jpg',
+  },
+  {
+    id: 'kompresor',
+    label: 'Kompresor UI',
+    src: '/images/kompresor-media.png',
+    filename: 'kompresor-media.png',
   },
 ];
 
-const COMPRESSION_PRESETS: ReadonlyArray<{
-  id: CompressionPresetId;
-  label: string;
-  ratio: number;
-  savedLabel: string;
-  qualityNote: string;
-}> = [
-  {
-    id: 'webp82',
-    label: 'WebP 82%',
-    ratio: 0.26,
-    savedLabel: '-74% ukuran',
-    qualityNote: 'Tajam untuk hero & studi kasus',
-  },
-  {
-    id: 'webp68',
-    label: 'WebP 68%',
-    ratio: 0.16,
-    savedLabel: '-84% ukuran',
-    qualityNote: 'Ringan untuk daftar kartu web',
-  },
-  {
-    id: 'avif75',
-    label: 'AVIF 75%',
-    ratio: 0.12,
-    savedLabel: '-88% ukuran',
-    qualityNote: 'Rasio kompresi paling efisien',
-  },
-];
+function formatKb(bytes: number): string {
+  if (bytes <= 0) return '0 KB';
+  const kb = bytes / 1024;
+  return kb >= 100 ? `${Math.round(kb)} KB` : `${kb.toFixed(1)} KB`;
+}
+
+function loadImageFromUrl(url: string): Promise<HTMLImageElement> {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = () => resolve(img);
+    img.onerror = () => reject(new Error('Gagal memuat gambar sumber'));
+    img.src = url;
+  });
+}
+
+function encodeCanvasBlob(
+  img: HTMLImageElement,
+  qualityPct: number,
+): Promise<{ blob: Blob; mime: 'image/webp' | 'image/jpeg' }> {
+  return new Promise((resolve, reject) => {
+    const canvas = document.createElement('canvas');
+    const maxEdge = 1920;
+    const scale = Math.min(1, maxEdge / Math.max(img.naturalWidth || 1, img.naturalHeight || 1));
+    canvas.width = Math.max(1, Math.round((img.naturalWidth || 1) * scale));
+    canvas.height = Math.max(1, Math.round((img.naturalHeight || 1) * scale));
+
+    const ctx = canvas.getContext('2d');
+    if (!ctx) {
+      reject(new Error('Canvas context tidak tersedia'));
+      return;
+    }
+
+    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+    const q = Math.max(0.15, Math.min(0.95, qualityPct / 100));
+
+    canvas.toBlob(
+      (webpBlob) => {
+        if (webpBlob && webpBlob.type === 'image/webp') {
+          resolve({ blob: webpBlob, mime: 'image/webp' });
+          return;
+        }
+        canvas.toBlob(
+          (jpegBlob) => {
+            if (jpegBlob) {
+              resolve({ blob: jpegBlob, mime: 'image/jpeg' });
+            } else {
+              reject(new Error('Browser gagal mengompresi gambar'));
+            }
+          },
+          'image/jpeg',
+          q,
+        );
+      },
+      'image/webp',
+      q,
+    );
+  });
+}
 
 /**
- * Module 02 — Interactive Media Compare Slider:
- * GPU-only `clip-path` Before/After comparison showcasing the core interaction of
- * Kompresor Media · BY AMDZ (`https://kompresor-media.vercel.app`).
+ * Module 02 — Mini Kompresor WebP Nyata:
+ * 100% real client-side WebP/JPEG encoder powered by native `<canvas>.toBlob()`.
+ * Preloads `/images/asis-builder.jpg`, supports custom user image uploads, shows exact
+ * original vs compressed byte size & savings, GPU Before/After split curtain, and direct download.
  */
 export const MediaCompareSliderExhibit: React.FC = () => {
-  const [assetId, setAssetId] = useState<MediaAssetId>('kompresor');
-  const [presetId, setPresetId] = useState<CompressionPresetId>('webp82');
-  const [splitPercent, setSplitPercent] = useState<number>(52);
+  const { showToast } = useToast();
+  const [sampleId, setSampleId] = useState<PresetSampleId>('asis');
+  const [quality, setQuality] = useState<number>(62);
+  const [splitPercent, setSplitPercent] = useState<number>(50);
+  const [source, setSource] = useState<LoadedSource | null>(null);
+  const [output, setOutput] = useState<EncodedOutput | null>(null);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const encoding =
+    Boolean(source) &&
+    !errorMsg &&
+    (!output || output.sourceUrl !== source?.url || output.quality !== quality);
+
   const frameRef = useRef<HTMLDivElement | null>(null);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
   const draggingRef = useRef<boolean>(false);
+  const sourceRef = useRef<LoadedSource | null>(null);
+  const outputUrlRef = useRef<string | null>(null);
 
-  const asset = MEDIA_ASSETS.find((item) => item.id === assetId) ?? MEDIA_ASSETS[0];
-  const preset =
-    COMPRESSION_PRESETS.find((item) => item.id === presetId) ?? COMPRESSION_PRESETS[0];
+  // Load built-in preset samples (`asis` or `kompresor`) with exact fetched byte length
+  useEffect(() => {
+    if (sampleId === 'custom') return;
+    const preset =
+      PRESET_SAMPLES.find((item) => item.id === sampleId) ?? PRESET_SAMPLES[0];
 
-  const estimatedAfterKb = Math.max(48, Math.round(asset.originalKb * preset.ratio));
+    let cancelled = false;
+
+    (async () => {
+      try {
+        const res = await fetch(preset.src);
+        const blob = await res.blob();
+        const objectUrl = URL.createObjectURL(blob);
+        const img = await loadImageFromUrl(objectUrl);
+
+        if (cancelled) {
+          URL.revokeObjectURL(objectUrl);
+          return;
+        }
+
+        if (sourceRef.current?.isObjectUrl) {
+          URL.revokeObjectURL(sourceRef.current.url);
+        }
+
+        const nextSource: LoadedSource = {
+          id: preset.id,
+          name: preset.filename,
+          url: objectUrl,
+          isObjectUrl: true,
+          bytes: blob.size,
+          width: img.naturalWidth,
+          height: img.naturalHeight,
+          imageEl: img,
+        };
+        sourceRef.current = nextSource;
+        setErrorMsg(null);
+        setSource(nextSource);
+      } catch {
+        if (!cancelled) {
+          setErrorMsg('Gagal memuat contoh gambar lokal.');
+        }
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [sampleId]);
+
+  // Real client-side re-encoding via `<canvas>.toBlob()` whenever source or quality changes
+  useEffect(() => {
+    if (!source) return;
+    let cancelled = false;
+
+    const timer = window.setTimeout(async () => {
+      try {
+        const { blob, mime } = await encodeCanvasBlob(source.imageEl, quality);
+        if (cancelled) return;
+
+        const nextUrl = URL.createObjectURL(blob);
+        if (outputUrlRef.current) {
+          URL.revokeObjectURL(outputUrlRef.current);
+        }
+        outputUrlRef.current = nextUrl;
+        setOutput({
+          url: nextUrl,
+          bytes: blob.size,
+          mime,
+          sourceUrl: source.url,
+          quality,
+        });
+        setErrorMsg(null);
+      } catch {
+        if (!cancelled) {
+          setErrorMsg('Tidak dapat memproses kompresi gambar ini di browser.');
+        }
+      }
+    }, 55);
+
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, [quality, source]);
+
+  // Guarantee Object URL cleanup on unmount
+  useEffect(() => {
+    return () => {
+      if (sourceRef.current?.isObjectUrl) {
+        URL.revokeObjectURL(sourceRef.current.url);
+      }
+      if (outputUrlRef.current) {
+        URL.revokeObjectURL(outputUrlRef.current);
+      }
+    };
+  }, []);
+
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (!file.type.startsWith('image/')) {
+      showToast('Format Tidak Didukung', 'Pilih berkas gambar (JPG, PNG, atau WebP).');
+      return;
+    }
+
+    const objectUrl = URL.createObjectURL(file);
+    try {
+      const img = await loadImageFromUrl(objectUrl);
+      if (sourceRef.current?.isObjectUrl) {
+        URL.revokeObjectURL(sourceRef.current.url);
+      }
+      const nextSource: LoadedSource = {
+        id: 'custom',
+        name: file.name,
+        url: objectUrl,
+        isObjectUrl: true,
+        bytes: file.size,
+        width: img.naturalWidth,
+        height: img.naturalHeight,
+        imageEl: img,
+      };
+      sourceRef.current = nextSource;
+      setSampleId('custom');
+      setSource(nextSource);
+      showToast('Gambar Dimuat Lokal', `${file.name} (${formatKb(file.size)})`);
+    } catch {
+      URL.revokeObjectURL(objectUrl);
+      showToast('Gagal Membaca Berkas', 'Coba gunakan gambar JPG atau PNG lain.');
+    } finally {
+      e.target.value = '';
+    }
+  };
 
   const updateSplitFromClientX = useCallback((clientX: number) => {
     const el = frameRef.current;
@@ -114,67 +297,97 @@ export const MediaCompareSliderExhibit: React.FC = () => {
     }
   };
 
+  const savingsPct =
+    source && output && source.bytes > 0
+      ? Math.round(((source.bytes - output.bytes) / source.bytes) * 100)
+      : 0;
+  const outputExt = output?.mime === 'image/jpeg' ? 'jpg' : 'webp';
+  const baseFilename = (source?.name ?? 'gambar').replace(/\.[^.]+$/, '');
+  const downloadFilename = `${baseFilename}-q${quality}.${outputExt}`;
+
   return (
     <div className="space-y-5">
-      {/* Asset & Compression Preset Controls */}
+      {/* Top Controls: Sample Selector, Local File Upload, & Live Quality Slider */}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div
-          role="group"
-          aria-label="Pilih contoh gambar"
-          className="inline-flex items-center gap-1 rounded-full bg-[#211814] border border-[#453227] p-1"
-        >
-          {MEDIA_ASSETS.map((item) => {
-            const active = item.id === assetId;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => setAssetId(item.id)}
-                aria-pressed={active}
-                className={`min-h-[38px] px-3.5 py-1.5 rounded-full font-mono text-[10px] tracking-[0.14em] uppercase transition-colors cursor-pointer ${
-                  active
-                    ? 'bg-[#DFC8A6] text-[#211814] font-medium'
-                    : 'text-[#EAE0D0]/78 hover:text-[#DFC8A6]'
-                }`}
-              >
-                {item.label}
-              </button>
-            );
-          })}
+        <div className="flex flex-wrap items-center gap-2">
+          <div
+            role="group"
+            aria-label="Pilih contoh gambar bawaan"
+            className="inline-flex items-center gap-1 rounded-full bg-[#211814] border border-[#453227] p-1"
+          >
+            {PRESET_SAMPLES.map((item) => {
+              const active = sampleId === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => setSampleId(item.id)}
+                  aria-pressed={active}
+                  className={`min-h-[38px] px-3.5 py-1.5 rounded-full font-mono text-[10px] tracking-[0.14em] uppercase transition-colors cursor-pointer ${
+                    active
+                      ? 'bg-[#DFC8A6] text-[#211814] font-medium'
+                      : 'text-[#EAE0D0]/78 hover:text-[#DFC8A6]'
+                  }`}
+                >
+                  {item.label}
+                </button>
+              );
+            })}
+          </div>
+
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept="image/*"
+            onChange={handleFileChange}
+            className="sr-only"
+          />
+          <button
+            type="button"
+            onClick={() => fileInputRef.current?.click()}
+            className="inline-flex items-center gap-1.5 min-h-[40px] px-4 py-1.5 rounded-full border border-[#B08960]/45 bg-[#211814] text-[#DFC8A6] hover:border-[#DFC8A6] hover:bg-[#DFC8A6] hover:text-[#211814] font-mono text-[10px] tracking-[0.14em] uppercase transition-colors cursor-pointer"
+          >
+            <Upload className="size-3.5" aria-hidden="true" />
+            <span>Unggah Gambar</span>
+          </button>
         </div>
 
-        <div
-          role="group"
-          aria-label="Pilih preset kualitas kompresi"
-          className="inline-flex flex-wrap items-center gap-1 rounded-full bg-[#211814] border border-[#453227] p-1"
-        >
-          {COMPRESSION_PRESETS.map((item) => {
-            const active = item.id === presetId;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => setPresetId(item.id)}
-                aria-pressed={active}
-                className={`min-h-[38px] px-3.5 py-1.5 rounded-full font-mono text-[10px] tracking-[0.14em] uppercase transition-colors cursor-pointer ${
-                  active
-                    ? 'bg-[#DFC8A6] text-[#211814] font-medium'
-                    : 'text-[#EAE0D0]/78 hover:text-[#DFC8A6]'
-                }`}
-              >
-                {item.label}
-              </button>
-            );
-          })}
+        {/* Real-Time Compression Quality Slider (15%-95%) */}
+        <div className="flex items-center gap-3 rounded-full bg-[#211814] border border-[#453227] px-4 py-2 min-w-[235px]">
+          <label
+            htmlFor="lab-webp-quality"
+            className="font-mono text-[10px] tracking-[0.15em] uppercase text-[#C2AA91] shrink-0"
+          >
+            Kualitas
+          </label>
+          <input
+            id="lab-webp-quality"
+            type="range"
+            min={15}
+            max={95}
+            step={1}
+            value={quality}
+            onChange={(e) => setQuality(Number(e.target.value))}
+            className="w-28 sm:w-32 accent-[#DFC8A6] cursor-pointer"
+          />
+          <span className="font-mono text-[11px] font-medium text-[#DFC8A6] tabular-nums w-9 text-right">
+            {quality}%
+          </span>
         </div>
       </div>
 
-      {/* GPU Clip-Path Draggable Before/After Split Stage */}
+      {errorMsg && (
+        <p role="alert" className="font-sans text-xs text-[#DFC8A6] bg-[#8C2430]/35 border border-[#8C2430]/60 rounded-xl px-4 py-2.5">
+          {errorMsg}
+        </p>
+      )}
+
+      {/* GPU Clip-Path Real Before / After Split Curtain */}
       <div
         ref={frameRef}
         role="slider"
         tabIndex={0}
-        aria-label="Geser pembanding kualitas gambar sebelum dan sesudah kompresi"
+        aria-label="Geser pembanding gambar asli vs hasil kompresi WebP nyata"
         aria-valuemin={6}
         aria-valuemax={94}
         aria-valuenow={Math.round(splitPercent)}
@@ -186,38 +399,41 @@ export const MediaCompareSliderExhibit: React.FC = () => {
         onKeyDown={handleKeyDown}
         className="relative w-full aspect-[16/9] max-h-[430px] rounded-2xl overflow-hidden border border-[#453227] bg-[#16100D] select-none touch-none focus-visible:outline-2 focus-visible:outline-[#DFC8A6]"
       >
-        {/* Base Layer: Compressed Output (Right Side) */}
-        <img
-          src={asset.src}
-          alt={`${asset.alt} — pratinjau terkompresi ${preset.label}`}
-          draggable={false}
-          className="absolute inset-0 w-full h-full object-cover object-top"
-          style={{
-            filter: presetId === 'webp68' ? 'contrast(1.02) saturate(0.96)' : 'none',
-          }}
-        />
-
-        {/* Top Clipped Layer: Original Source (Left Side) */}
-        <div
-          style={{
-            clipPath: `inset(0 ${100 - splitPercent}% 0 0)`,
-          }}
-          className="absolute inset-0 will-change-[clip-path]"
-        >
+        {/* Right Side (Base): Real Encoded WebP Output */}
+        {output && (
           <img
-            src={asset.src}
-            alt={`${asset.alt} — sumber asli`}
+            src={output.url}
+            alt={`Hasil kompresi ${outputExt.toUpperCase()} kualitas ${quality}%`}
             draggable={false}
-            className="w-full h-full object-cover object-top"
+            className="absolute inset-0 w-full h-full object-cover object-top"
           />
-        </div>
+        )}
 
-        {/* Corner Comparison Labels */}
-        <span className="pointer-events-none absolute top-3.5 left-3.5 px-3 py-1 rounded-full bg-[#211814]/90 border border-[#DFC8A6]/30 font-mono text-[10px] tracking-[0.16em] uppercase text-[#F6F1E9] tabular-nums">
-          ASLI · {asset.originalKb} KB
+        {/* Left Side (Clipped GPU Layer): Exact Original Source */}
+        {source && (
+          <div
+            style={{
+              clipPath: `inset(0 ${100 - splitPercent}% 0 0)`,
+            }}
+            className="absolute inset-0 will-change-[clip-path]"
+          >
+            <img
+              src={source.url}
+              alt={`Gambar asli ${source.name}`}
+              draggable={false}
+              className="w-full h-full object-cover object-top"
+            />
+          </div>
+        )}
+
+        {/* Live Exact Byte Readout Badges */}
+        <span className="pointer-events-none absolute top-3.5 left-3.5 px-3 py-1 rounded-full bg-[#211814]/92 border border-[#DFC8A6]/32 font-mono text-[10px] tracking-[0.15em] uppercase text-[#F6F1E9] tabular-nums">
+          ASLI · {source ? formatKb(source.bytes) : 'Memuat...'}
         </span>
-        <span className="pointer-events-none absolute top-3.5 right-3.5 px-3 py-1 rounded-full bg-[#DFC8A6] text-[#211814] font-mono text-[10px] tracking-[0.16em] uppercase font-medium tabular-nums">
-          {preset.label} · ~{estimatedAfterKb} KB
+        <span className="pointer-events-none absolute top-3.5 right-3.5 px-3 py-1 rounded-full bg-[#DFC8A6] text-[#211814] font-mono text-[10px] tracking-[0.15em] uppercase font-medium tabular-nums">
+          {encoding
+            ? 'MENGOMPRES...'
+            : `${outputExt.toUpperCase()} ${quality}% · ${output ? formatKb(output.bytes) : '—'}`}
         </span>
 
         {/* Split Divider Line + Tactile Handle */}
@@ -234,28 +450,53 @@ export const MediaCompareSliderExhibit: React.FC = () => {
         </div>
       </div>
 
-      {/* Simulated Telemetry Strip + Direct Launch to Kompresor Media */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-1">
-        <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 font-mono text-[10.5px] tracking-[0.14em] uppercase text-[#EAE0D0]/80 tabular-nums">
+      {/* Real Exact Telemetry & Working Local WebP Download */}
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pt-1">
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 font-mono text-[10.5px] tracking-[0.14em] uppercase text-[#EAE0D0]/82 tabular-nums">
           <span>
-            Simulasi: <span className="text-[#DFC8A6]">{preset.savedLabel}</span>
+            Efisiensi:{' '}
+            <span className="text-[#DFC8A6] font-medium">
+              {savingsPct >= 0 ? `-${savingsPct}% hemat` : `+${Math.abs(savingsPct)}% lebih besar`}
+            </span>
           </span>
-          <span className="text-[#C2AA91]">{asset.resolution}</span>
-          <span className="font-sans normal-case tracking-normal text-xs text-[#EAE0D0]/75">
-            {preset.qualityNote}
+          {source && (
+            <span className="text-[#C2AA91]">
+              {source.width} × {source.height}px
+            </span>
+          )}
+          <span className="font-sans normal-case tracking-normal text-xs text-[#EAE0D0]/72">
+            Diproses 100% lokal di browser tanpa unggah ke server.
           </span>
         </div>
 
-        <a
-          href="https://kompresor-media.vercel.app"
-          target="_blank"
-          rel="noopener noreferrer"
-          data-cursor="open"
-          className="self-start sm:self-auto shrink-0 inline-flex items-center gap-1.5 min-h-[42px] px-5 py-2 rounded-full bg-[#DFC8A6] text-[#211814] hover:bg-[#F6F1E9] font-mono text-[10.5px] tracking-[0.15em] uppercase font-medium transition-colors"
-        >
-          <span>Buka Kompresor Media</span>
-          <ExternalLink className="size-3.5" aria-hidden="true" />
-        </a>
+        <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+          {output && (
+            <a
+              href={output.url}
+              download={downloadFilename}
+              onClick={() =>
+                showToast(
+                  'Mengunduh Hasil Kompresi',
+                  `${downloadFilename} (${formatKb(output.bytes)})`,
+                )
+              }
+              className="inline-flex items-center gap-1.5 min-h-[42px] px-4 py-2 rounded-full bg-[#DFC8A6] text-[#211814] hover:bg-[#F6F1E9] font-mono text-[10.5px] tracking-[0.15em] uppercase font-medium transition-colors"
+            >
+              <Download className="size-3.5" aria-hidden="true" />
+              <span>Unduh Hasil {outputExt.toUpperCase()}</span>
+            </a>
+          )}
+          <a
+            href="https://kompresor-media.vercel.app"
+            target="_blank"
+            rel="noopener noreferrer"
+            data-cursor="open"
+            className="inline-flex items-center gap-1.5 min-h-[42px] px-4 py-2 rounded-full border border-[#DFC8A6]/40 text-[#DFC8A6] hover:border-[#DFC8A6] hover:text-[#F6F1E9] font-mono text-[10.5px] tracking-[0.15em] uppercase transition-colors"
+          >
+            <span>Buka Kompresor Media</span>
+            <ExternalLink className="size-3.5" aria-hidden="true" />
+          </a>
+        </div>
       </div>
     </div>
   );

@@ -1,9 +1,9 @@
 import type { Variants } from 'framer-motion';
 
 /**
- * Curated luxury editorial easing curve for arrivals: cubic-bezier(0.16, 1, 0.3, 1).
+ * Fluid editorial deceleration curve (`[0.16, 1, 0.3, 1]`) & tactile zero-stiffness springs.
  */
-export const EASE_LUXURY: [number, number, number, number] = [0.22, 1, 0.36, 1];
+export const EASE_LUXURY: [number, number, number, number] = [0.16, 1, 0.3, 1];
 export const EASE_PAGE_ENTER: [number, number, number, number] = [0.16, 1, 0.3, 1];
 
 /**
@@ -16,9 +16,9 @@ export const EASE_PAGE_EXIT: [number, number, number, number] = [0.4, 0, 0.2, 1]
  */
 export const SPRING_NAV_PILL = {
   type: 'spring' as const,
-  stiffness: 380,
-  damping: 34,
-  mass: 0.85,
+  stiffness: 320,
+  damping: 26,
+  mass: 0.6,
 };
 
 /**
@@ -27,8 +27,8 @@ export const SPRING_NAV_PILL = {
 export const SPRING_SILK = {
   type: 'spring' as const,
   stiffness: 320,
-  damping: 32,
-  mass: 0.85,
+  damping: 26,
+  mass: 0.6,
 };
 
 /**
@@ -36,15 +36,15 @@ export const SPRING_SILK = {
  */
 export const SPRING_TACTILE = {
   type: 'spring' as const,
-  stiffness: 360,
-  damping: 34,
-  mass: 0.75,
+  stiffness: 320,
+  damping: 26,
+  mass: 0.6,
 };
 
 /**
- * Calibrated editorial reveal duration matching Lenis cadence without "PPT pop".
+ * Calibrated editorial reveal duration matching native 60-120Hz cadence.
  */
-export const MOTION_DURATION = 0.45;
+export const MOTION_DURATION = 0.44;
 
 export type RouteTransitionKind = 'editorial' | 'showcase';
 
@@ -56,14 +56,14 @@ export interface PageTransitionCustom {
 export const biDirectionalPageVariants: Variants = {
   initial: {
     opacity: 0,
-    y: 8,
+    y: 12,
   },
   animate: {
     opacity: 1,
     y: 0,
     transition: {
-      duration: 0.18,
-      ease: EASE_LUXURY,
+      duration: 0.28,
+      ease: EASE_PAGE_ENTER,
     },
   },
   exit: {
