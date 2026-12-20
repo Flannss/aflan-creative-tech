@@ -13,6 +13,7 @@ import { MagneticButton } from '@/components/motion/MagneticButton';
 import { SpotlightCard } from '@/components/motion/SpotlightCard';
 import { SmoothImage } from '@/components/ui/SmoothImage';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
+import { useSpecularBorder } from '@/hooks/useSpecularBorder';
 import { prefetchRoute } from '@/utils/routePrefetch';
 
 interface LenisSelectedWorksProps {
@@ -27,22 +28,22 @@ interface CardVisualSpec {
 
 const CARD_SPECS: Record<string, CardVisualSpec> = {
   'asis-builder-page-generator': {
-    surfaceClass: 'bg-[#241B16] border-[#E5D2B5]/24 shadow-[inset_0_1px_0_rgba(232,213,181,0.22)]',
+    surfaceClass: 'bg-[#2E2018] border-[#E5D0AE]/24 shadow-[inset_0_1px_0_rgba(229,208,174,0.22)]',
     facts: ['1.950 Komponen Diaudit', '769 Lolos Standar', 'NDA PT Puskomedia'],
     layout: 'browser-split',
   },
   'kompresor-media': {
-    surfaceClass: 'bg-[#1C1511] border-[#E5D2B5]/20 shadow-[inset_0_1px_0_rgba(232,213,181,0.20)]',
+    surfaceClass: 'bg-[#261A14] border-[#E5D0AE]/20 shadow-[inset_0_1px_0_rgba(229,208,174,0.20)]',
     facts: ['Foto 2K–8K', 'Video 1080p', '100% Lokal Browser'],
     layout: 'studio-top',
   },
   'satu-ruang-creative': {
-    surfaceClass: 'bg-[#2A1F19] border-[#E5D2B5]/26 shadow-[inset_0_1px_0_rgba(232,213,181,0.24)]',
+    surfaceClass: 'bg-[#34241B] border-[#E5D0AE]/26 shadow-[inset_0_1px_0_rgba(229,208,174,0.24)]',
     facts: ['Web Showcase', 'Desain & Pra-Cetak End-to-End', 'Co-Founder Studio'],
     layout: 'brand-reverse',
   },
   'somasii-lost-and-found': {
-    surfaceClass: 'bg-[#17120F] border-[#E5D2B5]/20 shadow-[inset_0_1px_0_rgba(232,213,181,0.20)]',
+    surfaceClass: 'bg-[#211712] border-[#E5D0AE]/20 shadow-[inset_0_1px_0_rgba(229,208,174,0.20)]',
     facts: ['Flutter & Dart', 'Cloud Firestore', 'Firebase Storage'],
     layout: 'mobile-framed',
   },
@@ -354,6 +355,7 @@ const StickyFoldingSlot: React.FC<StickyFoldingSlotProps> = ({
   total,
 }) => {
   const slotRef = useRef<HTMLDivElement | null>(null);
+  const specularProps = useSpecularBorder();
   const spec = getCardSpec(project.slug);
   const isLast = index === total - 1;
 
@@ -389,8 +391,9 @@ const StickyFoldingSlot: React.FC<StickyFoldingSlotProps> = ({
       className="sticky w-full"
     >
       <motion.article
+        {...specularProps}
         style={{ scale: cardScale, y: cardY }}
-        className={`relative rounded-2xl border overflow-hidden min-h-[460px] lg:h-[min(74vh,590px)] shadow-md origin-top will-change-transform ${spec.surfaceClass}`}
+        className={`specular-card relative rounded-2xl border overflow-hidden min-h-[460px] lg:h-[min(74vh,590px)] shadow-md origin-top will-change-transform ${spec.surfaceClass}`}
       >
         <ProjectCardInterior
           project={project}

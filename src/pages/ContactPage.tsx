@@ -318,7 +318,7 @@ export const ContactPage: React.FC = () => {
 
   return (
     <div className="w-full overflow-x-clip">
-      <section className="relative bg-[#FAF7F2] text-espresso pt-24 pb-10 sm:pt-32 sm:pb-14 px-4 sm:px-7 md:px-10 lg:px-12 border-b border-espresso/12 overflow-hidden">
+      <section className="relative bg-[#FAF6F0] text-espresso pt-24 pb-10 sm:pt-32 sm:pb-14 px-4 sm:px-7 md:px-10 lg:px-12 border-b border-espresso/12 overflow-hidden">
         <CalmBackdrop variant="silk-caustic" tone="light" />
         <div className="relative z-10 max-w-[1280px] mx-auto">
           <Reveal
@@ -361,7 +361,7 @@ export const ContactPage: React.FC = () => {
 
       <section
         data-nav-surface="dark"
-        className="relative bg-[#15100D] text-ivory py-14 sm:py-16 md:py-20 lg:py-24 px-5 sm:px-7 md:px-10 lg:px-12 overflow-hidden"
+        className="relative bg-[#241914] text-ivory py-14 sm:py-16 md:py-20 lg:py-24 px-5 sm:px-7 md:px-10 lg:px-12 overflow-hidden"
       >
         <div className="relative z-10 max-w-[1280px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
           {/* KOLOM KIRI: KANAL LANGSUNG, KETERSEDIAAN & KONTAK CEPAT */}

@@ -14,6 +14,7 @@ import { SpotlightCard } from '@/components/motion/SpotlightCard';
 import { contactData } from '@/data/contact';
 import { openCvModal } from '@/data/cv';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
+import { useSpecularBorder } from '@/hooks/useSpecularBorder';
 import { prefetchRoute } from '@/utils/routePrefetch';
 
 const EYEBROW_CHARS = Array.from('MARI BERKARYA');
@@ -69,6 +70,7 @@ export const ClosingExpandPortal: React.FC = () => {
   const sectionRef = useRef<HTMLElement | null>(null);
   const prefersReducedMotion = useReducedMotion();
   const isTabletOrDesktop = useMediaQuery('(min-width: 768px)');
+  const specularProps = useSpecularBorder();
   const disableMotion = Boolean(prefersReducedMotion);
   const enableParallax = isTabletOrDesktop && !disableMotion;
 
@@ -97,17 +99,18 @@ export const ClosingExpandPortal: React.FC = () => {
     <section
       ref={sectionRef}
       aria-label="Ajakan kolaborasi dan kontak"
-      className="relative bg-[#15100D] text-[#F6F1E9] pt-20 sm:pt-28 pb-16 sm:pb-24 px-5 sm:px-7 md:px-10 lg:px-12 border-t border-[#453227]/65 overflow-hidden"
+      className="relative bg-[#241914] text-[#FAF6F0] pt-20 sm:pt-28 pb-16 sm:pb-24 px-5 sm:px-7 md:px-10 lg:px-12 border-t border-[#4B3529]/65 overflow-hidden"
     >
       <CalmBackdrop variant="silk-caustic" tone="dark" />
 
       <motion.div
+        {...specularProps}
         style={{ scale: plateScale, y: plateY, opacity: plateOpacity }}
         className="relative z-10 max-w-[1200px] mx-auto will-change-[transform,opacity]"
       >
         <SpotlightCard
           tone="dark"
-          className="surface-atelier-bevel rounded-2xl px-6 py-12 sm:px-12 sm:py-16 md:py-20 text-center"
+          className="surface-atelier-bevel specular-card rounded-2xl px-6 py-12 sm:px-12 sm:py-16 md:py-20 text-center"
         >
           {/* Subtle Static Warm Bronze Radial Glow */}
           <div

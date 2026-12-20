@@ -10,6 +10,7 @@ import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import { MagneticButton } from '@/components/motion/MagneticButton';
 import { SpotlightCard } from '@/components/motion/SpotlightCard';
 import { useCanHoverFine, useMediaQuery } from '@/hooks/useMediaQuery';
+import { useSpecularBorder } from '@/hooks/useSpecularBorder';
 import { SPRING_TACTILE } from '@/utils/motion';
 import { prefetchRoute } from '@/utils/routePrefetch';
 
@@ -80,6 +81,7 @@ export const PinnedCapabilitiesTrack: React.FC = () => {
   const prefersReducedMotion = useReducedMotion();
   const isDesktop = useMediaQuery('(min-width: 1024px)');
   const canHoverFine = useCanHoverFine();
+  const specularProps = useSpecularBorder();
   const disableMotion = Boolean(prefersReducedMotion);
   const enableOpposingParallax = isDesktop && !disableMotion;
   const [activeCode, setActiveCode] = useState<string>('01');
@@ -96,11 +98,12 @@ export const PinnedCapabilitiesTrack: React.FC = () => {
           prefetchRoute(item.proofRoute);
         }}
         onClick={() => setActiveCode(item.code)}
+        {...specularProps}
       >
         <SpotlightCard
           as="article"
           tone="light"
-          className={`surface-warm-stationery group flex flex-col justify-between gap-6 rounded-2xl p-6 sm:p-7 min-h-[258px] cursor-pointer ${
+          className={`surface-warm-stationery specular-card-light group flex flex-col justify-between gap-6 rounded-2xl p-6 sm:p-7 min-h-[258px] cursor-pointer ${
             isActive ? 'border-[#654B39]/65' : ''
           }`}
         >
@@ -184,7 +187,7 @@ export const PinnedCapabilitiesTrack: React.FC = () => {
       ref={sectionRef}
       aria-label="Empat fokus keahlian utama"
       style={{ contain: 'layout paint' }}
-      className="relative bg-[#EFE8DC] text-[#15100D] py-16 sm:py-24 px-5 sm:px-7 md:px-10 lg:px-12 border-t border-[#8A6D4B]/18 overflow-x-clip"
+      className="relative bg-[#EFE6D8] text-[#241914] py-16 sm:py-24 px-5 sm:px-7 md:px-10 lg:px-12 border-t border-[#8A6D4B]/18 overflow-x-clip"
     >
       {enableOpposingParallax ? (
         renderDesktopParallaxGrid()

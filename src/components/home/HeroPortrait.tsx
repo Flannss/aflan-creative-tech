@@ -189,7 +189,7 @@ export const HeroPortrait: React.FC<HeroPortraitProps> = ({
           className="pointer-events-none absolute -inset-[6px] rounded-t-[201px] rounded-b-[30px] border border-[#E5D2B5]/24 group-hover:border-[#E5D2B5]/48 transition-colors duration-500"
         />
 
-        <div className="relative w-full h-full rounded-t-[195px] rounded-b-[24px] border border-[#E5D2B5]/38 group-hover:border-[#E5D2B5]/72 bg-[#1A130F] p-2.5 sm:p-3 transition-colors duration-500 overflow-hidden shadow-[0_18px_44px_-16px_rgba(8,5,4,0.72)]">
+        <div className="micro-guilloche-dark relative w-full h-full rounded-t-[195px] rounded-b-[24px] border border-[#E5D0AE]/40 group-hover:border-[#E5D0AE]/75 bg-[#1B120E] p-2.5 sm:p-3 transition-colors duration-500 overflow-hidden shadow-[0_18px_44px_-16px_rgba(14,9,6,0.72)]">
         {/* Subtle Champagne-to-Caramel Bronze Rim Wash */}
         <div
           aria-hidden="true"
@@ -287,10 +287,10 @@ export const HeroPortrait: React.FC<HeroPortraitProps> = ({
             </motion.div>
           </motion.div>
 
-          {/* Soft Bottom Studio Dissolve into #15100D Obsidian Espresso */}
+          {/* Soft Bottom Studio Dissolve into #241914 Roasted Chocolate */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 bottom-0 h-2/5 bg-linear-to-t from-[#15100D] via-[#15100D]/55 to-transparent"
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-2/5 bg-linear-to-t from-[#241914] via-[#241914]/55 to-transparent"
           />
         </div>
 

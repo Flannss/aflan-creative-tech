@@ -120,7 +120,7 @@ export const SkillsPage: React.FC = () => {
   return (
     <div className="w-full overflow-x-clip">
       {/* Uncluttered Header — Max 1 Control Row (Single-Row Tab Bar Slide) */}
-      <section className="relative bg-[#15100D] text-[#F6F1E9] pt-24 pb-10 sm:pt-32 sm:pb-14 px-4 sm:px-7 md:px-10 lg:px-12 border-b border-[#453227]/65 overflow-hidden">
+      <section className="relative bg-[#241914] text-[#FAF6F0] pt-24 pb-10 sm:pt-32 sm:pb-14 px-4 sm:px-7 md:px-10 lg:px-12 border-b border-[#4B3529]/65 overflow-hidden">
         <CalmBackdrop variant="drafting-nodes" tone="dark" />
         <div className="relative z-10 max-w-[1280px] mx-auto">
           <Reveal variant="up">
@@ -250,8 +250,8 @@ export const SkillsPage: React.FC = () => {
               key={domain.id}
               className={`relative py-12 sm:py-16 md:py-20 px-4 sm:px-7 md:px-10 lg:px-12 border-b ${
                 isLight
-                  ? 'bg-[#FAF7F2] text-[#15100D] border-[#8A6D4B]/14'
-                  : 'bg-[#231A15] text-[#F6F1E9] border-[#453227]/65'
+                  ? 'bg-[#FAF6F0] text-[#241914] border-[#8A6D4B]/14'
+                  : 'bg-[#302119] text-[#FAF6F0] border-[#4B3529]/65'
               }`}
             >
               <div className="relative z-10 max-w-[1280px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">

@@ -14,6 +14,7 @@ import { TypographicDossierPlate } from '@/components/projects/TypographicDossie
 import { BookmarkButton } from '@/components/ui/BookmarkButton';
 import { SmoothImage } from '@/components/ui/SmoothImage';
 import { useCanHoverFine } from '@/hooks/useMediaQuery';
+import { useSpecularBorder } from '@/hooks/useSpecularBorder';
 
 interface ProjectVisualGridCardProps {
   project: ProjectEntry;
@@ -37,6 +38,7 @@ export const ProjectVisualGridCard: React.FC<ProjectVisualGridCardProps> = ({
 }) => {
   const canHoverFine = useCanHoverFine();
   const prefersReducedMotion = useReducedMotion();
+  const specularProps = useSpecularBorder();
   const mouseX = useMotionValue(0);
   const mouseY = useMotionValue(0);
 
@@ -73,8 +75,9 @@ export const ProjectVisualGridCard: React.FC<ProjectVisualGridCardProps> = ({
 
   return (
     <article
+      {...specularProps}
       onMouseMove={handleMouseMove}
-      className={`group relative h-full rounded-2xl bg-linear-to-b from-[#33241C] to-[#211814] border hover:-translate-y-1 hover:scale-[1.012] transition-[border-color,transform,box-shadow] duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transform-none overflow-hidden shadow-[inset_0_1px_0_rgba(223,200,166,0.16),0_18px_48px_rgba(0,0,0,0.36)] hover:shadow-[inset_0_1px_0_rgba(223,200,166,0.32),0_24px_56px_rgba(0,0,0,0.48)] will-change-transform ${
+      className={`specular-card group relative h-full rounded-2xl bg-linear-to-b from-[#3A281F] to-[#241914] border hover:-translate-y-1 hover:scale-[1.012] transition-[border-color,transform,box-shadow] duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transform-none overflow-hidden shadow-[inset_0_1px_0_rgba(229,208,174,0.20),0_18px_48px_rgba(14,9,6,0.36)] hover:shadow-[inset_0_1px_0_rgba(229,208,174,0.34),0_24px_56px_rgba(14,9,6,0.46)] will-change-transform ${
         featured ? 'grid grid-cols-1 lg:grid-cols-12' : 'flex flex-col'
       } ${
         isSelected

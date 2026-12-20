@@ -1,4 +1,5 @@
 import React, { useEffect, useRef } from 'react';
+import { InteractiveBackdropCanvas } from '@/components/motion/InteractiveBackdropCanvas';
 import { useHeroInViewRef } from '@/hooks/useHeroInViewRef';
 import { useCanHoverFine } from '@/hooks/useMediaQuery';
 
@@ -7,28 +8,11 @@ interface SunlitAtelierBackdropProps {
   className?: string;
 }
 
-interface AmbientMote {
-  id: string;
-  left: string;
-  top: string;
-  size: number;
-  duration: string;
-  delay: string;
-}
-
-const AMBIENT_MOTES: readonly AmbientMote[] = [
-  { id: 'm1', left: '18%', top: '74%', size: 2.5, duration: '10.2s', delay: '0s' },
-  { id: 'm2', left: '42%', top: '78%', size: 2, duration: '11.8s', delay: '-3.4s' },
-  { id: 'm3', left: '66%', top: '70%', size: 2.5, duration: '9.6s', delay: '-5.8s' },
-  { id: 'm4', left: '84%', top: '66%', size: 2, duration: '11.4s', delay: '-2.1s' },
-] as const;
-
 /**
- * Pristine Architectural Gallery Hero Lighting (60–120 FPS GPU-Only):
- * - Zero muddy brown fog blobs: 1 crisp Champagne-Gold upper gallery spotlight +
- *   1 subtle portrait rim + thin architectural framing hairlines + 4 luminous motes.
- * - Smooth DOM-ref pointer sheen (`--atelier-x`/`--atelier-y`) on desktop fine-pointer only.
- * - Auto-pauses offscreen & on hidden tabs via `useHeroInViewRef`.
+ * Interactive "Golden Meridian & Magnetic Filaments" Hero Backdrop (120–160 FPS):
+ * - Pairs Semi-Dark Roasted Chocolate (`#241914`) gallery lighting + thin framing hairlines
+ *   with `InteractiveBackdropCanvas` (`atelier-meridian`: orbital arcs, magnetic micro-nodes,
+ *   pointer gravity well & click Champagne pulse ring) + smooth DOM-ref pointer sheen.
  */
 export const SunlitAtelierBackdrop: React.FC<SunlitAtelierBackdropProps> = ({
   heroRef,
@@ -147,40 +131,27 @@ export const SunlitAtelierBackdrop: React.FC<SunlitAtelierBackdropProps> = ({
       <div
         style={{
           background:
-            'radial-gradient(ellipse 68% 48% at 50% 0%, rgba(232,213,181,0.13) 0%, rgba(197,162,118,0.04) 46%, transparent 78%)',
+            'radial-gradient(ellipse 68% 48% at 50% 0%, rgba(229,208,174,0.14) 0%, rgba(194,152,104,0.045) 46%, transparent 78%)',
         }}
         className="absolute inset-0"
       />
 
-      {/* Subtle Deep-Warm Rim Behind Center Portrait */}
+      {/* Subtle Warm Rim Behind Center Portrait */}
       <div
         style={{
           background:
-            'radial-gradient(ellipse 36% 44% at 50% 50%, rgba(232,213,181,0.085) 0%, rgba(197,162,118,0.03) 48%, transparent 76%)',
+            'radial-gradient(ellipse 38% 46% at 50% 50%, rgba(229,208,174,0.09) 0%, rgba(194,152,104,0.035) 48%, transparent 76%)',
         }}
-        className="aflan-calm-pool-c absolute inset-0 will-change-[transform,opacity]"
+        className="absolute inset-0"
       />
 
       {/* Clean Thin Architectural Framing Hairlines */}
-      <div className="hidden lg:block absolute inset-y-0 left-[8%] w-px bg-linear-to-b from-transparent via-[#DFC8A6]/[0.07] to-transparent" />
-      <div className="hidden lg:block absolute inset-y-0 right-[8%] w-px bg-linear-to-b from-transparent via-[#DFC8A6]/[0.07] to-transparent" />
-      <div className="absolute inset-x-[6%] top-[86px] h-px bg-linear-to-r from-transparent via-[#DFC8A6]/[0.08] to-transparent" />
+      <div className="hidden lg:block absolute inset-y-0 left-[8%] w-px bg-linear-to-b from-transparent via-[#E5D0AE]/[0.07] to-transparent" />
+      <div className="hidden lg:block absolute inset-y-0 right-[8%] w-px bg-linear-to-b from-transparent via-[#E5D0AE]/[0.07] to-transparent" />
+      <div className="absolute inset-x-[6%] top-[86px] h-px bg-linear-to-r from-transparent via-[#E5D0AE]/[0.08] to-transparent" />
 
-      {/* 4 Crisp Tiny Luminous Champagne Motes (Pure CSS GPU translate3d) */}
-      {AMBIENT_MOTES.map((mote) => (
-        <span
-          key={mote.id}
-          style={{
-            left: mote.left,
-            top: mote.top,
-            width: `${mote.size}px`,
-            height: `${mote.size}px`,
-            animationDuration: mote.duration,
-            animationDelay: mote.delay,
-          }}
-          className="aflan-dust-mote absolute rounded-full bg-[#EFE0C6]"
-        />
-      ))}
+      {/* 120–160 FPS Interactive Golden Meridian & Magnetic Filaments Canvas */}
+      <InteractiveBackdropCanvas motif="atelier-meridian" tone="dark" />
 
       {/* Smooth Desktop Fine-Pointer Champagne Sheen */}
       {canHoverFine && (
@@ -188,7 +159,7 @@ export const SunlitAtelierBackdrop: React.FC<SunlitAtelierBackdropProps> = ({
           ref={sheenRef}
           style={{
             background:
-              'radial-gradient(560px circle at var(--atelier-x, 50%) var(--atelier-y, 42%), rgba(232,213,181,0.08) 0%, rgba(197,162,118,0.025) 40%, transparent 68%)',
+              'radial-gradient(560px circle at var(--atelier-x, 50%) var(--atelier-y, 42%), rgba(229,208,174,0.09) 0%, rgba(194,152,104,0.03) 40%, transparent 68%)',
           }}
           className="absolute inset-0"
         />

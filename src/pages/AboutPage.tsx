@@ -187,14 +187,14 @@ export const AboutPage: React.FC = () => {
 
   return (
     <div className="w-full overflow-x-clip">
-      <section className="relative bg-[#FAF7F2] text-espresso pt-24 sm:pt-32 pb-12 sm:pb-16 md:pb-20 lg:pb-24 px-4 sm:px-7 md:px-10 lg:px-12 border-b border-bronze/18">
+      <section className="relative bg-[#FAF6F0] text-espresso pt-24 sm:pt-32 pb-12 sm:pb-16 md:pb-20 lg:pb-24 px-4 sm:px-7 md:px-10 lg:px-12 border-b border-bronze/18">
         {/* Isolated Crisp Architectural Backdrop (Top Header Area Only — Keeps Portrait Sticky Safe) */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-x-0 top-0 h-[440px] sm:h-[490px] overflow-hidden"
         >
           <CalmBackdrop variant="silk-caustic" tone="light" />
-          <div className="absolute inset-x-0 bottom-0 h-28 bg-linear-to-b from-transparent to-[#FAF7F2]" />
+          <div className="absolute inset-x-0 bottom-0 h-28 bg-linear-to-b from-transparent to-[#FAF6F0]" />
         </div>
 
         <div className="relative z-10 max-w-[1280px] mx-auto">
@@ -279,11 +279,15 @@ export const AboutPage: React.FC = () => {
             <div className="lg:col-span-5 lg:sticky lg:top-28 self-start flex flex-col items-center lg:items-start space-y-4">
               <div className="w-full max-w-[350px] lg:max-w-[385px] space-y-4">
                 <Reveal variant="clip">
-                  <figure className="group relative bg-[#211814] p-4 sm:p-5 rounded-2xl border border-[#8A6D4B]/30 shadow-[0_24px_56px_rgba(33,24,20,0.2)]">
+                  <figure className="group relative bg-[#241914] p-4 sm:p-5 rounded-2xl border border-[#8A6D4B]/35 shadow-[0_24px_56px_rgba(27,18,14,0.2)]">
                     <span
                       aria-hidden="true"
-                      className="pointer-events-none absolute inset-2 rounded-[13px] border border-[#DFC8A6]/16 z-20"
+                      className="pointer-events-none absolute inset-2 rounded-[13px] border border-[#E5D0AE]/20 z-20"
                     />
+                    <span aria-hidden="true" className="pointer-events-none absolute top-2 left-2 z-30 size-2 border-t border-l border-[#E5D0AE]/75" />
+                    <span aria-hidden="true" className="pointer-events-none absolute top-2 right-2 z-30 size-2 border-t border-r border-[#E5D0AE]/75" />
+                    <span aria-hidden="true" className="pointer-events-none absolute bottom-2 left-2 z-30 size-2 border-b border-l border-[#E5D0AE]/75" />
+                    <span aria-hidden="true" className="pointer-events-none absolute bottom-2 right-2 z-30 size-2 border-b border-r border-[#E5D0AE]/75" />
                     <ParallaxFrame className="aspect-[4/5] rounded-xl overflow-hidden bg-[#211814]" offset={12}>
                       <SmoothImage
                         src={personalData.portraitPath}
@@ -468,7 +472,7 @@ export const AboutPage: React.FC = () => {
       {/* Prinsip Kerja — Natural Clear Indonesian */}
       <section
         data-nav-surface="dark"
-        className="relative bg-[#231A15] text-ivory py-14 sm:py-16 md:py-20 lg:py-24 px-4 sm:px-7 md:px-10 lg:px-12 overflow-hidden"
+        className="relative bg-[#302119] text-ivory py-14 sm:py-16 md:py-20 lg:py-24 px-4 sm:px-7 md:px-10 lg:px-12 overflow-hidden"
       >
         <div className="relative z-10 max-w-[1280px] mx-auto">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 pb-10 sm:pb-14 lg:pb-16 border-b border-champagne/15 items-end">
@@ -527,7 +531,7 @@ export const AboutPage: React.FC = () => {
       </section>
 
       {/* Biodata & Latar Belakang (Collapsed by Default) + Ringkasan Bukti Belajar */}
-      <section className="relative bg-[#EFE8DC] text-espresso py-14 sm:py-16 md:py-20 px-4 sm:px-7 md:px-10 lg:px-12 border-t border-bronze/18">
+      <section className="relative bg-[#EFE6D8] text-espresso py-14 sm:py-16 md:py-20 px-4 sm:px-7 md:px-10 lg:px-12 border-t border-bronze/18">
         <div className="relative z-10 max-w-[1280px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
           <Reveal variant="up" className="lg:col-span-7 space-y-6">
             <div>

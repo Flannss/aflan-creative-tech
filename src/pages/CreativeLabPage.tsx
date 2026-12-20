@@ -5,6 +5,7 @@ import { NextChapterStrip } from '@/components/layout/NextChapterStrip';
 import { CalmBackdrop } from '@/components/motion/CalmBackdrop';
 import { HairlineRule, Reveal } from '@/components/motion/Reveal';
 import { TextReveal } from '@/components/motion/TextReveal';
+import { useSpecularBorder } from '@/hooks/useSpecularBorder';
 import { EASE_LUXURY } from '@/utils/motion';
 
 // Lazy-load each of the 5 real Lab exhibits so initial /lab bundle stays super lean
@@ -99,6 +100,7 @@ function isValidLabModule(value: string | null): value is LabModuleId {
  */
 export const CreativeLabPage: React.FC = () => {
   const prefersReducedMotion = useReducedMotion();
+  const specularProps = useSpecularBorder();
   const [searchParams, setSearchParams] = useSearchParams();
   const queryTool = searchParams.get('tool');
 
@@ -126,7 +128,7 @@ export const CreativeLabPage: React.FC = () => {
   return (
     <div className="w-full overflow-x-clip">
       {/* Compact Studio Lab Header + Bubble Tab Bar + Worm Pagination */}
-      <section className="relative bg-[#15100D] text-[#F6F1E9] pt-24 pb-10 sm:pt-32 sm:pb-12 px-4 sm:px-7 md:px-10 lg:px-12 border-b border-[#453227]/65 overflow-hidden">
+      <section className="relative bg-[#241914] text-[#FAF6F0] pt-24 pb-10 sm:pt-32 sm:pb-12 px-4 sm:px-7 md:px-10 lg:px-12 border-b border-[#4B3529]/65 overflow-hidden">
         <CalmBackdrop variant="drafting-nodes" tone="dark" />
         <div className="relative z-10 max-w-[1280px] mx-auto space-y-6">
           <div className="flex items-center justify-between gap-4">
@@ -226,8 +228,8 @@ export const CreativeLabPage: React.FC = () => {
       </section>
 
       {/* Main Interactive Stage (Mounts ONLY Active Lazy Module) */}
-      <section className="relative bg-[#1E1612] text-[#F6F1E9] pt-6 sm:pt-10 pb-24 xl:pb-14 px-4 sm:px-7 md:px-10 lg:px-12 min-h-[64vh] overflow-hidden">
-        <CalmBackdrop variant="drafting-nodes" tone="dark" className="opacity-45" />
+      <section className="relative bg-[#302119] text-[#FAF6F0] pt-6 sm:pt-10 pb-24 xl:pb-14 px-4 sm:px-7 md:px-10 lg:px-12 min-h-[64vh] overflow-hidden">
+        <CalmBackdrop variant="drafting-nodes" tone="dark" opacity={0.45} />
         <div className="relative z-10 max-w-[1280px] mx-auto space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <p className="font-sans text-xs sm:text-sm text-[#EAE0D0]/84 leading-relaxed max-w-3xl">
@@ -241,11 +243,12 @@ export const CreativeLabPage: React.FC = () => {
           <AnimatePresence mode="wait">
             <motion.div
               key={activeId}
+              {...specularProps}
               initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
               exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -6 }}
               transition={{ duration: 0.2, ease: EASE_LUXURY }}
-              className="surface-atelier-bevel rounded-2xl p-4 sm:p-6 md:p-8"
+              className="surface-atelier-bevel specular-card rounded-2xl p-4 sm:p-6 md:p-8"
             >
               <Suspense
                 fallback={

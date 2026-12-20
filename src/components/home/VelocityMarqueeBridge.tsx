@@ -120,7 +120,7 @@ export const VelocityMarqueeBridge: React.FC<VelocityMarqueeBridgeProps> = ({
       ref={sectionRef}
       aria-label="Ringkasan disiplin dan afiliasi Aflan"
       style={{ contain: 'layout paint' }}
-      className="relative w-full bg-linear-to-b from-[#15100D] via-[#1C1511] to-[#231A15] py-6 sm:py-8 border-y border-[#E5D2B5]/12 overflow-x-clip select-none"
+      className="micro-guilloche-dark relative w-full bg-linear-to-b from-[#241914] via-[#2A1D16] to-[#302119] py-6 sm:py-8 border-y border-[#E5D0AE]/14 overflow-x-clip select-none"
     >
       <div className="space-y-3 sm:space-y-3.5 overflow-hidden">
         {/* Track 1: Primary Editorial Serif (Slow Steady Glide + Velocity Boost) */}

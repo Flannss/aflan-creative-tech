@@ -13,6 +13,7 @@ import { CalmBackdrop } from '@/components/motion/CalmBackdrop';
 import { HairlineRule, Reveal } from '@/components/motion/Reveal';
 import { TextReveal } from '@/components/motion/TextReveal';
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
+import { useSpecularBorder } from '@/hooks/useSpecularBorder';
 import { EASE_LUXURY } from '@/utils/motion';
 
 const COMPACT_ACHIEVEMENT_LABELS: Record<'Semua' | AchievementCategory, string> = {
@@ -26,6 +27,7 @@ const COMPACT_ACHIEVEMENT_LABELS: Record<'Semua' | AchievementCategory, string> 
 
 export const AchievementsPage: React.FC = () => {
   const prefersReducedMotion = useReducedMotion();
+  const specularProps = useSpecularBorder();
   const [selectedCategory, setSelectedCategory] = useState<'Semua' | AchievementCategory>(
     'Semua',
   );
@@ -66,7 +68,7 @@ export const AchievementsPage: React.FC = () => {
 
   return (
     <div className="w-full overflow-x-clip">
-      <section className="relative bg-[#15100D] text-ivory pt-24 pb-10 sm:pt-32 sm:pb-14 px-4 sm:px-7 md:px-10 lg:px-12 border-b border-champagne/14 overflow-hidden">
+      <section className="relative bg-[#241914] text-ivory pt-24 pb-10 sm:pt-32 sm:pb-14 px-4 sm:px-7 md:px-10 lg:px-12 border-b border-champagne/14 overflow-hidden">
         <CalmBackdrop variant="topo-horizon" tone="dark" />
         <div className="relative z-10 max-w-[1280px] mx-auto">
           <Reveal variant="up">
@@ -114,7 +116,7 @@ export const AchievementsPage: React.FC = () => {
 
       <section
         aria-labelledby="achievements-list-heading"
-        className="relative bg-[#EFE8DC] text-espresso py-12 sm:py-16 md:py-20 px-5 sm:px-7 md:px-10 lg:px-12"
+        className="relative bg-[#EFE6D8] text-espresso py-12 sm:py-16 md:py-20 px-5 sm:px-7 md:px-10 lg:px-12"
       >
         <div className="relative z-10 max-w-[1280px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
           <div className="lg:col-span-7 grid grid-cols-1 md:grid-cols-2 lg:flex lg:flex-col gap-3.5 md:gap-4 items-stretch">
@@ -264,8 +266,11 @@ export const AchievementsPage: React.FC = () => {
           </div>
 
           {activeEntry && (
-            /* Active Document Preview Desk (Focal Block 3/4: surface-paper-stack) */
-            <aside className="surface-dossier-folio surface-paper-stack hidden md:block lg:col-span-5 lg:sticky lg:top-24 rounded-2xl text-ivory p-7 sm:p-9">
+            /* Active Document Preview Desk (Focal Block 3/4: surface-paper-stack + specular-card) */
+            <aside
+              {...specularProps}
+              className="surface-dossier-folio surface-paper-stack specular-card hidden md:block lg:col-span-5 lg:sticky lg:top-24 rounded-2xl text-ivory p-7 sm:p-9"
+            >
               <AnimatePresence mode="wait">
                 <motion.div
                   key={activeEntry.id}

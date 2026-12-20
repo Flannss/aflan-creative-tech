@@ -7,6 +7,7 @@ import { CalmBackdrop } from '@/components/motion/CalmBackdrop';
 import { HairlineRule, Reveal } from '@/components/motion/Reveal';
 import { TextReveal } from '@/components/motion/TextReveal';
 import { useSmoothScroll } from '@/hooks/useSmoothScroll';
+import { useSpecularBorder } from '@/hooks/useSpecularBorder';
 import { useArcadeScore } from '@/lib/games/arcadeScore';
 import {
   parseArcadeUrlParams,
@@ -150,6 +151,7 @@ export const GamesPage: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const parsedInitial = parseArcadeUrlParams(searchParams.toString());
   const { pauseScroll, resumeScroll } = useSmoothScroll();
+  const specularProps = useSpecularBorder();
   const arcadeScore = useArcadeScore();
 
   const [activeGame, setActiveGame] = useState<LoungeGameId>(
@@ -244,8 +246,8 @@ export const GamesPage: React.FC = () => {
   return (
     <div className="w-full overflow-x-clip">
       {/* Compact Modern Atelier Game Lounge Header */}
-      <section className="relative bg-[#15100D] text-[#F6F1E9] pt-24 pb-8 sm:pt-30 sm:pb-10 px-4 sm:px-6 lg:px-10 border-b border-[#453227]/65 overflow-hidden">
-        <CalmBackdrop variant="topo-horizon" tone="dark" className="opacity-55" />
+      <section className="relative bg-[#241914] text-[#FAF6F0] pt-24 pb-8 sm:pt-30 sm:pb-10 px-4 sm:px-6 lg:px-10 border-b border-[#4B3529]/65 overflow-hidden">
+        <CalmBackdrop variant="topo-horizon" tone="dark" opacity={0.42} maxFps={60} />
         <div className="relative z-10 max-w-[1280px] mx-auto space-y-4">
           <div className="flex items-center justify-between gap-4">
             <Reveal variant="up">
@@ -299,12 +301,13 @@ export const GamesPage: React.FC = () => {
                 <button
                   key={item.value}
                   type="button"
+                  {...specularProps}
                   onClick={() => handleSelectGame(item.value)}
                   aria-pressed={isSelected}
                   className={`relative isolate text-left rounded-xl px-3.5 py-3 cursor-pointer ${
                     isSelected
-                      ? 'border border-[#DFC8A6] text-[#211814]'
-                      : 'surface-dossier-folio text-[#EAE0D0]'
+                      ? 'border border-[#E5D0AE] text-[#241914]'
+                      : 'surface-dossier-folio specular-card text-[#EAE0D0]'
                   }`}
                 >
                   {isSelected && (
@@ -361,7 +364,7 @@ export const GamesPage: React.FC = () => {
       </section>
 
       {/* Clean Full-Stage Game Arena + Unified 44px Fullscreen Top Bar */}
-      <section className="relative bg-[#1E1612] text-[#F6F1E9] pt-5 sm:pt-7 pb-24 xl:pb-12 px-4 sm:px-6 lg:px-10 min-h-[70vh] overflow-hidden">
+      <section className="relative bg-[#302119] text-[#FAF6F0] pt-5 sm:pt-7 pb-24 xl:pb-12 px-4 sm:px-6 lg:px-10 min-h-[70vh] overflow-hidden">
         <div
           ref={stageRef}
           data-lenis-prevent={isExpanded ? true : undefined}

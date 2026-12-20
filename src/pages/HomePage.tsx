@@ -13,6 +13,7 @@ import { personalData } from '@/data/personal';
 import { openCvModal } from '@/data/cv';
 import { EASE_LUXURY } from '@/utils/motion';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
+import { useSpecularBorder } from '@/hooks/useSpecularBorder';
 import { AmdzBrandPhilosophy } from '@/components/home/AmdzBrandPhilosophy';
 import { ClosingExpandPortal } from '@/components/home/ClosingExpandPortal';
 import { HeroOrbitField } from '@/components/home/HeroOrbitField';
@@ -72,6 +73,7 @@ export const HomePage: React.FC<HomePageProps> = ({ introReady = true }) => {
   const prefersReducedMotion = useReducedMotion();
   const isTabletOrDesktop = useMediaQuery('(min-width: 768px)');
   const isDesktopLayout = useMediaQuery('(min-width: 1024px)');
+  const specularProps = useSpecularBorder();
   const disableMotion = Boolean(prefersReducedMotion);
   const enableHeroParallax = isTabletOrDesktop && !disableMotion;
   const [wibClock, setWibClock] = useState<string>(getPurwokertoWibClock);
@@ -168,7 +170,7 @@ export const HomePage: React.FC<HomePageProps> = ({ introReady = true }) => {
         {/* Silky Bottom Melt Seam into VelocityMarqueeBridge */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-linear-to-b from-transparent via-[#15100D]/60 to-[#15100D] z-[4]"
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-linear-to-b from-transparent via-[#241914]/60 to-[#241914] z-[4]"
         />
 
         {/* Cover Stage: Gentle Vertical Settle Beneath Lifting Curtain (`y: 14px -> 0`) */}
@@ -278,8 +280,11 @@ export const HomePage: React.FC<HomePageProps> = ({ introReady = true }) => {
                 }}
                 className="col-span-1 lg:col-span-1 order-3 lg:order-3 lg:-mt-4 flex flex-col items-center sm:items-end text-center sm:text-right gap-5 will-change-transform"
               >
-                {/* Interactive Quick-Preview Dossier Card (surface-atelier-bevel) */}
-                <div className="surface-atelier-bevel w-full max-w-[330px] rounded-xl divide-y divide-champagne/12 overflow-hidden text-left">
+                {/* Interactive Quick-Preview Dossier Card (surface-atelier-bevel + specular-card) */}
+                <div
+                  {...specularProps}
+                  className="surface-atelier-bevel specular-card w-full max-w-[330px] rounded-xl divide-y divide-champagne/12 overflow-hidden text-left"
+                >
                   {HERO_QUICK_LINKS.map((item) => (
                     <Link
                       key={item.label}
@@ -372,7 +377,7 @@ export const HomePage: React.FC<HomePageProps> = ({ introReady = true }) => {
       ====================================================================== */}
       <section
         id="home-works"
-        className="relative bg-[#231A15] text-[#F6F1E9] pt-14 sm:pt-18 pb-16 sm:pb-22 md:pb-24 px-5 sm:px-7 md:px-10 lg:px-12 overflow-x-clip"
+        className="relative bg-[#302119] text-[#FAF6F0] pt-14 sm:pt-18 pb-16 sm:pb-22 md:pb-24 px-5 sm:px-7 md:px-10 lg:px-12 overflow-x-clip"
       >
         <div className="relative z-10 max-w-[1440px] mx-auto space-y-10 sm:space-y-12">
           <div className="space-y-5">

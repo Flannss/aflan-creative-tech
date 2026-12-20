@@ -30,8 +30,8 @@ export const NextChapterStrip: React.FC<NextChapterStripProps> = ({
       aria-label={`Lanjut ke ${label}`}
       className={`border-t px-4 sm:px-7 md:px-10 lg:px-12 py-8 sm:py-10 ${
         isLight
-          ? 'bg-[#FAF7F2] text-[#15100D] border-[#8A6D4B]/18'
-          : 'bg-[#19130F] text-[#FAF7F2] border-[#E5D2B5]/12'
+          ? 'bg-[#FAF6F0] text-[#241914] border-[#8A6D4B]/18'
+          : 'micro-guilloche-dark bg-[#2A1D16] text-[#FAF6F0] border-[#E5D0AE]/14'
       }`}
     >
       <div className="max-w-[1280px] mx-auto">

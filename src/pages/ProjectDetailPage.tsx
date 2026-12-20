@@ -239,7 +239,7 @@ const ProjectCaseStudyContent: React.FC<ProjectCaseStudyContentProps> = ({
 
   return (
     <div ref={articleRef} className="w-full overflow-x-clip">
-      <section className="relative bg-[#15100D] text-ivory pt-24 sm:pt-32 pb-12 sm:pb-16 px-5 sm:px-7 md:px-10 lg:px-12 border-b border-champagne/14 overflow-hidden">
+      <section className="relative bg-[#241914] text-ivory pt-24 sm:pt-32 pb-12 sm:pb-16 px-5 sm:px-7 md:px-10 lg:px-12 border-b border-champagne/14 overflow-hidden">
         <div className="relative z-10 max-w-[1280px] mx-auto">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <Link
@@ -357,7 +357,7 @@ const ProjectCaseStudyContent: React.FC<ProjectCaseStudyContentProps> = ({
         </div>
       </section>
 
-      <section className="relative bg-[#FAF7F2] text-espresso py-14 sm:py-16 md:py-20 lg:py-24 px-5 sm:px-7 md:px-10 lg:px-12">
+      <section className="relative bg-[#FAF6F0] text-espresso py-14 sm:py-16 md:py-20 lg:py-24 px-5 sm:px-7 md:px-10 lg:px-12">
         <div className="relative z-10 max-w-[1280px] mx-auto space-y-12 sm:space-y-16">
           <figure className="group rounded-2xl border border-bronze/22 bg-obsidian overflow-hidden shadow-md">
             <button
@@ -629,7 +629,7 @@ const ProjectCaseStudyContent: React.FC<ProjectCaseStudyContentProps> = ({
 
       <nav
         aria-label="Navigasi antar studi kasus proyek"
-        className="relative bg-[#231A15] text-ivory border-t border-champagne/14 overflow-hidden"
+        className="relative bg-[#302119] text-ivory border-t border-champagne/14 overflow-hidden"
       >
         <div className="relative z-10 max-w-[1280px] mx-auto grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5 p-5 sm:p-7 md:p-8 lg:p-10">
           <Link
