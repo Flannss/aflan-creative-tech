@@ -62,7 +62,7 @@ export const biDirectionalPageVariants: Variants = {
     opacity: 1,
     y: 0,
     transition: {
-      duration: 0.28,
+      duration: 0.32,
       ease: EASE_PAGE_ENTER,
     },
   },

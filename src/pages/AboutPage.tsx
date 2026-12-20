@@ -17,6 +17,7 @@ import {
 import { personalData } from '@/data/personal';
 import { contactData } from '@/data/contact';
 import { getProjectBySlug } from '@/data/projects';
+import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { calculateExactAge } from '@/utils/age';
 import { NextChapterStrip } from '@/components/layout/NextChapterStrip';
 import { CountUpNumber, MarkerHighlight } from '@/components/motion/EditorialText';
@@ -57,14 +58,27 @@ const DAILY_FOCUS_ITEMS = [
   },
 ] as const;
 
+const DesktopStoryProgressBar: React.FC<{
+  targetRef: React.RefObject<HTMLDivElement | null>;
+}> = ({ targetRef }) => {
+  const { scrollYProgress } = useScroll({
+    target: targetRef,
+    offset: ['start 25%', 'end 85%'],
+  });
+
+  return (
+    <motion.div
+      style={{ scaleX: scrollYProgress }}
+      className="h-full w-full origin-left bg-linear-to-r from-[#8A6D4B] to-[#B08960] will-change-transform"
+    />
+  );
+};
+
 export const AboutPage: React.FC = () => {
   const ageInfo = useMemo(() => calculateExactAge(personalData.birthDateISO), []);
   const prefersReducedMotion = useReducedMotion();
+  const isDesktop = useMediaQuery('(min-width: 1024px)');
   const narrativeTrackRef = useRef<HTMLDivElement | null>(null);
-  const { scrollYProgress: storyProgress } = useScroll({
-    target: narrativeTrackRef,
-    offset: ['start 25%', 'end 85%'],
-  });
   const satuRuangUrl =
     getProjectBySlug('satu-ruang-creative')?.liveUrl ??
     'https://saturuangcreative.framer.website/';
@@ -173,7 +187,7 @@ export const AboutPage: React.FC = () => {
 
   return (
     <div className="w-full overflow-x-clip">
-      <section className="relative bg-warm-paper text-espresso pt-28 sm:pt-32 md:pt-36 pb-14 sm:pb-16 md:pb-20 lg:pb-24 px-4 sm:px-7 md:px-10 lg:px-12 border-b border-bronze/20">
+      <section className="relative bg-warm-paper text-espresso pt-20 sm:pt-28 md:pt-32 pb-12 sm:pb-16 md:pb-20 lg:pb-24 px-4 sm:px-7 md:px-10 lg:px-12 border-b border-bronze/20">
         {/* Isolated Silk Caustic Backdrop (Top Header Area Only — Keeps Portrait Sticky Safe) */}
         <div
           aria-hidden="true"
@@ -297,8 +311,8 @@ export const AboutPage: React.FC = () => {
                   </figure>
                 </Reveal>
 
-                {/* Compact Reading Progress Bar beneath Sticky Portrait */}
-                <div className="rounded-xl bg-[#EAE0D0]/70 border border-[#8A6D4B]/24 p-4 space-y-2.5">
+                {/* Compact Reading Progress Bar beneath Sticky Portrait (Desktop only — zero mobile scroll listeners) */}
+                <div className="hidden lg:block rounded-xl bg-[#EAE0D0]/70 border border-[#8A6D4B]/24 p-4 space-y-2.5">
                   <div className="flex items-center justify-between gap-2 font-mono text-[9.5px] tracking-[0.18em] uppercase text-[#654B39]">
                     <span>PROGRES BACA</span>
                     <span className="text-[#211814]">PURWOKERTO</span>
@@ -307,10 +321,11 @@ export const AboutPage: React.FC = () => {
                     aria-hidden="true"
                     className="h-[2px] w-full bg-[#654B39]/18 rounded-full overflow-hidden"
                   >
-                    <motion.div
-                      style={{ scaleX: prefersReducedMotion ? 1 : storyProgress }}
-                      className="h-full w-full origin-left bg-linear-to-r from-[#8A6D4B] to-[#B08960] will-change-transform"
-                    />
+                    {isDesktop && !prefersReducedMotion ? (
+                      <DesktopStoryProgressBar targetRef={narrativeTrackRef} />
+                    ) : (
+                      <div className="h-full w-full bg-linear-to-r from-[#8A6D4B] to-[#B08960]" />
+                    )}
                   </div>
                   <div className="flex items-center justify-between gap-2 font-mono text-[9.5px] tracking-[0.14em] uppercase text-[#33241C]">
                     <span>TI24A · SEM 5</span>

@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { useHeroInViewRef } from '@/hooks/useHeroInViewRef';
+import { useCanHoverFine } from '@/hooks/useMediaQuery';
 
 interface SunlitAtelierBackdropProps {
   heroRef: React.RefObject<HTMLElement | null>;
@@ -15,23 +16,19 @@ interface AmbientMote {
   delay: string;
 }
 
+// Trimmed to 4 subtle motes to slash GPU layer overdraw by >50%
 const AMBIENT_MOTES: readonly AmbientMote[] = [
-  { id: 'm1', left: '14%', top: '76%', size: 2.5, duration: '9.5s', delay: '0s' },
-  { id: 'm2', left: '26%', top: '64%', size: 2, duration: '11.5s', delay: '-3.2s' },
-  { id: 'm3', left: '38%', top: '82%', size: 3, duration: '10.2s', delay: '-5.8s' },
-  { id: 'm4', left: '49%', top: '58%', size: 2, duration: '12.4s', delay: '-1.6s' },
-  { id: 'm5', left: '62%', top: '78%', size: 2.5, duration: '8.8s', delay: '-4.4s' },
-  { id: 'm6', left: '73%', top: '66%', size: 3, duration: '11.2s', delay: '-7.1s' },
-  { id: 'm7', left: '84%', top: '74%', size: 2, duration: '10.6s', delay: '-2.4s' },
-  { id: 'm8', left: '91%', top: '60%', size: 2.5, duration: '12.0s', delay: '-6.3s' },
+  { id: 'm1', left: '18%', top: '74%', size: 2.5, duration: '10.2s', delay: '0s' },
+  { id: 'm2', left: '42%', top: '78%', size: 2, duration: '11.8s', delay: '-3.4s' },
+  { id: 'm3', left: '66%', top: '70%', size: 2.5, duration: '9.6s', delay: '-5.8s' },
+  { id: 'm4', left: '84%', top: '66%', size: 2, duration: '11.4s', delay: '-2.1s' },
 ] as const;
 
 /**
- * Home Hero — "Living Afternoon Sunbeams & Dust Motes" (60–120 FPS GPU-Only):
- * - 3 silky multi-stop warm radial light pools (0.16–0.22 peak opacity, 14s / 19s / 24s drift).
- * - 2 feathered diagonal afternoon light veils gliding gently across upper Espresso.
- * - 8 tiny warm Champagne ambient dust motes rising calmly via pure CSS translate3d (0 JS frames).
- * - Passive fine-pointer DOM-ref sheen (`--atelier-x` / `--atelier-y`, zero React re-renders).
+ * Low-Overdraw "Sunlit Atelier" Hero Backdrop (60–120 FPS GPU-Only):
+ * - Cut simultaneous full-bleed layers >50%: 2 wide radial warm light pools +
+ *   1 soft diagonal afternoon veil + 4 tiny CSS motes (zero JS frames).
+ * - DOM-ref pointer sheen active strictly on desktop fine-pointer devices (omitted on touch).
  * - Auto-pauses offscreen & on hidden tabs via `useHeroInViewRef`.
  */
 export const SunlitAtelierBackdrop: React.FC<SunlitAtelierBackdropProps> = ({
@@ -39,16 +36,17 @@ export const SunlitAtelierBackdrop: React.FC<SunlitAtelierBackdropProps> = ({
   className = '',
 }) => {
   const stageRef = useHeroInViewRef();
+  const canHoverFine = useCanHoverFine();
   const sheenRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
+    if (!canHoverFine) return;
     const heroEl = heroRef.current;
     const sheenEl = sheenRef.current;
     if (!heroEl || !sheenEl || typeof window === 'undefined') return;
 
-    const isFinePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
     const isReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (!isFinePointer || isReducedMotion) return;
+    if (isReducedMotion) return;
 
     let currentX = 50;
     let currentY = 42;
@@ -137,7 +135,7 @@ export const SunlitAtelierBackdrop: React.FC<SunlitAtelierBackdropProps> = ({
       window.removeEventListener('resize', invalidateRect);
       window.removeEventListener('scroll', invalidateRect);
     };
-  }, [heroRef, stageRef]);
+  }, [canHoverFine, heroRef, stageRef]);
 
   return (
     <div
@@ -150,49 +148,32 @@ export const SunlitAtelierBackdrop: React.FC<SunlitAtelierBackdropProps> = ({
       <div
         style={{
           background:
-            'radial-gradient(ellipse 64% 60% at 44% 42%, rgba(223,200,166,0.21) 0%, rgba(223,200,166,0.13) 26%, rgba(176,137,96,0.072) 52%, rgba(176,137,96,0.022) 76%, transparent 100%)',
+            'radial-gradient(ellipse 64% 60% at 44% 42%, rgba(223,200,166,0.20) 0%, rgba(223,200,166,0.12) 28%, rgba(176,137,96,0.065) 54%, transparent 94%)',
           animationDuration: '14s',
         }}
-        className="aflan-calm-pool-a absolute -top-[20%] -left-[16%] w-[78%] h-[82%] will-change-[transform,opacity]"
+        className="aflan-calm-pool-a absolute -top-[20%] -left-[16%] w-[78%] h-[82%] will-change-transform"
       />
 
-      {/* Pool B: Center-Right Portrait Halo (19s asynchronous reverse drift) */}
+      {/* Pool B: Center-Right Portrait Halo (19s reverse drift) */}
       <div
         style={{
           background:
-            'radial-gradient(ellipse 60% 64% at 54% 48%, rgba(176,137,96,0.19) 0%, rgba(176,137,96,0.115) 26%, rgba(138,109,75,0.06) 52%, rgba(138,109,75,0.018) 76%, transparent 100%)',
+            'radial-gradient(ellipse 60% 64% at 54% 48%, rgba(176,137,96,0.18) 0%, rgba(176,137,96,0.105) 28%, rgba(138,109,75,0.05) 56%, transparent 94%)',
           animationDuration: '19s',
         }}
-        className="aflan-calm-pool-b absolute top-[2%] -right-[12%] w-[76%] h-[86%] will-change-[transform,opacity]"
+        className="aflan-calm-pool-b absolute top-[4%] -right-[12%] w-[76%] h-[84%] will-change-transform"
       />
 
-      {/* Pool C: Lower Architectural Undertone (24s calm breath) */}
+      {/* 1 Soft Diagonal Afternoon Veil */}
       <div
         style={{
           background:
-            'radial-gradient(ellipse 70% 58% at 50% 56%, rgba(138,109,75,0.165) 0%, rgba(138,109,75,0.095) 28%, rgba(111,79,55,0.048) 54%, rgba(111,79,55,0.014) 76%, transparent 100%)',
-          animationDuration: '24s',
+            'linear-gradient(120deg, transparent 14%, rgba(223,200,166,0.095) 42%, rgba(176,137,96,0.055) 66%, transparent 88%)',
         }}
-        className="aflan-calm-pool-c absolute -bottom-[18%] left-[10%] w-[80%] h-[66%] will-change-[transform,opacity]"
+        className="aflan-sunbeam-a absolute -top-[28%] -left-[10%] w-[74%] h-[136%] will-change-transform"
       />
 
-      {/* 2 Feathered Diagonal Afternoon Sunbeam Veils (Soft Wide Gradients, Never Harsh Stripes) */}
-      <div
-        style={{
-          background:
-            'linear-gradient(118deg, transparent 14%, rgba(223,200,166,0.095) 40%, rgba(246,241,233,0.05) 52%, rgba(176,137,96,0.055) 66%, transparent 88%)',
-        }}
-        className="aflan-sunbeam-a absolute -top-[28%] -left-[12%] w-[76%] h-[138%] will-change-[transform,opacity]"
-      />
-      <div
-        style={{
-          background:
-            'linear-gradient(128deg, transparent 18%, rgba(176,137,96,0.085) 44%, rgba(223,200,166,0.065) 58%, transparent 84%)',
-        }}
-        className="aflan-sunbeam-b absolute -top-[22%] left-[22%] w-[68%] h-[132%] will-change-[transform,opacity]"
-      />
-
-      {/* 8 Tiny Warm Champagne Ambient Dust Motes (Pure CSS GPU translate3d, 0 JS Frames) */}
+      {/* 4 Tiny Warm Champagne Ambient Motes (Pure CSS GPU translate3d) */}
       {AMBIENT_MOTES.map((mote) => (
         <span
           key={mote.id}
@@ -208,24 +189,17 @@ export const SunlitAtelierBackdrop: React.FC<SunlitAtelierBackdropProps> = ({
         />
       ))}
 
-      {/* Fine-Pointer Responsive Matte Silk Sheen (DOM CSS vars, 0 React re-renders) */}
-      <div
-        ref={sheenRef}
-        style={{
-          background:
-            'radial-gradient(640px circle at var(--atelier-x, 50%) var(--atelier-y, 42%), rgba(223,200,166,0.095) 0%, rgba(176,137,96,0.042) 38%, transparent 68%)',
-        }}
-        className="absolute inset-0"
-      />
-
-      {/* Delicate Horizon Architectural Framing Hairline */}
-      <div
-        style={{
-          background:
-            'linear-gradient(90deg, transparent 0%, rgba(223,200,166,0.14) 24%, rgba(176,137,96,0.20) 50%, rgba(223,200,166,0.14) 76%, transparent 100%)',
-        }}
-        className="absolute inset-x-[6%] bottom-[12%] h-px opacity-80"
-      />
+      {/* Fine-Pointer Responsive Matte Silk Sheen (Desktop Fine-Pointer Only) */}
+      {canHoverFine && (
+        <div
+          ref={sheenRef}
+          style={{
+            background:
+              'radial-gradient(620px circle at var(--atelier-x, 50%) var(--atelier-y, 42%), rgba(223,200,166,0.09) 0%, rgba(176,137,96,0.04) 38%, transparent 68%)',
+          }}
+          className="absolute inset-0"
+        />
+      )}
     </div>
   );
 };

@@ -281,11 +281,11 @@ const NavbarComponent: React.FC<NavbarProps> = ({ onOpenCommandPalette, onOpenCv
         } ${
           isLightHeaderRoute
             ? scrolled
-              ? 'bg-[#FAF7F1]/[0.92] border-b border-espresso/12 py-2 shadow-sm'
-              : 'bg-[#FAF7F1]/[0.80] border-b border-espresso/8 py-3.5'
+              ? 'bg-[#FAF7F1]/94 backdrop-blur-sm border-b border-espresso/12 py-2 shadow-sm'
+              : 'bg-[#FAF7F1]/86 border-b border-espresso/8 py-3'
             : scrolled
-              ? 'bg-[#231A15]/[0.90] border-b border-[#DFC8A6]/14 py-2 shadow-md'
-              : 'bg-[#231A15]/[0.70] border-b border-[#DFC8A6]/10 py-3.5'
+              ? 'bg-[#1A120E]/92 backdrop-blur-sm border-b border-[#DFC8A6]/14 py-2 shadow-sm'
+              : 'bg-[#1A120E]/78 border-b border-[#DFC8A6]/10 py-3'
         }`}
       >
         <div className="max-w-[1440px] mx-auto px-5 sm:px-7 md:px-10 lg:px-12 flex items-center justify-between gap-3 sm:gap-4">
@@ -439,15 +439,15 @@ const NavbarComponent: React.FC<NavbarProps> = ({ onOpenCommandPalette, onOpenCv
         </div>
       </header>
 
-      {/* Mobile & Tablet (<1280px) Floating Pill Dock with Label Tab Expand + Hamburger-to-X */}
+      {/* Mobile & Tablet (<1280px) Sleek Compact Floating Pill Dock (h-13, Zero 375px Clip) */}
       <nav
         data-global-chrome="true"
         aria-label="Navigasi cepat bawah"
         style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
-        className="xl:hidden fixed bottom-3.5 left-1/2 -translate-x-1/2 z-70 w-auto max-w-[94vw] pointer-events-none"
+        className="xl:hidden fixed bottom-3 left-1/2 -translate-x-1/2 z-70 w-auto max-w-[95vw] pointer-events-none"
       >
         <div
-          className={`pointer-events-auto relative isolate flex items-center justify-center gap-1.5 px-2 py-1.5 rounded-full ${
+          className={`pointer-events-auto relative isolate flex items-center justify-center gap-1 px-1.5 py-1 rounded-full ${
             isLightHeaderRoute && !menuOpen
               ? 'glass-liquid-lens-light'
               : 'glass-liquid-lens'
@@ -464,8 +464,8 @@ const NavbarComponent: React.FC<NavbarProps> = ({ onOpenCommandPalette, onOpenCv
                 onMouseEnter={() => prefetchRoute(path)}
                 aria-current={active ? 'page' : undefined}
                 aria-label={label}
-                className={`relative isolate h-11 rounded-full flex items-center justify-center transition-colors ${
-                  active ? 'px-4 gap-2' : 'w-11 px-0'
+                className={`relative isolate h-10 rounded-full flex items-center justify-center transition-colors ${
+                  active ? 'px-3.5 gap-1.5' : 'w-10 px-0'
                 } ${
                   active
                     ? isLightHeaderRoute && !menuOpen
@@ -508,8 +508,8 @@ const NavbarComponent: React.FC<NavbarProps> = ({ onOpenCommandPalette, onOpenCv
             aria-expanded={menuOpen}
             aria-controls="aflan-bottom-sheet-menu"
             aria-label={menuOpen ? 'Tutup menu navigasi' : 'Buka menu lengkap'}
-            className={`relative isolate h-11 rounded-full flex items-center justify-center transition-colors cursor-pointer ${
-              menuOpen ? 'px-4 gap-2' : 'w-11 px-0'
+            className={`relative isolate h-10 rounded-full flex items-center justify-center transition-colors cursor-pointer ${
+              menuOpen ? 'px-3.5 gap-1.5' : 'w-10 px-0'
             } ${
               menuOpen
                 ? 'text-[#231A15]'
@@ -551,7 +551,7 @@ const NavbarComponent: React.FC<NavbarProps> = ({ onOpenCommandPalette, onOpenCv
             exit={{ opacity: 0 }}
             transition={{ duration: prefersReducedMotion ? 0.12 : 0.24, ease: EASE_LUXURY }}
             onClick={closeMenu}
-            className="xl:hidden fixed inset-0 z-65 bg-[#16100D]/76 flex items-end justify-center"
+            className="xl:hidden fixed inset-0 z-65 bg-[#16100D]/80 backdrop-blur-sm flex items-end justify-center"
           >
             <motion.div
               id="aflan-bottom-sheet-menu"

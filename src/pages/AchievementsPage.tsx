@@ -66,7 +66,7 @@ export const AchievementsPage: React.FC = () => {
 
   return (
     <div className="w-full overflow-x-clip">
-      <section className="relative bg-obsidian text-ivory pt-28 sm:pt-32 md:pt-36 pb-12 sm:pb-14 md:pb-16 px-5 sm:px-7 md:px-10 lg:px-12 border-b border-champagne/16 overflow-hidden">
+      <section className="relative bg-obsidian text-ivory pt-20 sm:pt-28 md:pt-32 pb-8 sm:pb-12 md:pb-14 px-4 sm:px-7 md:px-10 lg:px-12 border-b border-champagne/16 overflow-hidden">
         <CalmBackdrop variant="topo-horizon" tone="dark" />
         <div className="relative z-10 max-w-[1440px] mx-auto">
           <Reveal variant="up">

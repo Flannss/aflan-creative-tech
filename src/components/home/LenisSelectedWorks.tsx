@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useRef } from 'react';
 import { Link } from 'react-router-dom';
 import {
   motion,
@@ -61,6 +61,7 @@ function getCardSpec(slug: string): CardVisualSpec {
 interface CardContentProps {
   project: ProjectEntry;
   index: number;
+  total: number;
   imgY?: MotionValue<string>;
   isDesktopDeck: boolean;
 }
@@ -68,11 +69,12 @@ interface CardContentProps {
 const ProjectCardInterior: React.FC<CardContentProps> = ({
   project,
   index,
+  total,
   imgY,
   isDesktopDeck,
 }) => {
   const spec = getCardSpec(project.slug);
-  const indexLabel = String(index + 1).padStart(2, '0');
+  const indexLabel = `${String(index + 1).padStart(2, '0')} / ${String(total).padStart(2, '0')}`;
   const detailPath = `/projects/${project.slug}`;
 
   const renderActions = () => (
@@ -338,7 +340,6 @@ interface StickyFoldingSlotProps {
   project: ProjectEntry;
   index: number;
   total: number;
-  onBecomeVisible: (index: number) => void;
 }
 
 /**
@@ -351,26 +352,10 @@ const StickyFoldingSlot: React.FC<StickyFoldingSlotProps> = ({
   project,
   index,
   total,
-  onBecomeVisible,
 }) => {
   const slotRef = useRef<HTMLDivElement | null>(null);
   const spec = getCardSpec(project.slug);
   const isLast = index === total - 1;
-
-  useEffect(() => {
-    const el = slotRef.current;
-    if (!el || typeof IntersectionObserver === 'undefined') return;
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry?.isIntersecting) {
-          onBecomeVisible(index);
-        }
-      },
-      { rootMargin: '-32% 0px -42% 0px', threshold: 0.1 },
-    );
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, [index, onBecomeVisible]);
 
   const { scrollYProgress } = useScroll({
     target: slotRef,
@@ -398,7 +383,7 @@ const StickyFoldingSlot: React.FC<StickyFoldingSlotProps> = ({
     <div
       ref={slotRef}
       style={{
-        top: `${96 + index * 16}px`,
+        top: `${84 + index * 16}px`,
         zIndex: index + 1,
       }}
       className="sticky w-full"
@@ -410,6 +395,7 @@ const StickyFoldingSlot: React.FC<StickyFoldingSlotProps> = ({
         <ProjectCardInterior
           project={project}
           index={index}
+          total={total}
           imgY={imgY}
           isDesktopDeck={true}
         />
@@ -428,10 +414,10 @@ const StickyFoldingSlot: React.FC<StickyFoldingSlotProps> = ({
 };
 
 /**
- * Varied 2D-GPU Sticky Folding Project Deck with Worm Pagination:
+ * Varied 2D-GPU Sticky Folding Project Deck:
  * - Desktop (`>=1024px`, motion allowed): Sticky folding stack with 4 distinct editorial card
- *   archetypes + IntersectionObserver-synced Worm Pagination (`01 / 04`).
- * - Mobile & Tablet (`<1024px`) / reduced-motion: Clean non-sticky vertical cards.
+ *   archetypes and pure 2D GPU scale/translate/veil choreography (zero floating overlap bar).
+ * - Mobile & Tablet (`<1024px`) / reduced-motion: Clean non-sticky vertical cards (0 useScroll listeners).
  */
 export const LenisSelectedWorks: React.FC<LenisSelectedWorksProps> = ({
   projects,
@@ -439,56 +425,18 @@ export const LenisSelectedWorks: React.FC<LenisSelectedWorksProps> = ({
   const prefersReducedMotion = useReducedMotion();
   const isDesktop = useMediaQuery('(min-width: 1024px)');
   const enableStickyFolding = isDesktop && !prefersReducedMotion;
-  const [activeIndex, setActiveIndex] = useState(0);
 
   if (enableStickyFolding) {
-    const activeProject = projects[activeIndex] ?? projects[0];
     return (
-      <div className="max-w-[1140px] mx-auto space-y-8 pb-16">
-        {/* Sleek Sticky Worm Pagination Synced to Active Folding Card */}
-        <div className="sticky top-[52px] z-40 flex items-center justify-between gap-4 rounded-full bg-[#211814]/92 border border-[#DFC8A6]/22 px-4 py-2 shadow-sm">
-          <div className="flex items-center gap-3 min-w-0">
-            <span className="font-mono text-[10.5px] tracking-[0.2em] uppercase text-[#DFC8A6] tabular-nums shrink-0">
-              {String(activeIndex + 1).padStart(2, '0')} /{' '}
-              {String(projects.length).padStart(2, '0')}
-            </span>
-            <span aria-hidden="true" className="h-3 w-px bg-[#DFC8A6]/22" />
-            <span className="font-serif italic text-sm text-[#F6F1E9]/90 truncate">
-              {activeProject?.title}
-            </span>
-          </div>
-
-          <div
-            aria-label="Indikator urutan karya aktif"
-            className="flex items-center gap-1.5 shrink-0"
-          >
-            {projects.map((p, idx) => {
-              const isCurrent = idx === activeIndex;
-              return (
-                <motion.span
-                  key={p.slug}
-                  layout
-                  transition={{ type: 'spring', stiffness: 360, damping: 28 }}
-                  className={`block h-1.5 rounded-full transition-colors ${
-                    isCurrent ? 'w-8 bg-[#DFC8A6]' : 'w-2 bg-[#DFC8A6]/28'
-                  }`}
-                />
-              );
-            })}
-          </div>
-        </div>
-
-        <div className="space-y-12">
-          {projects.map((project, idx) => (
-            <StickyFoldingSlot
-              key={project.slug}
-              project={project}
-              index={idx}
-              total={projects.length}
-              onBecomeVisible={setActiveIndex}
-            />
-          ))}
-        </div>
+      <div className="max-w-[1140px] mx-auto space-y-12 pb-16">
+        {projects.map((project, idx) => (
+          <StickyFoldingSlot
+            key={project.slug}
+            project={project}
+            index={idx}
+            total={projects.length}
+          />
+        ))}
       </div>
     );
   }
@@ -505,6 +453,7 @@ export const LenisSelectedWorks: React.FC<LenisSelectedWorksProps> = ({
             <ProjectCardInterior
               project={project}
               index={idx}
+              total={projects.length}
               isDesktopDeck={false}
             />
           </article>

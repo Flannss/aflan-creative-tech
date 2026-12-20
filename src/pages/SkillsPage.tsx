@@ -120,7 +120,7 @@ export const SkillsPage: React.FC = () => {
   return (
     <div className="w-full overflow-x-clip">
       {/* Uncluttered Header — Max 1 Control Row (Single-Row Tab Bar Slide) */}
-      <section className="relative bg-[#211814] text-[#F6F1E9] pt-28 sm:pt-32 md:pt-36 pb-10 sm:pb-12 px-4 sm:px-7 md:px-10 lg:px-12 border-b border-[#453227] overflow-hidden">
+      <section className="relative bg-[#211814] text-[#F6F1E9] pt-20 sm:pt-28 md:pt-32 pb-8 sm:pb-12 px-4 sm:px-7 md:px-10 lg:px-12 border-b border-[#453227] overflow-hidden">
         <CalmBackdrop variant="drafting-nodes" tone="dark" />
         <div className="relative z-10 max-w-[1440px] mx-auto">
           <Reveal variant="up">

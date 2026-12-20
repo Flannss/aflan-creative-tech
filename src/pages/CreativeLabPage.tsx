@@ -126,7 +126,7 @@ export const CreativeLabPage: React.FC = () => {
   return (
     <div className="w-full overflow-x-clip">
       {/* Compact Studio Lab Header + Bubble Tab Bar + Worm Pagination */}
-      <section className="relative bg-[#211814] text-[#F6F1E9] pt-28 sm:pt-32 md:pt-36 pb-8 sm:pb-10 px-5 sm:px-7 md:px-10 lg:px-12 border-b border-[#453227] overflow-hidden">
+      <section className="relative bg-[#211814] text-[#F6F1E9] pt-20 sm:pt-28 md:pt-32 pb-7 sm:pb-10 px-4 sm:px-7 md:px-10 lg:px-12 border-b border-[#453227] overflow-hidden">
         <CalmBackdrop variant="drafting-nodes" tone="dark" />
         <div className="relative z-10 max-w-[1440px] mx-auto space-y-6">
           <div className="flex items-center justify-between gap-4">
@@ -226,7 +226,7 @@ export const CreativeLabPage: React.FC = () => {
       </section>
 
       {/* Main Interactive Stage (Mounts ONLY Active Lazy Module) */}
-      <section className="relative bg-[#2A1F1A] text-[#F6F1E9] py-8 sm:py-12 md:py-14 px-5 sm:px-7 md:px-10 lg:px-12 min-h-[64vh] overflow-hidden">
+      <section className="relative bg-[#2A1F1A] text-[#F6F1E9] pt-6 sm:pt-10 pb-24 xl:pb-14 px-4 sm:px-7 md:px-10 lg:px-12 min-h-[64vh] overflow-hidden">
         <CalmBackdrop variant="drafting-nodes" tone="dark" className="opacity-45" />
         <div className="relative z-10 max-w-[1280px] mx-auto space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
@@ -245,7 +245,7 @@ export const CreativeLabPage: React.FC = () => {
               animate={{ opacity: 1, y: 0 }}
               exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -6 }}
               transition={{ duration: 0.2, ease: EASE_LUXURY }}
-              className="rounded-2xl bg-[#33241C] border border-[#453227] p-5 sm:p-7 md:p-8 shadow-md"
+              className="rounded-2xl bg-[#33241C] border border-[#453227] p-4 sm:p-6 md:p-8 shadow-md"
             >
               <Suspense
                 fallback={

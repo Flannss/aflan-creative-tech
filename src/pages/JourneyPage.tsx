@@ -316,6 +316,32 @@ function resolveEraWatermark(item: JourneyMilestone | undefined): string {
   return '2026';
 }
 
+const DesktopRailFill: React.FC<{
+  targetRef: React.RefObject<HTMLDivElement | null>;
+  axis: 'x' | 'y';
+}> = ({ targetRef, axis }) => {
+  const { scrollYProgress } = useScroll({
+    target: targetRef,
+    offset: ['start 30%', 'end 82%'],
+  });
+
+  if (axis === 'x') {
+    return (
+      <motion.div
+        style={{ scaleX: scrollYProgress }}
+        className="h-full w-full origin-left bg-linear-to-r from-[#8A6D4B] to-[#B08960] will-change-transform"
+      />
+    );
+  }
+
+  return (
+    <motion.div
+      style={{ scaleY: scrollYProgress }}
+      className="w-full h-full origin-top bg-linear-to-b from-[#8A6D4B] via-[#B08960] to-[#DFC8A6] will-change-transform"
+    />
+  );
+};
+
 export const JourneyPage: React.FC = () => {
   const [selectedCategory, setSelectedCategory] = useState<'Semua' | JourneyCategory>('Semua');
   const [activeId, setActiveId] = useState<string>(journeyMilestones[0].id);
@@ -326,11 +352,6 @@ export const JourneyPage: React.FC = () => {
   const prefersReducedMotion = useReducedMotion();
   const isDesktop = useMediaQuery('(min-width: 1024px)');
   const { scrollTo } = useSmoothScroll();
-
-  const { scrollYProgress: railProgress } = useScroll({
-    target: railRef,
-    offset: ['start 30%', 'end 82%'],
-  });
 
   const filteredMilestones = useMemo(() => {
     if (selectedCategory === 'Semua') return journeyMilestones;
@@ -427,7 +448,7 @@ export const JourneyPage: React.FC = () => {
   return (
     <div className="w-full overflow-x-clip">
       {/* Calm Warm Espresso Header with Quiet Horizon Backdrop */}
-      <section className="relative bg-[#211814] text-ivory pt-28 sm:pt-32 md:pt-36 pb-12 sm:pb-14 md:pb-16 px-5 sm:px-7 md:px-10 lg:px-12 border-b border-[#453227]/80 overflow-hidden">
+      <section className="relative bg-[#211814] text-ivory pt-20 sm:pt-28 md:pt-32 pb-8 sm:pb-12 md:pb-14 px-4 sm:px-7 md:px-10 lg:px-12 border-b border-[#453227]/80 overflow-hidden">
         <CanvasPaperTexture tone="dark" />
         <CalmBackdrop variant="topo-horizon" tone="dark" />
         <div className="relative z-10 max-w-[1440px] mx-auto">
@@ -550,10 +571,11 @@ export const JourneyPage: React.FC = () => {
                 aria-hidden="true"
                 className="h-[2px] w-full bg-[#654B39]/15 overflow-hidden rounded-full"
               >
-                <motion.div
-                  style={{ scaleX: prefersReducedMotion ? 1 : railProgress }}
-                  className="h-full w-full origin-left bg-linear-to-r from-[#8A6D4B] to-[#B08960] will-change-transform"
-                />
+                {isDesktop && !prefersReducedMotion ? (
+                  <DesktopRailFill targetRef={railRef} axis="x" />
+                ) : (
+                  <div className="h-full w-full bg-linear-to-r from-[#8A6D4B] to-[#B08960]" />
+                )}
               </div>
             </div>
 
@@ -597,10 +619,11 @@ export const JourneyPage: React.FC = () => {
               aria-hidden="true"
               className="hidden md:block pointer-events-none absolute left-[7px] top-6 bottom-8 w-px bg-[#654B39]/18"
             >
-              <motion.div
-                style={{ scaleY: prefersReducedMotion ? 1 : railProgress }}
-                className="w-full h-full origin-top bg-linear-to-b from-[#8A6D4B] via-[#B08960] to-[#DFC8A6] will-change-transform"
-              />
+              {isDesktop && !prefersReducedMotion ? (
+                <DesktopRailFill targetRef={railRef} axis="y" />
+              ) : (
+                <div className="w-full h-full bg-linear-to-b from-[#8A6D4B] via-[#B08960] to-[#DFC8A6]" />
+              )}
             </div>
 
             <AnimatePresence mode="wait">

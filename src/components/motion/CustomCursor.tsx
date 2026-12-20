@@ -26,13 +26,12 @@ const HOVER_TARGET_SELECTOR =
   'a, button, [role="button"], label[for], [tabindex]:not([tabindex="-1"]), [data-cursor], [data-cursor-label], article[role="button"]';
 
 /**
- * Bespoke 4-State "Atelier Loupe" Cursor (120 FPS Zero React Re-Render Architecture):
- * - Direct DOM `translate3d` updates inside a self-idling `requestAnimationFrame` loop.
- * - Visual states (`default | hover | click | active`) controlled via `data-cursor-state`
- *   with crisp 160ms CSS GPU transitions.
- * - Sculpted Warm Champagne / Caramel Bronze magnifying loupe with micro-Burgundy collar gem,
- *   precisely hotspot-aligned at upper-left lens reticle `(5, 5)` so clicking feels exact.
- * - Preserves Fullscreen Top-Layer portal & native cursor fallback on touch/inputs.
+ * Mature Architectural "Precision Loupe" Cursor (120 FPS Zero-Filter Architecture):
+ * - 30x30 razor-crisp hairline SVG watchmaker loupe, ZERO SVG filters / drop-shadows.
+ * - Optical crosshair center `(11, 11)` aligned directly to pointer hotspot via `translate3d`.
+ * - 4 GPU states (`default | hover | click | active`) driven via DOM `data-cursor-state`
+ *   with 150ms cubic-bezier transitions (zero React re-renders).
+ * - Preserves Fullscreen Top-Layer portal & native pointer fallback on touch/inputs.
  */
 export const CustomCursor: React.FC = () => {
   const { pathname } = useLocation();
@@ -94,8 +93,6 @@ export const CustomCursor: React.FC = () => {
     let baseState: Exclude<CursorVisualState, 'click'> = 'default';
     let targetX = -120;
     let targetY = -120;
-    let renderX = -120;
-    let renderY = -120;
     let rafId = 0;
 
     const setCursorActiveClass = (active: boolean) => {
@@ -125,9 +122,7 @@ export const CustomCursor: React.FC = () => {
       if (document.hidden || !isVisible) return;
       const el = cursorRef.current;
       if (!el) return;
-      renderX = targetX;
-      renderY = targetY;
-      el.style.transform = `translate3d(${renderX}px, ${renderY}px, 0)`;
+      el.style.transform = `translate3d(${targetX}px, ${targetY}px, 0)`;
     };
 
     const schedulePosition = () => {
@@ -238,143 +233,138 @@ export const CustomCursor: React.FC = () => {
       }}
       className="atelier-loupe-root pointer-events-none fixed top-0 left-0 z-[10000] will-change-transform"
     >
-      <div className="atelier-loupe-shell relative size-8">
+      <div className="atelier-loupe-shell relative size-[30px]">
         <svg
-          width="32"
-          height="32"
-          viewBox="0 0 32 32"
+          width="30"
+          height="30"
+          viewBox="0 0 30 30"
           fill="none"
           xmlns="http://www.w3.org/2000/svg"
-          className="overflow-visible drop-shadow-[0_4px_10px_rgba(12,8,6,0.52)]"
+          className="overflow-visible"
         >
           <defs>
-            <linearGradient id="loupeBezelOuter" x1="3" y1="3" x2="21" y2="21" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stopColor="#FAF3E6" />
-              <stop offset="42%" stopColor="#DFC8A6" />
-              <stop offset="78%" stopColor="#B08960" />
-              <stop offset="100%" stopColor="#654B39" />
+            <linearGradient
+              id="precisionLoupeRim"
+              x1="3"
+              y1="3"
+              x2="19"
+              y2="19"
+              gradientUnits="userSpaceOnUse"
+            >
+              <stop offset="0%" stopColor="#DFC8A6" />
+              <stop offset="55%" stopColor="#C5A27B" />
+              <stop offset="100%" stopColor="#B08960" />
             </linearGradient>
-            <linearGradient id="loupeBezelInner" x1="5" y1="5" x2="19" y2="19" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stopColor="#654B39" />
-              <stop offset="50%" stopColor="#DFC8A6" />
-              <stop offset="100%" stopColor="#453227" />
-            </linearGradient>
-            <linearGradient id="loupeHandle" x1="19.5" y1="19.5" x2="30" y2="30" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stopColor="#5C4131" />
-              <stop offset="28%" stopColor="#33241C" />
-              <stop offset="100%" stopColor="#160F0C" />
-            </linearGradient>
-            <radialGradient id="loupeLensSmoke" cx="35%" cy="32%" r="70%">
-              <stop offset="0%" stopColor="rgba(246, 241, 233, 0.24)" />
-              <stop offset="48%" stopColor="rgba(33, 24, 20, 0.34)" />
-              <stop offset="100%" stopColor="rgba(18, 12, 9, 0.56)" />
-            </radialGradient>
           </defs>
 
-          {/* State 4 (Active): Rotating Fine Hairline Halo + Twin 4-Point Champagne Micro-Sparks */}
+          {/* State 4 (Active): Slow Hairline Outer Calibration Ring */}
           <g className="atelier-loupe-active-halo">
             <circle
-              cx="12"
-              cy="12"
-              r="11.5"
+              cx="11"
+              cy="11"
+              r="11.4"
               stroke="#DFC8A6"
-              strokeOpacity="0.65"
+              strokeOpacity="0.62"
               strokeWidth="0.75"
-              strokeDasharray="3 3.5"
+              strokeDasharray="2.5 3.2"
             />
-            <path d="M12 -1.2 L12.55 0.3 L14.05 0.85 L12.55 1.4 L12 2.9 L11.45 1.4 L9.95 0.85 L11.45 0.3 Z" fill="#FAF3E6" />
-            <path d="M23.2 10.5 L23.65 11.6 L24.75 12.05 L23.65 12.5 L23.2 13.6 L22.75 12.5 L21.65 12.05 L22.75 11.6 Z" fill="#DFC8A6" />
           </g>
 
-          {/* State 2 (Hover): Warm Golden Rim Glow + Inner Lens Highlight */}
-          <g className="atelier-loupe-hover-glow">
-            <circle
-              cx="12"
-              cy="12"
-              r="10.2"
-              stroke="#DFC8A6"
-              strokeOpacity="0.58"
-              strokeWidth="1.2"
-            />
-            <circle cx="12" cy="12" r="7.2" fill="rgba(223, 200, 166, 0.16)" />
-          </g>
-
-          {/* State 3 (Click): Two Outward Precision Impact Ticks */}
-          <g className="atelier-loupe-click-ticks" stroke="#DFC8A6" strokeWidth="1.15" strokeLinecap="round">
-            <line x1="2.2" y1="2.2" x2="0.2" y2="0.2" />
-            <line x1="5.2" y1="0.8" x2="4.6" y2="-1.2" />
-          </g>
-
-          {/* Tapered Deep Espresso Handle with Champagne Ferrule */}
-          <path
-            d="M18.6 18.6 L29.2 29.2"
-            stroke="url(#loupeHandle)"
-            strokeWidth="3.6"
-            strokeLinecap="round"
-          />
-          <path
-            d="M18.6 18.6 L29.2 29.2"
-            stroke="#DFC8A6"
-            strokeOpacity="0.32"
-            strokeWidth="0.7"
-            strokeLinecap="round"
-          />
-          {/* Bronze Collar Ferrule */}
-          <path
-            d="M17.8 17.8 L21.2 21.2"
-            stroke="url(#loupeBezelOuter)"
-            strokeWidth="4.2"
-            strokeLinecap="round"
-          />
-          {/* Micro-Burgundy Gemstone Dot at Collar (#8C2430) */}
+          {/* State 3 (Click): Subtle Burgundy Impact Pulse Ring */}
           <circle
-            cx="19.6"
-            cy="19.6"
-            r="1.35"
-            fill="#8C2430"
-            stroke="#DFC8A6"
-            strokeWidth="0.55"
-          />
-
-          {/* Smoked Glass Lens Interior */}
-          <circle cx="12" cy="12" r="7.8" fill="url(#loupeLensSmoke)" />
-
-          {/* State 3 (Click): Subtle Burgundy Lens Flash */}
-          <circle
-            cx="12"
-            cy="12"
-            r="7.4"
-            fill="#8C2430"
+            cx="11"
+            cy="11"
+            r="9.8"
+            stroke="#8C2430"
+            strokeWidth="1.5"
             className="atelier-loupe-click-flash"
           />
 
-          {/* Metallic Champagne-to-Caramel Bronze Double Bezel */}
-          <circle
-            cx="12"
-            cy="12"
-            r="8.4"
-            stroke="url(#loupeBezelOuter)"
-            strokeWidth="2.1"
-          />
-          <circle
-            cx="12"
-            cy="12"
-            r="6.9"
-            stroke="url(#loupeBezelInner)"
-            strokeWidth="0.75"
+          {/* Slender Chamfered Architectural Handle (45deg Lower-Right) */}
+          <polygon
+            points="17.1,16.4 18.6,17.9 28.4,26.8 26.8,28.4 16.4,18.6"
+            fill="#211814"
+            stroke="#DFC8A6"
+            strokeOpacity="0.78"
+            strokeWidth="0.85"
+            strokeLinejoin="round"
           />
 
-          {/* Steady Upper-Left Champagne Specular Glint */}
+          {/* Micro-Burgundy Precision Jewel Rivet at Collar (#8C2430) */}
+          <circle
+            cx="18.6"
+            cy="18.6"
+            r="1.3"
+            fill="#8C2430"
+            stroke="#DFC8A6"
+            strokeWidth="0.45"
+          />
+
+          {/* Subtle Dark Smoked Optical Glass Interior (100% Legible Underneath) */}
+          <circle cx="11" cy="11" r="8.2" fill="rgba(22, 16, 13, 0.18)" />
+
+          {/* Crisp Outer Contrast Halo (Ensures Visibility on Both Light & Dark Surfaces) */}
+          <circle
+            cx="11"
+            cy="11"
+            r="8.8"
+            stroke="#211814"
+            strokeOpacity="0.48"
+            strokeWidth="0.8"
+          />
+
+          {/* Thin Precision Champagne-Bronze Ring */}
+          <circle
+            cx="11"
+            cy="11"
+            r="8.2"
+            stroke="url(#precisionLoupeRim)"
+            strokeWidth="1.35"
+            className="atelier-loupe-rim"
+          />
+
+          {/* State 2 (Hover): Pure Champagne Rim Brightening */}
+          <circle
+            cx="11"
+            cy="11"
+            r="8.2"
+            stroke="#DFC8A6"
+            strokeWidth="1.45"
+            className="atelier-loupe-hover-glow"
+          />
+
+          {/* Delicate Inner Optical Arc Highlight */}
           <path
-            d="M7.6 9.8 A5.1 5.1 0 0 1 10.6 6.8"
+            d="M6.4 8.6 A5.2 5.2 0 0 1 8.8 6.2"
             stroke="#FAF3E6"
-            strokeWidth="1.25"
+            strokeOpacity="0.72"
+            strokeWidth="0.85"
             strokeLinecap="round"
-            strokeOpacity="0.9"
           />
 
-          {/* Exact Hotspot Reticle Pin at Upper-Left Lens Rim (5, 5) */}
-          <circle cx="5.2" cy="5.2" r="1.25" fill="#FAF3E6" stroke="#211814" strokeWidth="0.5" />
+          {/* 4 Whisper-Thin 2px Drafting Crosshair Ticks (N / S / E / W) */}
+          <g
+            className="atelier-loupe-ticks"
+            stroke="#DFC8A6"
+            strokeOpacity="0.85"
+            strokeWidth="0.9"
+            strokeLinecap="round"
+          >
+            <line x1="11" y1="3.4" x2="11" y2="5.4" />
+            <line x1="11" y1="16.6" x2="11" y2="18.6" />
+            <line x1="3.4" y1="11" x2="5.4" y2="11" />
+            <line x1="16.6" y1="11" x2="18.6" y2="11" />
+          </g>
+
+          {/* Exact Surgical Click Hotspot Dot Centered at (11, 11) */}
+          <circle
+            cx="11"
+            cy="11"
+            r="1.35"
+            fill="#DFC8A6"
+            stroke="#211814"
+            strokeWidth="0.55"
+          />
         </svg>
       </div>
     </div>,

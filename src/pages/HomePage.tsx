@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
+  AnimatePresence,
   motion,
   useReducedMotion,
   useScroll,
@@ -12,10 +13,6 @@ import { personalData } from '@/data/personal';
 import { openCvModal } from '@/data/cv';
 import { EASE_LUXURY } from '@/utils/motion';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
-import {
-  SideRailMarker,
-  type SideRailSection,
-} from '@/components/layout/SideRailMarker';
 import { AmdzBrandPhilosophy } from '@/components/home/AmdzBrandPhilosophy';
 import { ClosingExpandPortal } from '@/components/home/ClosingExpandPortal';
 import { HeroOrbitField } from '@/components/home/HeroOrbitField';
@@ -45,12 +42,16 @@ const FLAGSHIP_SLUGS = [
   'somasii-lost-and-found',
 ] as const;
 
-const HOME_RAIL_SECTIONS: readonly SideRailSection[] = [
-  { id: 'home-hero', code: '01', label: 'Hero' },
-  { id: 'home-works', code: '02', label: 'Karya' },
-  { id: 'home-manifesto', code: '03', label: 'Prinsip' },
-  { id: 'home-fokus', code: '04', label: 'Fokus' },
-  { id: 'home-amdz', code: '05', label: 'AMDZ' },
+const HERO_CRAFT_ROLES = [
+  'Frontend & UI/UX',
+  'Software QA · 1.950 Audit',
+  'SatuRuang Creative',
+] as const;
+
+const HERO_QUICK_LINKS = [
+  { label: 'PRODI', value: 'TI24A · Amikom Purwokerto', to: '/about' },
+  { label: 'MAGANG', value: 'PT Puskomedia', to: '/projects/asis-builder-page-generator' },
+  { label: 'STUDIO', value: 'SatuRuang Creative', to: '/journey' },
 ] as const;
 
 function getPurwokertoWibClock(): string {
@@ -75,6 +76,8 @@ export const HomePage: React.FC<HomePageProps> = ({ introReady = true }) => {
   const disableMotion = Boolean(prefersReducedMotion);
   const enableHeroParallax = isTabletOrDesktop && !disableMotion;
   const [wibClock, setWibClock] = useState<string>(getPurwokertoWibClock);
+  const [craftIdx, setCraftIdx] = useState<number>(0);
+  const [craftPaused, setCraftPaused] = useState<boolean>(false);
 
   useEffect(() => {
     const id = window.setInterval(() => {
@@ -82,6 +85,16 @@ export const HomePage: React.FC<HomePageProps> = ({ introReady = true }) => {
     }, 60_000);
     return () => window.clearInterval(id);
   }, []);
+
+  useEffect(() => {
+    if (disableMotion || craftPaused) return;
+    const id = window.setInterval(() => {
+      if (!document.hidden) {
+        setCraftIdx((prev) => (prev + 1) % HERO_CRAFT_ROLES.length);
+      }
+    }, 4500);
+    return () => window.clearInterval(id);
+  }, [craftPaused, disableMotion]);
 
   const heroRef = useRef<HTMLElement | null>(null);
   const startedHiddenRef = useRef<boolean>(!introReady);
@@ -137,15 +150,13 @@ export const HomePage: React.FC<HomePageProps> = ({ introReady = true }) => {
 
   return (
     <div className="w-full overflow-x-clip">
-      <SideRailMarker sections={HOME_RAIL_SECTIONS} />
-
       {/* =====================================================================
           SECTION 1 — UNCROPPED FLAT-ANCHORED HERO WITH LAYERED GPU PARALLAX
       ====================================================================== */}
       <section
         id="home-hero"
         ref={heroRef}
-        className="bg-warm-atelier relative min-h-[100svh] text-ivory flex flex-col justify-between pt-[78px] sm:pt-[90px] lg:pt-[94px] pb-5 sm:pb-6 px-4 sm:px-7 md:px-10 lg:px-12 overflow-hidden"
+        className="bg-warm-atelier relative min-h-[100svh] text-ivory flex flex-col justify-between pt-[72px] sm:pt-[84px] lg:pt-[88px] pb-5 sm:pb-6 px-4 sm:px-7 md:px-10 lg:px-12 overflow-hidden"
       >
         <div
           aria-hidden="true"
@@ -210,10 +221,28 @@ export const HomePage: React.FC<HomePageProps> = ({ introReady = true }) => {
                 }}
                 className="col-span-1 lg:col-span-1 order-2 lg:order-1 lg:mt-5 flex flex-col items-center sm:items-start text-center sm:text-left gap-4 sm:gap-5 will-change-transform"
               >
-                <span className="inline-flex items-center gap-2 font-mono text-[10px] sm:text-[11px] tracking-[0.2em] uppercase text-champagne">
-                  <span aria-hidden="true" className="w-4 h-px bg-brass/70 hidden sm:inline-block" />
-                  IT STUDENT · WEB &amp; SOFTWARE QA
-                </span>
+                {/* Interactive Live Rotating Craft Tag (4.5s GPU y-mask crossfade, pausable on hover) */}
+                <div
+                  onMouseEnter={() => setCraftPaused(true)}
+                  onMouseLeave={() => setCraftPaused(false)}
+                  className="inline-flex items-center gap-2 font-mono text-[10px] sm:text-[11px] tracking-[0.18em] uppercase text-champagne"
+                >
+                  <span aria-hidden="true" className="size-1.5 rounded-full bg-[#B08960]" />
+                  <span className="relative inline-flex h-[1.4em] overflow-hidden items-center min-w-[215px] justify-center sm:justify-start">
+                    <AnimatePresence mode="wait" initial={false}>
+                      <motion.span
+                        key={HERO_CRAFT_ROLES[craftIdx]}
+                        initial={disableMotion ? { opacity: 1 } : { y: 12, opacity: 0 }}
+                        animate={{ y: 0, opacity: 1 }}
+                        exit={disableMotion ? { opacity: 0 } : { y: -12, opacity: 0 }}
+                        transition={{ duration: 0.34, ease: EASE_LUXURY }}
+                        className="inline-block whitespace-nowrap"
+                      >
+                        {HERO_CRAFT_ROLES[craftIdx]}
+                      </motion.span>
+                    </AnimatePresence>
+                  </span>
+                </div>
 
                 <p className="font-serif text-lg sm:text-xl lg:text-[1.35rem] italic text-linen leading-snug max-w-sm">
                   Ngoding antarmuka web yang rapi dan ringan, dari tata letak sampai uji QA di perangkat nyata.
@@ -251,20 +280,30 @@ export const HomePage: React.FC<HomePageProps> = ({ introReady = true }) => {
                 }}
                 className="col-span-1 lg:col-span-1 order-3 lg:order-3 lg:-mt-4 flex flex-col items-center sm:items-end text-center sm:text-right gap-5 will-change-transform"
               >
-                <dl className="w-full max-w-xs space-y-2.5 border-y border-champagne/20 py-3.5 font-mono text-[10px] xl:text-[11px] tracking-[0.14em] xl:tracking-[0.18em] uppercase">
-                  <div className="flex items-center justify-between sm:justify-end gap-3">
-                    <dt className="text-taupe shrink-0">PRODI</dt>
-                    <dd className="text-ivory">TI24A · AMIKOM PURWOKERTO</dd>
-                  </div>
-                  <div className="flex items-center justify-between sm:justify-end gap-3">
-                    <dt className="text-taupe shrink-0">STUDIO</dt>
-                    <dd className="text-champagne">SATURUANG CREATIVE</dd>
-                  </div>
-                  <div className="flex items-center justify-between sm:justify-end gap-3">
-                    <dt className="text-taupe shrink-0">ROLE</dt>
-                    <dd className="text-ivory">INTERN · PUSKOMEDIA</dd>
-                  </div>
-                </dl>
+                {/* Interactive Quick-Preview Dossier Card (3 Live-Linked Verified Facts) */}
+                <div className="w-full max-w-[330px] rounded-xl border border-champagne/18 bg-[#2A1F1A]/65 divide-y divide-champagne/12 overflow-hidden text-left">
+                  {HERO_QUICK_LINKS.map((item) => (
+                    <Link
+                      key={item.label}
+                      to={item.to}
+                      onMouseEnter={() => prefetchRoute(item.to)}
+                      onFocus={() => prefetchRoute(item.to)}
+                      onTouchStart={() => prefetchRoute(item.to)}
+                      className="group/row flex items-center justify-between gap-3 px-3.5 py-2.5 hover:bg-[#33241C]/85 transition-colors"
+                    >
+                      <div className="min-w-0 flex items-center gap-2.5 font-mono text-[10px] xl:text-[10.5px] tracking-[0.13em] uppercase">
+                        <span className="text-taupe shrink-0 w-14">{item.label}</span>
+                        <span className="text-ivory group-hover/row:text-champagne truncate transition-colors">
+                          {item.value}
+                        </span>
+                      </div>
+                      <ArrowUpRight
+                        className="size-3.5 shrink-0 text-champagne/55 group-hover/row:text-champagne group-hover/row:translate-x-0.5 group-hover/row:-translate-y-0.5 transition-transform"
+                        aria-hidden="true"
+                      />
+                    </Link>
+                  ))}
+                </div>
 
                 <div className="flex flex-wrap items-center justify-center sm:justify-end gap-2.5">
                   <MagneticButton maxPull={5}>
@@ -272,7 +311,7 @@ export const HomePage: React.FC<HomePageProps> = ({ introReady = true }) => {
                       type="button"
                       onClick={openCvModal}
                       data-cursor-label="CV"
-                      className="inline-flex items-center gap-1.5 min-h-[46px] px-4 py-2.5 rounded-full border border-champagne/30 bg-obsidian/55 text-champagne font-mono text-[11px] tracking-[0.15em] uppercase hover:border-champagne hover:bg-champagne/12 hover:text-ivory active:scale-[0.97] transition-all duration-300 cursor-pointer"
+                      className="inline-flex items-center gap-1.5 min-h-[44px] px-4 py-2 rounded-full border border-champagne/30 bg-obsidian/55 text-champagne font-mono text-[11px] tracking-[0.15em] uppercase hover:border-champagne hover:bg-champagne/12 hover:text-ivory active:scale-[0.97] transition-all duration-300 cursor-pointer"
                     >
                       <FileText className="size-3.5" aria-hidden="true" />
                       <span>CV / Resume</span>
@@ -285,11 +324,11 @@ export const HomePage: React.FC<HomePageProps> = ({ introReady = true }) => {
                       onMouseEnter={() => prefetchRoute('/about')}
                       onFocus={() => prefetchRoute('/about')}
                       onTouchStart={() => prefetchRoute('/about')}
-                      className="group inline-flex items-center gap-2 min-h-[46px] px-5 py-2.5 rounded-full bg-[#33241C]/92 border border-[#DFC8A6]/28 shadow-[inset_0_1px_0_rgba(246,241,233,0.16)] text-ivory font-mono text-xs tracking-[0.16em] uppercase hover:border-[#DFC8A6]/60 hover:text-champagne active:scale-[0.97] transition-all duration-300"
+                      className="group inline-flex items-center gap-2 min-h-[44px] px-5 py-2 rounded-full bg-[#33241C]/92 border border-[#DFC8A6]/28 text-ivory font-mono text-[11px] tracking-[0.15em] uppercase hover:border-[#DFC8A6]/60 hover:text-champagne active:scale-[0.97] transition-all duration-300"
                     >
-                      <span className="relative z-10">Read Dossier</span>
+                      <span className="relative z-10">Kenal Lebih Dekat</span>
                       <ArrowRight
-                        className="relative z-10 size-4 text-champagne transition-transform duration-300 group-hover:translate-x-0.5"
+                        className="relative z-10 size-3.5 text-champagne transition-transform duration-300 group-hover:translate-x-0.5"
                         aria-hidden="true"
                       />
                     </Link>

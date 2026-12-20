@@ -85,27 +85,6 @@ export const PinnedCapabilitiesTrack: React.FC = () => {
   const enableOpposingParallax = isDesktop && !disableMotion;
   const [activeCode, setActiveCode] = useState<string>('01');
 
-  const { scrollYProgress } = useScroll({
-    target: sectionRef,
-    offset: ['start end', 'end start'],
-  });
-
-  const leftColY = useTransform(
-    scrollYProgress,
-    [0, 1],
-    enableOpposingParallax ? [20, -14] : [0, 0],
-  );
-  const rightColY = useTransform(
-    scrollYProgress,
-    [0, 1],
-    enableOpposingParallax ? [-14, 20] : [0, 0],
-  );
-  const backdropX = useTransform(
-    scrollYProgress,
-    [0, 1],
-    enableOpposingParallax ? ['-3%', '3%'] : ['0%', '0%'],
-  );
-
   const renderCard = (item: CapabilityItem) => {
     const isActive = activeCode === item.code;
 
@@ -192,16 +171,83 @@ export const PinnedCapabilitiesTrack: React.FC = () => {
     );
   };
 
+  const renderDesktopParallaxGrid = () => (
+    <DesktopCapabilitiesParallax
+      sectionRef={sectionRef}
+      renderCard={renderCard}
+    />
+  );
+
   return (
     <section
       ref={sectionRef}
       aria-label="Empat fokus keahlian utama"
       style={{ contain: 'layout paint' }}
-      className="relative bg-linear-to-b from-[#F6F1E9] via-[#EFE7DA] to-[#EAE0D0] text-[#211814] py-20 sm:py-28 px-5 sm:px-7 md:px-10 lg:px-12 border-t border-[#8A6D4B]/18 overflow-x-clip"
+      className="relative bg-linear-to-b from-[#F6F1E9] via-[#EFE7DA] to-[#EAE0D0] text-[#211814] py-16 sm:py-24 px-5 sm:px-7 md:px-10 lg:px-12 border-t border-[#8A6D4B]/18 overflow-x-clip"
     >
       <CanvasPaperTexture tone="light" />
 
-      {/* Counter-Drifting Oversized `FOKUS` Backdrop Word */}
+      {enableOpposingParallax ? (
+        renderDesktopParallaxGrid()
+      ) : (
+        <div className="relative z-10 max-w-[1260px] mx-auto space-y-8 sm:space-y-12">
+          <CapabilitiesHeader />
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5 items-start">
+            <div className="space-y-4 sm:space-y-5">{LEFT_ITEMS.map(renderCard)}</div>
+            <div className="space-y-4 sm:space-y-5 md:mt-6">{RIGHT_ITEMS.map(renderCard)}</div>
+          </div>
+        </div>
+      )}
+    </section>
+  );
+};
+
+const CapabilitiesHeader: React.FC = () => (
+  <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+    <div className="space-y-1.5">
+      <p className="font-mono text-[10px] sm:text-[11px] tracking-[0.22em] uppercase text-[#654B39]">
+        KEAHLIAN UTAMA
+      </p>
+      <h2 className="font-serif text-3xl sm:text-4xl lg:text-[2.75rem] font-light text-[#211814] leading-tight">
+        Fokus <span className="italic text-[#654B39]">Keahlian Utama</span>
+      </h2>
+    </div>
+
+    <MagneticButton maxPull={5}>
+      <Link
+        to="/skills"
+        data-cursor-label="SKILLS"
+        onMouseEnter={() => prefetchRoute('/skills')}
+        onFocus={() => prefetchRoute('/skills')}
+        onTouchStart={() => prefetchRoute('/skills')}
+        className="group self-start sm:self-auto inline-flex items-center gap-2 min-h-[44px] font-mono text-xs tracking-[0.18em] uppercase font-medium text-[#211814] hover:text-[#8A6D4B] transition-colors"
+      >
+        <span className="border-b border-[#8A6D4B]/65 pb-0.5 group-hover:border-[#211814] transition-colors">
+          Semua Stack
+        </span>
+        <ArrowRight
+          className="size-4 transition-transform duration-300 group-hover:translate-x-1"
+          aria-hidden="true"
+        />
+      </Link>
+    </MagneticButton>
+  </div>
+);
+
+const DesktopCapabilitiesParallax: React.FC<{
+  sectionRef: React.RefObject<HTMLElement | null>;
+  renderCard: (item: CapabilityItem) => React.ReactNode;
+}> = ({ sectionRef, renderCard }) => {
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ['start end', 'end start'],
+  });
+  const leftColY = useTransform(scrollYProgress, [0, 1], [20, -14]);
+  const rightColY = useTransform(scrollYProgress, [0, 1], [-14, 20]);
+  const backdropX = useTransform(scrollYProgress, [0, 1], ['-3%', '3%']);
+
+  return (
+    <>
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 flex items-center justify-center select-none overflow-hidden"
@@ -215,37 +261,8 @@ export const PinnedCapabilitiesTrack: React.FC = () => {
       </div>
 
       <div className="relative z-10 max-w-[1260px] mx-auto space-y-10 sm:space-y-12">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-          <div className="space-y-1.5">
-            <p className="font-mono text-[10px] sm:text-[11px] tracking-[0.22em] uppercase text-[#654B39]">
-              KEAHLIAN UTAMA
-            </p>
-            <h2 className="font-serif text-3xl sm:text-4xl lg:text-[2.75rem] font-light text-[#211814] leading-tight">
-              Fokus <span className="italic text-[#654B39]">Keahlian Utama</span>
-            </h2>
-          </div>
+        <CapabilitiesHeader />
 
-          <MagneticButton maxPull={5}>
-            <Link
-              to="/skills"
-              data-cursor-label="SKILLS"
-              onMouseEnter={() => prefetchRoute('/skills')}
-              onFocus={() => prefetchRoute('/skills')}
-              onTouchStart={() => prefetchRoute('/skills')}
-              className="group self-start sm:self-auto inline-flex items-center gap-2 min-h-[44px] font-mono text-xs tracking-[0.18em] uppercase font-medium text-[#211814] hover:text-[#8A6D4B] transition-colors"
-            >
-              <span className="border-b border-[#8A6D4B]/65 pb-0.5 group-hover:border-[#211814] transition-colors">
-                Semua Stack
-              </span>
-              <ArrowRight
-                className="size-4 transition-transform duration-300 group-hover:translate-x-1"
-                aria-hidden="true"
-              />
-            </Link>
-          </MagneticButton>
-        </div>
-
-        {/* Opposing Dual-Column Parallax 2x2 Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5 lg:gap-7 items-start">
           <motion.div
             style={{ y: leftColY }}
@@ -262,6 +279,6 @@ export const PinnedCapabilitiesTrack: React.FC = () => {
           </motion.div>
         </div>
       </div>
-    </section>
+    </>
   );
 };
