@@ -136,9 +136,9 @@ export const ProjectsPage: React.FC = () => {
                 immediate
                 className="font-serif text-3xl sm:text-4xl md:text-5xl leading-[1.08] font-light tracking-tight text-ivory/95"
                 lines={[
-                  <>Selected Works &amp;</>,
+                  <>Karya Pilihan &amp;</>,
                   <>
-                    <span className="italic text-champagne/90">System Evaluation</span>
+                    <span className="italic text-champagne/90">Evaluasi Sistem</span>
                   </>,
                 ]}
               />
@@ -173,7 +173,7 @@ export const ProjectsPage: React.FC = () => {
       <section className="bg-smoked-cocoa text-ivory py-12 sm:py-16 md:py-20 px-5 sm:px-7 md:px-10 lg:px-12 min-h-[55vh]">
         <div className="max-w-[1440px] mx-auto">
           {filteredProjects.length === 0 ? (
-            <div className="max-w-xl mx-auto my-8 p-8 sm:p-10 rounded-2xl bg-obsidian/70 border border-champagne/20 text-center space-y-5">
+            <div className="surface-atelier-bevel max-w-xl mx-auto my-8 p-8 sm:p-10 rounded-2xl text-center space-y-5">
               <span className="mx-auto size-12 rounded-full border border-champagne/30 bg-espresso/80 flex items-center justify-center text-champagne">
                 <Bookmark className="size-5" aria-hidden="true" />
               </span>
@@ -246,7 +246,7 @@ export const ProjectsPage: React.FC = () => {
         to="/lab"
         chapterCode="06 · STUDIO LAB"
         label="Studio Lab"
-        subtitle="Uji langsung demo QA Layout Inspector, Media Compare, dan Kartu 3D."
+        subtitle="Lima alat interaktif browser: QA X-Ray, Kompresor WebP, Studio Spring, Audit WCAG, dan Kartu 3D."
       />
     </div>
   );

@@ -245,7 +245,7 @@ export const CreativeLabPage: React.FC = () => {
               animate={{ opacity: 1, y: 0 }}
               exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -6 }}
               transition={{ duration: 0.2, ease: EASE_LUXURY }}
-              className="rounded-2xl bg-[#33241C] border border-[#453227] p-4 sm:p-6 md:p-8 shadow-md"
+              className="surface-atelier-bevel rounded-2xl p-4 sm:p-6 md:p-8"
             >
               <Suspense
                 fallback={
@@ -268,8 +268,8 @@ export const CreativeLabPage: React.FC = () => {
       <NextChapterStrip
         to="/games"
         chapterCode="07 · GAMES"
-        label="Atelier Arcade"
-        subtitle="Tiga game interaktif dengan AI, Lokal 2P, dan Online 1v1."
+        label="Atelier Game Lounge"
+        subtitle="Lima permainan ringan langsung di browser: Chess, Quadra, Rally, 2048, dan Circuit."
       />
     </div>
   );

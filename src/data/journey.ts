@@ -34,12 +34,12 @@ export const journeyMilestones: JourneyMilestone[] = [
     title: 'Programmer Intern · PT Puskomedia Indonesia Kreatif',
     location: 'Purwokerto, Jawa Tengah',
     summary:
-      'Mendukung ASIS Builder membantu sekolah dan yayasan memiliki website profesional tanpa menulis kode melalui perancangan serta evaluasi modul generator halaman berbasis templat (profil, kabar, kontak, dan halaman lembaga lainnya) yang cepat dan konsisten.',
+      'Ikut mendukung pengembangan ASIS Builder agar sekolah dan yayasan bisa punya website yang rapi tanpa menulis kode—mulai dari alur templat, pengisian data otomatis lembaga, sampai audit QA.',
     highlights: [
-      'Merancang alur penerapan templat (template application flow) untuk halaman profil, kabar, kontak, dan halaman lembaga',
-      'Mengembangkan pengisian data otomatis dari akun lembaga (institutional auto-hydration) agar identitas, kontak, dan statistik langsung terisi rapi di desktop, tablet, maupun ponsel',
-      'Mengevaluasi 1.950 komponen Builder secara sistematis: 769 komponen terverifikasi sesuai standar (39.4%) dan 1.181 komponen lainnya didokumentasikan sebagai catatan perbaikan lengkap dengan bukti visual & rekomendasi tindak lanjut',
-      'Mengasah analisis sistem, pengujian perangkat lunak berbasis bukti, dokumentasi teknis, serta kolaborasi tim produk nyata',
+      'Merancang alur penerapan templat untuk halaman profil, kabar, kontak, dan halaman lembaga',
+      'Mengembangkan pengisian data otomatis dari akun lembaga supaya identitas, kontak, dan statistik langsung tampil rapi di desktop, tablet, dan ponsel',
+      'Mengaudit 1.950 komponen Builder: 769 komponen lolos standar (39.4%) dan 1.181 komponen dicatat sebagai laporan perbaikan lengkap dengan bukti visual & saran tindak lanjut',
+      'Melatih analisis kebutuhan sistem, pengujian berbasis bukti, dan kerja bareng tim produk nyata',
     ],
   },
   {
@@ -66,12 +66,12 @@ export const journeyMilestones: JourneyMilestone[] = [
     title: 'Co-Founder, Developer & Visual Designer · SatuRuang Creative',
     location: 'Purwokerto · Digital & Visual Studio',
     summary:
-      'Membangun studio kreatif digital SatuRuang Creative untuk perancangan antarmuka web (RuangHijau Nusantara & saturuangcreative.framer.website) sekaligus menangani pengiriman proyek klien end-to-end dengan tata kelola dokumen profesional.',
+      'Membangun studio kreatif bersama tim untuk layanan Web Design & Development serta Graphic Design & Visual Branding, termasuk penanganan proyek klien dengan alur dokumen yang jelas.',
     highlights: [
-      'Digital & Web Studio: Merancang sistem antarmuka, tata letak responsif, showcase saturuangcreative.framer.website, dan platform edukasi lingkungan RuangHijau Nusantara',
-      'End-to-End Client Delivery: Mengerjakan proyek klien Bapak Indra Nurseto (Desa Jompo Kulon, Sokaraja) bersama tim lintas peran (Project Manager, Account Manager, Business Analyst, & Developer/Visual Designer)',
-      'Disiplin Produksi 3 Hari Kerja: Mapping 1 (2 hari perancangan visual & maksimal 3 revisi minor berbasis PRD) dan Mapping 2 (1 hari pra-cetak CMYK 150–300 DPI, margin aman 3 cm, pencetakan fisik & QC)',
-      'Tata Kelola Dokumen Penuh: Quotation, SPK, PRD, Form Revisi, Lisensi Eksklusif, Invoice, dan BAST',
+      'Web & Visual Studio: Merancang tampilan saturuangcreative.framer.website dan platform edukasi lingkungan RuangHijau Nusantara',
+      'Kolaborasi Proyek Klien: Menangani proyek Bapak Indra Nurseto (Desa Jompo Kulon, Sokaraja) bersama Project Manager, Account Manager, Business Analyst, dan tim desain/developer',
+      'Alur Produksi 3 Hari Kerja: Mapping 1 (2 hari perancangan visual & maksimal 3 revisi minor sesuai PRD) dan Mapping 2 (1 hari pra-cetak CMYK 150–300 DPI, margin aman 3 cm, cetak fisik & QC)',
+      'Tata Kelola Dokumen: Quotation, SPK, PRD, Form Revisi, Dokumen Lisensi, Invoice, dan BAST',
     ],
   },
   {
@@ -97,10 +97,10 @@ export const journeyMilestones: JourneyMilestone[] = [
     title: 'Panitia · TECH4FEST',
     location: 'Universitas Amikom Purwokerto',
     summary:
-      'Mendukung persiapan operasional dan pelaksanaan kegiatan TECH4FEST secara kolaboratif bersama tim panitia lintas divisi.',
+      'Ikut mendukung persiapan operasional dan kelancaran rangkaian acara TECH4FEST bersama panitia lintas divisi.',
     highlights: [
-      'Membantu persiapan teknis dan koordinasi pelaksanaan rangkaian kegiatan bersama tim panitia',
-      'Menjaga komunikasi lintas divisi agar agenda berjalan sesuai jadwal dan kebutuhan peserta',
+      'Membantu persiapan teknis dan koordinasi pelaksanaan acara bersama tim panitia',
+      'Menjaga komunikasi antar-divisi supaya jadwal kegiatan dan kebutuhan peserta berjalan lancar',
     ],
   },
   {

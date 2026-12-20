@@ -607,7 +607,7 @@ export const ContactPage: React.FC = () => {
 
           {/* KOLOM KANAN: FORM PESAN LANGSUNG KE INBOX */}
           <Reveal variant="up" delay={0.1} className="lg:col-span-7 min-w-0">
-            <div className="w-full max-w-full min-w-0 overflow-hidden rounded-2xl bg-ivory text-espresso border border-bronze/20 p-6 sm:p-8 md:p-10 lg:p-12 shadow-md">
+            <div className="surface-warm-stationery w-full max-w-full min-w-0 overflow-hidden rounded-2xl text-espresso p-6 sm:p-8 md:p-10 lg:p-12">
               <div className="pb-6 mb-6 border-b border-espresso/15 space-y-4">
                 <div className="space-y-2">
                   <p className="text-[10px] md:text-xs font-mono uppercase tracking-[0.22em] whitespace-nowrap font-medium text-cognac">

@@ -131,27 +131,29 @@ export const AchievementsPage: React.FC = () => {
               return (
                 <div
                   key={entry.id}
-                  className={`rounded-2xl transition-colors duration-300 ${
+                  className={`rounded-2xl overflow-hidden ${
                     isOrphanOnTablet ? 'md:col-span-2' : ''
                   } ${
-                    isHighlightGlass
-                      ? isSelected
-                        ? 'bg-[#2A1F1A] border border-[#DFC8A6]/32 text-ivory shadow-[0_14px_30px_rgba(12,8,6,0.22)]'
-                        : 'bg-[#FAF7F1] border border-[#8A6D4B]/26 text-espresso shadow-[0_6px_18px_rgba(33,24,20,0.06)]'
-                      : `border ${
-                          isSelected
-                            ? 'bg-obsidian text-ivory border-brass/35'
-                            : 'bg-offwhite/70 hover:bg-offwhite text-espresso border-espresso/12'
-                        }`
+                    isSelected
+                      ? 'surface-dossier-folio text-ivory'
+                      : isHighlightGlass
+                        ? 'surface-warm-stationery text-espresso'
+                        : 'surface-warm-stationery text-espresso'
                   }`}
                 >
                   <button
                     type="button"
                     onClick={() => setActiveId(entry.id)}
                     aria-expanded={isSelected}
-                    className="relative z-10 w-full min-h-[44px] text-left py-6 px-4 sm:px-6 active:scale-[0.99] transition-transform duration-300 cursor-pointer"
+                    className="relative z-10 w-full min-h-[44px] text-left cursor-pointer"
                   >
-                    <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+                    <div
+                      className={`px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2 ${
+                        isSelected
+                          ? 'surface-dossier-folio-head'
+                          : 'bg-[#EFE7DA]/65 border-b border-[#8A6D4B]/16'
+                      }`}
+                    >
                       <span
                         className={`text-[10px] md:text-xs font-mono uppercase tracking-[0.15em] whitespace-nowrap font-medium ${
                           isSelected ? 'text-champagne' : 'text-cognac'
@@ -168,16 +170,18 @@ export const AchievementsPage: React.FC = () => {
                       </span>
                     </div>
 
-                    <span className="block font-serif text-xl sm:text-2xl font-light leading-snug">
-                      {entry.title}
-                    </span>
+                    <div className="px-4 sm:px-6 py-5">
+                      <span className="block font-serif text-xl sm:text-2xl font-light leading-snug">
+                        {entry.title}
+                      </span>
 
-                    <div
-                      className={`mt-2 flex flex-wrap items-center justify-between gap-2 text-xs ${
-                        isSelected ? 'text-ivory/75' : 'text-espresso/70'
-                      }`}
-                    >
-                      <span>{entry.issuer}</span>
+                      <div
+                        className={`mt-2 flex flex-wrap items-center justify-between gap-2 text-xs ${
+                          isSelected ? 'text-ivory/75' : 'text-espresso/70'
+                        }`}
+                      >
+                        <span>{entry.issuer}</span>
+                      </div>
                     </div>
                   </button>
 
@@ -260,7 +264,7 @@ export const AchievementsPage: React.FC = () => {
           </div>
 
           {activeEntry && (
-            <aside className="hidden md:block lg:col-span-5 lg:sticky lg:top-24 bg-[#2A1F1A] border border-[#DFC8A6]/22 shadow-md rounded-2xl text-ivory p-7 sm:p-9">
+            <aside className="surface-dossier-folio hidden md:block lg:col-span-5 lg:sticky lg:top-24 rounded-2xl text-ivory p-7 sm:p-9">
               <AnimatePresence mode="wait">
                 <motion.div
                   key={activeEntry.id}

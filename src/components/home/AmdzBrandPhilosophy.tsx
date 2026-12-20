@@ -122,7 +122,7 @@ export const AmdzBrandPhilosophy: React.FC = () => {
               onMouseEnter={() => setPlateHovered(true)}
               onMouseLeave={() => setPlateHovered(false)}
               aria-label="Ganti sorotan geometri monogram AMDZ"
-              className="glass-prism-card group relative w-full text-left text-ivory rounded-2xl hover:border-champagne/55 p-5 sm:p-7 transition-colors duration-500 overflow-hidden cursor-pointer focus-visible:outline-2 focus-visible:outline-champagne"
+              className="surface-atelier-bevel group relative w-full text-left text-ivory rounded-2xl p-5 sm:p-7 overflow-hidden cursor-pointer focus-visible:outline-2 focus-visible:outline-champagne"
             >
               {enableSpotlight && (
                 <motion.div
@@ -356,10 +356,10 @@ export const AmdzBrandPhilosophy: React.FC = () => {
                     <StaggerItem key={pillar.id}>
                       <SpotlightCard
                         tone="dark"
-                        className={`rounded-xl border transition-colors duration-300 ${
+                        className={`surface-editorial-ledger rounded-r-xl transition-colors duration-250 ${
                           active
-                            ? 'bg-espresso/78 border-champagne/45'
-                            : 'bg-umber/45 border-champagne/16 hover:bg-espresso/50 hover:border-champagne/30'
+                            ? 'bg-espresso/80 border-r border-champagne/35'
+                            : 'bg-umber/35'
                         }`}
                       >
                         <button

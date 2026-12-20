@@ -212,9 +212,9 @@ export const AboutPage: React.FC = () => {
                 immediate
                 className="font-serif text-3xl sm:text-4xl md:text-5xl leading-[1.08] font-light tracking-tight text-espresso/95"
                 lines={[
-                  <>Bikin tampilan web yang rapi,</>,
+                  <>Membangun web yang rapi,</>,
                   <>
-                    <span className="italic text-mocha">enak dipakai, dan teruji</span>.
+                    <span className="italic text-mocha">mudah dipakai, dan teruji</span>.
                   </>,
                 ]}
               />
@@ -311,8 +311,8 @@ export const AboutPage: React.FC = () => {
                   </figure>
                 </Reveal>
 
-                {/* Compact Reading Progress Bar beneath Sticky Portrait (Desktop only — zero mobile scroll listeners) */}
-                <div className="hidden lg:block rounded-xl bg-[#EAE0D0]/70 border border-[#8A6D4B]/24 p-4 space-y-2.5">
+                {/* Compact Reading Progress Bar beneath Sticky Portrait (surface-warm-stationery) */}
+                <div className="surface-warm-stationery hidden lg:block rounded-xl p-4 space-y-2.5">
                   <div className="flex items-center justify-between gap-2 font-mono text-[9.5px] tracking-[0.18em] uppercase text-[#654B39]">
                     <span>PROGRES BACA</span>
                     <span className="text-[#211814]">PURWOKERTO</span>
@@ -347,21 +347,21 @@ export const AboutPage: React.FC = () => {
                 </div>
               </Reveal>
 
-              {/* Relaxed Quote with Marker Highlight */}
+              {/* Verbatim Personal Philosophy Pull-Quote with Marker Highlight */}
               <Reveal variant="up" delay={0.1}>
                 <blockquote className="relative border-y border-[#8A6D4B]/32 py-6 sm:py-7 px-1">
-                  <p className="font-serif italic text-2xl sm:text-[1.85rem] lg:text-[2.05rem] leading-[1.34] font-light text-[#211814]">
-                    &ldquo;Tampilan enak dilihat itu penting, tapi jauh lebih penting kalau semua tombol dan alurnya{' '}
-                    <MarkerHighlight tone="light">jalan lancar tanpa bikin bingung</MarkerHighlight>{' '}
-                    saat dipakai orang lain.&rdquo;
+                  <p className="font-serif italic text-2xl sm:text-[1.85rem] lg:text-[2.05rem] leading-[1.36] font-light text-[#211814]">
+                    &ldquo;Sebuah kemewahan itu berasal dari{' '}
+                    <MarkerHighlight tone="light">ilmu pengetahuan yang selalu terbuka</MarkerHighlight>{' '}
+                    dan diperbarui oleh alur yang selalu bergerak maju.&rdquo;
                   </p>
                   <footer className="mt-3 font-mono text-[10px] tracking-[0.18em] uppercase text-[#8A6D4B]">
-                    — CARA KERJA SEHARI-HARI
+                    — PRINSIP BELAJAR · AFLAN MU&apos;AFA DZULFIQAR
                   </footer>
                 </blockquote>
               </Reveal>
 
-              {/* 4 Fokus Sehari-hari — Natural Indonesian Cards */}
+              {/* 4 Fokus Sehari-hari — Tactile Stationery Cards */}
               <div className="pt-1">
                 <p className="font-mono text-[10px] md:text-[11px] tracking-[0.2em] uppercase text-bronze font-medium mb-4">
                   FOKUS SEHARI-HARI
@@ -372,7 +372,7 @@ export const AboutPage: React.FC = () => {
                       <SpotlightCard
                         as="article"
                         tone="light"
-                        className="h-full rounded-xl bg-[#F6F1E9] hover:bg-[#FAF7F1] border border-[#8A6D4B]/24 hover:border-[#654B39]/50 p-5 space-y-2.5 transition-colors duration-300"
+                        className="surface-warm-stationery h-full rounded-xl p-5 space-y-2.5"
                       >
                         <div className="relative z-10 flex items-baseline justify-between gap-2 pb-2 border-b border-[#8A6D4B]/16">
                           <h3 className="font-serif text-lg font-medium text-[#211814] leading-snug">
@@ -391,9 +391,9 @@ export const AboutPage: React.FC = () => {
                 </StaggerGroup>
               </div>
 
-              {/* Verified 3-Stat Snapshot Strip Linking Cleanly to /journey */}
+              {/* Verified 3-Stat Snapshot Strip (surface-atelier-bevel) Linking Cleanly to /journey */}
               <Reveal variant="up" delay={0.14}>
-                <div className="rounded-2xl bg-[#211814] text-[#F6F1E9] border border-[#8A6D4B]/30 p-5 sm:p-6 space-y-5">
+                <div className="surface-atelier-bevel rounded-2xl text-[#F6F1E9] p-5 sm:p-6 space-y-5">
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-5 divide-y sm:divide-y-0 sm:divide-x divide-[#DFC8A6]/15">
                     <div className="pt-0 sm:pr-4 space-y-1">
                       <p className="font-mono text-[9.5px] tracking-[0.18em] uppercase text-[#DFC8A6]/80">

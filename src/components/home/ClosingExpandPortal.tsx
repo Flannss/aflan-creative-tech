@@ -109,7 +109,7 @@ export const ClosingExpandPortal: React.FC = () => {
       >
         <SpotlightCard
           tone="dark"
-          className="rounded-2xl bg-[#33241C] border border-[#B08960]/38 px-6 py-12 sm:px-12 sm:py-16 md:py-20 text-center shadow-md"
+          className="surface-atelier-bevel rounded-2xl px-6 py-12 sm:px-12 sm:py-16 md:py-20 text-center"
         >
           {/* Subtle Static Warm Bronze Radial Glow */}
           <div
@@ -150,7 +150,7 @@ export const ClosingExpandPortal: React.FC = () => {
             </h2>
 
             <p className="font-sans text-sm sm:text-base text-[#EAE0D0]/84 leading-[1.7] max-w-lg mx-auto">
-              Boleh langsung kirim pesan untuk diskusi frontend, desain antarmuka, atau kesempatan magang Software QA.
+              Silakan kirim pesan jika ingin berdiskusi soal pengembangan website, desain antarmuka, pengujian Software QA, atau peluang magang.
             </p>
 
             <div className="flex flex-wrap items-center justify-center gap-3 pt-2">

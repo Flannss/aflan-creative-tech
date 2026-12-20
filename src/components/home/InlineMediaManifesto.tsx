@@ -11,6 +11,7 @@ import { CanvasPaperTexture } from '@/components/motion/CanvasPaperTexture';
 import { MarkerHighlight } from '@/components/motion/EditorialText';
 import { MagneticButton } from '@/components/motion/MagneticButton';
 import { HairlineRule } from '@/components/motion/Reveal';
+import { personalData } from '@/data/personal';
 import { prefetchRoute } from '@/utils/routePrefetch';
 
 /**
@@ -116,13 +117,18 @@ export const InlineMediaManifesto: React.FC = () => {
           </motion.span>
         </h2>
 
-        {/* Concise Factual Note with Marker Highlight + Magnetic Link to /about */}
-        <div className="pt-5 border-t border-[#8A6D4B]/20 flex flex-col sm:flex-row sm:items-end justify-between gap-5">
-          <p className="font-sans text-sm sm:text-[15px] text-[#33241C]/86 leading-[1.7] max-w-xl">
-            Mahasiswa TI24A Semester 5 Universitas Amikom Purwokerto. Aktif magang di{' '}
-            <MarkerHighlight tone="light">PT Puskomedia Indonesia Kreatif</MarkerHighlight>{' '}
-            sambil membangun SatuRuang Creative.
-          </p>
+        {/* Verbatim Personal Philosophy Inset (surface-warm-stationery) + Link to /about */}
+        <div className="surface-warm-stationery rounded-2xl p-5 sm:p-7 flex flex-col lg:flex-row lg:items-end justify-between gap-5">
+          <div className="space-y-2.5 max-w-2xl">
+            <p className="font-serif italic text-lg sm:text-xl text-[#211814] leading-[1.5]">
+              &ldquo;{personalData.personalPhilosophy}&rdquo;
+            </p>
+            <p className="font-sans text-xs sm:text-sm text-[#33241C]/84 leading-[1.68]">
+              Mahasiswa TI24A Semester 5 Universitas Amikom Purwokerto · Magang di{' '}
+              <MarkerHighlight tone="light">PT Puskomedia Indonesia Kreatif</MarkerHighlight>{' '}
+              &amp; membangun SatuRuang Creative bersama tim.
+            </p>
+          </div>
 
           <MagneticButton maxPull={5}>
             <Link
@@ -131,7 +137,7 @@ export const InlineMediaManifesto: React.FC = () => {
               onMouseEnter={() => prefetchRoute('/about')}
               onFocus={() => prefetchRoute('/about')}
               onTouchStart={() => prefetchRoute('/about')}
-              className="group self-start sm:self-auto shrink-0 inline-flex items-center gap-2 min-h-[44px] font-mono text-xs tracking-[0.18em] uppercase font-medium text-[#211814] hover:text-[#654B39] transition-colors"
+              className="group self-start lg:self-auto shrink-0 inline-flex items-center gap-2 min-h-[44px] font-mono text-xs tracking-[0.18em] uppercase font-medium text-[#211814] hover:text-[#654B39] transition-colors"
             >
               <span className="border-b border-[#8A6D4B]/65 pb-0.5 group-hover:border-[#211814] transition-colors">
                 Kenal lebih dekat

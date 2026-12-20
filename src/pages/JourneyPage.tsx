@@ -589,10 +589,10 @@ export const JourneyPage: React.FC = () => {
                     type="button"
                     onClick={() => scrollToMilestone(item.id)}
                     aria-current={isSelected ? 'step' : undefined}
-                    className={`w-full text-left pl-3.5 pr-3 py-2.5 border-l-2 transition-colors duration-200 cursor-pointer rounded-r-lg ${
+                    className={`surface-editorial-ledger-light w-full text-left pl-4 pr-3 py-2.5 cursor-pointer rounded-r-lg ${
                       isSelected
-                        ? 'border-[#8A6D4B] bg-[#F6F1E9] text-[#211814] shadow-[0_4px_14px_rgba(33,24,20,0.05)]'
-                        : 'border-transparent text-[#654B39] hover:text-[#211814] hover:border-[#B08960]/60'
+                        ? 'bg-[#F6F1E9] text-[#211814] shadow-xs'
+                        : 'text-[#654B39] hover:text-[#211814]'
                     }`}
                   >
                     <span className="block font-mono text-[9.5px] tracking-[0.16em] uppercase text-[#8A6D4B] tabular-nums">

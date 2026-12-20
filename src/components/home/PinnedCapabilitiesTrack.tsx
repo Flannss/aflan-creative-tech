@@ -101,10 +101,8 @@ export const PinnedCapabilitiesTrack: React.FC = () => {
         <SpotlightCard
           as="article"
           tone="light"
-          className={`group flex flex-col justify-between gap-6 rounded-2xl bg-[#FAF7F1] border p-6 sm:p-7 shadow-sm transition-colors duration-300 min-h-[258px] cursor-pointer ${
-            isActive
-              ? 'border-[#654B39]/65'
-              : 'border-[#8A6D4B]/24 hover:border-[#654B39]/55'
+          className={`surface-warm-stationery group flex flex-col justify-between gap-6 rounded-2xl p-6 sm:p-7 min-h-[258px] cursor-pointer ${
+            isActive ? 'border-[#654B39]/65' : ''
           }`}
         >
           <span

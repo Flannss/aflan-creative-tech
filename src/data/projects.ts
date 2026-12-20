@@ -167,7 +167,7 @@ export const projectsData: ProjectEntry[] = [
     overview: [
       'SatuRuang Creative adalah studio kreatif dan digital di Purwokerto tempat saya berperan sebagai Co-Founder, Developer & Visual Designer. Di ranah web, kami membangun showcase resmi di saturuangcreative.framer.website serta platform edukasi lingkungan RuangHijau Nusantara dengan tata letak responsif dan kalkulator dampak interaktif.',
       'Pada proyek klien nyata untuk Bapak Indra Nurseto (Desa Jompo Kulon, Sokaraja), kami menjalankan alur pengiriman end-to-end bersama tim lintas peran: Project Manager, Account Manager, Business Analyst, serta sesama Developer & Visual Designer.',
-      'Pelaksanaan produksi dibagi disiplin dalam tenggat 3 hari kerja—Mapping 1 (2 hari perancangan visual & maksimal 3 revisi minor berbasis PRD) dan Mapping 2 (1 hari persiapan pra-cetak CMYK 150–300 DPI, margin aman 3 cm, pencetakan fisik, serta quality control)—didukung dokumentasi lengkap mulai dari Quotation, SPK, PRD, Form Revisi, Lisensi Eksklusif, Invoice, hingga BAST.',
+      'Pelaksanaan produksi dibagi disiplin dalam tenggat 3 hari kerja—Mapping 1 (2 hari perancangan visual & maksimal 3 revisi minor berbasis PRD) dan Mapping 2 (1 hari persiapan pra-cetak CMYK 150–300 DPI, margin aman 3 cm, pencetakan fisik, serta quality control)—didukung dokumentasi lengkap mulai dari Quotation, SPK, PRD, Form Revisi, Dokumen Lisensi, Invoice, hingga BAST.',
     ],
     stack: [
       'UI/UX & Visual Design',
@@ -190,7 +190,7 @@ export const projectsData: ProjectEntry[] = [
       {
         label: 'Disiplin Mapping 3 Hari Kerja & Tata Kelola Dokumen',
         detail:
-          'Mapping 1 (2 hari desain visual + maksimal 3 revisi minor berbasis PRD) dan Mapping 2 (1 hari pra-cetak CMYK 150–300 DPI, margin aman 3 cm, cetak fisik & QC) dilengkapi Quotation, SPK, PRD, Form Revisi, Lisensi Eksklusif, Invoice, dan BAST.',
+          'Mapping 1 (2 hari desain visual + maksimal 3 revisi minor berbasis PRD) dan Mapping 2 (1 hari pra-cetak CMYK 150–300 DPI, margin aman 3 cm, cetak fisik & QC) dilengkapi Quotation, SPK, PRD, Form Revisi, Dokumen Lisensi, Invoice, dan BAST.',
       },
     ],
     blueprintStages: [
@@ -216,13 +216,13 @@ export const projectsData: ProjectEntry[] = [
         step: '04 · HANDOVER',
         stage: 'Lisensi, Invoice & BAST',
         detail:
-          'Serah terima resmi beserta dokumen Lisensi Eksklusif, Invoice, dan Berita Acara Serah Terima (BAST) di samping showcase live studio.',
+          'Serah terima resmi beserta Dokumen Lisensi, Invoice, dan Berita Acara Serah Terima (BAST) di samping showcase live studio.',
       },
     ],
     outcomes: [
       'Merilis showcase resmi studio di saturuangcreative.framer.website dan platform web RuangHijau Nusantara.',
       'Menyelesaikan proyek klien Bapak Indra Nurseto (Desa Jompo Kulon, Sokaraja) tepat dalam 3 hari kerja lewat alur Mapping 1 & Mapping 2.',
-      'Menegakkan standar teknis pra-cetak CMYK 150–300 DPI (margin aman 3 cm, QC fisik) serta tata kelola lengkap Quotation, SPK, PRD, Form Revisi, Lisensi Eksklusif, Invoice, dan BAST.',
+      'Menegakkan standar teknis pra-cetak CMYK 150–300 DPI (margin aman 3 cm, QC fisik) serta tata kelola lengkap Quotation, SPK, PRD, Form Revisi, Dokumen Lisensi, Invoice, dan BAST.',
     ],
     previewImage: '/images/satu-ruang-creative.png',
     previewImageFit: 'contain',
@@ -430,9 +430,9 @@ export const projectsData: ProjectEntry[] = [
           'Data profil, proyek, keahlian, linimasa, arena game, dan pencapaian dipisahkan ke modul TypeScript terstruktur agar mudah diaudit tanpa duplikasi.',
       },
       {
-        label: 'Koreografi Motion & Creative Lab',
+        label: 'Gerak Halus & 5 Alat Studio Lab',
         detail:
-          'Transisi rute berbasis Framer Motion, animasi delta-time hingga 120fps, serta sembilan modul interaktif di Creative Lab yang menghormati prefers-reduced-motion.',
+          'Transisi halaman berbasis Framer Motion 60–120 FPS serta 5 alat interaktif nyata di /lab (QA X-Ray Loupe, Kompresor WebP, Studio Kurva & Spring, Audit Kontras WCAG, dan Kartu 3D) yang menghormati prefers-reduced-motion.',
       },
     ],
     blueprintStages: [
@@ -456,9 +456,9 @@ export const projectsData: ProjectEntry[] = [
       },
       {
         step: '04 · QA & LAB',
-        stage: 'Studio Lab & Verifikasi Rilis',
+        stage: 'Studio Lab (5 Alat) & Verifikasi Rilis',
         detail:
-          'Tiga modul interaktif di /lab (QA X-Ray Loupe, Kompresor WebP Nyata, Kartu 3D) serta pengecekan ketahanan layout di desktop, tablet, dan ponsel.',
+          'Lima alat interaktif di /lab (QA X-Ray Loupe, Kompresor WebP Nyata, Studio Kurva & Spring, Audit Kontras WCAG, Kartu 3D) serta pengecekan ketahanan layout di desktop, tablet, dan ponsel.',
       },
     ],
     outcomes: [

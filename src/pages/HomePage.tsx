@@ -245,7 +245,7 @@ export const HomePage: React.FC<HomePageProps> = ({ introReady = true }) => {
                 </div>
 
                 <p className="font-serif text-lg sm:text-xl lg:text-[1.35rem] italic text-linen leading-snug max-w-sm">
-                  Ngoding antarmuka web yang rapi dan ringan, dari tata letak sampai uji QA di perangkat nyata.
+                  Membangun website yang rapi dari ide hingga siap dipakai, lalu mengujinya langsung di perangkat nyata.
                 </p>
 
                 <div className="pt-1">
@@ -258,7 +258,7 @@ export const HomePage: React.FC<HomePageProps> = ({ introReady = true }) => {
                       onTouchStart={() => prefetchRoute('/projects')}
                       className="group inline-flex items-center gap-2.5 min-h-[48px] px-7 py-3.5 rounded-full bg-linear-to-r from-[#DFC8A6] to-[#B98D61] text-[#211814] font-mono text-xs tracking-[0.16em] uppercase font-medium hover:opacity-95 hover:-translate-y-0.5 active:scale-[0.97] transition-[transform,opacity] duration-250 shadow-md"
                     >
-                      <KineticLabel>Explore Works</KineticLabel>
+                      <KineticLabel>Lihat Karya</KineticLabel>
                       <ArrowUpRight
                         className="size-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
                         aria-hidden="true"
@@ -280,8 +280,8 @@ export const HomePage: React.FC<HomePageProps> = ({ introReady = true }) => {
                 }}
                 className="col-span-1 lg:col-span-1 order-3 lg:order-3 lg:-mt-4 flex flex-col items-center sm:items-end text-center sm:text-right gap-5 will-change-transform"
               >
-                {/* Interactive Quick-Preview Dossier Card (3 Live-Linked Verified Facts) */}
-                <div className="w-full max-w-[330px] rounded-xl border border-champagne/18 bg-[#2A1F1A]/65 divide-y divide-champagne/12 overflow-hidden text-left">
+                {/* Interactive Quick-Preview Dossier Card (surface-atelier-bevel) */}
+                <div className="surface-atelier-bevel w-full max-w-[330px] rounded-xl divide-y divide-champagne/12 overflow-hidden text-left">
                   {HERO_QUICK_LINKS.map((item) => (
                     <Link
                       key={item.label}
@@ -404,7 +404,7 @@ export const HomePage: React.FC<HomePageProps> = ({ introReady = true }) => {
                 className="group self-start sm:self-auto inline-flex items-center gap-2 min-h-[44px] font-mono text-xs tracking-[0.2em] uppercase font-medium text-[#DFC8A6] hover:text-[#F6F1E9] transition-colors"
               >
                 <span className="border-b border-[#B08960]/65 pb-0.5 group-hover:border-[#DFC8A6] transition-colors">
-                  View Full Archive
+                  Lihat Semua Karya
                 </span>
                 <ArrowRight
                   className="size-4 transition-transform duration-300 group-hover:translate-x-1"

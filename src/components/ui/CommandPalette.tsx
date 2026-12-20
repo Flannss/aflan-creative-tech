@@ -180,7 +180,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
       {
         id: 'action-open-ccna-pdf',
         group: 'QUICK ACTIONS',
-        title: 'Preview CCNA Cisco Certificate (PDF)',
+        title: 'Lihat Sertifikat CCNA Cisco (PDF)',
         subtitle: 'Cisco Networking Academy · cisco-ccna-aflan.pdf',
         badge: 'PDF',
         keywords:
@@ -254,9 +254,9 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
       {
         id: 'action-copy-email',
         group: 'QUICK ACTIONS',
-        title: 'Copy Official Email',
+        title: 'Salin Email Resmi',
         subtitle: contactData.email,
-        badge: 'COPY',
+        badge: 'SALIN',
         keywords: `email mail kontak hubungi salin copy ${contactData.email}`,
         onSelect: () => {
           closePalette(false);
@@ -270,21 +270,21 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
       {
         id: 'action-copy-url',
         group: 'QUICK ACTIONS',
-        title: 'Copy Active Dossier URL',
+        title: 'Salin Tautan Halaman Ini',
         subtitle: activeShareUrl,
-        badge: 'COPY',
+        badge: 'SALIN',
         keywords: `url link share bagikan salin tautan dossier copy domain ${personalData.siteDomain}`,
         onSelect: () => {
           closePalette(false);
-          void copyToClipboard(activeShareUrl, 'Tautan Dossier Tersalin');
+          void copyToClipboard(activeShareUrl, 'Tautan Halaman Tersalin');
         },
       },
       {
         id: 'action-back-to-top',
         group: 'QUICK ACTIONS',
-        title: 'Back to Top of Page',
-        subtitle: 'Gulir mulus ke puncak halaman aktif',
-        badge: 'TOP',
+        title: 'Kembali ke Atas Halaman',
+        subtitle: 'Gulir halus ke puncak halaman aktif',
+        badge: 'ATAS',
         keywords: 'top scroll kembali atas puncak gulir',
         onSelect: () => {
           closePalette(false);
@@ -297,9 +297,9 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
       {
         id: 'action-open-linkedin',
         group: 'QUICK ACTIONS',
-        title: 'Open LinkedIn Profile',
+        title: 'Buka Profil LinkedIn',
         subtitle: contactData.linkedinLabel,
-        badge: 'OPEN',
+        badge: 'BUKA',
         keywords: 'linkedin profil profesional koneksi karir network aflan',
         external: true,
         onSelect: () => {
@@ -310,9 +310,9 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
       {
         id: 'action-open-github',
         group: 'QUICK ACTIONS',
-        title: `Open GitHub · ${contactData.githubHandle}`,
+        title: `Buka GitHub · ${contactData.githubHandle}`,
         subtitle: contactData.githubHref,
-        badge: 'OPEN',
+        badge: 'BUKA',
         keywords: `github kode repositori source code ${contactData.githubHandle}`,
         external: true,
         onSelect: () => {
@@ -526,8 +526,8 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
                     ? `cmd-opt-${filteredItems[safeActiveIndex].id}`
                     : undefined
                 }
-                aria-label="Search pages, projects, or quick actions"
-                placeholder="Search pages, projects, or actions..."
+                aria-label="Cari halaman, proyek, atau aksi cepat"
+                placeholder="Cari halaman, proyek, atau aksi cepat..."
                 value={query}
                 onChange={(e) => {
                   setQuery(e.target.value);
@@ -674,10 +674,10 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
               ) : (
                 <div className="px-5 py-10 text-center space-y-3">
                   <p className="font-serif text-xl font-light text-ivory/90">
-                    No results for &ldquo;{query.trim()}&rdquo;
+                    Tidak ada hasil untuk &ldquo;{query.trim()}&rdquo;
                   </p>
                   <p className="font-sans text-xs text-taupe">
-                    Try Home, Projects, Kompresor Media, SOMASII, ASIS Builder, Lab, or Email.
+                    Coba ketik Home, Projects, Kompresor Media, SOMASII, ASIS Builder, Lab, atau Email.
                   </p>
                   <button
                     type="button"
@@ -688,7 +688,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
                     }}
                     className="inline-flex items-center min-h-[44px] sm:min-h-0 px-4 py-2 rounded-full border border-champagne/30 text-[10px] font-mono uppercase tracking-[0.15em] text-champagne hover:bg-champagne hover:text-obsidian transition-colors cursor-pointer"
                   >
-                    Reset Search
+                    Atur Ulang Pencarian
                   </button>
                 </div>
               )}
@@ -696,9 +696,9 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
 
             {/* Footer Keybind Legend */}
             <div className="border-t border-champagne/15 px-4 sm:px-5 py-2.5 bg-obsidian/50 flex flex-wrap items-center justify-between gap-2 text-[10px] font-mono uppercase tracking-[0.15em] text-taupe shrink-0">
-              <span>↑↓ Navigate · ↵ Select · Esc Close</span>
+              <span>↑↓ Navigasi · ↵ Pilih · Esc Tutup</span>
               <span className="text-champagne/80 tabular-nums">
-                {filteredItems.length} {filteredItems.length === 1 ? 'ITEM' : 'ITEMS'} · ⌘K
+                {filteredItems.length} ITEM · ⌘K
               </span>
             </div>
           </motion.div>

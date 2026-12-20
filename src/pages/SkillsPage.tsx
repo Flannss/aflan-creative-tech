@@ -275,12 +275,12 @@ export const SkillsPage: React.FC = () => {
                   </p>
                 </Reveal>
 
-                <div className="lg:col-span-8 grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-5">
+                <div className="lg:col-span-8 grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-4">
                   {domain.items.map((item) => (
                     <div
                       key={item.name}
-                      className={`pt-4 border-t space-y-1.5 ${
-                        isLight ? 'border-[#8A6D4B]/20' : 'border-[#DFC8A6]/15'
+                      className={`py-4 pl-4 pr-2 rounded-r-lg space-y-1.5 ${
+                        isLight ? 'surface-editorial-ledger-light' : 'surface-editorial-ledger'
                       }`}
                     >
                       <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">

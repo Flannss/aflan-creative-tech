@@ -306,6 +306,169 @@
       0 8px 20px -10px rgba(12, 8, 6, 0.45);
   }
 
+  /* =========================================================================
+     4 ARCHITECTURAL SURFACE VARIATIONS (60–120 FPS GPU, 0 backdrop-filter)
+     ========================================================================= */
+
+  /* 1. Architectural Inset Bevel (Hero Quick Card, Lab Stage, Blueprint Plates) */
+  .surface-atelier-bevel {
+    position: relative;
+    background: linear-gradient(180deg, rgba(56, 41, 32, 0.92) 0%, rgba(36, 26, 21, 0.96) 100%);
+    border: 1px solid rgba(176, 137, 96, 0.28);
+    box-shadow:
+      inset 0 1px 0 rgba(223, 200, 166, 0.16),
+      0 8px 22px -12px rgba(10, 6, 4, 0.45);
+    transition: border-color 220ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .surface-atelier-bevel::before,
+  .surface-atelier-bevel::after {
+    content: "";
+    position: absolute;
+    width: 7px;
+    height: 7px;
+    pointer-events: none;
+    opacity: 0.42;
+    transition: opacity 220ms cubic-bezier(0.22, 1, 0.36, 1);
+    z-index: 2;
+  }
+
+  .surface-atelier-bevel::before {
+    top: 6px;
+    left: 6px;
+    border-top: 1px solid rgba(223, 200, 166, 0.72);
+    border-left: 1px solid rgba(223, 200, 166, 0.72);
+  }
+
+  .surface-atelier-bevel::after {
+    right: 6px;
+    bottom: 6px;
+    border-right: 1px solid rgba(223, 200, 166, 0.72);
+    border-bottom: 1px solid rgba(223, 200, 166, 0.72);
+  }
+
+  .surface-atelier-bevel:hover {
+    border-color: rgba(223, 200, 166, 0.48);
+  }
+
+  .surface-atelier-bevel:hover::before,
+  .surface-atelier-bevel:hover::after {
+    opacity: 0.92;
+  }
+
+  /* 2. Ruled Editorial Ledger Row (Skills Domain Rows, Projects & Journey Index) */
+  .surface-editorial-ledger {
+    position: relative;
+    border-top: 1px solid rgba(223, 200, 166, 0.12);
+    border-bottom: 1px solid rgba(223, 200, 166, 0.12);
+    transition: background-color 200ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .surface-editorial-ledger::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 10%;
+    bottom: 10%;
+    width: 2px;
+    border-radius: 9999px;
+    background: linear-gradient(180deg, #B08960 0%, #DFC8A6 100%);
+    transform: scaleY(0.25);
+    opacity: 0.32;
+    transition:
+      transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 220ms cubic-bezier(0.22, 1, 0.36, 1);
+    pointer-events: none;
+  }
+
+  .surface-editorial-ledger:hover {
+    background-color: rgba(223, 200, 166, 0.045);
+  }
+
+  .surface-editorial-ledger:hover::before {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+
+  .surface-editorial-ledger-light {
+    position: relative;
+    border-top: 1px solid rgba(138, 109, 75, 0.18);
+    border-bottom: 1px solid rgba(138, 109, 75, 0.18);
+    transition: background-color 200ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .surface-editorial-ledger-light::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 10%;
+    bottom: 10%;
+    width: 2px;
+    border-radius: 9999px;
+    background: linear-gradient(180deg, #654B39 0%, #B08960 100%);
+    transform: scaleY(0.25);
+    opacity: 0.28;
+    transition:
+      transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 220ms cubic-bezier(0.22, 1, 0.36, 1);
+    pointer-events: none;
+  }
+
+  .surface-editorial-ledger-light:hover {
+    background-color: rgba(138, 109, 75, 0.06);
+  }
+
+  .surface-editorial-ledger-light:hover::before {
+    transform: scaleY(1);
+    opacity: 0.95;
+  }
+
+  /* 3. Layered Archival Dossier Folio Plate (Honors Cards, Games Selector, Project Highlights) */
+  .surface-dossier-folio {
+    position: relative;
+    background: linear-gradient(180deg, #2F221B 0%, #261B15 100%);
+    border: 1px solid rgba(223, 200, 166, 0.18);
+    box-shadow: inset 0 1px 0 rgba(246, 241, 233, 0.08);
+    transition:
+      transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 220ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .surface-dossier-folio:hover {
+    transform: translate3d(0, -3px, 0);
+    border-color: rgba(223, 200, 166, 0.44);
+  }
+
+  .surface-dossier-folio-head {
+    background-color: #1B130F;
+    border-bottom: 1px solid rgba(223, 200, 166, 0.11);
+  }
+
+  /* 4. Tactile Heavyweight Cotton Stationery Card (Light /about, /contact, Fokus, Accordion) */
+  .surface-warm-stationery {
+    position: relative;
+    background: linear-gradient(180deg, #FBF8F3 0%, #F4EDE2 100%);
+    border: 1px solid rgba(138, 109, 75, 0.24);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 252, 247, 0.88),
+      inset 2px 0 0 rgba(176, 137, 96, 0.34);
+    transition:
+      transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 220ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .surface-warm-stationery:hover {
+    transform: translate3d(0, -2px, 0);
+    border-color: rgba(101, 75, 57, 0.52);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .surface-dossier-folio:hover,
+    .surface-warm-stationery:hover {
+      transform: none;
+    }
+  }
+
   /* Tier B: Crisp Solid Warm Brown Card Surface (Dark Mode — Zero backdrop-filter for locked 120 FPS scroll) */
   .glass-prism-card {
     position: relative;

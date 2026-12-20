@@ -131,6 +131,7 @@ function resolveNavDirection(
 }
 
 const LIGHT_TOP_ROUTES = new Set(['/about', '/contact']);
+const LIGHT_SWEEP_ROUTES = new Set(['/about', '/journey', '/contact']);
 
 const RouteFallback: React.FC<{ pathname: string }> = ({ pathname }) => {
   const isLight = LIGHT_TOP_ROUTES.has(pathname);
@@ -214,6 +215,7 @@ const AppRoutes: React.FC<{ introReady: boolean }> = ({ introReady }) => {
       <RouteSweepIndicator
         transitionId={navTrack.count}
         direction={navTrack.dir}
+        targetTone={LIGHT_SWEEP_ROUTES.has(location.pathname) ? 'light' : 'dark'}
         visible={true}
       />
       <PageTransition

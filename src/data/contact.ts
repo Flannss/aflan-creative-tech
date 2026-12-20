@@ -19,9 +19,9 @@ export const contactData = {
   githubHandle: 'Flannss',
   githubHref: 'https://github.com/Flannss',
   location: 'Purwokerto, Jawa Tengah, Indonesia',
-  availabilityStatus: 'Terbuka untuk Kolaborasi Web, Software QA & Magang',
+  availabilityStatus: 'Terbuka untuk Proyek Web, Software QA & Magang',
   availabilityNote:
-    'Sedang aktif kuliah sambil terbuka untuk obrolan proyek web, pengujian Software QA, atau kolaborasi bareng tim.',
+    'Saat ini aktif kuliah sambil terbuka untuk diskusi proyek web, pengujian Software QA, atau peluang magang dan kerja sama tim.',
   channels: [
     {
       id: 'email',

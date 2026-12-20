@@ -301,10 +301,10 @@ export const GamesPage: React.FC = () => {
                   type="button"
                   onClick={() => handleSelectGame(item.value)}
                   aria-pressed={isSelected}
-                  className={`relative isolate text-left rounded-xl border px-3.5 py-3 transition-colors cursor-pointer ${
+                  className={`relative isolate text-left rounded-xl px-3.5 py-3 cursor-pointer ${
                     isSelected
-                      ? 'border-[#DFC8A6] text-[#211814]'
-                      : 'border-[#453227] bg-[#2A1F1A]/78 text-[#EAE0D0] hover:border-[#DFC8A6]/45'
+                      ? 'border border-[#DFC8A6] text-[#211814]'
+                      : 'surface-dossier-folio text-[#EAE0D0]'
                   }`}
                 >
                   {isSelected && (

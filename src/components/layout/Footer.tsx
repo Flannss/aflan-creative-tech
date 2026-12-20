@@ -84,11 +84,11 @@ const FooterComponent: React.FC<FooterProps> = ({
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 pb-9 sm:pb-11 border-b border-champagne/15 items-end">
             <div className="lg:col-span-7">
               <p className="text-[10px] md:text-xs font-mono uppercase tracking-[0.18em] font-medium text-champagne mb-2.5">
-                TERBUKA UNTUK KOLABORASI
+                TERBUKA UNTUK DISKUSI
               </p>
               <h2 className="font-serif text-2xl sm:text-3xl md:text-4xl leading-[1.1] font-light tracking-tight text-ivory/95">
-                Mari Bangun Karya{' '}
-                <span className="italic text-champagne/90">yang Terukur.</span>
+                Ada ide web atau kebutuhan{' '}
+                <span className="italic text-champagne/90">pengujian QA?</span>
               </h2>
             </div>
 
@@ -101,7 +101,7 @@ const FooterComponent: React.FC<FooterProps> = ({
                 onTouchStart={() => prefetchRoute('/contact')}
                 className="group inline-flex items-center gap-2.5 min-h-[44px] px-6 py-3.5 rounded-full bg-champagne text-obsidian font-mono text-xs tracking-[0.18em] uppercase font-medium hover:bg-ivory active:scale-[0.97] transition-all"
               >
-                <KineticLabel>Mulai Percakapan</KineticLabel>
+                <KineticLabel>Kirim Pesan</KineticLabel>
                 <ArrowUpRight
                   className="size-4 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 motion-reduce:transform-none"
                   aria-hidden="true"
@@ -198,7 +198,7 @@ const FooterComponent: React.FC<FooterProps> = ({
 
           <div className="md:col-span-1 lg:col-span-4">
             <p className="font-mono text-[11px] tracking-[0.26em] uppercase text-champagne mb-5">
-              NAVIGATION
+              NAVIGASI
             </p>
             <ul className="grid grid-cols-2 gap-x-6 gap-y-3 md:gap-y-2.5">
               {navigationRoutes.map((route) => (
@@ -228,7 +228,7 @@ const FooterComponent: React.FC<FooterProps> = ({
 
           <div className="md:col-span-1 lg:col-span-4">
             <p className="font-mono text-[11px] tracking-[0.26em] uppercase text-champagne mb-5">
-              OFFICIAL CHANNELS
+              KANAL RESMI
             </p>
             <ul className="space-y-3.5">
               {contactData.channels.map((ch) => (
@@ -284,7 +284,7 @@ const FooterComponent: React.FC<FooterProps> = ({
 
         <div className="pt-6 border-t border-champagne/15 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 font-mono text-[11px] tracking-[0.16em] uppercase text-taupe">
           <p>
-            {`© ${currentYear} ${personalData.fullName} (${personalData.monogram}). Dirancang dengan presisi.`}
+            {`© ${currentYear} ${personalData.fullName} (${personalData.monogram}). Dibangun dan terus disempurnakan dari Purwokerto.`}
           </p>
           <p className="inline-flex items-center gap-2 text-champagne/80 tabular-nums">
             <span
