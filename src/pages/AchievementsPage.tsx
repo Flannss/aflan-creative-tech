@@ -68,8 +68,8 @@ export const AchievementsPage: React.FC = () => {
   return (
     <div className="w-full overflow-x-clip">
       <section className="relative bg-obsidian text-ivory pt-24 pb-10 sm:pt-32 sm:pb-14 px-4 sm:px-7 md:px-10 lg:px-12 border-b border-champagne/16 overflow-hidden">
-        <CanvasPaperTexture mode="cardstock-dark" />
         <CalmBackdrop variant="topo-horizon" tone="dark" />
+        <CanvasPaperTexture mode="cardstock-dark" />
         <div className="relative z-10 max-w-[1280px] mx-auto">
           <Reveal variant="up">
             <span className="inline-flex items-center gap-2 text-[10px] md:text-xs font-mono uppercase tracking-[0.18em] whitespace-nowrap font-medium text-champagne">

@@ -122,8 +122,8 @@ export const SkillsPage: React.FC = () => {
     <div className="w-full overflow-x-clip">
       {/* Uncluttered Header — Max 1 Control Row (Single-Row Tab Bar Slide) */}
       <section className="relative bg-[#211814] text-[#F6F1E9] pt-24 pb-10 sm:pt-32 sm:pb-14 px-4 sm:px-7 md:px-10 lg:px-12 border-b border-[#453227] overflow-hidden">
-        <CanvasPaperTexture mode="cardstock-dark" />
         <CalmBackdrop variant="drafting-nodes" tone="dark" />
+        <CanvasPaperTexture mode="cardstock-dark" />
         <div className="relative z-10 max-w-[1280px] mx-auto">
           <Reveal variant="up">
             <span className="text-[10px] md:text-xs font-mono uppercase tracking-[0.2em] font-medium text-[#DFC8A6]">

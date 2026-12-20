@@ -246,8 +246,8 @@ export const GamesPage: React.FC = () => {
     <div className="w-full overflow-x-clip">
       {/* Compact Modern Atelier Game Lounge Header */}
       <section className="relative bg-[#211814] text-[#F6F1E9] pt-24 pb-8 sm:pt-30 sm:pb-10 px-4 sm:px-6 lg:px-10 border-b border-[#453227] overflow-hidden">
-        <CanvasPaperTexture mode="cardstock-dark" />
         <CalmBackdrop variant="topo-horizon" tone="dark" className="opacity-55" />
+        <CanvasPaperTexture mode="cardstock-dark" opacity={0.11} />
         <div className="relative z-10 max-w-[1280px] mx-auto space-y-4">
           <div className="flex items-center justify-between gap-4">
             <Reveal variant="up">
@@ -364,7 +364,7 @@ export const GamesPage: React.FC = () => {
 
       {/* Clean Full-Stage Game Arena + Unified 44px Fullscreen Top Bar */}
       <section className="relative bg-[#2A1F1A] text-[#F6F1E9] pt-5 sm:pt-7 pb-24 xl:pb-12 px-4 sm:px-6 lg:px-10 min-h-[70vh] overflow-hidden">
-        <CanvasPaperTexture mode="cardstock-dark" />
+        <CanvasPaperTexture mode="cardstock-dark" opacity={0.11} />
         <div
           ref={stageRef}
           data-lenis-prevent={isExpanded ? true : undefined}

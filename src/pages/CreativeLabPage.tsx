@@ -128,8 +128,8 @@ export const CreativeLabPage: React.FC = () => {
     <div className="w-full overflow-x-clip">
       {/* Compact Studio Lab Header + Bubble Tab Bar + Worm Pagination */}
       <section className="relative bg-[#211814] text-[#F6F1E9] pt-24 pb-10 sm:pt-32 sm:pb-12 px-4 sm:px-7 md:px-10 lg:px-12 border-b border-[#453227] overflow-hidden">
-        <CanvasPaperTexture mode="cardstock-dark" />
         <CalmBackdrop variant="drafting-nodes" tone="dark" />
+        <CanvasPaperTexture mode="cardstock-dark" />
         <div className="relative z-10 max-w-[1280px] mx-auto space-y-6">
           <div className="flex items-center justify-between gap-4">
             <Reveal variant="up">
@@ -229,8 +229,8 @@ export const CreativeLabPage: React.FC = () => {
 
       {/* Main Interactive Stage (Mounts ONLY Active Lazy Module) */}
       <section className="relative bg-[#2A1F1A] text-[#F6F1E9] pt-6 sm:pt-10 pb-24 xl:pb-14 px-4 sm:px-7 md:px-10 lg:px-12 min-h-[64vh] overflow-hidden">
-        <CanvasPaperTexture mode="cardstock-dark" />
         <CalmBackdrop variant="drafting-nodes" tone="dark" className="opacity-45" />
+        <CanvasPaperTexture mode="cardstock-dark" />
         <div className="relative z-10 max-w-[1280px] mx-auto space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <p className="font-sans text-xs sm:text-sm text-[#EAE0D0]/84 leading-relaxed max-w-3xl">

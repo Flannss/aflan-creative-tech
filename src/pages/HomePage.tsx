@@ -162,8 +162,8 @@ export const HomePage: React.FC<HomePageProps> = ({ introReady = true }) => {
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 studio-vignette"
         />
-        <CanvasPaperTexture mode="cardstock-dark" className="z-[1]" />
         <SunlitAtelierBackdrop heroRef={heroRef} className="z-[1]" />
+        <CanvasPaperTexture mode="cardstock-dark" className="z-[1]" />
         <KineticWaveField active={introReady} className="z-[2]" />
         <HeroOrbitField scrollProgress={scrollYProgress} active={introReady} />
 

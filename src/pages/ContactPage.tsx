@@ -320,8 +320,8 @@ export const ContactPage: React.FC = () => {
   return (
     <div className="w-full overflow-x-clip">
       <section className="relative bg-ivory text-espresso pt-24 pb-10 sm:pt-32 sm:pb-14 px-4 sm:px-7 md:px-10 lg:px-12 border-b border-espresso/15 overflow-hidden">
-        <CanvasPaperTexture mode="cotton-light" />
         <CalmBackdrop variant="silk-caustic" tone="light" />
+        <CanvasPaperTexture mode="cotton-light" />
         <div className="relative z-10 max-w-[1280px] mx-auto">
           <Reveal
             variant="up"
