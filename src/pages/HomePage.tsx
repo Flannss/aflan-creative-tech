@@ -22,7 +22,6 @@ import { KineticDisplayWord } from '@/components/home/KineticDisplayWord';
 import { LenisSelectedWorks } from '@/components/home/LenisSelectedWorks';
 import { PinnedCapabilitiesTrack } from '@/components/home/PinnedCapabilitiesTrack';
 import { VelocityMarqueeBridge } from '@/components/home/VelocityMarqueeBridge';
-import { CanvasPaperTexture } from '@/components/motion/CanvasPaperTexture';
 import { SunlitAtelierBackdrop } from '@/components/motion/SunlitAtelierBackdrop';
 import { KineticLabel } from '@/components/motion/KineticLabel';
 import { KineticWaveField } from '@/components/motion/KineticWaveField';
@@ -163,14 +162,13 @@ export const HomePage: React.FC<HomePageProps> = ({ introReady = true }) => {
           className="pointer-events-none absolute inset-0 studio-vignette"
         />
         <SunlitAtelierBackdrop heroRef={heroRef} className="z-[1]" />
-        <CanvasPaperTexture mode="cardstock-dark" className="z-[1]" />
         <KineticWaveField active={introReady} className="z-[2]" />
         <HeroOrbitField scrollProgress={scrollYProgress} active={introReady} />
 
         {/* Silky Bottom Melt Seam into VelocityMarqueeBridge */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-linear-to-b from-transparent via-[#211814]/55 to-[#211814] z-[4]"
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-linear-to-b from-transparent via-[#15100D]/60 to-[#15100D] z-[4]"
         />
 
         {/* Cover Stage: Gentle Vertical Settle Beneath Lifting Curtain (`y: 14px -> 0`) */}
@@ -374,9 +372,8 @@ export const HomePage: React.FC<HomePageProps> = ({ introReady = true }) => {
       ====================================================================== */}
       <section
         id="home-works"
-        className="relative bg-[#2A1F1A] text-[#F6F1E9] pt-14 sm:pt-18 pb-16 sm:pb-22 md:pb-24 px-5 sm:px-7 md:px-10 lg:px-12 overflow-x-clip"
+        className="relative bg-[#231A15] text-[#F6F1E9] pt-14 sm:pt-18 pb-16 sm:pb-22 md:pb-24 px-5 sm:px-7 md:px-10 lg:px-12 overflow-x-clip"
       >
-        <CanvasPaperTexture mode="cardstock-dark" />
         <div className="relative z-10 max-w-[1440px] mx-auto space-y-10 sm:space-y-12">
           <div className="space-y-5">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
@@ -389,7 +386,7 @@ export const HomePage: React.FC<HomePageProps> = ({ introReady = true }) => {
                   className="font-serif text-3xl sm:text-4xl md:text-5xl font-light tracking-tight leading-[1.08] text-[#F6F1E9]"
                   lines={[
                     <>
-                      Selected <span className="italic text-[#DFC8A6]">Works</span>
+                      Selected <span className="italic text-metallic-champagne">Works</span>
                     </>,
                   ]}
                 />

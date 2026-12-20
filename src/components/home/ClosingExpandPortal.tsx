@@ -8,7 +8,6 @@ import {
   type MotionValue,
 } from 'framer-motion';
 import { ArrowRight, ArrowUpRight, FileText } from 'lucide-react';
-import { CanvasPaperTexture } from '@/components/motion/CanvasPaperTexture';
 import { CalmBackdrop } from '@/components/motion/CalmBackdrop';
 import { MagneticButton } from '@/components/motion/MagneticButton';
 import { SpotlightCard } from '@/components/motion/SpotlightCard';
@@ -98,10 +97,9 @@ export const ClosingExpandPortal: React.FC = () => {
     <section
       ref={sectionRef}
       aria-label="Ajakan kolaborasi dan kontak"
-      className="relative bg-[#211814] text-[#F6F1E9] pt-20 sm:pt-28 pb-16 sm:pb-24 px-5 sm:px-7 md:px-10 lg:px-12 border-t border-[#453227]/75 overflow-hidden"
+      className="relative bg-[#15100D] text-[#F6F1E9] pt-20 sm:pt-28 pb-16 sm:pb-24 px-5 sm:px-7 md:px-10 lg:px-12 border-t border-[#453227]/65 overflow-hidden"
     >
       <CalmBackdrop variant="silk-caustic" tone="dark" />
-      <CanvasPaperTexture mode="cardstock-dark" />
 
       <motion.div
         style={{ scale: plateScale, y: plateY, opacity: plateOpacity }}

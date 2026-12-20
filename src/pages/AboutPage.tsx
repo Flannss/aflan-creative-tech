@@ -22,7 +22,6 @@ import { calculateExactAge } from '@/utils/age';
 import { NextChapterStrip } from '@/components/layout/NextChapterStrip';
 import { CountUpNumber, MarkerHighlight } from '@/components/motion/EditorialText';
 import { CalmBackdrop } from '@/components/motion/CalmBackdrop';
-import { CanvasPaperTexture } from '@/components/motion/CanvasPaperTexture';
 import { KineticLabel } from '@/components/motion/KineticLabel';
 import { HairlineRule, Reveal, StaggerGroup, StaggerItem } from '@/components/motion/Reveal';
 import { SpotlightCard } from '@/components/motion/SpotlightCard';
@@ -188,16 +187,15 @@ export const AboutPage: React.FC = () => {
 
   return (
     <div className="w-full overflow-x-clip">
-      <section className="relative bg-warm-paper text-espresso pt-24 sm:pt-32 pb-12 sm:pb-16 md:pb-20 lg:pb-24 px-4 sm:px-7 md:px-10 lg:px-12 border-b border-bronze/20">
-        {/* Isolated Silk Caustic Backdrop (Top Header Area Only — Keeps Portrait Sticky Safe) */}
+      <section className="relative bg-[#FAF7F2] text-espresso pt-24 sm:pt-32 pb-12 sm:pb-16 md:pb-20 lg:pb-24 px-4 sm:px-7 md:px-10 lg:px-12 border-b border-bronze/18">
+        {/* Isolated Crisp Architectural Backdrop (Top Header Area Only — Keeps Portrait Sticky Safe) */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-x-0 top-0 h-[440px] sm:h-[490px] overflow-hidden"
         >
           <CalmBackdrop variant="silk-caustic" tone="light" />
-          <div className="absolute inset-x-0 bottom-0 h-28 bg-linear-to-b from-transparent to-[#F6F1E9]" />
+          <div className="absolute inset-x-0 bottom-0 h-28 bg-linear-to-b from-transparent to-[#FAF7F2]" />
         </div>
-        <CanvasPaperTexture mode="cotton-light" />
 
         <div className="relative z-10 max-w-[1280px] mx-auto">
           <Reveal variant="up">
@@ -216,7 +214,7 @@ export const AboutPage: React.FC = () => {
                 lines={[
                   <>Membangun web yang rapi,</>,
                   <>
-                    <span className="italic text-mocha">mudah dipakai, dan teruji</span>.
+                    <span className="italic text-metallic-bronze">mudah dipakai, dan teruji</span>.
                   </>,
                 ]}
               />
@@ -470,9 +468,8 @@ export const AboutPage: React.FC = () => {
       {/* Prinsip Kerja — Natural Clear Indonesian */}
       <section
         data-nav-surface="dark"
-        className="relative bg-umber text-ivory py-14 sm:py-16 md:py-20 lg:py-24 px-4 sm:px-7 md:px-10 lg:px-12 overflow-hidden"
+        className="relative bg-[#231A15] text-ivory py-14 sm:py-16 md:py-20 lg:py-24 px-4 sm:px-7 md:px-10 lg:px-12 overflow-hidden"
       >
-        <CanvasPaperTexture mode="cardstock-dark" />
         <div className="relative z-10 max-w-[1280px] mx-auto">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 pb-10 sm:pb-14 lg:pb-16 border-b border-champagne/15 items-end">
             <div className="lg:col-span-7">
@@ -530,8 +527,7 @@ export const AboutPage: React.FC = () => {
       </section>
 
       {/* Biodata & Latar Belakang (Collapsed by Default) + Ringkasan Bukti Belajar */}
-      <section className="relative bg-linen text-espresso py-14 sm:py-16 md:py-20 px-4 sm:px-7 md:px-10 lg:px-12 border-t border-bronze/20">
-        <CanvasPaperTexture mode="cotton-light" />
+      <section className="relative bg-[#EFE8DC] text-espresso py-14 sm:py-16 md:py-20 px-4 sm:px-7 md:px-10 lg:px-12 border-t border-bronze/18">
         <div className="relative z-10 max-w-[1280px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
           <Reveal variant="up" className="lg:col-span-7 space-y-6">
             <div>

@@ -27,22 +27,22 @@ interface CardVisualSpec {
 
 const CARD_SPECS: Record<string, CardVisualSpec> = {
   'asis-builder-page-generator': {
-    surfaceClass: 'bg-[#33241C] border-[#B08960]/34',
+    surfaceClass: 'bg-[#241B16] border-[#E5D2B5]/24 shadow-[inset_0_1px_0_rgba(232,213,181,0.22)]',
     facts: ['1.950 Komponen Diaudit', '769 Lolos Standar', 'NDA PT Puskomedia'],
     layout: 'browser-split',
   },
   'kompresor-media': {
-    surfaceClass: 'bg-[#2A1F1A] border-[#DFC8A6]/24',
+    surfaceClass: 'bg-[#1C1511] border-[#E5D2B5]/20 shadow-[inset_0_1px_0_rgba(232,213,181,0.20)]',
     facts: ['Foto 2K–8K', 'Video 1080p', '100% Lokal Browser'],
     layout: 'studio-top',
   },
   'satu-ruang-creative': {
-    surfaceClass: 'bg-[#3A2A21] border-[#C5A27B]/32',
+    surfaceClass: 'bg-[#2A1F19] border-[#E5D2B5]/26 shadow-[inset_0_1px_0_rgba(232,213,181,0.24)]',
     facts: ['Web Showcase', 'Desain & Pra-Cetak End-to-End', 'Co-Founder Studio'],
     layout: 'brand-reverse',
   },
   'somasii-lost-and-found': {
-    surfaceClass: 'bg-[#231A15] border-[#DFC8A6]/22',
+    surfaceClass: 'bg-[#17120F] border-[#E5D2B5]/20 shadow-[inset_0_1px_0_rgba(232,213,181,0.20)]',
     facts: ['Flutter & Dart', 'Cloud Firestore', 'Firebase Storage'],
     layout: 'mobile-framed',
   },

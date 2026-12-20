@@ -10,7 +10,6 @@ import {
 import { CertificatePreviewModal } from '@/components/achievements/CertificatePreviewModal';
 import { NextChapterStrip } from '@/components/layout/NextChapterStrip';
 import { CalmBackdrop } from '@/components/motion/CalmBackdrop';
-import { CanvasPaperTexture } from '@/components/motion/CanvasPaperTexture';
 import { HairlineRule, Reveal } from '@/components/motion/Reveal';
 import { TextReveal } from '@/components/motion/TextReveal';
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
@@ -67,9 +66,8 @@ export const AchievementsPage: React.FC = () => {
 
   return (
     <div className="w-full overflow-x-clip">
-      <section className="relative bg-obsidian text-ivory pt-24 pb-10 sm:pt-32 sm:pb-14 px-4 sm:px-7 md:px-10 lg:px-12 border-b border-champagne/16 overflow-hidden">
+      <section className="relative bg-[#15100D] text-ivory pt-24 pb-10 sm:pt-32 sm:pb-14 px-4 sm:px-7 md:px-10 lg:px-12 border-b border-champagne/14 overflow-hidden">
         <CalmBackdrop variant="topo-horizon" tone="dark" />
-        <CanvasPaperTexture mode="cardstock-dark" />
         <div className="relative z-10 max-w-[1280px] mx-auto">
           <Reveal variant="up">
             <span className="inline-flex items-center gap-2 text-[10px] md:text-xs font-mono uppercase tracking-[0.18em] whitespace-nowrap font-medium text-champagne">
@@ -116,9 +114,8 @@ export const AchievementsPage: React.FC = () => {
 
       <section
         aria-labelledby="achievements-list-heading"
-        className="relative bg-offwhite text-espresso py-12 sm:py-16 md:py-20 px-5 sm:px-7 md:px-10 lg:px-12"
+        className="relative bg-[#EFE8DC] text-espresso py-12 sm:py-16 md:py-20 px-5 sm:px-7 md:px-10 lg:px-12"
       >
-        <CanvasPaperTexture mode="cotton-light" />
         <div className="relative z-10 max-w-[1280px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
           <div className="lg:col-span-7 grid grid-cols-1 md:grid-cols-2 lg:flex lg:flex-col gap-3.5 md:gap-4 items-stretch">
             <h2 id="achievements-list-heading" className="sr-only">

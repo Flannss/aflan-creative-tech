@@ -27,7 +27,6 @@ import { cvData, openCvModal } from '@/data/cv';
 import { personalData } from '@/data/personal';
 import { NextChapterStrip } from '@/components/layout/NextChapterStrip';
 import { CalmBackdrop } from '@/components/motion/CalmBackdrop';
-import { CanvasPaperTexture } from '@/components/motion/CanvasPaperTexture';
 import { HairlineRule, Reveal } from '@/components/motion/Reveal';
 import { SpotlightCard } from '@/components/motion/SpotlightCard';
 import { TextReveal } from '@/components/motion/TextReveal';
@@ -319,9 +318,8 @@ export const ContactPage: React.FC = () => {
 
   return (
     <div className="w-full overflow-x-clip">
-      <section className="relative bg-ivory text-espresso pt-24 pb-10 sm:pt-32 sm:pb-14 px-4 sm:px-7 md:px-10 lg:px-12 border-b border-espresso/15 overflow-hidden">
+      <section className="relative bg-[#FAF7F2] text-espresso pt-24 pb-10 sm:pt-32 sm:pb-14 px-4 sm:px-7 md:px-10 lg:px-12 border-b border-espresso/12 overflow-hidden">
         <CalmBackdrop variant="silk-caustic" tone="light" />
-        <CanvasPaperTexture mode="cotton-light" />
         <div className="relative z-10 max-w-[1280px] mx-auto">
           <Reveal
             variant="up"
@@ -363,9 +361,8 @@ export const ContactPage: React.FC = () => {
 
       <section
         data-nav-surface="dark"
-        className="relative bg-obsidian text-ivory py-14 sm:py-16 md:py-20 lg:py-24 px-5 sm:px-7 md:px-10 lg:px-12 overflow-hidden"
+        className="relative bg-[#15100D] text-ivory py-14 sm:py-16 md:py-20 lg:py-24 px-5 sm:px-7 md:px-10 lg:px-12 overflow-hidden"
       >
-        <CanvasPaperTexture mode="cardstock-dark" />
         <div className="relative z-10 max-w-[1280px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
           {/* KOLOM KIRI: KANAL LANGSUNG, KETERSEDIAAN & KONTAK CEPAT */}
           <Reveal variant="up" className="lg:col-span-5 min-w-0 space-y-6">

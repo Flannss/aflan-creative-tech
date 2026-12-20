@@ -4,7 +4,6 @@ import { motion } from 'framer-motion';
 import { Flame, Gamepad2, Maximize2, Minimize2, Sparkles, Volume2, VolumeX } from 'lucide-react';
 import { NextChapterStrip } from '@/components/layout/NextChapterStrip';
 import { CalmBackdrop } from '@/components/motion/CalmBackdrop';
-import { CanvasPaperTexture } from '@/components/motion/CanvasPaperTexture';
 import { HairlineRule, Reveal } from '@/components/motion/Reveal';
 import { TextReveal } from '@/components/motion/TextReveal';
 import { useSmoothScroll } from '@/hooks/useSmoothScroll';
@@ -245,9 +244,8 @@ export const GamesPage: React.FC = () => {
   return (
     <div className="w-full overflow-x-clip">
       {/* Compact Modern Atelier Game Lounge Header */}
-      <section className="relative bg-[#211814] text-[#F6F1E9] pt-24 pb-8 sm:pt-30 sm:pb-10 px-4 sm:px-6 lg:px-10 border-b border-[#453227] overflow-hidden">
+      <section className="relative bg-[#15100D] text-[#F6F1E9] pt-24 pb-8 sm:pt-30 sm:pb-10 px-4 sm:px-6 lg:px-10 border-b border-[#453227]/65 overflow-hidden">
         <CalmBackdrop variant="topo-horizon" tone="dark" className="opacity-55" />
-        <CanvasPaperTexture mode="cardstock-dark" />
         <div className="relative z-10 max-w-[1280px] mx-auto space-y-4">
           <div className="flex items-center justify-between gap-4">
             <Reveal variant="up">
@@ -363,8 +361,7 @@ export const GamesPage: React.FC = () => {
       </section>
 
       {/* Clean Full-Stage Game Arena + Unified 44px Fullscreen Top Bar */}
-      <section className="relative bg-[#2A1F1A] text-[#F6F1E9] pt-5 sm:pt-7 pb-24 xl:pb-12 px-4 sm:px-6 lg:px-10 min-h-[70vh] overflow-hidden">
-        <CanvasPaperTexture mode="cardstock-dark" />
+      <section className="relative bg-[#1E1612] text-[#F6F1E9] pt-5 sm:pt-7 pb-24 xl:pb-12 px-4 sm:px-6 lg:px-10 min-h-[70vh] overflow-hidden">
         <div
           ref={stageRef}
           data-lenis-prevent={isExpanded ? true : undefined}

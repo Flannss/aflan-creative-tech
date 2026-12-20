@@ -16,7 +16,6 @@ interface AmbientMote {
   delay: string;
 }
 
-// Trimmed to 4 subtle motes to slash GPU layer overdraw by >50%
 const AMBIENT_MOTES: readonly AmbientMote[] = [
   { id: 'm1', left: '18%', top: '74%', size: 2.5, duration: '10.2s', delay: '0s' },
   { id: 'm2', left: '42%', top: '78%', size: 2, duration: '11.8s', delay: '-3.4s' },
@@ -25,10 +24,10 @@ const AMBIENT_MOTES: readonly AmbientMote[] = [
 ] as const;
 
 /**
- * Low-Overdraw "Sunlit Atelier" Hero Backdrop (60–120 FPS GPU-Only):
- * - Cut simultaneous full-bleed layers >50%: 2 wide radial warm light pools +
- *   1 soft diagonal afternoon veil + 4 tiny CSS motes (zero JS frames).
- * - DOM-ref pointer sheen active strictly on desktop fine-pointer devices (omitted on touch).
+ * Pristine Architectural Gallery Hero Lighting (60–120 FPS GPU-Only):
+ * - Zero muddy brown fog blobs: 1 crisp Champagne-Gold upper gallery spotlight +
+ *   1 subtle portrait rim + thin architectural framing hairlines + 4 luminous motes.
+ * - Smooth DOM-ref pointer sheen (`--atelier-x`/`--atelier-y`) on desktop fine-pointer only.
  * - Auto-pauses offscreen & on hidden tabs via `useHeroInViewRef`.
  */
 export const SunlitAtelierBackdrop: React.FC<SunlitAtelierBackdropProps> = ({
@@ -144,36 +143,30 @@ export const SunlitAtelierBackdrop: React.FC<SunlitAtelierBackdropProps> = ({
       aria-hidden="true"
       className={`hero-atmos-stage pointer-events-none absolute inset-0 overflow-hidden select-none ${className}`}
     >
-      {/* Pool A: Upper-Left Warm Window Glow (14s organic drift) */}
+      {/* Crisp Luminous Champagne-Gold Upper Gallery Spotlight */}
       <div
         style={{
           background:
-            'radial-gradient(ellipse 64% 60% at 44% 42%, rgba(223,200,166,0.20) 0%, rgba(223,200,166,0.12) 28%, rgba(176,137,96,0.065) 54%, transparent 94%)',
-          animationDuration: '14s',
+            'radial-gradient(ellipse 68% 48% at 50% 0%, rgba(232,213,181,0.13) 0%, rgba(197,162,118,0.04) 46%, transparent 78%)',
         }}
-        className="aflan-calm-pool-a absolute -top-[20%] -left-[16%] w-[78%] h-[82%] will-change-transform"
+        className="absolute inset-0"
       />
 
-      {/* Pool B: Center-Right Portrait Halo (19s reverse drift) */}
+      {/* Subtle Deep-Warm Rim Behind Center Portrait */}
       <div
         style={{
           background:
-            'radial-gradient(ellipse 60% 64% at 54% 48%, rgba(176,137,96,0.18) 0%, rgba(176,137,96,0.105) 28%, rgba(138,109,75,0.05) 56%, transparent 94%)',
-          animationDuration: '19s',
+            'radial-gradient(ellipse 36% 44% at 50% 50%, rgba(232,213,181,0.085) 0%, rgba(197,162,118,0.03) 48%, transparent 76%)',
         }}
-        className="aflan-calm-pool-b absolute top-[4%] -right-[12%] w-[76%] h-[84%] will-change-transform"
+        className="aflan-calm-pool-c absolute inset-0 will-change-[transform,opacity]"
       />
 
-      {/* 1 Soft Diagonal Afternoon Veil */}
-      <div
-        style={{
-          background:
-            'linear-gradient(120deg, transparent 14%, rgba(223,200,166,0.095) 42%, rgba(176,137,96,0.055) 66%, transparent 88%)',
-        }}
-        className="aflan-sunbeam-a absolute -top-[28%] -left-[10%] w-[74%] h-[136%] will-change-transform"
-      />
+      {/* Clean Thin Architectural Framing Hairlines */}
+      <div className="hidden lg:block absolute inset-y-0 left-[8%] w-px bg-linear-to-b from-transparent via-[#DFC8A6]/[0.07] to-transparent" />
+      <div className="hidden lg:block absolute inset-y-0 right-[8%] w-px bg-linear-to-b from-transparent via-[#DFC8A6]/[0.07] to-transparent" />
+      <div className="absolute inset-x-[6%] top-[86px] h-px bg-linear-to-r from-transparent via-[#DFC8A6]/[0.08] to-transparent" />
 
-      {/* 4 Tiny Warm Champagne Ambient Motes (Pure CSS GPU translate3d) */}
+      {/* 4 Crisp Tiny Luminous Champagne Motes (Pure CSS GPU translate3d) */}
       {AMBIENT_MOTES.map((mote) => (
         <span
           key={mote.id}
@@ -185,17 +178,17 @@ export const SunlitAtelierBackdrop: React.FC<SunlitAtelierBackdropProps> = ({
             animationDuration: mote.duration,
             animationDelay: mote.delay,
           }}
-          className="aflan-dust-mote absolute rounded-full bg-[#DFC8A6]"
+          className="aflan-dust-mote absolute rounded-full bg-[#EFE0C6]"
         />
       ))}
 
-      {/* Fine-Pointer Responsive Matte Silk Sheen (Desktop Fine-Pointer Only) */}
+      {/* Smooth Desktop Fine-Pointer Champagne Sheen */}
       {canHoverFine && (
         <div
           ref={sheenRef}
           style={{
             background:
-              'radial-gradient(620px circle at var(--atelier-x, 50%) var(--atelier-y, 42%), rgba(223,200,166,0.09) 0%, rgba(176,137,96,0.04) 38%, transparent 68%)',
+              'radial-gradient(560px circle at var(--atelier-x, 50%) var(--atelier-y, 42%), rgba(232,213,181,0.08) 0%, rgba(197,162,118,0.025) 40%, transparent 68%)',
           }}
           className="absolute inset-0"
         />

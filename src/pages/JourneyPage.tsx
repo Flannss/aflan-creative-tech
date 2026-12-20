@@ -13,7 +13,6 @@ import {
   type JourneyMilestone,
 } from '@/data/journey';
 import { NextChapterStrip } from '@/components/layout/NextChapterStrip';
-import { CanvasPaperTexture } from '@/components/motion/CanvasPaperTexture';
 import { CalmBackdrop } from '@/components/motion/CalmBackdrop';
 import { CountUpNumber } from '@/components/motion/EditorialText';
 import { HairlineRule, Reveal } from '@/components/motion/Reveal';
@@ -447,10 +446,9 @@ export const JourneyPage: React.FC = () => {
 
   return (
     <div className="w-full overflow-x-clip">
-      {/* Calm Warm Espresso Header with Quiet Horizon Backdrop */}
-      <section className="relative bg-[#211814] text-ivory pt-24 pb-10 sm:pt-32 sm:pb-14 px-4 sm:px-7 md:px-10 lg:px-12 border-b border-[#453227]/80 overflow-hidden">
+      {/* Calm Obsidian Espresso Header with Quiet Horizon Backdrop */}
+      <section className="relative bg-[#15100D] text-ivory pt-24 pb-10 sm:pt-32 sm:pb-14 px-4 sm:px-7 md:px-10 lg:px-12 border-b border-[#453227]/65 overflow-hidden">
         <CalmBackdrop variant="topo-horizon" tone="dark" />
-        <CanvasPaperTexture mode="cardstock-dark" />
         <div className="relative z-10 max-w-[1280px] mx-auto">
           <Reveal variant="up">
             <span className="text-[10px] md:text-xs font-mono uppercase tracking-[0.18em] whitespace-nowrap font-medium text-[#DFC8A6]">
@@ -493,9 +491,8 @@ export const JourneyPage: React.FC = () => {
         </div>
       </section>
 
-      {/* Calm Warm Parchment Timeline Body — 10-Tone Card Differentiation, 0% Clipping */}
-      <section className="relative bg-[#F1E8DB] text-[#211814] py-12 sm:py-16 md:py-20 lg:py-24 px-5 sm:px-7 md:px-10 lg:px-12">
-        <CanvasPaperTexture mode="cotton-light" />
+      {/* Spotless Warm Sand Alabaster Timeline Body — 0% Clipping */}
+      <section className="relative bg-[#EFE8DC] text-[#15100D] py-12 sm:py-16 md:py-20 lg:py-24 px-5 sm:px-7 md:px-10 lg:px-12">
         <div className="relative z-10 max-w-[1280px] mx-auto grid grid-cols-1 lg:grid-cols-[280px_minmax(0,1fr)] gap-8 lg:gap-12 items-start">
           {/* LEFT PINNED CHAPTER COLUMN (Desktop Sticky Only; Live Documentary Era Watermark) */}
           <aside className="hidden lg:block lg:sticky lg:top-28 self-start space-y-6">

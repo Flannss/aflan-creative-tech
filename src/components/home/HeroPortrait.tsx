@@ -154,13 +154,13 @@ export const HeroPortrait: React.FC<HeroPortraitProps> = ({
       style={enablePointerParallax ? { perspective: 1100 } : undefined}
       className="relative w-full flex items-center justify-center"
     >
-      {/* Caramel–Mocha Ambient Backdrop Halo behind Sculpted Plate */}
+      {/* Clean Subtle Champagne Rim Halo behind Sculpted Plate */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute -inset-6 max-w-[460px] mx-auto"
         style={{
           background:
-            'radial-gradient(ellipse 68% 68% at 50% 48%, rgba(185,141,97,0.22) 0%, rgba(110,79,58,0.22) 48%, transparent 74%)',
+            'radial-gradient(ellipse 64% 64% at 50% 48%, rgba(232,213,181,0.14) 0%, rgba(184,147,101,0.06) 44%, transparent 72%)',
         }}
       />
 
@@ -181,8 +181,15 @@ export const HeroPortrait: React.FC<HeroPortraitProps> = ({
         onMouseEnter={handleMouseEnter}
         onMouseLeave={handleMouseLeave}
         data-cursor-label="DOSSIER"
-        className="group relative z-10 w-full max-w-[232px] sm:max-w-[278px] md:max-w-[300px] lg:max-w-[min(320px,36vh)] xl:max-w-[min(365px,42vh)] aspect-[4/5] rounded-t-[195px] rounded-b-[24px] border border-champagne/32 hover:border-champagne/65 bg-[#231914]/82 p-2.5 sm:p-3 transition-colors duration-500 overflow-hidden will-change-transform shadow-md"
+        className="group relative z-10 w-full max-w-[232px] sm:max-w-[278px] md:max-w-[300px] lg:max-w-[min(320px,36vh)] xl:max-w-[min(365px,42vh)] aspect-[4/5] will-change-transform"
       >
+        {/* Dual Concentric Champagne-Gold Hairline Halo (Outer Arch Offset 6px) */}
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute -inset-[6px] rounded-t-[201px] rounded-b-[30px] border border-[#E5D2B5]/24 group-hover:border-[#E5D2B5]/48 transition-colors duration-500"
+        />
+
+        <div className="relative w-full h-full rounded-t-[195px] rounded-b-[24px] border border-[#E5D2B5]/38 group-hover:border-[#E5D2B5]/72 bg-[#1A130F] p-2.5 sm:p-3 transition-colors duration-500 overflow-hidden shadow-[0_18px_44px_-16px_rgba(8,5,4,0.72)]">
         {/* Subtle Champagne-to-Caramel Bronze Rim Wash */}
         <div
           aria-hidden="true"
@@ -280,10 +287,10 @@ export const HeroPortrait: React.FC<HeroPortraitProps> = ({
             </motion.div>
           </motion.div>
 
-          {/* Soft Bottom Studio Dissolve into #211814 Warm Espresso */}
+          {/* Soft Bottom Studio Dissolve into #15100D Obsidian Espresso */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 bottom-0 h-2/5 bg-linear-to-t from-[#211814] via-[#211814]/55 to-transparent"
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-2/5 bg-linear-to-t from-[#15100D] via-[#15100D]/55 to-transparent"
           />
         </div>
 
@@ -298,12 +305,13 @@ export const HeroPortrait: React.FC<HeroPortraitProps> = ({
         >
           <p
             aria-label="Mu'afa Dzulfiqar"
-            className="select-none flex items-baseline justify-center gap-x-2 whitespace-nowrap text-[0.95rem] sm:text-[1.08rem] lg:text-[1.18rem] xl:text-[1.3rem] tracking-[0.09em] leading-none font-serif italic font-medium drop-shadow-[0_2px_10px_rgba(20,13,10,0.85)]"
+            className="select-none flex items-baseline justify-center gap-x-2 whitespace-nowrap text-[0.95rem] sm:text-[1.08rem] lg:text-[1.18rem] xl:text-[1.3rem] tracking-[0.09em] leading-none font-serif italic font-medium drop-shadow-[0_2px_10px_rgba(12,8,6,0.88)]"
           >
             <span className="text-champagne/95">MU&apos;AFA</span>{' '}
             <span className="text-ivory/95">DZULFIQAR</span>
           </p>
         </motion.div>
+        </div>
       </motion.div>
     </div>
   );

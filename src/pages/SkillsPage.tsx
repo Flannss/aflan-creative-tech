@@ -5,7 +5,6 @@ import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import { skillDomains, type SkillTier } from '@/data/skills';
 import { NextChapterStrip } from '@/components/layout/NextChapterStrip';
 import { CalmBackdrop } from '@/components/motion/CalmBackdrop';
-import { CanvasPaperTexture } from '@/components/motion/CanvasPaperTexture';
 import { HairlineRule, Reveal } from '@/components/motion/Reveal';
 import { SpotlightCard } from '@/components/motion/SpotlightCard';
 import { TextReveal } from '@/components/motion/TextReveal';
@@ -121,9 +120,8 @@ export const SkillsPage: React.FC = () => {
   return (
     <div className="w-full overflow-x-clip">
       {/* Uncluttered Header — Max 1 Control Row (Single-Row Tab Bar Slide) */}
-      <section className="relative bg-[#211814] text-[#F6F1E9] pt-24 pb-10 sm:pt-32 sm:pb-14 px-4 sm:px-7 md:px-10 lg:px-12 border-b border-[#453227] overflow-hidden">
+      <section className="relative bg-[#15100D] text-[#F6F1E9] pt-24 pb-10 sm:pt-32 sm:pb-14 px-4 sm:px-7 md:px-10 lg:px-12 border-b border-[#453227]/65 overflow-hidden">
         <CalmBackdrop variant="drafting-nodes" tone="dark" />
-        <CanvasPaperTexture mode="cardstock-dark" />
         <div className="relative z-10 max-w-[1280px] mx-auto">
           <Reveal variant="up">
             <span className="text-[10px] md:text-xs font-mono uppercase tracking-[0.2em] font-medium text-[#DFC8A6]">
@@ -252,11 +250,10 @@ export const SkillsPage: React.FC = () => {
               key={domain.id}
               className={`relative py-12 sm:py-16 md:py-20 px-4 sm:px-7 md:px-10 lg:px-12 border-b ${
                 isLight
-                  ? 'bg-[#F6F1E9] text-[#211814] border-[#8A6D4B]/16'
-                  : 'bg-[#2A1F1A] text-[#F6F1E9] border-[#453227]'
+                  ? 'bg-[#FAF7F2] text-[#15100D] border-[#8A6D4B]/14'
+                  : 'bg-[#231A15] text-[#F6F1E9] border-[#453227]/65'
               }`}
             >
-              <CanvasPaperTexture mode={isLight ? 'cotton-light' : 'cardstock-dark'} />
               <div className="relative z-10 max-w-[1280px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
                 <Reveal variant="up" className="lg:col-span-4 lg:sticky lg:top-28 space-y-3">
                   <div className="flex items-center gap-2.5">

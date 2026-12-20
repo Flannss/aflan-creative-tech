@@ -11,7 +11,6 @@ import { NextChapterStrip } from '@/components/layout/NextChapterStrip';
 import { ProjectPreviewList } from '@/components/projects/ProjectPreviewList';
 import { ProjectPreviewModal } from '@/components/projects/ProjectPreviewModal';
 import { ProjectVisualGridCard } from '@/components/projects/ProjectVisualGridCard';
-import { CanvasPaperTexture } from '@/components/motion/CanvasPaperTexture';
 import { CalmBackdrop } from '@/components/motion/CalmBackdrop';
 import { Reveal, HairlineRule } from '@/components/motion/Reveal';
 import { TextReveal } from '@/components/motion/TextReveal';
@@ -118,9 +117,8 @@ export const ProjectsPage: React.FC = () => {
 
   return (
     <div className="w-full overflow-x-clip">
-      <section className="relative bg-obsidian text-ivory pt-24 pb-10 sm:pt-32 sm:pb-14 px-4 sm:px-7 md:px-10 lg:px-12 border-b border-brass/20 overflow-hidden">
+      <section className="relative bg-[#15100D] text-ivory pt-24 pb-10 sm:pt-32 sm:pb-14 px-4 sm:px-7 md:px-10 lg:px-12 border-b border-brass/18 overflow-hidden">
         <CalmBackdrop variant="topo-horizon" tone="dark" />
-        <CanvasPaperTexture mode="cardstock-dark" />
         <div className="relative z-10 max-w-[1280px] mx-auto">
           <Reveal variant="up">
             <span className="text-[10px] md:text-xs font-mono uppercase tracking-[0.18em] whitespace-nowrap font-medium text-champagne">
@@ -170,8 +168,7 @@ export const ProjectsPage: React.FC = () => {
         </div>
       </section>
 
-      <section className="relative bg-smoked-cocoa text-ivory py-12 sm:py-16 md:py-20 px-5 sm:px-7 md:px-10 lg:px-12 min-h-[55vh] overflow-hidden">
-        <CanvasPaperTexture mode="cardstock-dark" />
+      <section className="relative bg-[#231A15] text-ivory py-12 sm:py-16 md:py-20 px-5 sm:px-7 md:px-10 lg:px-12 min-h-[55vh] overflow-hidden">
         <div className="relative z-10 max-w-[1280px] mx-auto">
           {filteredProjects.length === 0 ? (
             <div className="surface-atelier-bevel max-w-xl mx-auto my-8 p-8 sm:p-10 rounded-2xl text-center space-y-5">

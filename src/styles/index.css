@@ -1,22 +1,22 @@
 @import "tailwindcss";
 
 @theme {
-  /* Official 10-Tone Warm Brown Harmony System (0 Neutral Grays) */
-  --color-roast: #1A120E;
-  --color-obsidian: #211814;
-  --color-umber: #2A1F1A;
-  --color-espresso: #33241C;
-  --color-chocolate: #453227;
+  /* Pristine Quiet-Luxury Warm Palette (0 Neutral Grays) */
+  --color-roast: #15100D;
+  --color-obsidian: #15100D;
+  --color-umber: #1E1612;
+  --color-espresso: #231A15;
+  --color-chocolate: #3A2A20;
   --color-cognac: #654B39;
   --color-mocha: #654B39;
   --color-bronze: #8A6D4B;
   --color-taupe: #C2AA91;
-  --color-brass: #B08960;
-  --color-champagne: #DFC8A6;
-  --color-linen: #EAE0D0;
-  --color-offwhite: #F2EAE0;
-  --color-ivory: #F6F1E9;
-  --color-charcoal: #33241C;
+  --color-brass: #B89365;
+  --color-champagne: #E5D2B5;
+  --color-linen: #EFE8DC;
+  --color-offwhite: #F3ECE1;
+  --color-ivory: #FAF7F2;
+  --color-charcoal: #231A15;
 
   --font-serif: "Cormorant Garamond", Georgia, "Times New Roman", serif;
   --font-masthead: "Playfair Display", "Cormorant Garamond", Georgia, "Times New Roman", serif;
@@ -25,23 +25,23 @@
 }
 
 :root {
-  --tone-espresso: #211814;
-  --tone-mocha: #2A1F1A;
-  --tone-walnut: #33241C;
-  --tone-chestnut: #453227;
+  --tone-espresso: #15100D;
+  --tone-mocha: #1E1612;
+  --tone-walnut: #231A15;
+  --tone-chestnut: #3A2A20;
   --tone-cognac: #654B39;
   --tone-luxury-brown: #8A6D4B;
-  --tone-caramel: #B08960;
-  --tone-champagne: #DFC8A6;
-  --tone-almond: #EAE0D0;
-  --tone-ivory: #F6F1E9;
+  --tone-caramel: #B89365;
+  --tone-champagne: #E5D2B5;
+  --tone-almond: #EFE8DC;
+  --tone-ivory: #FAF7F2;
 }
 
 @layer base {
   html {
     color-scheme: dark;
-    background-color: #211814;
-    color: #F6F1E9;
+    background-color: #15100D;
+    color: #FAF7F2;
     font-family: var(--font-sans);
     scroll-behavior: smooth;
     overflow-x: clip;
@@ -56,8 +56,8 @@
   body {
     margin: 0;
     min-height: 100vh;
-    background-color: #211814;
-    color: #F6F1E9;
+    background-color: #15100D;
+    color: #FAF7F2;
     letter-spacing: 0.01em;
     overflow-x: clip;
     text-rendering: optimizeLegibility;
@@ -149,33 +149,27 @@
   font-family: var(--font-masthead);
 }
 
-/* Luminous Warm Luxury 10-Step Lighting Echoing Portrait Chiaroscuro */
+/* Pristine Quiet-Luxury Architectural Surface Lighting (Zero Muddy Washes) */
 .studio-vignette {
   background: radial-gradient(
-    66% 58% at 50% 40%,
-    rgba(185, 141, 97, 0.20) 0%,
-    rgba(110, 79, 58, 0.34) 44%,
-    rgba(33, 24, 20, 0.92) 100%
+    72% 60% at 50% 42%,
+    transparent 0%,
+    rgba(21, 16, 13, 0.32) 62%,
+    rgba(12, 9, 7, 0.72) 100%
   );
 }
 
 .studio-warm-halo {
   background: radial-gradient(
     circle at 50% 38%,
-    rgba(223, 200, 166, 0.18) 0%,
-    rgba(185, 141, 97, 0.14) 38%,
-    rgba(33, 24, 20, 0) 72%
+    rgba(232, 213, 181, 0.14) 0%,
+    rgba(197, 162, 118, 0.05) 42%,
+    transparent 72%
   );
 }
 
 .bg-warm-atelier {
-  background: radial-gradient(
-    ellipse 86% 64% at 50% 18%,
-    rgba(176, 137, 96, 0.22) 0%,
-    rgba(101, 75, 57, 0.28) 34%,
-    rgba(42, 31, 26, 0.92) 68%,
-    var(--tone-espresso) 100%
-  );
+  background: linear-gradient(180deg, #18120F 0%, #15100D 56%, #15100D 100%);
 }
 
 .bg-deep-roast {
@@ -183,25 +177,20 @@
 }
 
 .bg-smoked-cocoa {
-  background-color: var(--tone-mocha);
+  background-color: var(--tone-walnut);
 }
 
 .bg-warm-walnut-wash {
   background: linear-gradient(
     180deg,
-    var(--tone-mocha) 0%,
-    var(--tone-walnut) 52%,
-    var(--tone-espresso) 100%
+    #1E1612 0%,
+    #19120F 55%,
+    #15100D 100%
   );
 }
 
 .bg-warm-almond {
-  background: linear-gradient(
-    180deg,
-    var(--tone-ivory) 0%,
-    var(--tone-almond) 40%,
-    var(--tone-almond) 100%
-  );
+  background-color: var(--tone-almond);
 }
 
 .bg-warm-closing {
@@ -213,26 +202,22 @@
 }
 
 .bg-warm-paper {
-  background:
-    radial-gradient(
-      ellipse 78% 52% at 50% 0%,
-      rgba(223, 200, 166, 0.22) 0%,
-      rgba(234, 224, 208, 0.08) 54%,
-      transparent 82%
-    ),
-    linear-gradient(180deg, var(--tone-ivory) 0%, #F2EAE0 100%);
+  background-color: var(--tone-ivory);
 }
 
-/* Spotless Warm Champagne-Almond Architectural Sheen for Light Editorial Sections */
-.bg-gallery-ivory-wash {
-  background:
-    radial-gradient(
-      ellipse 72% 58% at 50% 14%,
-      rgba(223, 200, 166, 0.20) 0%,
-      rgba(234, 224, 208, 0.10) 48%,
-      transparent 80%
-    ),
-    linear-gradient(180deg, #F8F4EC 0%, #F3ECE0 100%);
+/* Luminous Metallic Editorial Serif Accents (Used Sparingly on 1-2 Italic Words per Heading) */
+.text-metallic-champagne {
+  background-image: linear-gradient(110deg, #F5E8D0 0%, #DFC8A6 52%, #B89365 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.text-metallic-bronze {
+  background-image: linear-gradient(110deg, #5C4128 0%, #7C5B3B 54%, #A27D54 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 
 /* Refined Smoked Champagne Glass System (Single-Layer GPU Blur, 0 Nested Blur) */
@@ -325,58 +310,50 @@
      4 ARCHITECTURAL SURFACE VARIATIONS (60–120 FPS GPU, 0 backdrop-filter)
      ========================================================================= */
 
-  /* 1. Brushed Satin Espresso Bevel (Hero Quick Card, Lab Stage, Blueprint Plates) */
+  /* 1. Brushed Champagne Dark Satin Bevel (Hero Quick Card, Lab Stage, Blueprint Plates) */
   .surface-atelier-bevel {
     position: relative;
-    background: linear-gradient(
-      165deg,
-      rgba(56, 41, 32, 0.94) 0%,
-      rgba(33, 24, 20, 0.98) 55%,
-      rgba(25, 18, 15, 0.99) 100%
-    );
-    border: 1px solid rgba(223, 200, 166, 0.13);
+    background: linear-gradient(180deg, #261C16 0%, #19130F 100%);
+    border: 1px solid rgba(229, 210, 181, 0.14);
     box-shadow:
-      inset 0 1px 0 rgba(223, 200, 166, 0.20),
-      0 8px 22px -12px rgba(10, 6, 4, 0.45);
+      inset 0 1px 0 rgba(232, 213, 181, 0.18),
+      0 10px 26px -14px rgba(8, 5, 4, 0.55);
     transition:
       transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
       border-color 220ms cubic-bezier(0.22, 1, 0.36, 1);
   }
 
-  .surface-atelier-bevel::before,
-  .surface-atelier-bevel::after {
+  /* Gliding 1px Brushed Champagne Top Specular Highlight */
+  .surface-atelier-bevel::before {
     content: "";
     position: absolute;
-    width: 7px;
-    height: 7px;
+    top: -1px;
+    left: 12%;
+    right: 12%;
+    height: 1px;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      rgba(232, 213, 181, 0.62),
+      transparent
+    );
+    transform: scaleX(0.35);
+    opacity: 0.45;
     pointer-events: none;
-    opacity: 0.42;
-    transition: opacity 220ms cubic-bezier(0.22, 1, 0.36, 1);
+    transition:
+      transform 320ms cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 260ms cubic-bezier(0.22, 1, 0.36, 1);
     z-index: 2;
-  }
-
-  .surface-atelier-bevel::before {
-    top: 6px;
-    left: 6px;
-    border-top: 1px solid rgba(223, 200, 166, 0.72);
-    border-left: 1px solid rgba(223, 200, 166, 0.72);
-  }
-
-  .surface-atelier-bevel::after {
-    right: 6px;
-    bottom: 6px;
-    border-right: 1px solid rgba(223, 200, 166, 0.72);
-    border-bottom: 1px solid rgba(223, 200, 166, 0.72);
   }
 
   .surface-atelier-bevel:hover {
     transform: translate3d(0, -2px, 0);
-    border-color: rgba(223, 200, 166, 0.28);
+    border-color: rgba(232, 213, 181, 0.30);
   }
 
-  .surface-atelier-bevel:hover::before,
-  .surface-atelier-bevel:hover::after {
-    opacity: 0.92;
+  .surface-atelier-bevel:hover::before {
+    transform: scaleX(1);
+    opacity: 1;
   }
 
   /* 2. Ruled Editorial Ledger Row (Skills Domain Rows, Projects & Journey Index) */
@@ -446,54 +423,106 @@
     opacity: 0.95;
   }
 
-  /* 3. Precision Archival Matte Plate (Honors Cards, Games Selector, Project Highlights) */
+  /* 3. Precision Archival Dark Plate with Brushed Champagne Top Sheen */
   .surface-dossier-folio {
     position: relative;
-    background: linear-gradient(180deg, #2D211B 0%, #261C16 100%);
-    border: 1px solid rgba(223, 200, 166, 0.16);
-    box-shadow: inset 0 1px 0 rgba(246, 241, 233, 0.12);
+    background: linear-gradient(180deg, #261C16 0%, #19130F 100%);
+    border: 1px solid rgba(229, 210, 181, 0.14);
+    box-shadow:
+      inset 0 1px 0 rgba(232, 213, 181, 0.14),
+      0 10px 26px -14px rgba(8, 5, 4, 0.48);
     transition:
       transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
       border-color 220ms cubic-bezier(0.22, 1, 0.36, 1);
   }
 
+  .surface-dossier-folio::before {
+    content: "";
+    position: absolute;
+    top: -1px;
+    left: 14%;
+    right: 14%;
+    height: 1px;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      rgba(232, 213, 181, 0.58),
+      transparent
+    );
+    transform: scaleX(0.25);
+    opacity: 0.35;
+    pointer-events: none;
+    transition:
+      transform 320ms cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 260ms cubic-bezier(0.22, 1, 0.36, 1);
+    z-index: 2;
+  }
+
   .surface-dossier-folio:hover {
     transform: translate3d(0, -3px, 0);
-    border-color: rgba(223, 200, 166, 0.42);
+    border-color: rgba(232, 213, 181, 0.36);
+  }
+
+  .surface-dossier-folio:hover::before {
+    transform: scaleX(1);
+    opacity: 1;
   }
 
   .surface-dossier-folio-head {
-    background-color: #1B130F;
-    border-bottom: 1px solid rgba(223, 200, 166, 0.18);
+    background-color: #140F0C;
+    border-bottom: 1px solid rgba(229, 210, 181, 0.16);
   }
 
-  /* 4. Spotless Museum Matboard Card (Light /about, /contact, Fokus, Accordion) */
+  /* 4. Pristine Gallery Card (Spotless #FDFBF7 on Porcelain Ivory / Warm Sand Alabaster) */
   .surface-warm-stationery {
     position: relative;
-    background: linear-gradient(180deg, #FDFBF8 0%, #F7F1E7 100%);
-    border: 1px solid rgba(138, 109, 75, 0.22);
-    outline: 1px solid rgba(138, 109, 75, 0.07);
-    outline-offset: -5px;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.96);
+    background: #FDFBF7;
+    border: 1px solid rgba(154, 122, 86, 0.18);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.98),
+      0 8px 24px -12px rgba(21, 16, 13, 0.10);
     transition:
       transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
-      border-color 220ms cubic-bezier(0.22, 1, 0.36, 1),
-      outline-color 220ms cubic-bezier(0.22, 1, 0.36, 1);
+      border-color 220ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  /* Clean 2px Champagne-Gold Top Accent Bar Scaling Smoothly on Hover */
+  .surface-warm-stationery::before {
+    content: "";
+    position: absolute;
+    top: -1px;
+    left: 10%;
+    right: 10%;
+    height: 2px;
+    border-radius: 9999px;
+    background: linear-gradient(90deg, transparent, #B89365 30%, #DFC8A6 50%, #B89365 70%, transparent);
+    transform: scaleX(0);
+    transform-origin: center;
+    opacity: 0;
+    pointer-events: none;
+    transition:
+      transform 320ms cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 240ms cubic-bezier(0.22, 1, 0.36, 1);
+    z-index: 2;
   }
 
   .surface-warm-stationery:hover {
     transform: translate3d(0, -2px, 0);
-    border-color: rgba(101, 75, 57, 0.44);
-    outline-color: rgba(138, 109, 75, 0.16);
+    border-color: rgba(138, 109, 75, 0.36);
   }
 
-  /* 5. Clean Gallery Matboard Offset (Selective 4 Signature Focal Blocks — 5px Crisp 0-Blur Offset) */
+  .surface-warm-stationery:hover::before {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+
+  /* 5. Crisp Architectural Double-Matte Gold-Edge Frame (4 Signature Focal Blocks Only) */
   .surface-paper-stack {
     position: relative;
     box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.96),
-      5px 5px 0 -1px #F1E8DA,
-      5px 5px 0 0 rgba(138, 109, 75, 0.38);
+      inset 0 1px 0 rgba(255, 255, 255, 0.98),
+      4px 4px 0 -1px #E7DCCB,
+      4px 4px 0 0 rgba(154, 122, 86, 0.36);
   }
 
   .surface-paper-stack:hover {
@@ -503,9 +532,9 @@
   .surface-paper-stack-on-dark {
     position: relative;
     box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.96),
-      5px 5px 0 -1px #281D17,
-      5px 5px 0 0 rgba(223, 200, 166, 0.36);
+      inset 0 1px 0 rgba(255, 255, 255, 0.98),
+      4px 4px 0 -1px #2B2019,
+      4px 4px 0 0 rgba(229, 210, 181, 0.34);
   }
 
   .surface-paper-stack-on-dark:hover {
@@ -514,9 +543,9 @@
 
   .surface-dossier-folio.surface-paper-stack {
     box-shadow:
-      inset 0 1px 0 rgba(246, 241, 233, 0.14),
-      5px 5px 0 -1px #F1E8DA,
-      5px 5px 0 0 rgba(138, 109, 75, 0.44);
+      inset 0 1px 0 rgba(232, 213, 181, 0.16),
+      4px 4px 0 -1px #E7DCCB,
+      4px 4px 0 0 rgba(154, 122, 86, 0.42);
   }
 
   .surface-dossier-folio.surface-paper-stack:hover {

@@ -33,15 +33,13 @@ const DRAFTING_NODES: readonly DraftingNodeSpec[] = [
 ] as const;
 
 /**
- * 3 Visibly Alive Yet Calm Architectural Sub-Page Backdrops (60–120 FPS GPU-Only):
- * - `silk-caustic`: Gliding warm Silk Caustic light folds (15s / 21s) + 2 thin bronze Bezier
- *   drafting ribbons with traveling Champagne stroke highlights (`/about`, `/contact`, Closing).
- * - `drafting-nodes`: 28px architectural dot matrix + 8 staggered breathing bronze crosshair
- *   nodes (`+`) & coordinate ticks over a warm breathing lamp pool (`/skills`, `/lab`).
- * - `topo-horizon`: Two visibly legible opposing topographic contour sheets (16s & 23s) + calm
- *   top horizon sheen (`/journey`, `/projects`, `/games`, `/honors`).
- *
- * Strictly GPU `transform`/`opacity`/`stroke-dashoffset`; auto-pauses offscreen & tab-hidden.
+ * Spotless Architectural Sub-Page Backdrops (60–120 FPS GPU-Only, Zero Muddy Blobs):
+ * - `silk-caustic` (Light `/about`, `/contact`): Crisp architectural hairline grid at 0.06 +
+ *   2 razor-thin Champagne-Gold SVG drafting curves with gliding highlight (ZERO stain clouds).
+ * - `silk-caustic` (Dark `ClosingExpandPortal`): Clean top gallery key-light + 2 Champagne curves.
+ * - `drafting-nodes` (`/skills`, `/lab`): Clean top key-light + 28px dot matrix + 8 breathing `+` nodes.
+ * - `topo-horizon` (`/journey`, `/projects`, `/games`, `/honors`): Clean top key-light + crisp
+ *   metallic Champagne topographic contours + subtle top horizon light ribbon.
  */
 export const CalmBackdrop: React.FC<CalmBackdropProps> = ({
   variant,
@@ -52,16 +50,8 @@ export const CalmBackdrop: React.FC<CalmBackdropProps> = ({
   const isLight = tone === 'light';
 
   if (variant === 'silk-caustic') {
-    const foldA = isLight
-      ? 'radial-gradient(ellipse 68% 60% at 44% 42%, rgba(176,137,96,0.20) 0%, rgba(223,200,166,0.14) 30%, rgba(176,137,96,0.055) 58%, transparent 94%)'
-      : 'radial-gradient(ellipse 68% 60% at 44% 42%, rgba(223,200,166,0.19) 0%, rgba(176,137,96,0.115) 30%, rgba(138,109,75,0.048) 58%, transparent 94%)';
-
-    const foldB = isLight
-      ? 'radial-gradient(ellipse 66% 58% at 56% 54%, rgba(223,200,166,0.26) 0%, rgba(176,137,96,0.11) 34%, rgba(138,109,75,0.04) 62%, transparent 94%)'
-      : 'radial-gradient(ellipse 66% 58% at 56% 54%, rgba(176,137,96,0.175) 0%, rgba(138,109,75,0.095) 34%, rgba(111,79,55,0.038) 62%, transparent 94%)';
-
-    const baseStroke = isLight ? 'rgba(138,109,75,0.18)' : 'rgba(223,200,166,0.13)';
-    const glowStroke = isLight ? 'rgba(138,109,75,0.52)' : 'rgba(223,200,166,0.52)';
+    const baseStroke = isLight ? 'rgba(154,122,86,0.16)' : 'rgba(232,213,181,0.13)';
+    const glowStroke = isLight ? 'rgba(176,137,96,0.58)' : 'rgba(232,213,181,0.58)';
 
     return (
       <div
@@ -70,16 +60,32 @@ export const CalmBackdrop: React.FC<CalmBackdropProps> = ({
         aria-hidden="true"
         className={`hero-atmos-stage pointer-events-none absolute inset-0 overflow-hidden select-none ${className}`}
       >
-        <div
-          style={{ background: foldA }}
-          className="aflan-caustic-a absolute -top-[22%] -left-[14%] w-[78%] h-[126%] will-change-[transform,opacity]"
-        />
-        <div
-          style={{ background: foldB }}
-          className="aflan-caustic-b absolute -bottom-[24%] -right-[12%] w-[74%] h-[120%] will-change-[transform,opacity]"
-        />
+        {isLight ? (
+          /* Spotless Architectural Hairline Grid at 0.06 (Zero Muddy Stain Clouds on Porcelain Ivory) */
+          <div
+            style={{
+              backgroundImage:
+                'linear-gradient(to right, rgba(138,109,75,0.06) 1px, transparent 1px), linear-gradient(to bottom, rgba(138,109,75,0.06) 1px, transparent 1px)',
+              backgroundSize: '64px 64px',
+              maskImage:
+                'radial-gradient(ellipse 86% 78% at 50% 34%, #000 32%, transparent 94%)',
+              WebkitMaskImage:
+                'radial-gradient(ellipse 86% 78% at 50% 34%, #000 32%, transparent 94%)',
+            }}
+            className="absolute inset-0"
+          />
+        ) : (
+          /* Clean Upper Gallery Key-Light on Obsidian Espresso */
+          <div
+            style={{
+              background:
+                'radial-gradient(ellipse 68% 48% at 50% 0%, rgba(232,213,181,0.10) 0%, rgba(197,162,118,0.03) 48%, transparent 78%)',
+            }}
+            className="absolute inset-0"
+          />
+        )}
 
-        {/* 2 Ultra-Thin Bronze Bezier Drafting Ribbons with Traveling Champagne Highlight */}
+        {/* 2 Razor-Thin Architectural Champagne-Gold Drafting Curves with Gliding Highlight */}
         <svg
           viewBox="0 0 1440 520"
           preserveAspectRatio="none"
@@ -122,10 +128,7 @@ export const CalmBackdrop: React.FC<CalmBackdropProps> = ({
   }
 
   if (variant === 'drafting-nodes') {
-    const dotColor = isLight ? 'rgba(92,66,48,0.18)' : 'rgba(223,200,166,0.17)';
-    const lampPool = isLight
-      ? 'radial-gradient(ellipse 68% 64% at 50% 42%, rgba(176,137,96,0.17) 0%, rgba(223,200,166,0.09) 38%, transparent 86%)'
-      : 'radial-gradient(ellipse 68% 64% at 50% 42%, rgba(223,200,166,0.175) 0%, rgba(176,137,96,0.095) 38%, rgba(138,109,75,0.032) 66%, transparent 94%)';
+    const dotColor = isLight ? 'rgba(138,109,75,0.14)' : 'rgba(232,213,181,0.16)';
     const nodeColor = isLight ? 'text-[#8A6D4B]' : 'text-[#DFC8A6]';
 
     return (
@@ -135,11 +138,16 @@ export const CalmBackdrop: React.FC<CalmBackdropProps> = ({
         aria-hidden="true"
         className={`hero-atmos-stage pointer-events-none absolute inset-0 overflow-hidden select-none ${className}`}
       >
-        {/* Warm Breathing Architectural Lamp Pool (16s) */}
-        <div
-          style={{ background: lampPool, animationDuration: '16s' }}
-          className="aflan-calm-pool-c absolute -top-[18%] left-[6%] w-[88%] h-[128%] will-change-[transform,opacity]"
-        />
+        {/* Clean Radial Top Key-Light (Zero Muddy Smog) */}
+        {!isLight && (
+          <div
+            style={{
+              background:
+                'radial-gradient(ellipse 68% 46% at 50% 0%, rgba(232,213,181,0.10) 0%, rgba(197,162,118,0.025) 48%, transparent 78%)',
+            }}
+            className="absolute inset-0"
+          />
+        )}
 
         {/* Crisp 28px Architectural Dot Matrix with Soft Edge Vignette */}
         <div
@@ -154,7 +162,7 @@ export const CalmBackdrop: React.FC<CalmBackdropProps> = ({
           className="absolute inset-0"
         />
 
-        {/* 8 Staggered Breathing Warm Bronze Crosshair Nodes (+) & Coordinate Ticks */}
+        {/* 8 Staggered Breathing Champagne Crosshair Nodes (+) & Coordinate Ticks */}
         {DRAFTING_NODES.map((node) => (
           <div
             key={node.id}
@@ -182,14 +190,10 @@ export const CalmBackdrop: React.FC<CalmBackdropProps> = ({
   }
 
   // variant === 'topo-horizon'
-  const wash = isLight
-    ? 'radial-gradient(ellipse 72% 62% at 36% 42%, rgba(176,137,96,0.16) 0%, rgba(223,200,166,0.08) 42%, transparent 90%)'
-    : 'radial-gradient(ellipse 72% 62% at 36% 42%, rgba(176,137,96,0.175) 0%, rgba(138,109,75,0.085) 42%, transparent 90%)';
-
-  const strokePrimary = isLight ? '#8A6D4B' : '#DFC8A6';
-  const strokeSecondary = isLight ? '#654B39' : '#B08960';
-  const opacityA = isLight ? 'opacity-[0.13]' : 'opacity-[0.17]';
-  const opacityB = isLight ? 'opacity-[0.10]' : 'opacity-[0.14]';
+  const strokePrimary = isLight ? '#8A6D4B' : '#E5D2B5';
+  const strokeSecondary = isLight ? '#654B39' : '#B89365';
+  const opacityA = isLight ? 'opacity-[0.12]' : 'opacity-[0.16]';
+  const opacityB = isLight ? 'opacity-[0.09]' : 'opacity-[0.12]';
 
   return (
     <div
@@ -198,13 +202,18 @@ export const CalmBackdrop: React.FC<CalmBackdropProps> = ({
       aria-hidden="true"
       className={`hero-atmos-stage pointer-events-none absolute inset-0 overflow-hidden select-none ${className}`}
     >
-      {/* Calm Ambient Warmth Underlay */}
-      <div
-        style={{ background: wash, animationDuration: '18s' }}
-        className="aflan-calm-pool-a absolute -top-[18%] -left-[10%] w-[84%] h-[126%] will-change-[transform,opacity]"
-      />
+      {/* Clean Radial Top Key-Light on Dark Sections */}
+      {!isLight && (
+        <div
+          style={{
+            background:
+              'radial-gradient(ellipse 70% 46% at 50% 0%, rgba(232,213,181,0.10) 0%, rgba(197,162,118,0.025) 48%, transparent 78%)',
+          }}
+          className="absolute inset-0"
+        />
+      )}
 
-      {/* Layer A: Primary Topographic Elevation Contour Sheet (16s drift) */}
+      {/* Layer A: Primary Metallic Champagne Topographic Contour Sheet (16s drift) */}
       <div
         style={{
           maskImage:
@@ -243,11 +252,11 @@ export const CalmBackdrop: React.FC<CalmBackdropProps> = ({
         </svg>
       </div>
 
-      {/* Calm Warm Horizon Light Ribbon Sweeping Across Top Border */}
+      {/* Calm Luminous Horizon Light Ribbon Sweeping Across Top Border */}
       <div
         style={{
           background:
-            'linear-gradient(90deg, transparent 0%, rgba(223,200,166,0.16) 28%, rgba(246,241,233,0.42) 50%, rgba(176,137,96,0.18) 72%, transparent 100%)',
+            'linear-gradient(90deg, transparent 0%, rgba(232,213,181,0.16) 28%, rgba(250,247,242,0.46) 50%, rgba(197,162,118,0.18) 72%, transparent 100%)',
         }}
         className="aflan-horizon-sheen absolute top-0 left-0 w-[44%] h-[1.5px] will-change-transform"
       />

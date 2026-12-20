@@ -7,7 +7,6 @@ import {
   useTransform,
 } from 'framer-motion';
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
-import { CanvasPaperTexture } from '@/components/motion/CanvasPaperTexture';
 import { MagneticButton } from '@/components/motion/MagneticButton';
 import { SpotlightCard } from '@/components/motion/SpotlightCard';
 import { useCanHoverFine, useMediaQuery } from '@/hooks/useMediaQuery';
@@ -113,15 +112,19 @@ export const PinnedCapabilitiesTrack: React.FC = () => {
           />
 
           <div className="relative z-10 space-y-3.5">
-            <div className="flex items-center justify-between gap-3 pb-3 border-b border-[#8A6D4B]/18">
-              <span className="font-mono text-[11px] tracking-[0.22em] uppercase text-[#8A6D4B] font-medium tabular-nums">
+            <div className="flex items-center justify-between gap-3 pb-3 border-b border-[#8A6D4B]/16">
+              <span
+                className={`font-mono text-[11px] tracking-[0.22em] uppercase font-medium tabular-nums transition-colors duration-250 ${
+                  isActive ? 'text-[#6E5032]' : 'text-[#8A6D4B]/80'
+                }`}
+              >
                 {item.code}
               </span>
               <span
                 className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 font-mono text-[9.5px] tracking-[0.14em] uppercase transition-all duration-300 ${
                   isActive
-                    ? 'border-[#8A6D4B]/55 bg-[#EFE7DA] text-[#211814] opacity-100 translate-y-0'
-                    : 'border-[#8A6D4B]/22 bg-[#F6F1E9] text-[#654B39] opacity-85'
+                    ? 'border-[#8A6D4B]/55 bg-[#EFE8DC] text-[#15100D] opacity-100 translate-y-0'
+                    : 'border-[#8A6D4B]/20 bg-[#FAF7F2] text-[#654B39] opacity-85'
                 }`}
               >
                 <span aria-hidden="true" className="size-1.5 rounded-full bg-[#B08960]" />
@@ -181,10 +184,8 @@ export const PinnedCapabilitiesTrack: React.FC = () => {
       ref={sectionRef}
       aria-label="Empat fokus keahlian utama"
       style={{ contain: 'layout paint' }}
-      className="bg-gallery-ivory-wash relative text-[#211814] py-16 sm:py-24 px-5 sm:px-7 md:px-10 lg:px-12 border-t border-[#8A6D4B]/18 overflow-x-clip"
+      className="relative bg-[#EFE8DC] text-[#15100D] py-16 sm:py-24 px-5 sm:px-7 md:px-10 lg:px-12 border-t border-[#8A6D4B]/18 overflow-x-clip"
     >
-      <CanvasPaperTexture mode="cotton-light" />
-
       {enableOpposingParallax ? (
         renderDesktopParallaxGrid()
       ) : (
@@ -206,8 +207,8 @@ const CapabilitiesHeader: React.FC = () => (
       <p className="font-mono text-[10px] sm:text-[11px] tracking-[0.22em] uppercase text-[#654B39]">
         KEAHLIAN UTAMA
       </p>
-      <h2 className="font-serif text-3xl sm:text-4xl lg:text-[2.75rem] font-light text-[#211814] leading-tight">
-        Fokus <span className="italic text-[#654B39]">Keahlian Utama</span>
+      <h2 className="font-serif text-3xl sm:text-4xl lg:text-[2.75rem] font-light text-[#15100D] leading-tight">
+        Fokus <span className="italic text-metallic-bronze">Keahlian Utama</span>
       </h2>
     </div>
 

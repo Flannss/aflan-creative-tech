@@ -7,7 +7,6 @@ import {
   useTransform,
 } from 'framer-motion';
 import { ArrowRight } from 'lucide-react';
-import { CanvasPaperTexture } from '@/components/motion/CanvasPaperTexture';
 import { MarkerHighlight } from '@/components/motion/EditorialText';
 import { MagneticButton } from '@/components/motion/MagneticButton';
 import { personalData } from '@/data/personal';
@@ -56,10 +55,8 @@ export const InlineMediaManifesto: React.FC = () => {
       ref={sectionRef}
       aria-label="Ringkasan cara kerja Aflan"
       style={{ contain: 'layout paint' }}
-      className="bg-gallery-ivory-wash relative text-[#211814] py-20 sm:py-26 px-5 sm:px-7 md:px-10 lg:px-12 border-t border-[#8A6D4B]/20 overflow-x-clip"
+      className="relative bg-[#FAF7F2] text-[#15100D] py-20 sm:py-26 px-5 sm:px-7 md:px-10 lg:px-12 border-t border-[#8A6D4B]/18 overflow-x-clip"
     >
-      <CanvasPaperTexture mode="cotton-light" />
-
       <div className="relative z-10 max-w-[1260px] mx-auto space-y-8 sm:space-y-10">
         <div className="flex items-center justify-between gap-4 font-mono text-[10px] sm:text-[11px] tracking-[0.22em] uppercase text-[#654B39]">
           <span>PROFIL SINGKAT</span>
