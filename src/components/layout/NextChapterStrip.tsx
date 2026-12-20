@@ -34,7 +34,7 @@ export const NextChapterStrip: React.FC<NextChapterStripProps> = ({
           : 'bg-[#261C17] text-[#F6F1E9] border-[#DFC8A6]/12'
       }`}
     >
-      <div className="max-w-[1440px] mx-auto">
+      <div className="max-w-[1280px] mx-auto">
         <Link
           to={to}
           data-cursor="view"

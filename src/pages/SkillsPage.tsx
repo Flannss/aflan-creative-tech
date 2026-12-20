@@ -5,6 +5,7 @@ import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import { skillDomains, type SkillTier } from '@/data/skills';
 import { NextChapterStrip } from '@/components/layout/NextChapterStrip';
 import { CalmBackdrop } from '@/components/motion/CalmBackdrop';
+import { CanvasPaperTexture } from '@/components/motion/CanvasPaperTexture';
 import { HairlineRule, Reveal } from '@/components/motion/Reveal';
 import { SpotlightCard } from '@/components/motion/SpotlightCard';
 import { TextReveal } from '@/components/motion/TextReveal';
@@ -120,9 +121,10 @@ export const SkillsPage: React.FC = () => {
   return (
     <div className="w-full overflow-x-clip">
       {/* Uncluttered Header — Max 1 Control Row (Single-Row Tab Bar Slide) */}
-      <section className="relative bg-[#211814] text-[#F6F1E9] pt-20 sm:pt-28 md:pt-32 pb-8 sm:pb-12 px-4 sm:px-7 md:px-10 lg:px-12 border-b border-[#453227] overflow-hidden">
+      <section className="relative bg-[#211814] text-[#F6F1E9] pt-24 pb-10 sm:pt-32 sm:pb-14 px-4 sm:px-7 md:px-10 lg:px-12 border-b border-[#453227] overflow-hidden">
+        <CanvasPaperTexture mode="cardstock-dark" />
         <CalmBackdrop variant="drafting-nodes" tone="dark" />
-        <div className="relative z-10 max-w-[1440px] mx-auto">
+        <div className="relative z-10 max-w-[1280px] mx-auto">
           <Reveal variant="up">
             <span className="text-[10px] md:text-xs font-mono uppercase tracking-[0.2em] font-medium text-[#DFC8A6]">
               SKILLS
@@ -146,8 +148,8 @@ export const SkillsPage: React.FC = () => {
             </div>
 
             <Reveal variant="up" delay={0.1} className="lg:col-span-5">
-              <p className="font-sans text-sm md:text-base text-[#EAE0D0]/80 leading-[1.68]">
-                Stack yang dipakai sehari-hari di proyek web, aplikasi mobile, audit QA, jaringan, dan alur AI.
+              <p className="font-sans text-sm md:text-base text-[#EAE0D0]/82 prose-editorial">
+                Alat dan bahasa yang benar-benar saya pakai di proyek web, aplikasi mobile, audit QA, dasar jaringan, dan alur kerja AI.
               </p>
             </Reveal>
           </div>
@@ -248,38 +250,60 @@ export const SkillsPage: React.FC = () => {
           return (
             <section
               key={domain.id}
-              className={`py-10 sm:py-14 md:py-16 px-4 sm:px-7 md:px-10 lg:px-12 border-b ${
+              className={`relative py-12 sm:py-16 md:py-20 px-4 sm:px-7 md:px-10 lg:px-12 border-b ${
                 isLight
                   ? 'bg-[#F6F1E9] text-[#211814] border-[#8A6D4B]/16'
                   : 'bg-[#2A1F1A] text-[#F6F1E9] border-[#453227]'
               }`}
             >
-              <div className="max-w-[1440px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-12 items-start">
-                <Reveal variant="up" className="lg:col-span-4 lg:sticky lg:top-28 space-y-2.5">
-                  <span
-                    className={`block font-mono text-[10px] tracking-[0.2em] uppercase ${
-                      isLight ? 'text-[#8A6D4B]' : 'text-[#DFC8A6]'
-                    }`}
-                  >
-                    {domain.subtitle}
-                  </span>
+              <CanvasPaperTexture mode={isLight ? 'cotton-light' : 'cardstock-dark'} />
+              <div className="relative z-10 max-w-[1280px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+                <Reveal variant="up" className="lg:col-span-4 lg:sticky lg:top-28 space-y-3">
+                  <div className="flex items-center gap-2.5">
+                    <span
+                      className={`font-mono text-[10px] tracking-[0.2em] uppercase tabular-nums font-medium ${
+                        isLight ? 'text-[#654B39]' : 'text-[#DFC8A6]'
+                      }`}
+                    >
+                      {domain.index}
+                    </span>
+                    <span
+                      aria-hidden="true"
+                      className={`h-px w-5 ${isLight ? 'bg-[#8A6D4B]/45' : 'bg-[#DFC8A6]/35'}`}
+                    />
+                    <span
+                      className={`font-mono text-[10px] tracking-[0.16em] uppercase ${
+                        isLight ? 'text-[#8A6D4B]' : 'text-[#DFC8A6]/85'
+                      }`}
+                    >
+                      {domain.subtitle}
+                    </span>
+                  </div>
                   <h2 className="font-serif text-2xl sm:text-3xl leading-[1.12] font-light">
                     {domain.title}
                   </h2>
                   <p
-                    className={`font-sans text-sm leading-[1.64] ${
-                      isLight ? 'text-[#33241C]/78' : 'text-[#EAE0D0]/74'
+                    className={`font-sans text-sm prose-editorial ${
+                      isLight ? 'text-[#33241C]/82' : 'text-[#EAE0D0]/78'
                     }`}
                   >
                     {domain.description}
                   </p>
+                  <div
+                    aria-hidden="true"
+                    className={`pt-2 editorial-rule-ornament ${
+                      isLight ? '' : 'editorial-rule-ornament-dark'
+                    }`}
+                  >
+                    <span className="editorial-rule-ornament-diamond" />
+                  </div>
                 </Reveal>
 
-                <div className="lg:col-span-8 grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-4">
+                <div className="lg:col-span-8 grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-4 items-stretch">
                   {domain.items.map((item) => (
                     <div
                       key={item.name}
-                      className={`py-4 pl-4 pr-2 rounded-r-lg space-y-1.5 ${
+                      className={`flex flex-col py-4 pl-4 pr-2.5 rounded-r-lg gap-2 ${
                         isLight ? 'surface-editorial-ledger-light' : 'surface-editorial-ledger'
                       }`}
                     >
@@ -307,15 +331,15 @@ export const SkillsPage: React.FC = () => {
                       </div>
 
                       <p
-                        className={`font-sans text-xs sm:text-[13px] leading-[1.6] ${
-                          isLight ? 'text-[#33241C]/80' : 'text-[#EAE0D0]/76'
+                        className={`font-sans text-xs sm:text-[13.5px] leading-[1.68] ${
+                          isLight ? 'text-[#33241C]/82' : 'text-[#EAE0D0]/78'
                         }`}
                       >
                         {item.context}
                       </p>
 
                       {item.proofProjects && item.proofProjects.length > 0 && (
-                        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 pt-0.5">
+                        <div className="mt-auto flex flex-wrap items-center gap-x-3 gap-y-1 pt-1">
                           {item.proofProjects.map((proof) => (
                             <Link
                               key={`${item.name}-${proof.slug}`}
@@ -346,8 +370,8 @@ export const SkillsPage: React.FC = () => {
       <NextChapterStrip
         to="/projects"
         chapterCode="05 · PROJECTS"
-        label="Selected Works"
-        subtitle="Studi kasus produksi mulai dari ASIS Builder hingga Kompresor Media."
+        label="Karya Pilihan"
+        subtitle="Studi kasus nyata mulai dari ASIS Builder, SatuRuang Creative, sampai Kompresor Media."
         tone={lastDomainIsLight ? 'light' : 'dark'}
       />
     </div>

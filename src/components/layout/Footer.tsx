@@ -190,7 +190,7 @@ const FooterComponent: React.FC<FooterProps> = ({
                   className="inline-flex items-center gap-2 min-h-[44px] sm:min-h-[38px] px-3.5 py-2 rounded-full border border-champagne/20 bg-espresso/50 text-[10px] md:text-xs font-mono uppercase tracking-[0.15em] whitespace-nowrap text-champagne/90 hover:border-champagne hover:text-ivory active:scale-[0.97] transition-all cursor-pointer"
                 >
                   <Search className="size-3.5" aria-hidden="true" />
-                  <span>⌘K · Quick Index</span>
+                  <span>⌘K · Cari Cepat</span>
                 </button>
               )}
             </div>

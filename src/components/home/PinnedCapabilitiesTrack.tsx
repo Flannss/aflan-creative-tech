@@ -183,7 +183,7 @@ export const PinnedCapabilitiesTrack: React.FC = () => {
       style={{ contain: 'layout paint' }}
       className="relative bg-linear-to-b from-[#F6F1E9] via-[#EFE7DA] to-[#EAE0D0] text-[#211814] py-16 sm:py-24 px-5 sm:px-7 md:px-10 lg:px-12 border-t border-[#8A6D4B]/18 overflow-x-clip"
     >
-      <CanvasPaperTexture tone="light" />
+      <CanvasPaperTexture mode="cotton-light" />
 
       {enableOpposingParallax ? (
         renderDesktopParallaxGrid()
@@ -221,7 +221,7 @@ const CapabilitiesHeader: React.FC = () => (
         className="group self-start sm:self-auto inline-flex items-center gap-2 min-h-[44px] font-mono text-xs tracking-[0.18em] uppercase font-medium text-[#211814] hover:text-[#8A6D4B] transition-colors"
       >
         <span className="border-b border-[#8A6D4B]/65 pb-0.5 group-hover:border-[#211814] transition-colors">
-          Semua Stack
+          Lihat Semua Keahlian
         </span>
         <ArrowRight
           className="size-4 transition-transform duration-300 group-hover:translate-x-1"

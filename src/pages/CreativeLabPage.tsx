@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { NextChapterStrip } from '@/components/layout/NextChapterStrip';
 import { CalmBackdrop } from '@/components/motion/CalmBackdrop';
+import { CanvasPaperTexture } from '@/components/motion/CanvasPaperTexture';
 import { HairlineRule, Reveal } from '@/components/motion/Reveal';
 import { TextReveal } from '@/components/motion/TextReveal';
 import { EASE_LUXURY } from '@/utils/motion';
@@ -126,9 +127,10 @@ export const CreativeLabPage: React.FC = () => {
   return (
     <div className="w-full overflow-x-clip">
       {/* Compact Studio Lab Header + Bubble Tab Bar + Worm Pagination */}
-      <section className="relative bg-[#211814] text-[#F6F1E9] pt-20 sm:pt-28 md:pt-32 pb-7 sm:pb-10 px-4 sm:px-7 md:px-10 lg:px-12 border-b border-[#453227] overflow-hidden">
+      <section className="relative bg-[#211814] text-[#F6F1E9] pt-24 pb-10 sm:pt-32 sm:pb-12 px-4 sm:px-7 md:px-10 lg:px-12 border-b border-[#453227] overflow-hidden">
+        <CanvasPaperTexture mode="cardstock-dark" />
         <CalmBackdrop variant="drafting-nodes" tone="dark" />
-        <div className="relative z-10 max-w-[1440px] mx-auto space-y-6">
+        <div className="relative z-10 max-w-[1280px] mx-auto space-y-6">
           <div className="flex items-center justify-between gap-4">
             <Reveal variant="up">
               <span className="font-mono text-[10px] sm:text-xs tracking-[0.2em] uppercase text-[#DFC8A6]">
@@ -172,8 +174,8 @@ export const CreativeLabPage: React.FC = () => {
               />
             </div>
             <Reveal variant="up" delay={0.08} className="lg:col-span-5">
-              <p className="font-sans text-sm sm:text-base text-[#EAE0D0]/84 leading-[1.7]">
-                Lima alat interaktif yang berjalan langsung di browser — mulai dari uji layout QA, kompresi WebP, kurva pegas, sampai hitung kontras warna.
+              <p className="font-sans text-sm sm:text-base text-[#EAE0D0]/84 prose-editorial">
+                Lima alat kecil yang langsung bisa dicoba di browser — dari uji layout QA, kompresi WebP, kurva pegas, sampai hitung kontras warna.
               </p>
             </Reveal>
           </div>
@@ -227,6 +229,7 @@ export const CreativeLabPage: React.FC = () => {
 
       {/* Main Interactive Stage (Mounts ONLY Active Lazy Module) */}
       <section className="relative bg-[#2A1F1A] text-[#F6F1E9] pt-6 sm:pt-10 pb-24 xl:pb-14 px-4 sm:px-7 md:px-10 lg:px-12 min-h-[64vh] overflow-hidden">
+        <CanvasPaperTexture mode="cardstock-dark" />
         <CalmBackdrop variant="drafting-nodes" tone="dark" className="opacity-45" />
         <div className="relative z-10 max-w-[1280px] mx-auto space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-3">

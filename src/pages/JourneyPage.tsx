@@ -204,7 +204,7 @@ const JourneyMilestoneCard: React.FC<JourneyMilestoneCardProps> = ({
         </h2>
 
         <p
-          className={`font-sans text-sm sm:text-[15px] leading-[1.72] ${
+          className={`font-sans text-sm sm:text-[15px] prose-editorial ${
             isDark ? 'text-[#EAE0D0]/86' : 'text-[#33241C]/90'
           }`}
         >
@@ -448,10 +448,10 @@ export const JourneyPage: React.FC = () => {
   return (
     <div className="w-full overflow-x-clip">
       {/* Calm Warm Espresso Header with Quiet Horizon Backdrop */}
-      <section className="relative bg-[#211814] text-ivory pt-20 sm:pt-28 md:pt-32 pb-8 sm:pb-12 md:pb-14 px-4 sm:px-7 md:px-10 lg:px-12 border-b border-[#453227]/80 overflow-hidden">
-        <CanvasPaperTexture tone="dark" />
+      <section className="relative bg-[#211814] text-ivory pt-24 pb-10 sm:pt-32 sm:pb-14 px-4 sm:px-7 md:px-10 lg:px-12 border-b border-[#453227]/80 overflow-hidden">
+        <CanvasPaperTexture mode="cardstock-dark" />
         <CalmBackdrop variant="topo-horizon" tone="dark" />
-        <div className="relative z-10 max-w-[1440px] mx-auto">
+        <div className="relative z-10 max-w-[1280px] mx-auto">
           <Reveal variant="up">
             <span className="text-[10px] md:text-xs font-mono uppercase tracking-[0.18em] whitespace-nowrap font-medium text-[#DFC8A6]">
               JOURNEY
@@ -474,8 +474,8 @@ export const JourneyPage: React.FC = () => {
               />
             </div>
             <Reveal variant="up" delay={0.12} className="lg:col-span-5">
-              <p className="font-sans text-sm md:text-base text-[#EAE0D0]/82 leading-relaxed">
-                Kronologi pendidikan, magang PT Puskomedia, studio klien SatuRuang Creative, dan kepemimpinan kaderisasi HMPSTI.
+              <p className="font-sans text-sm md:text-base text-[#EAE0D0]/82 prose-editorial">
+                Urutan kuliah, magang PT Puskomedia, studio klien SatuRuang Creative, PKL SMK, dan perjalanan di HMPSTI.
               </p>
             </Reveal>
           </div>
@@ -495,8 +495,8 @@ export const JourneyPage: React.FC = () => {
 
       {/* Calm Warm Parchment Timeline Body — 10-Tone Card Differentiation, 0% Clipping */}
       <section className="relative bg-[#F1E8DB] text-[#211814] py-12 sm:py-16 md:py-20 lg:py-24 px-5 sm:px-7 md:px-10 lg:px-12">
-        <CanvasPaperTexture tone="light" />
-        <div className="relative z-10 max-w-[1440px] mx-auto grid grid-cols-1 lg:grid-cols-[280px_minmax(0,1fr)] gap-8 lg:gap-12 items-start">
+        <CanvasPaperTexture mode="cotton-light" />
+        <div className="relative z-10 max-w-[1280px] mx-auto grid grid-cols-1 lg:grid-cols-[280px_minmax(0,1fr)] gap-8 lg:gap-12 items-start">
           {/* LEFT PINNED CHAPTER COLUMN (Desktop Sticky Only; Live Documentary Era Watermark) */}
           <aside className="hidden lg:block lg:sticky lg:top-28 self-start space-y-6">
             <div className="relative overflow-hidden rounded-2xl bg-[#EAE0D0]/65 border border-[#8A6D4B]/24 p-4 space-y-3">
@@ -636,17 +636,23 @@ export const JourneyPage: React.FC = () => {
                 className="space-y-6 md:space-y-7"
               >
               {filteredMilestones.map((item, idx) => (
-                <JourneyMilestoneCard
-                  key={`${selectedCategory}-${item.id}`}
-                  item={item}
-                  index={idx}
-                  total={filteredMilestones.length}
-                  isNodeActive={activeMilestone?.id === item.id}
-                  prefersReducedMotion={Boolean(prefersReducedMotion)}
-                  registerRef={(el) => {
-                    cardRefs.current[item.id] = el;
-                  }}
-                />
+                <React.Fragment key={`${selectedCategory}-${item.id}`}>
+                  {idx > 0 && idx % 3 === 0 && (
+                    <div aria-hidden="true" className="editorial-rule-ornament py-1">
+                      <span className="editorial-rule-ornament-diamond" />
+                    </div>
+                  )}
+                  <JourneyMilestoneCard
+                    item={item}
+                    index={idx}
+                    total={filteredMilestones.length}
+                    isNodeActive={activeMilestone?.id === item.id}
+                    prefersReducedMotion={Boolean(prefersReducedMotion)}
+                    registerRef={(el) => {
+                      cardRefs.current[item.id] = el;
+                    }}
+                  />
+                </React.Fragment>
               ))}
               </motion.div>
             </AnimatePresence>

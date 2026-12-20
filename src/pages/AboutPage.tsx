@@ -22,6 +22,7 @@ import { calculateExactAge } from '@/utils/age';
 import { NextChapterStrip } from '@/components/layout/NextChapterStrip';
 import { CountUpNumber, MarkerHighlight } from '@/components/motion/EditorialText';
 import { CalmBackdrop } from '@/components/motion/CalmBackdrop';
+import { CanvasPaperTexture } from '@/components/motion/CanvasPaperTexture';
 import { KineticLabel } from '@/components/motion/KineticLabel';
 import { HairlineRule, Reveal, StaggerGroup, StaggerItem } from '@/components/motion/Reveal';
 import { SpotlightCard } from '@/components/motion/SpotlightCard';
@@ -187,7 +188,8 @@ export const AboutPage: React.FC = () => {
 
   return (
     <div className="w-full overflow-x-clip">
-      <section className="relative bg-warm-paper text-espresso pt-20 sm:pt-28 md:pt-32 pb-12 sm:pb-16 md:pb-20 lg:pb-24 px-4 sm:px-7 md:px-10 lg:px-12 border-b border-bronze/20">
+      <section className="relative bg-warm-paper text-espresso pt-24 sm:pt-32 pb-12 sm:pb-16 md:pb-20 lg:pb-24 px-4 sm:px-7 md:px-10 lg:px-12 border-b border-bronze/20">
+        <CanvasPaperTexture mode="cotton-light" />
         {/* Isolated Silk Caustic Backdrop (Top Header Area Only — Keeps Portrait Sticky Safe) */}
         <div
           aria-hidden="true"
@@ -197,7 +199,7 @@ export const AboutPage: React.FC = () => {
           <div className="absolute inset-x-0 bottom-0 h-28 bg-linear-to-b from-transparent to-[#F6F1E9]" />
         </div>
 
-        <div className="relative z-10 max-w-[1440px] mx-auto">
+        <div className="relative z-10 max-w-[1280px] mx-auto">
           <Reveal variant="up">
             <span className="text-[10px] md:text-xs font-mono uppercase tracking-[0.18em] font-medium text-bronze">
               TENTANG SAYA
@@ -221,7 +223,7 @@ export const AboutPage: React.FC = () => {
             </div>
 
             <Reveal variant="up" delay={0.12} className="lg:col-span-4 lg:pt-1 space-y-5">
-              <p className="font-sans text-sm md:text-base leading-[1.72] text-espresso/82">
+              <p className="font-sans text-sm md:text-base prose-editorial text-espresso/82">
                 Mahasiswa Semester 5 Teknologi Informasi di Universitas Amikom Purwokerto yang sehari-hari fokus di pembuatan tampilan web dan pengujian kualitas aplikasi.
               </p>
               <div className="flex flex-wrap gap-3 font-mono text-[11px] uppercase tracking-[0.14em] text-mocha">
@@ -338,41 +340,49 @@ export const AboutPage: React.FC = () => {
             <div className="lg:col-span-7 space-y-9">
               <Reveal variant="up" delay={0.08}>
                 <p className="font-mono text-[10px] md:text-xs tracking-[0.2em] uppercase text-bronze font-medium mb-4">
-                  RINGKASAN SINGKAT
+                  CERITA SINGKAT
                 </p>
-                <div className="space-y-4 font-sans text-sm md:text-base leading-[1.76] text-espresso/88">
+                <div className="space-y-4 font-sans text-sm md:text-base text-espresso/88 prose-editorial">
                   {personalData.extendedStory.map((paragraph, idx) => (
                     <p key={`story-${idx}`}>{paragraph}</p>
                   ))}
                 </div>
               </Reveal>
 
-              {/* Verbatim Personal Philosophy Pull-Quote with Marker Highlight */}
+              {/* Verbatim Personal Philosophy Archival Frame (Focal Block 2/4: surface-paper-stack) */}
               <Reveal variant="up" delay={0.1}>
-                <blockquote className="relative border-y border-[#8A6D4B]/32 py-6 sm:py-7 px-1">
-                  <p className="font-serif italic text-2xl sm:text-[1.85rem] lg:text-[2.05rem] leading-[1.36] font-light text-[#211814]">
+                <blockquote className="surface-warm-stationery surface-paper-stack rounded-2xl p-6 sm:p-8 space-y-4">
+                  <div className="flex items-center justify-between gap-3 font-mono text-[9.5px] tracking-[0.2em] uppercase text-[#8A6D4B]">
+                    <span>PRINSIP BELAJAR</span>
+                    <span className="tabular-nums">AMDZ · CATATAN</span>
+                  </div>
+                  <p className="font-serif italic text-2xl sm:text-[1.8rem] lg:text-[1.95rem] leading-[1.38] font-light text-[#211814] text-pretty">
                     &ldquo;Sebuah kemewahan itu berasal dari{' '}
                     <MarkerHighlight tone="light">ilmu pengetahuan yang selalu terbuka</MarkerHighlight>{' '}
                     dan diperbarui oleh alur yang selalu bergerak maju.&rdquo;
                   </p>
-                  <footer className="mt-3 font-mono text-[10px] tracking-[0.18em] uppercase text-[#8A6D4B]">
-                    — PRINSIP BELAJAR · AFLAN MU&apos;AFA DZULFIQAR
+                  <footer className="pt-2 border-t border-[#8A6D4B]/20 font-mono text-[10px] tracking-[0.18em] uppercase text-[#654B39]">
+                    — Aflan Mu&apos;afa Dzulfiqar
                   </footer>
                 </blockquote>
               </Reveal>
 
+              <div aria-hidden="true" className="editorial-rule-ornament">
+                <span className="editorial-rule-ornament-diamond" />
+              </div>
+
               {/* 4 Fokus Sehari-hari — Tactile Stationery Cards */}
-              <div className="pt-1">
+              <div>
                 <p className="font-mono text-[10px] md:text-[11px] tracking-[0.2em] uppercase text-bronze font-medium mb-4">
                   FOKUS SEHARI-HARI
                 </p>
-                <StaggerGroup className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <StaggerGroup className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-stretch">
                   {DAILY_FOCUS_ITEMS.map((item) => (
-                    <StaggerItem key={item.code}>
+                    <StaggerItem key={item.code} className="h-full">
                       <SpotlightCard
                         as="article"
                         tone="light"
-                        className="surface-warm-stationery h-full rounded-xl p-5 space-y-2.5"
+                        className="surface-warm-stationery h-full rounded-xl p-5 flex flex-col gap-2.5"
                       >
                         <div className="relative z-10 flex items-baseline justify-between gap-2 pb-2 border-b border-[#8A6D4B]/16">
                           <h3 className="font-serif text-lg font-medium text-[#211814] leading-snug">
@@ -382,7 +392,7 @@ export const AboutPage: React.FC = () => {
                             {item.code}
                           </span>
                         </div>
-                        <p className="relative z-10 font-sans text-xs sm:text-[13.5px] leading-[1.68] text-[#33241C]/86">
+                        <p className="relative z-10 font-sans text-xs sm:text-[13.5px] leading-[1.7] text-[#33241C]/86">
                           {item.body}
                         </p>
                       </SpotlightCard>
@@ -460,9 +470,10 @@ export const AboutPage: React.FC = () => {
       {/* Prinsip Kerja — Natural Clear Indonesian */}
       <section
         data-nav-surface="dark"
-        className="relative bg-umber text-ivory py-14 sm:py-16 md:py-20 lg:py-24 px-4 sm:px-7 md:px-10 lg:px-12"
+        className="relative bg-umber text-ivory py-14 sm:py-16 md:py-20 lg:py-24 px-4 sm:px-7 md:px-10 lg:px-12 overflow-hidden"
       >
-        <div className="max-w-[1440px] mx-auto">
+        <CanvasPaperTexture mode="cardstock-dark" />
+        <div className="relative z-10 max-w-[1280px] mx-auto">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 pb-10 sm:pb-14 lg:pb-16 border-b border-champagne/15 items-end">
             <div className="lg:col-span-7">
               <p className="font-mono text-[11px] tracking-[0.24em] uppercase text-champagne mb-4">
@@ -520,7 +531,8 @@ export const AboutPage: React.FC = () => {
 
       {/* Biodata & Latar Belakang (Collapsed by Default) + Ringkasan Bukti Belajar */}
       <section className="relative bg-linen text-espresso py-14 sm:py-16 md:py-20 px-4 sm:px-7 md:px-10 lg:px-12 border-t border-bronze/20">
-        <div className="max-w-[1440px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
+        <CanvasPaperTexture mode="cotton-light" />
+        <div className="relative z-10 max-w-[1280px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
           <Reveal variant="up" className="lg:col-span-7 space-y-6">
             <div>
               <p className="font-mono text-[10px] tracking-[0.2em] uppercase text-bronze font-medium mb-2">

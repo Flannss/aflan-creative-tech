@@ -27,6 +27,7 @@ import { cvData, openCvModal } from '@/data/cv';
 import { personalData } from '@/data/personal';
 import { NextChapterStrip } from '@/components/layout/NextChapterStrip';
 import { CalmBackdrop } from '@/components/motion/CalmBackdrop';
+import { CanvasPaperTexture } from '@/components/motion/CanvasPaperTexture';
 import { HairlineRule, Reveal } from '@/components/motion/Reveal';
 import { SpotlightCard } from '@/components/motion/SpotlightCard';
 import { TextReveal } from '@/components/motion/TextReveal';
@@ -185,17 +186,17 @@ export const ContactPage: React.FC = () => {
   const validate = (form: FormValues): FormErrors => {
     const nextErrors: FormErrors = {};
     if (form.name.trim().length < 2) {
-      nextErrors.name = 'Mohon isi nama lengkap minimal 2 karakter.';
+      nextErrors.name = 'Isi nama minimal 2 huruf dulu ya.';
     }
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(form.email.trim())) {
-      nextErrors.email = 'Mohon masukkan format alamat email yang valid.';
+      nextErrors.email = 'Cek lagi format alamat emailnya.';
     }
     if (form.subject.trim().length < 3) {
-      nextErrors.subject = 'Mohon pilih atau tulis subjek minimal 3 karakter.';
+      nextErrors.subject = 'Pilih topik atau tulis subjek singkat minimal 3 huruf.';
     }
     if (form.message.trim().length < 15) {
-      nextErrors.message = 'Mohon tuliskan pesan minimal 15 karakter agar konteks jelas.';
+      nextErrors.message = 'Tulis pesan minimal 15 karakter supaya konteksnya jelas.';
     }
     return nextErrors;
   };
@@ -318,9 +319,10 @@ export const ContactPage: React.FC = () => {
 
   return (
     <div className="w-full overflow-x-clip">
-      <section className="relative bg-ivory text-espresso pt-20 sm:pt-28 md:pt-32 pb-10 sm:pb-14 md:pb-18 px-4 sm:px-7 md:px-10 lg:px-12 border-b border-espresso/15 overflow-hidden">
+      <section className="relative bg-ivory text-espresso pt-24 pb-10 sm:pt-32 sm:pb-14 px-4 sm:px-7 md:px-10 lg:px-12 border-b border-espresso/15 overflow-hidden">
+        <CanvasPaperTexture mode="cotton-light" />
         <CalmBackdrop variant="silk-caustic" tone="light" />
-        <div className="relative z-10 max-w-[1440px] mx-auto">
+        <div className="relative z-10 max-w-[1280px] mx-auto">
           <Reveal
             variant="up"
             className="flex flex-wrap items-center justify-between gap-4"
@@ -351,7 +353,7 @@ export const ContactPage: React.FC = () => {
             </div>
 
             <Reveal variant="up" delay={0.12} className="lg:col-span-5">
-              <p className="font-sans text-sm md:text-base text-espresso/80 leading-[1.72] max-w-prose">
+              <p className="font-sans text-sm md:text-base text-espresso/80 prose-editorial">
                 {contactData.availabilityNote}
               </p>
             </Reveal>
@@ -361,9 +363,10 @@ export const ContactPage: React.FC = () => {
 
       <section
         data-nav-surface="dark"
-        className="bg-obsidian text-ivory py-14 sm:py-16 md:py-20 lg:py-24 px-5 sm:px-7 md:px-10 lg:px-12"
+        className="relative bg-obsidian text-ivory py-14 sm:py-16 md:py-20 lg:py-24 px-5 sm:px-7 md:px-10 lg:px-12 overflow-hidden"
       >
-        <div className="max-w-[1440px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-start">
+        <CanvasPaperTexture mode="cardstock-dark" />
+        <div className="relative z-10 max-w-[1280px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
           {/* KOLOM KIRI: KANAL LANGSUNG, KETERSEDIAAN & KONTAK CEPAT */}
           <Reveal variant="up" className="lg:col-span-5 min-w-0 space-y-6">
             {/* Availability & Location Header Card (Warm Walnut Desk Surface) */}
@@ -421,8 +424,11 @@ export const ContactPage: React.FC = () => {
 
             {/* Kontainer Kontak Cepat terpisah secara visual dari Form */}
             <div className="space-y-4 pt-2">
+              <div aria-hidden="true" className="editorial-rule-ornament editorial-rule-ornament-dark pb-1">
+                <span className="editorial-rule-ornament-diamond" />
+              </div>
               <p className="text-[10px] md:text-xs font-mono uppercase tracking-[0.25em] whitespace-nowrap font-medium text-champagne">
-                DIRECT CHANNELS
+                KANAL LANGSUNG
               </p>
 
               {/* Primary Email Copy Card */}
@@ -605,19 +611,24 @@ export const ContactPage: React.FC = () => {
             </div>
           </Reveal>
 
-          {/* KOLOM KANAN: FORM PESAN LANGSUNG KE INBOX */}
+          {/* KOLOM KANAN: FORM PESAN LANGSUNG KE INBOX (Focal Block 4/4: surface-paper-stack) */}
           <Reveal variant="up" delay={0.1} className="lg:col-span-7 min-w-0">
-            <div className="surface-warm-stationery w-full max-w-full min-w-0 overflow-hidden rounded-2xl text-espresso p-6 sm:p-8 md:p-10 lg:p-12">
+            <div className="surface-warm-stationery surface-paper-stack surface-paper-stack-on-dark w-full max-w-full min-w-0 rounded-2xl text-espresso p-6 sm:p-8 md:p-10 lg:p-12">
               <div className="pb-6 mb-6 border-b border-espresso/15 space-y-4">
                 <div className="space-y-2">
-                  <p className="text-[10px] md:text-xs font-mono uppercase tracking-[0.22em] whitespace-nowrap font-medium text-cognac">
-                    KIRIM PESAN
-                  </p>
+                  <div className="flex items-center justify-between gap-3">
+                    <p className="text-[10px] md:text-xs font-mono uppercase tracking-[0.22em] whitespace-nowrap font-medium text-cognac">
+                      KIRIM PESAN
+                    </p>
+                    <span className="font-mono text-[9.5px] tracking-[0.16em] uppercase text-bronze tabular-nums">
+                      LEMBAR CATATAN · AMDZ
+                    </span>
+                  </div>
                   <h2 className="font-serif text-3xl md:text-4xl font-light tracking-tight text-espresso/95">
                     Langsung ke Inbox Aflan
                   </h2>
-                  <p className="font-sans text-sm md:text-base text-espresso/80 leading-[1.72] max-w-prose">
-                    Pilih topik cepat di bawah untuk mulai menulis pesan.
+                  <p className="font-sans text-sm md:text-base text-espresso/80 prose-editorial">
+                    Pilih topik cepat di bawah kalau bingung mulai dari mana, atau langsung tulis pesanmu seperti biasa.
                   </p>
                 </div>
 
@@ -691,9 +702,9 @@ export const ContactPage: React.FC = () => {
                       }}
                       aria-invalid={Boolean(errors.name)}
                       aria-describedby={errors.name ? 'contact-name-error' : undefined}
-                      placeholder="Nama lengkap Anda"
-                      className={`w-full px-4 py-3 rounded-xl bg-offwhite border text-espresso text-sm md:text-base placeholder:text-espresso/45 focus:border-bronze focus:ring-2 focus:ring-champagne/60 focus:outline-hidden transition-all ${
-                        errors.name ? 'border-mocha' : 'border-espresso/20'
+                      placeholder="Nama lengkapmu"
+                      className={`w-full px-4 py-3 rounded-lg bg-[#FDFBF7] border-b-2 border-x border-t text-espresso text-sm md:text-base placeholder:text-espresso/42 focus:border-[#8A6D4B] focus:bg-[#FFFDF9] focus:outline-hidden transition-colors ${
+                        errors.name ? 'border-mocha' : 'border-espresso/15 border-b-[#8A6D4B]/45'
                       }`}
                     />
                     {errors.name && (
@@ -730,8 +741,8 @@ export const ContactPage: React.FC = () => {
                       aria-invalid={Boolean(errors.email)}
                       aria-describedby={errors.email ? 'contact-email-error' : undefined}
                       placeholder="nama@domain.com"
-                      className={`w-full px-4 py-3 rounded-xl bg-offwhite border text-espresso text-sm md:text-base placeholder:text-espresso/45 focus:border-bronze focus:ring-2 focus:ring-champagne/60 focus:outline-hidden transition-all ${
-                        errors.email ? 'border-mocha' : 'border-espresso/20'
+                      className={`w-full px-4 py-3 rounded-lg bg-[#FDFBF7] border-b-2 border-x border-t text-espresso text-sm md:text-base placeholder:text-espresso/42 focus:border-[#8A6D4B] focus:bg-[#FFFDF9] focus:outline-hidden transition-colors ${
+                        errors.email ? 'border-mocha' : 'border-espresso/15 border-b-[#8A6D4B]/45'
                       }`}
                     />
                     {errors.email && (
@@ -770,8 +781,8 @@ export const ContactPage: React.FC = () => {
                     aria-invalid={Boolean(errors.subject)}
                     aria-describedby={errors.subject ? 'contact-subject-error' : undefined}
                     placeholder="Tulis subjek atau pilih topik cepat di atas"
-                    className={`w-full px-4 py-3 rounded-xl bg-offwhite border text-espresso text-sm md:text-base placeholder:text-espresso/45 focus:border-bronze focus:ring-2 focus:ring-champagne/60 focus:outline-hidden transition-all ${
-                      errors.subject ? 'border-mocha' : 'border-espresso/20'
+                    className={`w-full px-4 py-3 rounded-lg bg-[#FDFBF7] border-b-2 border-x border-t text-espresso text-sm md:text-base placeholder:text-espresso/42 focus:border-[#8A6D4B] focus:bg-[#FFFDF9] focus:outline-hidden transition-colors ${
+                      errors.subject ? 'border-mocha' : 'border-espresso/15 border-b-[#8A6D4B]/45'
                     }`}
                   />
                   {errors.subject && (
@@ -810,9 +821,9 @@ export const ContactPage: React.FC = () => {
                     aria-describedby={
                       errors.message ? 'contact-message-error' : undefined
                     }
-                    placeholder="Ceritakan kebutuhan proyek, ruang lingkup kolaborasi, atau pertanyaan Anda..."
-                    className={`w-full px-4 py-3 rounded-xl bg-offwhite border text-espresso text-sm md:text-base placeholder:text-espresso/45 focus:border-bronze focus:ring-2 focus:ring-champagne/60 focus:outline-hidden resize-y transition-all ${
-                      errors.message ? 'border-mocha' : 'border-espresso/20'
+                    placeholder="Ceritakan singkat kebutuhan proyek, QA, magang, atau hal yang ingin didiskusikan..."
+                    className={`w-full px-4 py-3 rounded-lg bg-[#FDFBF7] border-b-2 border-x border-t text-espresso text-sm md:text-base placeholder:text-espresso/42 focus:border-[#8A6D4B] focus:bg-[#FFFDF9] focus:outline-hidden resize-y transition-colors ${
+                      errors.message ? 'border-mocha' : 'border-espresso/15 border-b-[#8A6D4B]/45'
                     }`}
                   />
                   {errors.message && (

@@ -10,6 +10,7 @@ import {
 import { CertificatePreviewModal } from '@/components/achievements/CertificatePreviewModal';
 import { NextChapterStrip } from '@/components/layout/NextChapterStrip';
 import { CalmBackdrop } from '@/components/motion/CalmBackdrop';
+import { CanvasPaperTexture } from '@/components/motion/CanvasPaperTexture';
 import { HairlineRule, Reveal } from '@/components/motion/Reveal';
 import { TextReveal } from '@/components/motion/TextReveal';
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
@@ -66,9 +67,10 @@ export const AchievementsPage: React.FC = () => {
 
   return (
     <div className="w-full overflow-x-clip">
-      <section className="relative bg-obsidian text-ivory pt-20 sm:pt-28 md:pt-32 pb-8 sm:pb-12 md:pb-14 px-4 sm:px-7 md:px-10 lg:px-12 border-b border-champagne/16 overflow-hidden">
+      <section className="relative bg-obsidian text-ivory pt-24 pb-10 sm:pt-32 sm:pb-14 px-4 sm:px-7 md:px-10 lg:px-12 border-b border-champagne/16 overflow-hidden">
+        <CanvasPaperTexture mode="cardstock-dark" />
         <CalmBackdrop variant="topo-horizon" tone="dark" />
-        <div className="relative z-10 max-w-[1440px] mx-auto">
+        <div className="relative z-10 max-w-[1280px] mx-auto">
           <Reveal variant="up">
             <span className="inline-flex items-center gap-2 text-[10px] md:text-xs font-mono uppercase tracking-[0.18em] whitespace-nowrap font-medium text-champagne">
               <Award className="size-4" aria-hidden="true" />
@@ -93,8 +95,8 @@ export const AchievementsPage: React.FC = () => {
             </div>
 
             <Reveal variant="up" delay={0.14} className="lg:col-span-5">
-              <p className="font-sans text-sm md:text-base text-ivory/80 leading-[1.7]">
-                Cisco CCNA, artikel jurnal JPMBA (Garuda), serta riwayat magang dan kuliah. Klik salah satu kartu untuk buka PDF aslinya.
+              <p className="font-sans text-sm md:text-base text-ivory/80 prose-editorial">
+                Arsip sertifikasi CCNA Cisco, publikasi jurnal JPMBA (Garuda), serta catatan magang dan kuliah. Pilih salah satu entri untuk melihat detail atau membuka PDF aslinya.
               </p>
             </Reveal>
           </div>
@@ -114,10 +116,11 @@ export const AchievementsPage: React.FC = () => {
 
       <section
         aria-labelledby="achievements-list-heading"
-        className="bg-offwhite text-espresso py-12 sm:py-16 md:py-20 px-5 sm:px-7 md:px-10 lg:px-12"
+        className="relative bg-offwhite text-espresso py-12 sm:py-16 md:py-20 px-5 sm:px-7 md:px-10 lg:px-12"
       >
-        <div className="max-w-[1440px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
-          <div className="lg:col-span-7 grid grid-cols-1 md:grid-cols-2 lg:flex lg:flex-col gap-3.5 md:gap-4">
+        <CanvasPaperTexture mode="cotton-light" />
+        <div className="relative z-10 max-w-[1280px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
+          <div className="lg:col-span-7 grid grid-cols-1 md:grid-cols-2 lg:flex lg:flex-col gap-3.5 md:gap-4 items-stretch">
             <h2 id="achievements-list-heading" className="sr-only">
               Daftar Kredensial, Publikasi &amp; Pengalaman Terverifikasi
             </h2>
@@ -264,7 +267,8 @@ export const AchievementsPage: React.FC = () => {
           </div>
 
           {activeEntry && (
-            <aside className="surface-dossier-folio hidden md:block lg:col-span-5 lg:sticky lg:top-24 rounded-2xl text-ivory p-7 sm:p-9">
+            /* Active Document Preview Desk (Focal Block 3/4: surface-paper-stack) */
+            <aside className="surface-dossier-folio surface-paper-stack hidden md:block lg:col-span-5 lg:sticky lg:top-24 rounded-2xl text-ivory p-7 sm:p-9">
               <AnimatePresence mode="wait">
                 <motion.div
                   key={activeEntry.id}
@@ -281,9 +285,9 @@ export const AchievementsPage: React.FC = () => {
                   }}
                   className="space-y-6"
                 >
-                  <div className="flex items-center justify-between pb-5 border-b border-champagne/15">
+                  <div className="flex items-center justify-between pb-5 border-b border-champagne/15 tabular-nums">
                     <span className="text-[10px] md:text-xs font-mono uppercase tracking-[0.15em] whitespace-nowrap text-champagne">
-                      DOSSIER CATATAN · {activeEntry.code}
+                      ARSIP CATATAN · {activeEntry.code}
                     </span>
                     <span className="text-[10px] md:text-xs font-mono uppercase tracking-[0.15em] whitespace-nowrap text-taupe">
                       {activeEntry.dateLabel}
@@ -302,7 +306,7 @@ export const AchievementsPage: React.FC = () => {
                     </p>
                   </div>
 
-                  {/* Styled Visual Document Miniature Preview Plate */}
+                  {/* Archival Paper Folio Miniature Document Preview Plate */}
                   {(activeEntry.certificateUrl || activeEntry.externalUrl) && (
                     <button
                       type="button"
@@ -314,23 +318,29 @@ export const AchievementsPage: React.FC = () => {
                           window.open(activeEntry.externalUrl, '_blank', 'noopener,noreferrer');
                         }
                       }}
-                      className="group relative w-full text-left rounded-xl bg-linear-to-br from-[#F6F1E9] to-[#EAE0D0] text-[#211814] border border-[#DFC8A6]/45 p-5 overflow-hidden shadow-[0_14px_34px_rgba(8,5,3,0.34)] cursor-pointer transition-transform duration-300 hover:scale-[1.01]"
+                      className="surface-warm-stationery group relative w-full text-left rounded-xl text-[#211814] border border-[#DFC8A6]/50 p-5 sm:p-6 overflow-hidden cursor-pointer transition-transform duration-300 hover:scale-[1.01]"
                     >
+                      {/* Clean Double Archival Paper Margin Framing */}
                       <span
                         aria-hidden="true"
-                        className="pointer-events-none absolute inset-2 rounded-lg border border-[#8A6D4B]/30"
+                        className="pointer-events-none absolute inset-2.5 rounded-lg border border-[#8A6D4B]/32"
                       />
-                      <div className="relative z-10 space-y-2.5">
+                      <span
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-[13px] rounded-md border border-[#8A6D4B]/14"
+                      />
+                      <div className="relative z-10 p-1 space-y-3">
                         <div className="flex items-center justify-between gap-2 font-mono text-[9px] tracking-[0.2em] uppercase text-[#654B39]">
                           <span className="truncate">{activeEntry.issuer}</span>
                           <span className="shrink-0 tabular-nums">{activeEntry.dateLabel}</span>
                         </div>
-                        <p className="font-serif text-lg leading-snug font-medium text-[#211814] line-clamp-2">
+                        <p className="font-serif text-lg sm:text-xl leading-snug font-medium text-[#211814] line-clamp-2">
                           {activeEntry.title}
                         </p>
-                        <div className="pt-2 border-t border-[#8A6D4B]/25 flex items-center justify-between gap-2 font-mono text-[9.5px] tracking-[0.16em] uppercase text-[#8A6D4B]">
+                        {/* Crisp Monospace Verification Date Stamp Line */}
+                        <div className="pt-2.5 border-t border-dashed border-[#8A6D4B]/35 flex items-center justify-between gap-2 font-mono text-[9px] tracking-[0.16em] uppercase text-[#654B39] tabular-nums">
                           <span className="truncate">
-                            {activeEntry.metadataNotes?.[0]?.value ?? activeEntry.category}
+                            VERIFIKASI · {activeEntry.code} · {activeEntry.dateLabel}
                           </span>
                           <span className="inline-flex items-center gap-1 text-[#211814] font-medium shrink-0">
                             <FileText className="size-3" aria-hidden="true" />
@@ -340,7 +350,7 @@ export const AchievementsPage: React.FC = () => {
                       </div>
 
                       {/* Hover Zoom Overlay */}
-                      <div className="pointer-events-none absolute inset-0 z-20 bg-[#211814]/82 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
+                      <div className="pointer-events-none absolute inset-0 z-20 bg-[#211814]/84 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
                         <span className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#DFC8A6] text-[#211814] font-mono text-[10px] tracking-[0.18em] uppercase font-medium">
                           <FileText className="size-3.5" aria-hidden="true" />
                           <span>
@@ -353,7 +363,7 @@ export const AchievementsPage: React.FC = () => {
                     </button>
                   )}
 
-                  <div className="space-y-4 pt-3 border-t border-champagne/15 text-sm md:text-base leading-relaxed text-ivory/80 max-w-prose">
+                  <div className="space-y-4 pt-3 border-t border-champagne/15 text-sm md:text-base text-ivory/82 prose-editorial">
                     <p>{activeEntry.summary}</p>
                     <p>{activeEntry.details}</p>
                   </div>

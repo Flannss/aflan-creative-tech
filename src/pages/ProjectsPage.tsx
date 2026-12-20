@@ -57,7 +57,7 @@ export const ProjectsPage: React.FC = () => {
         })),
       {
         value: 'Saved' as FilterValue,
-        label: 'Saved',
+        label: 'Tersimpan',
         badge: bookmarkedCount > 0 ? bookmarkedCount : undefined,
       },
     ],
@@ -118,10 +118,10 @@ export const ProjectsPage: React.FC = () => {
 
   return (
     <div className="w-full overflow-x-clip">
-      <section className="relative bg-obsidian text-ivory pt-20 sm:pt-28 md:pt-32 pb-8 sm:pb-14 md:pb-16 px-4 sm:px-7 md:px-10 lg:px-12 border-b border-brass/20 overflow-hidden">
-        <CanvasPaperTexture tone="dark" />
+      <section className="relative bg-obsidian text-ivory pt-24 pb-10 sm:pt-32 sm:pb-14 px-4 sm:px-7 md:px-10 lg:px-12 border-b border-brass/20 overflow-hidden">
+        <CanvasPaperTexture mode="cardstock-dark" />
         <CalmBackdrop variant="topo-horizon" tone="dark" />
-        <div className="relative z-10 max-w-[1440px] mx-auto">
+        <div className="relative z-10 max-w-[1280px] mx-auto">
           <Reveal variant="up">
             <span className="text-[10px] md:text-xs font-mono uppercase tracking-[0.18em] whitespace-nowrap font-medium text-champagne">
               PROJECTS
@@ -145,8 +145,8 @@ export const ProjectsPage: React.FC = () => {
             </div>
 
             <Reveal variant="up" delay={0.12} className="lg:col-span-5">
-              <p className="font-sans text-sm md:text-base text-ivory/80 leading-[1.7]">
-                Karya pilihan mulai dari ASIS Builder (NDA), Kompresor Media, SatuRuang Creative, SOMASII, hingga situs ini.
+              <p className="font-sans text-sm md:text-base text-ivory/80 prose-editorial">
+                Kumpulan proyek yang saya kerjakan dan uji—dari ASIS Builder (NDA), Kompresor Media, SatuRuang Creative, SOMASII, hingga situs ini.
               </p>
             </Reveal>
           </div>
@@ -170,8 +170,9 @@ export const ProjectsPage: React.FC = () => {
         </div>
       </section>
 
-      <section className="bg-smoked-cocoa text-ivory py-12 sm:py-16 md:py-20 px-5 sm:px-7 md:px-10 lg:px-12 min-h-[55vh]">
-        <div className="max-w-[1440px] mx-auto">
+      <section className="relative bg-smoked-cocoa text-ivory py-12 sm:py-16 md:py-20 px-5 sm:px-7 md:px-10 lg:px-12 min-h-[55vh] overflow-hidden">
+        <CanvasPaperTexture mode="cardstock-dark" />
+        <div className="relative z-10 max-w-[1280px] mx-auto">
           {filteredProjects.length === 0 ? (
             <div className="surface-atelier-bevel max-w-xl mx-auto my-8 p-8 sm:p-10 rounded-2xl text-center space-y-5">
               <span className="mx-auto size-12 rounded-full border border-champagne/30 bg-espresso/80 flex items-center justify-center text-champagne">
@@ -179,14 +180,13 @@ export const ProjectsPage: React.FC = () => {
               </span>
               <div className="space-y-2">
                 <p className="font-mono text-[10px] tracking-[0.24em] uppercase text-champagne">
-                  SHORTLIST KOSONG
+                  BELUM ADA SIMPANAN
                 </p>
                 <h2 className="font-serif text-2xl sm:text-3xl font-light text-ivory">
                   Belum ada proyek yang ditandai.
                 </h2>
-                <p className="font-sans text-sm text-ivory/75 leading-relaxed">
-                  Klik ikon bookmark pada proyek mana saja untuk menyimpan daftar pendek
-                  pribadi Anda selama meninjau portofolio ini.
+                <p className="font-sans text-sm text-ivory/78 leading-[1.7] max-w-[48ch] mx-auto">
+                  Ketuk ikon bookmark pada proyek mana saja kalau ingin menandai beberapa karya untuk dibaca lagi nanti.
                 </p>
               </div>
               <button

@@ -100,7 +100,7 @@ export const ClosingExpandPortal: React.FC = () => {
       aria-label="Ajakan kolaborasi dan kontak"
       className="relative bg-[#211814] text-[#F6F1E9] pt-20 sm:pt-28 pb-16 sm:pb-24 px-5 sm:px-7 md:px-10 lg:px-12 border-t border-[#453227]/75 overflow-hidden"
     >
-      <CanvasPaperTexture tone="dark" />
+      <CanvasPaperTexture mode="cardstock-dark" />
       <CalmBackdrop variant="silk-caustic" tone="dark" />
 
       <motion.div

@@ -162,7 +162,7 @@ export const HomePage: React.FC<HomePageProps> = ({ introReady = true }) => {
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 studio-vignette"
         />
-        <CanvasPaperTexture tone="dark" className="z-[1]" />
+        <CanvasPaperTexture mode="cardstock-dark" className="z-[1]" />
         <SunlitAtelierBackdrop heroRef={heroRef} className="z-[1]" />
         <KineticWaveField active={introReady} className="z-[2]" />
         <HeroOrbitField scrollProgress={scrollYProgress} active={introReady} />
@@ -376,7 +376,7 @@ export const HomePage: React.FC<HomePageProps> = ({ introReady = true }) => {
         id="home-works"
         className="relative bg-[#2A1F1A] text-[#F6F1E9] pt-14 sm:pt-18 pb-16 sm:pb-22 md:pb-24 px-5 sm:px-7 md:px-10 lg:px-12 overflow-x-clip"
       >
-        <CanvasPaperTexture tone="dark" />
+        <CanvasPaperTexture mode="cardstock-dark" />
         <div className="relative z-10 max-w-[1440px] mx-auto space-y-10 sm:space-y-12">
           <div className="space-y-5">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">

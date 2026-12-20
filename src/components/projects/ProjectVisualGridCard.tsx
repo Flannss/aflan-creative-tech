@@ -263,7 +263,7 @@ export const ProjectVisualGridCard: React.FC<ProjectVisualGridCardProps> = ({
           onClick={() => onOpenPreview(project)}
           className="group/preview inline-flex items-center gap-1.5 min-h-[44px] py-2 font-mono text-[11px] tracking-[0.15em] uppercase text-champagne hover:text-ivory decoration-champagne/55 hover:underline underline-offset-4 transition-colors cursor-pointer shrink-0"
         >
-          <KineticLabel>Preview</KineticLabel>
+          <KineticLabel>Pratinjau</KineticLabel>
           <ArrowUpRight
             className="size-3.5 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover/preview:translate-x-1 group-hover/preview:-translate-y-1 motion-reduce:transform-none"
             aria-hidden="true"

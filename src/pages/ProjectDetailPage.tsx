@@ -27,6 +27,7 @@ import { ArchitectureBlueprint } from '@/components/projects/ArchitectureBluepri
 import { AsisArchitectureExhibit } from '@/components/projects/AsisArchitectureExhibit';
 import { TypographicDossierPlate } from '@/components/projects/TypographicDossierPlate';
 import { ApertureFrame } from '@/components/motion/ApertureFrame';
+import { CanvasPaperTexture } from '@/components/motion/CanvasPaperTexture';
 import { KineticLabel } from '@/components/motion/KineticLabel';
 import { HairlineRule, Reveal } from '@/components/motion/Reveal';
 import { TextReveal } from '@/components/motion/TextReveal';
@@ -47,10 +48,10 @@ interface ProjectCaseStudyContentProps {
 }
 
 const CASE_STUDY_SECTIONS = [
-  { id: 'overview', num: '01', label: 'Overview' },
-  { id: 'architecture', num: '02', label: 'Architecture & Approach' },
-  { id: 'highlights', num: '03', label: 'Key Highlights' },
-  { id: 'outcomes', num: '04', label: 'Outcome & Status' },
+  { id: 'overview', num: '01', label: 'Cerita & Latar' },
+  { id: 'architecture', num: '02', label: 'Alur & Pendekatan' },
+  { id: 'highlights', num: '03', label: 'Catatan Teknis' },
+  { id: 'outcomes', num: '04', label: 'Hasil & Status' },
 ] as const;
 
 type CaseStudySectionId = (typeof CASE_STUDY_SECTIONS)[number]['id'];
@@ -98,7 +99,7 @@ const ProjectCaseStudyContent: React.FC<ProjectCaseStudyContentProps> = ({
       {
         id: 'scope-attribution',
         eyebrow: '01 · TRANSPARANSI PERAN',
-        title: 'Ruang Lingkup & Atribusi Kontribusi',
+        title: 'Ruang Lingkup & Batas Kontribusi',
         content: (
           <>
             <p>{project.contributionScope}</p>
@@ -110,8 +111,8 @@ const ProjectCaseStudyContent: React.FC<ProjectCaseStudyContentProps> = ({
       },
       {
         id: 'stack-methodology',
-        eyebrow: '02 · ARSITEKTUR & ALAT',
-        title: 'Platform, Stack & Metodologi Kerja',
+        eyebrow: '02 · ALAT & CARA KERJA',
+        title: 'Platform, Stack & Sorotan Pengerjaan',
         content: (
           <>
             <p>
@@ -119,12 +120,12 @@ const ProjectCaseStudyContent: React.FC<ProjectCaseStudyContentProps> = ({
               {project.platform} ({project.yearLabel}).
             </p>
             <p>
-              <span className="font-medium text-espresso">Komponen Stack:</span>{' '}
+              <span className="font-medium text-espresso">Stack utama:</span>{' '}
               {project.stack.join(' · ')}.
             </p>
             {project.notableWork && (
               <p>
-                <span className="font-medium text-espresso">Sorotan Implementasi:</span>{' '}
+                <span className="font-medium text-espresso">Sorotan utama:</span>{' '}
                 {project.notableWork}
               </p>
             )}
@@ -133,20 +134,19 @@ const ProjectCaseStudyContent: React.FC<ProjectCaseStudyContentProps> = ({
       },
       {
         id: 'case-study-discussion',
-        eyebrow: '03 · EVALUASI & KOLABORASI',
-        title: 'Diskusi Teknis & Tinjauan Case Study',
+        eyebrow: '03 · DISKUSI LANJUT',
+        title: 'Tanya Detail Proses atau Ajak Diskusi',
         content: (
           <>
             <p>
-              Ingin meninjau alur arsitektur, detail QA, atau relevansi studi kasus ini untuk
-              kebutuhan tim Anda? Silakan salin tautan case study ini atau mulai korespondensi
-              langsung bersama Aflan.
+              Kalau ada bagian dari alur pengerjaan, catatan QA, atau detail teknis di studi kasus ini
+              yang ingin ditanyakan lebih jauh, silakan salin tautannya atau kirim pesan langsung.
             </p>
             <Link
               to="/contact"
               className="inline-flex items-center gap-1.5 min-h-[44px] font-mono text-[11px] uppercase tracking-[0.16em] text-cognac hover:text-espresso border-b border-bronze pb-0.5 transition-colors"
             >
-              <span>Buka Halaman Contact</span>
+              <span>Buka Halaman Kontak</span>
               <ArrowUpRight className="size-3.5" aria-hidden="true" />
             </Link>
           </>
@@ -240,8 +240,9 @@ const ProjectCaseStudyContent: React.FC<ProjectCaseStudyContentProps> = ({
 
   return (
     <div ref={articleRef} className="w-full overflow-x-clip">
-      <section className="relative bg-obsidian text-ivory pt-28 sm:pt-32 md:pt-36 pb-14 sm:pb-18 md:pb-20 px-5 sm:px-7 md:px-10 lg:px-12 border-b border-champagne/16">
-        <div className="max-w-[1440px] mx-auto">
+      <section className="relative bg-obsidian text-ivory pt-24 sm:pt-32 pb-12 sm:pb-16 px-5 sm:px-7 md:px-10 lg:px-12 border-b border-champagne/16 overflow-hidden">
+        <CanvasPaperTexture mode="cardstock-dark" />
+        <div className="relative z-10 max-w-[1280px] mx-auto">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <Link
               to="/projects"
@@ -255,10 +256,10 @@ const ProjectCaseStudyContent: React.FC<ProjectCaseStudyContentProps> = ({
                 className="size-3.5 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-x-1 motion-reduce:transform-none"
                 aria-hidden="true"
               />
-              <KineticLabel>Kembali ke Arsip Proyek</KineticLabel>
+              <KineticLabel>Kembali ke Daftar Karya</KineticLabel>
             </Link>
             <span className="text-[10px] md:text-xs font-mono uppercase tracking-[0.15em] font-medium text-taupe tabular-nums">
-              CASE STUDY · ENTRI {project.index} · {project.category}
+              STUDI KASUS · {project.index} · {project.category}
             </span>
           </div>
           <HairlineRule tone="champagne" immediate className="mt-5" />
@@ -274,16 +275,16 @@ const ProjectCaseStudyContent: React.FC<ProjectCaseStudyContentProps> = ({
                 className="font-serif text-3xl sm:text-4xl md:text-5xl leading-[1.08] font-light tracking-tight text-ivory/95"
                 lines={[project.title]}
               />
-              <p className="font-sans text-sm md:text-base text-ivory/80 max-w-2xl leading-relaxed">
+              <p className="font-sans text-sm md:text-base text-ivory/80 prose-editorial">
                 {project.subtitle}
               </p>
             </div>
 
             <Reveal variant="up" delay={0.1} className="lg:col-span-5 min-w-0 lg:text-right space-y-4">
               <p className="text-[10px] md:text-xs font-mono uppercase tracking-[0.15em] font-medium text-taupe">
-                LINIMASA / STATUS
+                STATUS PROYEK
               </p>
-              <p className="font-serif text-xl text-champagne/90">{project.yearLabel}</p>
+              <p className="font-serif text-xl text-champagne/90 tabular-nums">{project.yearLabel}</p>
 
               <div className="pt-1 flex flex-wrap lg:justify-end items-center gap-2.5 sm:gap-3">
                 <BookmarkButton
@@ -295,7 +296,7 @@ const ProjectCaseStudyContent: React.FC<ProjectCaseStudyContentProps> = ({
                 <CopyLinkButton
                   url={caseStudyUrl}
                   label="Salin Tautan"
-                  copiedLabel="Tautan Tersalin"
+                  copiedLabel="Tersalin"
                   toastTitle="Tautan Studi Kasus Tersalin"
                   surface="dark"
                   size="md"
@@ -323,7 +324,7 @@ const ProjectCaseStudyContent: React.FC<ProjectCaseStudyContentProps> = ({
                     data-cursor="view"
                     className="group inline-flex items-center gap-2 min-h-[44px] px-5 py-2.5 rounded-full bg-champagne text-obsidian font-mono text-xs tracking-[0.18em] uppercase font-medium hover:bg-ivory active:scale-[0.985] transition-all"
                   >
-                    <KineticLabel>Buka Creative Lab</KineticLabel>
+                    <KineticLabel>Buka Studio Lab</KineticLabel>
                     <ArrowUpRight
                       className="size-4 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 motion-reduce:transform-none"
                       aria-hidden="true"
@@ -333,7 +334,7 @@ const ProjectCaseStudyContent: React.FC<ProjectCaseStudyContentProps> = ({
                 {!project.liveUrl && !project.liveRoute && (
                   <span className="inline-flex items-center gap-1.5 min-h-[44px] px-4 py-2 rounded-full border border-champagne/25 bg-espresso/60 font-mono text-[10px] tracking-[0.16em] uppercase text-champagne/90">
                     <ShieldCheck className="size-3.5 shrink-0" aria-hidden="true" />
-                    <span>{project.verificationState.includes('NDA') ? 'Internal NDA' : 'Academic Archive'}</span>
+                    <span>{project.verificationState.includes('NDA') ? 'Internal NDA' : 'Proyek Akademik'}</span>
                   </span>
                 )}
               </div>
@@ -342,13 +343,13 @@ const ProjectCaseStudyContent: React.FC<ProjectCaseStudyContentProps> = ({
 
           {project.verificationNotice && (
             <Reveal variant="up" delay={0.14} className="mt-10 lg:mt-12">
-              <div className="flex items-start gap-3 p-5 rounded-2xl bg-umber/90 border border-champagne/18 text-[15px] sm:text-base lg:text-sm text-champagne">
+              <div className="surface-atelier-bevel flex items-start gap-3 p-5 rounded-2xl text-[15px] sm:text-base lg:text-sm text-champagne">
                 <AlertCircle className="size-5 shrink-0 mt-0.5" aria-hidden="true" />
                 <div>
                   <p className="font-mono text-[10px] tracking-[0.22em] uppercase text-champagne mb-1">
-                    CATATAN VERIFIKASI &amp; ATRIBUSI
+                    CATATAN PERAN &amp; STATUS
                   </p>
-                  <p className="font-sans leading-relaxed text-ivory/85">
+                  <p className="font-sans leading-[1.7] text-ivory/85 max-w-[65ch]">
                     {project.verificationNotice}
                   </p>
                 </div>
@@ -358,8 +359,9 @@ const ProjectCaseStudyContent: React.FC<ProjectCaseStudyContentProps> = ({
         </div>
       </section>
 
-      <section className="bg-ivory text-espresso py-14 sm:py-16 md:py-20 lg:py-24 px-5 sm:px-7 md:px-10 lg:px-12">
-        <div className="max-w-[1440px] mx-auto space-y-12 sm:space-y-16">
+      <section className="relative bg-ivory text-espresso py-14 sm:py-16 md:py-20 lg:py-24 px-5 sm:px-7 md:px-10 lg:px-12">
+        <CanvasPaperTexture mode="cotton-light" />
+        <div className="relative z-10 max-w-[1280px] mx-auto space-y-12 sm:space-y-16">
           <figure className="group rounded-2xl border border-bronze/22 bg-obsidian overflow-hidden shadow-md">
             <button
               type="button"
@@ -404,7 +406,7 @@ const ProjectCaseStudyContent: React.FC<ProjectCaseStudyContentProps> = ({
                 className="pointer-events-none hidden sm:inline-flex items-center gap-1.5 absolute bottom-4 right-4 z-20 px-3 py-1.5 rounded-full bg-obsidian/80 border border-champagne/25 font-mono text-[10px] tracking-[0.16em] uppercase text-champagne opacity-0 group-hover:opacity-100 transition-opacity duration-300"
               >
                 <Maximize2 className="size-3" />
-                <span>Inspect Full View</span>
+                <span>Lihat Ukuran Penuh</span>
               </span>
             </button>
             <figcaption className="px-5 sm:px-6 py-3.5 bg-obsidian text-champagne/85 font-mono text-[11px] tracking-[0.18em] uppercase border-t border-champagne/15 flex flex-wrap items-center justify-between gap-3">
@@ -428,7 +430,7 @@ const ProjectCaseStudyContent: React.FC<ProjectCaseStudyContentProps> = ({
                 className="hidden lg:block pb-2 space-y-2.5"
               >
                 <p className="font-mono text-[10px] tracking-[0.24em] uppercase text-mocha">
-                  QUICK OUTLINE
+                  DAFTAR ISI
                 </p>
                 <ul className="border-l border-bronze/25 space-y-1">
                   {CASE_STUDY_SECTIONS.map((section) => {
@@ -458,7 +460,7 @@ const ProjectCaseStudyContent: React.FC<ProjectCaseStudyContentProps> = ({
                 </ul>
               </nav>
 
-              <div className="glass-prism-card-light rounded-2xl p-6 sm:p-7 space-y-6">
+              <div className="surface-warm-stationery rounded-2xl p-6 sm:p-7 space-y-6">
                 <div className="relative z-10">
                   <p className="text-[10px] md:text-xs font-mono uppercase tracking-[0.15em] font-medium text-mocha">
                     PLATFORM
@@ -470,7 +472,7 @@ const ProjectCaseStudyContent: React.FC<ProjectCaseStudyContentProps> = ({
 
                 <div className="relative z-10 pt-5 border-t border-espresso/15">
                   <p className="text-[10px] md:text-xs font-mono uppercase tracking-[0.15em] font-medium text-mocha">
-                    PERAN &amp; TANGGUNG JAWAB
+                    PERAN
                   </p>
                   <p className="font-serif text-lg sm:text-xl text-espresso mt-1.5 leading-snug">
                     {project.role}
@@ -479,9 +481,9 @@ const ProjectCaseStudyContent: React.FC<ProjectCaseStudyContentProps> = ({
 
                 <div className="relative z-10 pt-5 border-t border-espresso/15">
                   <p className="text-[10px] md:text-xs font-mono uppercase tracking-[0.15em] font-medium text-mocha">
-                    ATRIBUSI KONTRIBUSI
+                    YANG DIKERJAKAN
                   </p>
-                  <p className="font-sans text-sm text-espresso/80 mt-2 leading-relaxed">
+                  <p className="font-sans text-sm text-espresso/82 mt-2 leading-[1.7]">
                     {project.contributionScope}
                   </p>
                 </div>
@@ -489,9 +491,9 @@ const ProjectCaseStudyContent: React.FC<ProjectCaseStudyContentProps> = ({
                 {project.notableWork && (
                   <div className="relative z-10 pt-5 border-t border-espresso/15">
                     <p className="text-[10px] md:text-xs font-mono uppercase tracking-[0.15em] font-medium text-mocha">
-                      NOTABLE WORK
+                      SOROTAN UTAMA
                     </p>
-                    <p className="font-sans text-sm text-espresso font-medium mt-2 leading-relaxed">
+                    <p className="font-sans text-sm text-espresso font-medium mt-2 leading-[1.7]">
                       {project.notableWork}
                     </p>
                   </div>
@@ -499,13 +501,13 @@ const ProjectCaseStudyContent: React.FC<ProjectCaseStudyContentProps> = ({
 
                 <div className="relative z-10 pt-5 border-t border-espresso/15">
                   <p className="font-mono text-[10px] tracking-[0.24em] uppercase text-mocha mb-3">
-                    STACK &amp; METHODOLOGY
+                    STACK &amp; ALAT
                   </p>
-                  <div className="flex flex-wrap gap-2.5">
+                  <div className="flex flex-wrap gap-2">
                     {project.stack.map((tech) => (
                       <span
                         key={tech}
-                        className="px-3 py-1 rounded-lg bg-ivory border border-bronze/20 text-[10px] md:text-xs font-mono uppercase tracking-[0.15em] font-medium text-espresso"
+                        className="px-3 py-1 rounded-lg bg-ivory border border-bronze/22 text-[10px] md:text-xs font-mono uppercase tracking-[0.14em] font-medium text-espresso"
                       >
                         {tech}
                       </span>
@@ -533,21 +535,25 @@ const ProjectCaseStudyContent: React.FC<ProjectCaseStudyContentProps> = ({
               </div>
             </aside>
 
-            <Reveal variant="up" delay={0.08} className="md:col-span-7 lg:col-span-8 space-y-12 sm:space-y-14">
+            <Reveal variant="up" delay={0.08} className="md:col-span-7 lg:col-span-8 space-y-10 sm:space-y-12">
               <section id="overview" className="scroll-mt-28 space-y-5">
-                <p className="font-mono text-[11px] tracking-[0.26em] uppercase text-mocha">
-                  01 · OVERVIEW
+                <p className="font-mono text-[11px] tracking-[0.24em] uppercase text-mocha tabular-nums">
+                  01 · CERITA &amp; LATAR BELAKANG
                 </p>
-                <div className="space-y-4 font-sans text-sm md:text-base leading-relaxed text-espresso/85">
+                <div className="space-y-4 font-sans text-sm md:text-base text-espresso/85 prose-editorial">
                   {project.overview.map((p, idx) => (
                     <p key={`${project.slug}-overview-${idx}`}>{p}</p>
                   ))}
                 </div>
               </section>
 
-              <section id="architecture" className="scroll-mt-28 pt-8 border-t border-espresso/15 space-y-5">
-                <p className="font-mono text-[11px] tracking-[0.26em] uppercase text-mocha">
-                  02 · ARCHITECTURE &amp; APPROACH
+              <div aria-hidden="true" className="editorial-rule-ornament">
+                <span className="editorial-rule-ornament-diamond" />
+              </div>
+
+              <section id="architecture" className="scroll-mt-28 space-y-5">
+                <p className="font-mono text-[11px] tracking-[0.24em] uppercase text-mocha tabular-nums">
+                  02 · ALUR &amp; PENDEKATAN
                 </p>
                 {project.slug === 'asis-builder-page-generator' && (
                   <AsisArchitectureExhibit />
@@ -563,12 +569,12 @@ const ProjectCaseStudyContent: React.FC<ProjectCaseStudyContentProps> = ({
                   {architectureItems.map((arch, idx) => (
                     <div
                       key={`${project.slug}-arch-${arch.label}`}
-                      className="rounded-2xl bg-offwhite border border-bronze/18 p-5 sm:p-6 space-y-1.5"
+                      className="surface-warm-stationery rounded-2xl p-5 sm:p-6 space-y-1.5"
                     >
                       <p className="font-mono text-[10px] tracking-[0.2em] uppercase text-cognac tabular-nums">
                         {String(idx + 1).padStart(2, '0')} · {arch.label}
                       </p>
-                      <p className="font-sans text-sm md:text-[15px] text-espresso/85 leading-relaxed">
+                      <p className="font-sans text-sm md:text-[15px] text-espresso/85 prose-editorial">
                         {arch.detail}
                       </p>
                     </div>
@@ -576,9 +582,13 @@ const ProjectCaseStudyContent: React.FC<ProjectCaseStudyContentProps> = ({
                 </div>
               </section>
 
-              <section id="highlights" className="scroll-mt-28 pt-8 border-t border-espresso/15 space-y-5">
-                <p className="font-mono text-[11px] tracking-[0.26em] uppercase text-mocha">
-                  03 · KEY HIGHLIGHTS &amp; TECHNICAL NOTES
+              <div aria-hidden="true" className="editorial-rule-ornament">
+                <span className="editorial-rule-ornament-diamond" />
+              </div>
+
+              <section id="highlights" className="scroll-mt-28 space-y-5">
+                <p className="font-mono text-[11px] tracking-[0.24em] uppercase text-mocha tabular-nums">
+                  03 · CATATAN TEKNIS &amp; PERAN
                 </p>
                 <EditorialAccordion
                   items={technicalNotesItems}
@@ -587,12 +597,16 @@ const ProjectCaseStudyContent: React.FC<ProjectCaseStudyContentProps> = ({
                 />
               </section>
 
-              <section id="outcomes" className="scroll-mt-28 pt-8 border-t border-espresso/15 space-y-5">
+              <div aria-hidden="true" className="editorial-rule-ornament">
+                <span className="editorial-rule-ornament-diamond" />
+              </div>
+
+              <section id="outcomes" className="scroll-mt-28 space-y-5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <p className="font-mono text-[11px] tracking-[0.26em] uppercase text-mocha">
-                    04 · OUTCOME &amp; STATUS
+                  <p className="font-mono text-[11px] tracking-[0.24em] uppercase text-mocha tabular-nums">
+                    04 · HASIL &amp; STATUS
                   </p>
-                  <span className="font-mono text-[10px] tracking-[0.16em] uppercase text-cognac">
+                  <span className="font-mono text-[10px] tracking-[0.16em] uppercase text-cognac tabular-nums">
                     {project.verificationState} · {project.yearLabel}
                   </span>
                 </div>
@@ -600,7 +614,7 @@ const ProjectCaseStudyContent: React.FC<ProjectCaseStudyContentProps> = ({
                   {project.outcomes.map((outcome) => (
                     <li
                       key={outcome}
-                      className="flex items-start gap-3 font-sans text-[15px] sm:text-base text-espresso"
+                      className="flex items-start gap-3 font-sans text-[15px] sm:text-base leading-[1.7] text-espresso max-w-[64ch]"
                     >
                       <CheckCircle2
                         className="size-5 text-mocha shrink-0 mt-0.5"
@@ -618,16 +632,17 @@ const ProjectCaseStudyContent: React.FC<ProjectCaseStudyContentProps> = ({
 
       <nav
         aria-label="Navigasi antar studi kasus proyek"
-        className="bg-espresso text-ivory border-t border-champagne/15"
+        className="relative bg-espresso text-ivory border-t border-champagne/15 overflow-hidden"
       >
-        <div className="max-w-[1440px] mx-auto grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5 p-5 sm:p-7 md:p-8 lg:p-10">
+        <CanvasPaperTexture mode="cardstock-dark" />
+        <div className="relative z-10 max-w-[1280px] mx-auto grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5 p-5 sm:p-7 md:p-8 lg:p-10">
           <Link
             to={`/projects/${prevProject.slug}`}
             state={{ navDirection: -1 }}
             onMouseEnter={() => prefetchRoute(`/projects/${prevProject.slug}`)}
             onFocus={() => prefetchRoute(`/projects/${prevProject.slug}`)}
             onTouchStart={() => prefetchRoute(`/projects/${prevProject.slug}`)}
-            className="glass-prism-card relative group rounded-2xl p-6 sm:p-8 md:p-9 lg:p-11 hover:border-champagne/55 active:scale-[0.99] transition-all duration-500 flex flex-col justify-between gap-5 min-w-0 overflow-hidden"
+            className="surface-dossier-folio relative group rounded-2xl p-6 sm:p-8 md:p-9 lg:p-11 flex flex-col justify-between gap-5 min-w-0 overflow-hidden"
           >
             <span
               aria-hidden="true"
@@ -639,10 +654,10 @@ const ProjectCaseStudyContent: React.FC<ProjectCaseStudyContentProps> = ({
                   className="size-3.5 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-x-1.5 motion-reduce:transform-none"
                   aria-hidden="true"
                 />
-                Previous Case Study
+                Studi Kasus Sebelumnya
               </span>
-              <p className="text-[10px] md:text-xs font-mono uppercase tracking-[0.15em] text-taupe">
-                ENTRI {prevProject.index} · {prevProject.category}
+              <p className="text-[10px] md:text-xs font-mono uppercase tracking-[0.15em] text-taupe tabular-nums">
+                {prevProject.index} · {prevProject.category}
               </p>
             </div>
             <span className="relative z-10 font-serif text-2xl sm:text-3xl md:text-4xl font-light text-ivory group-hover:text-champagne transition-colors duration-300 wrap-break-word">
@@ -656,7 +671,7 @@ const ProjectCaseStudyContent: React.FC<ProjectCaseStudyContentProps> = ({
             onMouseEnter={() => prefetchRoute(`/projects/${nextProject.slug}`)}
             onFocus={() => prefetchRoute(`/projects/${nextProject.slug}`)}
             onTouchStart={() => prefetchRoute(`/projects/${nextProject.slug}`)}
-            className="glass-prism-card relative group rounded-2xl p-6 sm:p-8 md:p-9 lg:p-11 hover:border-champagne/55 active:scale-[0.99] transition-all duration-500 flex flex-col justify-between gap-5 md:items-end md:text-right min-w-0 overflow-hidden"
+            className="surface-dossier-folio relative group rounded-2xl p-6 sm:p-8 md:p-9 lg:p-11 flex flex-col justify-between gap-5 md:items-end md:text-right min-w-0 overflow-hidden"
           >
             <span
               aria-hidden="true"
@@ -664,14 +679,14 @@ const ProjectCaseStudyContent: React.FC<ProjectCaseStudyContentProps> = ({
             />
             <div className="relative z-10 space-y-1.5 md:flex md:flex-col md:items-end">
               <span className="inline-flex items-center gap-2 font-mono text-[11px] tracking-[0.22em] uppercase text-champagne">
-                Next Case Study
+                Studi Kasus Berikutnya
                 <ArrowRight
                   className="size-3.5 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-1.5 motion-reduce:transform-none"
                   aria-hidden="true"
                 />
               </span>
-              <p className="text-[10px] md:text-xs font-mono uppercase tracking-[0.15em] text-taupe">
-                ENTRI {nextProject.index} · {nextProject.category}
+              <p className="text-[10px] md:text-xs font-mono uppercase tracking-[0.15em] text-taupe tabular-nums">
+                {nextProject.index} · {nextProject.category}
               </p>
             </div>
             <span className="relative z-10 font-serif text-2xl sm:text-3xl md:text-4xl font-light text-ivory group-hover:text-champagne transition-colors duration-300 wrap-break-word">

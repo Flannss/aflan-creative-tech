@@ -10,7 +10,6 @@ import { ArrowRight } from 'lucide-react';
 import { CanvasPaperTexture } from '@/components/motion/CanvasPaperTexture';
 import { MarkerHighlight } from '@/components/motion/EditorialText';
 import { MagneticButton } from '@/components/motion/MagneticButton';
-import { HairlineRule } from '@/components/motion/Reveal';
 import { personalData } from '@/data/personal';
 import { prefetchRoute } from '@/utils/routePrefetch';
 
@@ -59,14 +58,16 @@ export const InlineMediaManifesto: React.FC = () => {
       style={{ contain: 'layout paint' }}
       className="relative bg-[#F6F1E9] text-[#211814] py-20 sm:py-26 px-5 sm:px-7 md:px-10 lg:px-12 border-t border-[#8A6D4B]/20 overflow-x-clip"
     >
-      <CanvasPaperTexture tone="light" />
+      <CanvasPaperTexture mode="cotton-light" />
 
       <div className="relative z-10 max-w-[1260px] mx-auto space-y-8 sm:space-y-10">
         <div className="flex items-center justify-between gap-4 font-mono text-[10px] sm:text-[11px] tracking-[0.22em] uppercase text-[#654B39]">
           <span>PROFIL SINGKAT</span>
         </div>
 
-        <HairlineRule tone="espresso" />
+        <div aria-hidden="true" className="editorial-rule-ornament">
+          <span className="editorial-rule-ornament-diamond" />
+        </div>
 
         {/* Single-Scroll Progressive Phrase Illumination + 2 Pop-Open Inline Media Frames */}
         <h2
@@ -117,13 +118,19 @@ export const InlineMediaManifesto: React.FC = () => {
           </motion.span>
         </h2>
 
-        {/* Verbatim Personal Philosophy Inset (surface-warm-stationery) + Link to /about */}
-        <div className="surface-warm-stationery rounded-2xl p-5 sm:p-7 flex flex-col lg:flex-row lg:items-end justify-between gap-5">
-          <div className="space-y-2.5 max-w-2xl">
-            <p className="font-serif italic text-lg sm:text-xl text-[#211814] leading-[1.5]">
+        {/* Verbatim Personal Philosophy Archival Note Card (Focal Block 1/4: surface-paper-stack) */}
+        <div className="surface-warm-stationery surface-paper-stack rounded-2xl p-6 sm:p-8 flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+          <div className="space-y-3 max-w-[62ch]">
+            <div className="flex items-center gap-3 font-mono text-[9.5px] tracking-[0.22em] uppercase text-[#8A6D4B]">
+              <span aria-hidden="true" className="font-serif text-2xl leading-none text-[#B08960] -mb-1">
+                &ldquo;
+              </span>
+              <span>CATATAN PRINSIP BELAJAR</span>
+            </div>
+            <p className="font-serif italic text-xl sm:text-[1.4rem] text-[#211814] leading-[1.48] text-pretty">
               &ldquo;{personalData.personalPhilosophy}&rdquo;
             </p>
-            <p className="font-sans text-xs sm:text-sm text-[#33241C]/84 leading-[1.68]">
+            <p className="font-sans text-xs sm:text-sm text-[#33241C]/84 prose-editorial">
               Mahasiswa TI24A Semester 5 Universitas Amikom Purwokerto · Magang di{' '}
               <MarkerHighlight tone="light">PT Puskomedia Indonesia Kreatif</MarkerHighlight>{' '}
               &amp; membangun SatuRuang Creative bersama tim.

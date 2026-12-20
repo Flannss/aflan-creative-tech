@@ -46,9 +46,9 @@ export const achievementsData: AchievementEntry[] = [
     dateLabel: 'Jul 2026',
     status: 'Kredensial Terverifikasi',
     summary:
-      'Menyelesaikan sertifikasi kompetensi jaringan komputer dasar melalui Cisco Networking Academy pada Juli 2026.',
+      'Menyelesaikan sertifikasi dasar jaringan komputer lewat Cisco Networking Academy pada Juli 2026.',
     details:
-      'Mencakup arsitektur jaringan, protokol komunikasi TCP/IP, pengalamatan IPv4/IPv6, konfigurasi perangkat jaringan dasar, serta prinsip keamanan dan konektivitas infrastruktur.',
+      'Lewat kelas ini saya makin paham cara kerja jaringan di balik aplikasi yang biasa saya bangun—mulai dari arsitektur TCP/IP, pengalamatan IPv4/IPv6, konfigurasi perangkat dasar, sampai prinsip konektivitas dan keamanan awal.',
     certificateUrl: '/certificates/cisco-ccna-aflan.pdf',
     certificateFileName: "cisco_Aflan Mu'afa Dzulfiqar.pdf",
   },
@@ -62,9 +62,9 @@ export const achievementsData: AchievementEntry[] = [
     dateLabel: 'Vol. 3 No. 11 · 2026',
     status: 'Publikasi Terindeks',
     summary:
-      "Artikel pengabdian kepada masyarakat yang ditulis oleh Aflan Mu'afa Dzulfiqar (Corresponding Author) bersama tim Universitas Amikom Purwokerto, terbit di Jurnal Pengabdian Masyarakat Bangsa (JPMBA), Volume 3, No. 11, Tahun 2026, hal. 6496–6500 (e-ISSN 2987-0135), terindeks Garuda.",
+      "Artikel pengabdian masyarakat yang saya tulis sebagai Corresponding Author bersama tim Universitas Amikom Purwokerto, terbit di JPMBA Vol. 3 No. 11 (2026, hal. 6496–6500, e-ISSN 2987-0135) dan terindeks Garuda.",
     details:
-      'Kegiatan di Laboratorium Komputer SMP Muhammadiyah 1 Purwokerto bersama sekitar 15 siswa kelas VII melalui penyampaian teori, praktik langsung, dan pendampingan IDE Thonny—mencakup pengenalan Python, program Hello World, variabel, tipe data, input pengguna (biodata), serta sesi reward challenge untuk melatih berpikir logis dan literasi digital.',
+      'Di Laboratorium Komputer SMP Muhammadiyah 1 Purwokerto, kami mendampingi sekitar 15 siswa kelas VII belajar dasar Python lewat IDE Thonny—dari Hello World, variabel, tipe data, input biodata, sampai tantangan kecil. Mengajar dari nol bikin saya belajar menjelaskan konsep teknis dengan bahasa yang sederhana.',
     certificateUrl:
       '/publications/jpmba-pelatihan-python-smp-muhammadiyah-1-purwokerto.pdf',
     certificateFileName:
@@ -97,14 +97,14 @@ export const achievementsData: AchievementEntry[] = [
     id: 'puskomedia-internship',
     code: 'EXP-01',
     category: 'Pengalaman Profesional',
-    title: 'Programmer Intern · ASIS Builder & 1.950-Component QA Audit',
+    title: 'Programmer Intern · ASIS Builder & Audit 1.950 Komponen QA',
     issuer: 'PT Puskomedia Indonesia Kreatif · Magang Kampus Berdampak',
     dateLabel: 'Magang Kampus Berdampak · Purwokerto',
     status: 'Milestone Terverifikasi',
     summary:
-      'Merancang alur penerapan templat dan pengisian data otomatis lembaga pada ASIS Builder, serta mengevaluasi 1.950 komponen Builder (769 terverifikasi sesuai standar, 1.181 catatan perbaikan beserta bukti visual).',
+      'Ikut merancang alur penerapan templat dan pengisian data otomatis lembaga di ASIS Builder, sekaligus memeriksa 1.950 komponen satu per satu (769 lolos standar, 1.181 catatan perbaikan bergambar).',
     details:
-      'Membantu sekolah dan yayasan memiliki website profesional tanpa menulis kode melalui modul generator halaman berbasis templat (profil, kabar, kontak, dan halaman lembaga lainnya) sesuai kepatuhan NDA internal.',
+      'Dari magang ini saya melihat langsung bagaimana produk dipakai operator sekolah dan yayasan sehari-hari—detail kecil seperti jarak elemen, data kosong, atau tampilan di layar HP ternyata sangat menentukan. Seluruh dokumentasi proyek dijaga sesuai NDA perusahaan.',
   },
   {
     id: 'hmpsti-kaderisasi',
@@ -115,9 +115,9 @@ export const achievementsData: AchievementEntry[] = [
     dateLabel: '2025 – Sekarang',
     status: 'Milestone Terverifikasi',
     summary:
-      'Mengoordinasikan program kaderisasi dan pengembangan anggota HMPSTI serta kolaborasi lintas pengurus.',
+      'Mengurus program kaderisasi, pengembangan anggota, dan ritme kerja bareng lintas pengurus di HMPSTI.',
     details:
-      'Merancang dan melaksanakan program Bonding & Upgrading, Evaluasi Kinerja pengurus, serta Malam Keakraban (Makrab TI), di samping keterlibatan sebagai Panitia TECH4FEST.',
+      'Bersama tim pengurus, saya ikut menyiapkan Bonding & Upgrading, Evaluasi Kinerja berkala, dan Malam Keakraban (Makrab TI), selain pernah membantu kepanitiaan TECH4FEST. Banyak pelajaran soal komunikasi tim dan menjaga komitmen bareng.',
   },
   {
     id: 'gt-computer-pkl',
@@ -128,9 +128,9 @@ export const achievementsData: AchievementEntry[] = [
     dateLabel: 'PKL 3 Bulan · Kelas XI',
     status: 'Milestone Terverifikasi',
     summary:
-      'Menyelesaikan Praktik Kerja Lapangan selama 3 bulan pada kelas XI SMK Wiworotomo Purwokerto di GT Computer Purwokerto.',
+      'Menjalani Praktik Kerja Lapangan 3 bulan saat kelas XI SMK Wiworotomo Purwokerto di GT Computer Purwokerto.',
     details:
-      'Menangani diagnostik dan reparasi hardware maupun software PC & laptop, manajemen inventaris suku cadang (spare parts), serta konsultasi teknis dan pengadaan unit pelanggan.',
+      'Pengalaman pertama bekerja langsung dengan perangkat dan pelanggan nyata: mengecek kerusakan hardware maupun software PC dan laptop, merapikan stok suku cadang, sampai membantu menjelaskan spesifikasi unit sesuai kebutuhan pembeli.',
   },
   {
     id: 'amikom-ti-study',
@@ -141,8 +141,8 @@ export const achievementsData: AchievementEntry[] = [
     dateLabel: '2024 – Sekarang',
     status: 'Milestone Terverifikasi',
     summary:
-      'Menempuh pendidikan sarjana S1 Teknologi Informasi (TI24A, Semester 5) di Universitas Amikom Purwokerto sebagai alumni SMK Wiworotomo Purwokerto.',
+      'Sedang menempuh kuliah S1 Teknologi Informasi (TI24A, Semester 5) di Universitas Amikom Purwokerto selepas lulus dari SMK Wiworotomo Purwokerto.',
     details:
-      'Membangun kompetensi pada Web Development, Mobile Application (Flutter & Firebase), basis data MySQL, Software Quality Assurance, Jaringan Komputer (CCNA), Cybersecurity, dan Kriptografi.',
+      'Di kampus saya memperdalam pengembangan web, aplikasi mobile (Flutter & Firebase), basis data MySQL, Software Quality Assurance, jaringan komputer (CCNA), serta dasar cybersecurity dan kriptografi.',
   },
 ];

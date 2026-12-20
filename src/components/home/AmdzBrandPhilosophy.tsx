@@ -105,7 +105,7 @@ export const AmdzBrandPhilosophy: React.FC = () => {
       aria-label="Filosofi Logo Brand AMDZ"
       className="bg-warm-walnut-wash relative text-ivory py-14 sm:py-18 md:py-22 lg:py-26 px-5 sm:px-7 md:px-10 lg:px-12 border-y border-champagne/15 overflow-x-clip"
     >
-      <CanvasPaperTexture tone="dark" />
+      <CanvasPaperTexture mode="cardstock-dark" />
       <div className="relative z-10 max-w-[1440px] mx-auto space-y-10 lg:space-y-12">
         <HairlineRule tone="champagne" />
 

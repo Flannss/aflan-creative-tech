@@ -32,21 +32,22 @@ export const skillTiers: Array<'All' | SkillTier> = [
 ];
 
 /**
- * Pemetaan kompetensi teknis berbasis pengalaman akademik dan proyek nyata.
+ * Catatan keahlian teknis berbasis proyek, magang, dan kuliah yang benar-benar dikerjakan.
  */
 export const skillDomains: SkillDomain[] = [
   {
     id: 'web-development',
     index: '01',
     title: 'Programming & Web Development',
-    subtitle: 'Frontend modern, bahasa pemrograman inti & aplikasi web server-side',
+    subtitle: 'Tampilan web, bahasa inti & aplikasi server-side',
     description:
-      'Membangun antarmuka web responsif menggunakan HTML, CSS, JavaScript, TypeScript, React.js, dan Tailwind CSS, didukung pemahaman pengembangan PHP/Laravel serta bahasa pemrograman Java dan Python.',
+      'Bidang yang paling sering saya pegang sehari-hari: menyusun halaman web yang nyaman dibuka di HP maupun laptop dengan React, TypeScript, dan Tailwind CSS, plus pemahaman Laravel, Python, dan Java dari kuliah serta magang.',
     items: [
       {
         name: 'HTML & CSS',
         tier: 'Hands-on Experience',
-        context: 'Markup semantik, CSS Grid, Flexbox, dan tata letak responsif lintas ukuran layar.',
+        context:
+          'Dipakai untuk menjaga struktur halaman tetap rapi, semantik, dan tidak berantakan saat layar diperkecil.',
         proofProjects: [
           { slug: 'kompresor-media', label: 'Kompresor Media' },
           { slug: 'aflan-digital-identity', label: 'AFLAN DOSSIER' },
@@ -55,7 +56,8 @@ export const skillDomains: SkillDomain[] = [
       {
         name: 'JavaScript',
         tier: 'Hands-on Experience',
-        context: 'Interaksi antarmuka, manajemen state, dan pemrosesan media lokal browser pada Kompresor Media · BY AMDZ.',
+        context:
+          'Saya pakai untuk logika interaksi halaman sampai pemrosesan foto dan video lokal browser di Kompresor Media · BY AMDZ.',
         proofProjects: [
           { slug: 'kompresor-media', label: 'Kompresor Media' },
         ],
@@ -63,16 +65,18 @@ export const skillDomains: SkillDomain[] = [
       {
         name: 'React.js',
         tier: 'Hands-on Experience',
-        context: 'Arsitektur komponen modular, custom hooks, dan routing multi-halaman pada AFLAN DOSSIER.',
+        context:
+          'Alat utama saya untuk memecah tampilan jadi komponen kecil yang gampang dirawat ulang di situs multi-halaman.',
         proofProjects: [
           { slug: 'aflan-digital-identity', label: 'AFLAN DOSSIER' },
-          { slug: 'satu-ruang-creative', label: 'SatuRuangCreative' },
+          { slug: 'satu-ruang-creative', label: 'SatuRuang Creative' },
         ],
       },
       {
         name: 'Tailwind CSS',
         tier: 'Hands-on Experience',
-        context: 'Design token terstruktur, tipografi editorial, dan evaluasi komponen templat pada ASIS Builder.',
+        context:
+          'Membantu saya menjaga jarak, warna, dan ukuran huruf tetap seragam lintas layar, termasuk waktu memeriksa komponen ASIS Builder.',
         proofProjects: [
           { slug: 'aflan-digital-identity', label: 'AFLAN DOSSIER' },
           { slug: 'asis-builder-page-generator', label: 'ASIS Builder (NDA)' },
@@ -81,7 +85,8 @@ export const skillDomains: SkillDomain[] = [
       {
         name: 'TypeScript',
         tier: 'Working Knowledge',
-        context: 'Struktur data bertipe aman untuk menjaga keandalan kode frontend dan engine interaktif.',
+        context:
+          'Saya pakai supaya struktur data dan props komponen ketahuan salahnya sejak awal sebelum sampai ke browser.',
         proofProjects: [
           { slug: 'aflan-digital-identity', label: 'AFLAN DOSSIER' },
         ],
@@ -89,7 +94,8 @@ export const skillDomains: SkillDomain[] = [
       {
         name: 'PHP & Laravel',
         tier: 'Working Knowledge',
-        context: 'Pola MVC, Blade template, serta perancangan alur penerapan templat dan pengisian data otomatis pada ASIS Builder.',
+        context:
+          'Dipakai saat magang di PT Puskomedia untuk alur penerapan templat dan pengisian data otomatis lembaga di ASIS Builder.',
         proofProjects: [
           { slug: 'asis-builder-page-generator', label: 'ASIS Builder (NDA)' },
         ],
@@ -97,17 +103,20 @@ export const skillDomains: SkillDomain[] = [
       {
         name: 'Python',
         tier: 'Working Knowledge',
-        context: 'Pemrograman dasar, otomasi skrip, serta pengajaran dasar Python pada pengabdian masyarakat (publikasi JPMBA 2026).',
+        context:
+          'Dipakai untuk skrip sederhana, latihan logika, dan materi pelatihan dasar Python untuk siswa SMP (terbit di JPMBA 2026).',
       },
       {
         name: 'Java',
         tier: 'Working Knowledge',
-        context: 'Pemrograman berorientasi objek (OOP) dan struktur data pada perkuliahan S1 Teknologi Informasi.',
+        context:
+          'Fondasi pemrograman berorientasi objek dan struktur data yang saya pelajari di perkuliahan S1 Teknologi Informasi.',
       },
       {
         name: 'Next.js',
         tier: 'Currently Learning',
-        context: 'Mendalami App Router, server components, dan arsitektur full-stack React modern.',
+        context:
+          'Sedang saya pelajari perlahan, terutama cara kerja App Router dan server components untuk proyek React skala lebih besar.',
       },
     ],
   },
@@ -115,14 +124,15 @@ export const skillDomains: SkillDomain[] = [
     id: 'mobile-development',
     index: '02',
     title: 'Mobile & Database',
-    subtitle: 'Aplikasi mobile lintas platform, basis data relasional & layanan cloud',
+    subtitle: 'Aplikasi mobile Flutter, basis data MySQL & Firebase',
     description:
-      'Mengembangkan aplikasi mobile Flutter & Dart terintegrasi Firebase (Authentication, Cloud Firestore, Storage) pada SOMASII serta mengelola basis data relasional MySQL.',
+      'Dipakai langsung saat membangun aplikasi Lost & Found kampus SOMASII dengan Flutter, Dart, dan layanan Firebase, serta praktik perancangan tabel relasional di MySQL.',
     items: [
       {
         name: 'Flutter',
         tier: 'Working Knowledge',
-        context: 'Penyusunan widget tree modular dan antarmuka mobile lintas platform pada aplikasi kampus SOMASII.',
+        context:
+          'Saya pakai untuk menyusun layar dan alur pelaporan barang yang ringkas di aplikasi mobile kampus SOMASII.',
         proofProjects: [
           { slug: 'somasii-lost-and-found', label: 'SOMASII' },
         ],
@@ -130,7 +140,8 @@ export const skillDomains: SkillDomain[] = [
       {
         name: 'Dart',
         tier: 'Working Knowledge',
-        context: 'Model data, alur layar, dan manajemen state aplikasi mobile Flutter.',
+        context:
+          'Dipakai untuk merapikan model data, navigasi layar, dan pengelolaan state aplikasi SOMASII.',
         proofProjects: [
           { slug: 'somasii-lost-and-found', label: 'SOMASII' },
         ],
@@ -138,12 +149,14 @@ export const skillDomains: SkillDomain[] = [
       {
         name: 'MySQL',
         tier: 'Working Knowledge',
-        context: 'Perancangan skema relasional, query SQL, dan pengelolaan data terstruktur untuk aplikasi web.',
+        context:
+          'Saya pakai untuk merancang relasi tabel dan menulis query data terstruktur pada tugas kuliah maupun latihan backend.',
       },
       {
         name: 'Firebase Auth & Cloud Firestore',
         tier: 'Working Knowledge',
-        context: 'Autentikasi pengguna serta real-time CRUD pelaporan barang pada aplikasi Lost & Found SOMASII.',
+        context:
+          'Menangani login akun dan pencatatan laporan barang secara real-time supaya pembaruan di SOMASII langsung terbaca.',
         proofProjects: [
           { slug: 'somasii-lost-and-found', label: 'SOMASII' },
         ],
@@ -151,7 +164,8 @@ export const skillDomains: SkillDomain[] = [
       {
         name: 'Firebase Storage',
         tier: 'Working Knowledge',
-        context: 'Penyimpanan dokumentasi foto barang pada alur pelaporan dan verifikasi klaim SOMASII.',
+        context:
+          'Dipakai untuk menyimpan foto barang temuan dan barang hilang agar admin mudah memverifikasi klaim pemilik.',
         proofProjects: [
           { slug: 'somasii-lost-and-found', label: 'SOMASII' },
         ],
@@ -162,14 +176,15 @@ export const skillDomains: SkillDomain[] = [
     id: 'software-testing-qa',
     index: '03',
     title: 'Software Testing & QA Engineering',
-    subtitle: 'Evaluasi komponen berskala besar, analisis sistem & dokumentasi bukti visual',
+    subtitle: 'Audit komponen, analisis alur & catatan bug bergambar',
     description:
-      'Diterapkan langsung pada program Magang Kampus Berdampak di PT Puskomedia Indonesia Kreatif melalui audit sistematis 1.950 komponen ASIS Builder (769 terverifikasi standar, 1.181 catatan perbaikan beserta bukti visual).',
+      'Kebiasaan yang paling banyak membentuk ketelitian saya. Berangkat dari magang di PT Puskomedia Indonesia Kreatif saat mengaudit 1.950 komponen ASIS Builder (769 lolos standar, 1.181 dicatat dengan bukti visual).',
     items: [
       {
         name: 'Software Evaluation & Functional Testing',
         tier: 'Hands-on Experience',
-        context: 'Audit fungsional 1.950 komponen ASIS Builder, pengujian alur penerapan templat, dan validasi responsivitas lintas perangkat.',
+        context:
+          'Memeriksa 1.950 komponen ASIS Builder satu per satu untuk memastikan fungsi templat berjalan sesuai harapan di semua layar.',
         proofProjects: [
           { slug: 'asis-builder-page-generator', label: 'ASIS Builder (NDA)' },
         ],
@@ -177,7 +192,8 @@ export const skillDomains: SkillDomain[] = [
       {
         name: 'Evidence-Based QA Documentation',
         tier: 'Hands-on Experience',
-        context: 'Mendokumentasikan 1.181 catatan perbaikan lengkap dengan bukti visual, langkah reproduksi, dan rekomendasi tindak lanjut untuk tim pengembang.',
+        context:
+          'Menulis 1.181 catatan perbaikan lengkap dengan tangkapan layar, langkah ulang bug, dan saran perbaikan agar mudah ditindaklanjuti developer.',
         proofProjects: [
           { slug: 'asis-builder-page-generator', label: 'ASIS Builder (NDA)' },
         ],
@@ -185,7 +201,8 @@ export const skillDomains: SkillDomain[] = [
       {
         name: 'System Requirement Analysis',
         tier: 'Hands-on Experience',
-        context: 'Memetakan kebutuhan website sekolah/yayasan ke spesifikasi modul templat dan pengisian data otomatis akun lembaga.',
+        context:
+          'Menerjemahkan kebutuhan website sekolah dan yayasan menjadi alur templat serta pengisian data otomatis yang tidak membingungkan operator.',
         proofProjects: [
           { slug: 'asis-builder-page-generator', label: 'ASIS Builder (NDA)' },
         ],
@@ -193,7 +210,8 @@ export const skillDomains: SkillDomain[] = [
       {
         name: 'Debugging & Cross-Device QA',
         tier: 'Hands-on Experience',
-        context: 'Menelusuri cacat layout, state, dan performa di layar desktop, tablet, maupun ponsel.',
+        context:
+          'Mencari detail yang sering terlewat seperti teks kepotong, tombol susah diklik, atau layout geser di desktop, tablet, dan ponsel.',
         proofProjects: [
           { slug: 'kompresor-media', label: 'Kompresor Media' },
           { slug: 'aflan-digital-identity', label: 'AFLAN DOSSIER' },
@@ -205,23 +223,25 @@ export const skillDomains: SkillDomain[] = [
     id: 'ui-ux-design',
     index: '04',
     title: 'Responsive UI/UX',
-    subtitle: 'Hierarki tipografi, desain responsif & sistem antarmuka berbasis komponen',
+    subtitle: 'Keterbacaan, struktur komponen & gerak yang tenang',
     description:
-      'Merancang antarmuka yang jelas, kontras terbaca, dan adaptif di desktop, tablet, maupun ponsel dengan sistem komponen yang konsisten.',
+      'Buat saya, tampilan yang baik itu bukan yang paling ramai, melainkan yang jelas dibaca, enak dinavigasi, dan tetap terasa utuh dari layar lebar sampai layar HP.',
     items: [
       {
         name: 'Responsive UI/UX Design',
         tier: 'Hands-on Experience',
-        context: 'Adaptasi tata letak, hierarki tipografi, dan alur pengguna pada SatuRuangCreative, Kompresor Media, dan AFLAN DOSSIER.',
+        context:
+          'Menata hierarki teks, kontras warna, dan alur pengguna di SatuRuang Creative, Kompresor Media, serta situs ini.',
         proofProjects: [
-          { slug: 'satu-ruang-creative', label: 'SatuRuangCreative' },
+          { slug: 'satu-ruang-creative', label: 'SatuRuang Creative' },
           { slug: 'aflan-digital-identity', label: 'AFLAN DOSSIER' },
         ],
       },
       {
         name: 'Component-Based Interface',
         tier: 'Hands-on Experience',
-        context: 'Menyusun antarmuka modular dan templat halaman yang mudah dipakai ulang serta konsisten secara visual.',
+        context:
+          'Merancang blok antarmuka yang seragam dan mudah dipakai ulang agar tampilan antarmuka tidak terasa tambal-sulam.',
         proofProjects: [
           { slug: 'kompresor-media', label: 'Kompresor Media' },
           { slug: 'asis-builder-page-generator', label: 'ASIS Builder (NDA)' },
@@ -230,7 +250,8 @@ export const skillDomains: SkillDomain[] = [
       {
         name: 'Interaction & Motion Design',
         tier: 'Working Knowledge',
-        context: 'Transisi antarmuka berbasis GPU dan umpan balik interaksi yang tenang serta menghormati preferensi aksesibilitas.',
+        context:
+          'Menambahkan transisi GPU ringan sebagai umpan balik interaksi yang halus sambil tetap menghormati pengaturan reduced-motion.',
         proofProjects: [
           { slug: 'aflan-digital-identity', label: 'AFLAN DOSSIER' },
         ],
@@ -241,24 +262,27 @@ export const skillDomains: SkillDomain[] = [
     id: 'network-security-tools',
     index: '05',
     title: 'Network, Security & Engineering Tools',
-    subtitle: 'Fondasi jaringan CCNA, keamanan informasi & perangkat kerja harian',
+    subtitle: 'Dasar jaringan CCNA, keamanan data & alat kerja harian',
     description:
-      'Fondasi jaringan komputer tersertifikasi CCNA Cisco, pemahaman dasar cybersecurity dan kriptografi dari perkuliahan S1 TI, serta alat bantu pengembangan perangkat lunak harian.',
+      'Bekal infrastruktur dan alat kerja sehari-hari: mulai dari sertifikasi jaringan CCNA Cisco, materi keamanan informasi di kuliah, hingga perangkat dokumentasi untuk tim dan organisasi.',
     items: [
       {
         name: 'Jaringan Komputer (CCNA Cisco)',
         tier: 'Hands-on Experience',
-        context: 'Tersertifikasi CCNA: Introduction to Networks (Cisco Networking Academy, Jul 2026) — TCP/IP, IPv4/IPv6, dan konfigurasi perangkat dasar.',
+        context:
+          'Sertifikasi CCNA: Introduction to Networks (Cisco Networking Academy, Jul 2026) yang menguatkan pemahaman TCP/IP, IPv4/IPv6, dan konfigurasi dasar.',
       },
       {
         name: 'Cybersecurity & Kriptografi',
         tier: 'Working Knowledge',
-        context: 'Pemahaman prinsip keamanan sistem informasi, enkripsi dasar, dan perlindungan integritas data pada studi S1 Teknologi Informasi.',
+        context:
+          'Mempelajari dasar perlindungan integritas data, prinsip enkripsi, dan keamanan sistem informasi selama kuliah S1 Teknologi Informasi.',
       },
       {
         name: 'Visual Studio Code & Git / GitHub',
         tier: 'Hands-on Experience',
-        context: 'Lingkungan pengembangan harian, kontrol versi terstruktur, manajemen cabang, dan publikasi proyek web.',
+        context:
+          'Alat kerja harian untuk menulis kode, merapikan riwayat commit, mengelola cabang, dan merilis proyek web.',
         proofProjects: [
           { slug: 'aflan-digital-identity', label: 'AFLAN DOSSIER' },
           { slug: 'kompresor-media', label: 'Kompresor Media' },
@@ -267,7 +291,8 @@ export const skillDomains: SkillDomain[] = [
       {
         name: 'Framer & Microsoft Office',
         tier: 'Hands-on Experience',
-        context: 'Publikasi situs studio SatuRuang Creative di Framer serta dokumentasi laporan QA, evaluasi komponen, dan administrasi organisasi HMPSTI.',
+        context:
+          'Dipakai untuk merilis showcase SatuRuang Creative di Framer serta menyusun laporan audit QA dan dokumen organisasi HMPSTI.',
         proofProjects: [
           { slug: 'satu-ruang-creative', label: 'SatuRuang Creative' },
         ],
@@ -278,14 +303,15 @@ export const skillDomains: SkillDomain[] = [
     id: 'ai-augmented-dev',
     index: '06',
     title: 'AI-Augmented Development',
-    subtitle: 'Vibe Coding, spesifikasi terstruktur & kolaborasi pengembangan dengan AI',
+    subtitle: 'Vibe Coding terarah, spesifikasi fitur & pengecekan hasil',
     description:
-      'Sebagai mahasiswa TI yang terus belajar dan bereksperimen melalui proyek nyata, saya memadukan pemahaman teknis dengan kolaborasi AI secara disiplin untuk mempercepat prototipe, memecah alur fitur, dan mengaudit kualitas hasil akhir.',
+      'Sebagai mahasiswa yang terus belajar lewat proyek nyata, saya memakai AI sebagai teman diskusi teknis—bukan untuk terima jadi, melainkan untuk mempercepat prototipe sambil tetap mengaudit kode dan tampilannya secara manual.',
     items: [
       {
         name: 'Vibe Coding & AI Collaboration',
         tier: 'Hands-on Experience',
-        context: 'Membangun, mengiterasi, dan menyempurnakan antarmuka web end-to-end dengan memecah arsitektur fitur serta mengawal konsistensi kode secara langsung.',
+        context:
+          'Memecah fitur menjadi langkah kecil dan beriterasi cepat membangun antarmuka web sambil menjaga struktur kodenya tetap terkontrol.',
         proofProjects: [
           { slug: 'aflan-digital-identity', label: 'AFLAN DOSSIER' },
           { slug: 'kompresor-media', label: 'Kompresor Media' },
@@ -294,7 +320,8 @@ export const skillDomains: SkillDomain[] = [
       {
         name: 'System Specification & Structured Prompting',
         tier: 'Hands-on Experience',
-        context: 'Merumuskan spesifikasi teknis, batasan kualitas, dan instruksi terstruktur agar keluaran kolaborasi AI tetap faktual, rapi, dan mudah diuji.',
+        context:
+          'Menulis batasan ruang lingkup, fakta data, dan aturan desain yang jelas supaya keluaran kolaborasi AI tetap rapi dan mudah diuji.',
         proofProjects: [
           { slug: 'aflan-digital-identity', label: 'AFLAN DOSSIER' },
         ],
@@ -302,7 +329,8 @@ export const skillDomains: SkillDomain[] = [
       {
         name: 'AI-Assisted Code & QA Verification',
         tier: 'Working Knowledge',
-        context: 'Menggunakan peninjauan berbantuan AI sebagai lapis tambahan bersama pengujian manual lintas perangkat dan pemeriksaan TypeScript/ESLint.',
+        context:
+          'Memakai tinjauan berbantuan AI sebagai pemeriksaan awal sebelum saya uji ulang manual bersama TypeScript, ESLint, dan cek layar langsung.',
       },
     ],
   },
