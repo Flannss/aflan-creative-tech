@@ -56,7 +56,7 @@ export const InlineMediaManifesto: React.FC = () => {
       ref={sectionRef}
       aria-label="Ringkasan cara kerja Aflan"
       style={{ contain: 'layout paint' }}
-      className="relative bg-[#F6F1E9] text-[#211814] py-20 sm:py-26 px-5 sm:px-7 md:px-10 lg:px-12 border-t border-[#8A6D4B]/20 overflow-x-clip"
+      className="bg-gallery-ivory-wash relative text-[#211814] py-20 sm:py-26 px-5 sm:px-7 md:px-10 lg:px-12 border-t border-[#8A6D4B]/20 overflow-x-clip"
     >
       <CanvasPaperTexture mode="cotton-light" />
 

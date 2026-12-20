@@ -173,13 +173,13 @@ export const HomePage: React.FC<HomePageProps> = ({ introReady = true }) => {
           className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-linear-to-b from-transparent via-[#211814]/55 to-[#211814] z-[4]"
         />
 
-        {/* Cover Stage: Gentle Vertical Settle Beneath Lifting Curtain (`y: 18px -> 0`) */}
+        {/* Cover Stage: Gentle Vertical Settle Beneath Lifting Curtain (`y: 14px -> 0`) */}
         <div className="relative z-10 max-w-[1440px] w-full mx-auto my-auto py-2 sm:py-3 lg:py-2">
           <motion.div
-            initial={startedHiddenRef.current && !disableMotion ? { opacity: 0.9, y: 18 } : false}
-            animate={introReady ? { opacity: 1, y: 0 } : { opacity: 0.9, y: 18 }}
+            initial={startedHiddenRef.current && !disableMotion ? { opacity: 0.92, y: 14 } : false}
+            animate={introReady ? { opacity: 1, y: 0 } : { opacity: 0.92, y: 14 }}
             transition={{
-              duration: disableMotion ? 0 : 0.6,
+              duration: disableMotion ? 0 : 0.58,
               ease: EASE_LUXURY,
             }}
             className="w-full will-change-[transform,opacity]"

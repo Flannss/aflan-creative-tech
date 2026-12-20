@@ -246,23 +246,23 @@ const AppRoutes: React.FC<{ introReady: boolean }> = ({ introReady }) => {
   );
 };
 
-const INTRO_SEEN_KEY = 'aflan-intro-seen';
+let hasPlayedSplashThisLoad = false;
 
 const AppShell: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const [showSplash, setShowSplash] = useState<boolean>(() => {
-    try {
-      return (
-        typeof window !== 'undefined' &&
-        !window.sessionStorage.getItem(INTRO_SEEN_KEY)
-      );
-    } catch {
-      return false;
-    }
+    if (typeof window === 'undefined' || hasPlayedSplashThisLoad) return false;
+    return location.pathname === '/';
   });
   const [splashExitKind, setSplashExitKind] = useState<SplashExitKind>('auto');
   const [introReady, setIntroReady] = useState<boolean>(() => !showSplash);
+
+  useEffect(() => {
+    if (location.pathname !== '/') {
+      hasPlayedSplashThisLoad = true;
+    }
+  }, [location.pathname]);
 
   useEffect(() => {
     if (showSplash || introReady) return;
@@ -280,11 +280,7 @@ const AppShell: React.FC = () => {
 
   const handleEnterPortfolio = useCallback(
     (exitKind: SplashExitKind, targetPath?: string) => {
-      try {
-        window.sessionStorage.setItem(INTRO_SEEN_KEY, '1');
-      } catch {
-        // Ignore restricted storage environments
-      }
+      hasPlayedSplashThisLoad = true;
       if (targetPath && targetPath !== location.pathname) {
         prefetchRoute(targetPath);
         navigate(targetPath);

@@ -181,7 +181,7 @@ export const PinnedCapabilitiesTrack: React.FC = () => {
       ref={sectionRef}
       aria-label="Empat fokus keahlian utama"
       style={{ contain: 'layout paint' }}
-      className="relative bg-linear-to-b from-[#F6F1E9] via-[#EFE7DA] to-[#EAE0D0] text-[#211814] py-16 sm:py-24 px-5 sm:px-7 md:px-10 lg:px-12 border-t border-[#8A6D4B]/18 overflow-x-clip"
+      className="bg-gallery-ivory-wash relative text-[#211814] py-16 sm:py-24 px-5 sm:px-7 md:px-10 lg:px-12 border-t border-[#8A6D4B]/18 overflow-x-clip"
     >
       <CanvasPaperTexture mode="cotton-light" />
 
