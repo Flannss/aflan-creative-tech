@@ -360,7 +360,7 @@ const ProjectCaseStudyContent: React.FC<ProjectCaseStudyContentProps> = ({
 
       <section className="bg-ivory text-espresso py-14 sm:py-16 md:py-20 lg:py-24 px-5 sm:px-7 md:px-10 lg:px-12">
         <div className="max-w-[1440px] mx-auto space-y-12 sm:space-y-16">
-          <figure className="group rounded-2xl border border-bronze/22 bg-obsidian overflow-hidden shadow-2xl">
+          <figure className="group rounded-2xl border border-bronze/22 bg-obsidian overflow-hidden shadow-md">
             <button
               type="button"
               onClick={openLightbox}

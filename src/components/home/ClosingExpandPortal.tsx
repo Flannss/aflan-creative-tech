@@ -101,7 +101,7 @@ export const ClosingExpandPortal: React.FC = () => {
       className="relative bg-[#211814] text-[#F6F1E9] pt-20 sm:pt-28 pb-16 sm:pb-24 px-5 sm:px-7 md:px-10 lg:px-12 border-t border-[#453227]/75 overflow-hidden"
     >
       <CanvasPaperTexture tone="dark" />
-      <CalmBackdrop variant="ambient-veil" tone="dark" />
+      <CalmBackdrop variant="silk-caustic" tone="dark" />
 
       <motion.div
         style={{ scale: plateScale, y: plateY, opacity: plateOpacity }}
@@ -109,7 +109,7 @@ export const ClosingExpandPortal: React.FC = () => {
       >
         <SpotlightCard
           tone="dark"
-          className="rounded-2xl bg-[#33241C] border border-[#B08960]/38 px-6 py-12 sm:px-12 sm:py-16 md:py-20 text-center shadow-[0_26px_64px_rgba(10,6,4,0.44)]"
+          className="rounded-2xl bg-[#33241C] border border-[#B08960]/38 px-6 py-12 sm:px-12 sm:py-16 md:py-20 text-center shadow-md"
         >
           {/* Subtle Static Warm Bronze Radial Glow */}
           <div

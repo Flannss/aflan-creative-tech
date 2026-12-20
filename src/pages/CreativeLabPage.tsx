@@ -1,15 +1,45 @@
-import React, { useState } from 'react';
+import React, { Suspense, lazy, useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { AtelierCard3DExhibit } from '@/components/lab/AtelierCard3DExhibit';
-import { MediaCompareSliderExhibit } from '@/components/lab/MediaCompareSliderExhibit';
-import { QaLayoutInspectorExhibit } from '@/components/lab/QaLayoutInspectorExhibit';
 import { NextChapterStrip } from '@/components/layout/NextChapterStrip';
 import { CalmBackdrop } from '@/components/motion/CalmBackdrop';
 import { HairlineRule, Reveal } from '@/components/motion/Reveal';
 import { TextReveal } from '@/components/motion/TextReveal';
 import { EASE_LUXURY } from '@/utils/motion';
 
-type LabModuleId = 'qa-inspector' | 'media-compare' | 'card3d';
+// Lazy-load each of the 5 real Lab exhibits so initial /lab bundle stays super lean
+const QaLayoutInspectorExhibit = lazy(() =>
+  import('@/components/lab/QaLayoutInspectorExhibit').then((m) => ({
+    default: m.QaLayoutInspectorExhibit,
+  })),
+);
+const MediaCompareSliderExhibit = lazy(() =>
+  import('@/components/lab/MediaCompareSliderExhibit').then((m) => ({
+    default: m.MediaCompareSliderExhibit,
+  })),
+);
+const MotionPhysicsExhibit = lazy(() =>
+  import('@/components/lab/MotionPhysicsExhibit').then((m) => ({
+    default: m.MotionPhysicsExhibit,
+  })),
+);
+const WcagContrastExhibit = lazy(() =>
+  import('@/components/lab/WcagContrastExhibit').then((m) => ({
+    default: m.WcagContrastExhibit,
+  })),
+);
+const AtelierCard3DExhibit = lazy(() =>
+  import('@/components/lab/AtelierCard3DExhibit').then((m) => ({
+    default: m.AtelierCard3DExhibit,
+  })),
+);
+
+type LabModuleId =
+  | 'qa-inspector'
+  | 'media-compare'
+  | 'motion-physics'
+  | 'wcag-contrast'
+  | 'card3d';
 
 interface LabModuleTab {
   id: LabModuleId;
@@ -32,36 +62,99 @@ const LAB_MODULES: readonly LabModuleTab[] = [
     hint: 'Kompresi gambar lokal nyata di browser via Canvas API — unggah foto sendiri, atur kualitas, geser pembanding, lalu unduh hasilnya.',
   },
   {
-    id: 'card3d',
+    id: 'motion-physics',
     code: '03',
-    label: '3D Identity Pass',
-    hint: 'Miringkan kartu identitas 3D untuk menguji pantulan cahaya specular, ganti material, lalu balik untuk akses cepat kontak.',
+    label: 'Studio Kurva & Spring',
+    hint: 'Atur stiffness dan damping, lihat kurva respon pegasnya secara matematis, uji langsung di lintasan, lalu salin konfigurasi Framer atau CSS.',
+  },
+  {
+    id: 'wcag-contrast',
+    code: '04',
+    label: 'Audit Kontras WCAG',
+    hint: 'Kalkulator rasio kontras WCAG 2.1 nyata untuk menguji kombinasi warna tombol dan teks terhadap standar AA Normal, AA Besar, dan AAA.',
+  },
+  {
+    id: 'card3d',
+    code: '05',
+    label: 'Kartu Identitas 3D',
+    hint: 'Miringkan kartu identitas 3D untuk menguji pantulan cahaya, ganti bahan kartu, lalu balik untuk akses cepat email, CV, dan LinkedIn.',
   },
 ] as const;
 
+const BUBBLE_SPRING = {
+  type: 'spring' as const,
+  stiffness: 380,
+  damping: 30,
+  mass: 0.65,
+};
+
+function isValidLabModule(value: string | null): value is LabModuleId {
+  return LAB_MODULES.some((m) => m.id === value);
+}
+
 /**
- * STUDIO LAB (`/lab`) — Interactive Frontend & QA Proof:
- * Three purposeful, immediately understandable modules proving real QA workflow,
- * media comparison engineering, and 3D UI interaction craft.
+ * STUDIO LAB (`/lab`) — 5-Tool Real Client-Side Frontend, UI/UX & QA Workbench:
+ * - Lazy-loaded per active module for lean initial JS & 60–120 FPS smoothness.
+ * - Bubble Tab Bar (hover ghost + active Champagne pill) + Worm Pagination (`01 / 05`).
  */
 export const CreativeLabPage: React.FC = () => {
   const prefersReducedMotion = useReducedMotion();
-  const [activeId, setActiveId] = useState<LabModuleId>('qa-inspector');
+  const [searchParams, setSearchParams] = useSearchParams();
+  const queryTool = searchParams.get('tool');
 
-  const activeModule =
-    LAB_MODULES.find((item) => item.id === activeId) ?? LAB_MODULES[0];
+  const [activeId, setActiveId] = useState<LabModuleId>(() =>
+    isValidLabModule(queryTool) ? queryTool : 'qa-inspector',
+  );
+  const [hoveredId, setHoveredId] = useState<LabModuleId | null>(null);
+
+  useEffect(() => {
+    if (isValidLabModule(queryTool) && queryTool !== activeId) {
+      setActiveId(queryTool);
+    }
+  }, [activeId, queryTool]);
+
+  const handleSelectModule = (nextId: LabModuleId) => {
+    setActiveId(nextId);
+    if (searchParams.get('tool')) {
+      setSearchParams({ tool: nextId }, { replace: true });
+    }
+  };
+
+  const activeIndex = LAB_MODULES.findIndex((item) => item.id === activeId);
+  const activeModule = LAB_MODULES[activeIndex] ?? LAB_MODULES[0];
 
   return (
     <div className="w-full overflow-x-clip">
-      {/* Compact Studio Lab Header + Single-Row Tab Bar Slide */}
+      {/* Compact Studio Lab Header + Bubble Tab Bar + Worm Pagination */}
       <section className="relative bg-[#211814] text-[#F6F1E9] pt-28 sm:pt-32 md:pt-36 pb-8 sm:pb-10 px-5 sm:px-7 md:px-10 lg:px-12 border-b border-[#453227] overflow-hidden">
-        <CalmBackdrop variant="drafting-calm" tone="dark" />
+        <CalmBackdrop variant="drafting-nodes" tone="dark" />
         <div className="relative z-10 max-w-[1440px] mx-auto space-y-6">
-          <Reveal variant="up">
-            <span className="font-mono text-[10px] sm:text-xs tracking-[0.2em] uppercase text-[#DFC8A6]">
-              STUDIO LAB
-            </span>
-          </Reveal>
+          <div className="flex items-center justify-between gap-4">
+            <Reveal variant="up">
+              <span className="font-mono text-[10px] sm:text-xs tracking-[0.2em] uppercase text-[#DFC8A6]">
+                STUDIO LAB · 5 ALAT NYATA
+              </span>
+            </Reveal>
+
+            {/* Compact Worm Pagination (`01 / 05`) */}
+            <div className="hidden sm:flex items-center gap-3">
+              <span className="font-mono text-[10.5px] tracking-[0.18em] text-[#DFC8A6]/85 tabular-nums">
+                {activeModule.code} / 05
+              </span>
+              <div aria-hidden="true" className="flex items-center gap-1.5">
+                {LAB_MODULES.map((mod) => (
+                  <motion.span
+                    key={`worm-${mod.id}`}
+                    layout
+                    transition={{ type: 'spring', stiffness: 360, damping: 28 }}
+                    className={`block h-1.5 rounded-full transition-colors ${
+                      mod.id === activeId ? 'w-7 bg-[#DFC8A6]' : 'w-1.5 bg-[#DFC8A6]/26'
+                    }`}
+                  />
+                ))}
+              </div>
+            </div>
+          </div>
 
           <HairlineRule tone="champagne" immediate />
 
@@ -80,34 +173,47 @@ export const CreativeLabPage: React.FC = () => {
             </div>
             <Reveal variant="up" delay={0.08} className="lg:col-span-5">
               <p className="font-sans text-sm sm:text-base text-[#EAE0D0]/84 leading-[1.7]">
-                Coba langsung cara saya menguji layout, membandingkan kualitas media, dan merancang interaksi antarmuka.
+                Lima alat interaktif yang berjalan langsung di browser — mulai dari uji layout QA, kompresi WebP, kurva pegas, sampai hitung kontras warna.
               </p>
             </Reveal>
           </div>
 
           <nav
-            aria-label="Pilih modul Studio Lab"
-            className="pt-1 inline-flex max-w-full items-center gap-1 rounded-full bg-[#33241C]/85 border border-[#453227] p-1 overflow-x-auto scrollbar-hide"
+            aria-label="Pilih alat Studio Lab"
+            onMouseLeave={() => setHoveredId(null)}
+            className="pt-1 inline-flex max-w-full items-center gap-1 rounded-full bg-[#33241C]/88 border border-[#453227] p-1 overflow-x-auto scrollbar-hide"
           >
             {LAB_MODULES.map((tab) => {
               const isActive = tab.id === activeId;
+              const isGhost = !isActive && hoveredId === tab.id;
               return (
                 <button
                   key={tab.id}
                   type="button"
-                  onClick={() => setActiveId(tab.id)}
+                  onClick={() => handleSelectModule(tab.id)}
+                  onMouseEnter={() => setHoveredId(tab.id)}
+                  onFocus={() => setHoveredId(tab.id)}
                   aria-current={isActive ? 'page' : undefined}
-                  className={`relative isolate shrink-0 inline-flex items-center gap-2 min-h-[42px] px-4 py-1.5 rounded-full font-mono text-[11px] tracking-[0.14em] uppercase transition-colors cursor-pointer ${
+                  className={`relative isolate shrink-0 inline-flex items-center gap-2 min-h-[42px] px-4 py-1.5 rounded-full font-mono text-[10.5px] sm:text-[11px] tracking-[0.13em] uppercase transition-colors cursor-pointer ${
                     isActive
                       ? 'text-[#211814] font-medium'
                       : 'text-[#EAE0D0]/78 hover:text-[#DFC8A6]'
                   }`}
                 >
+                  {isGhost && (
+                    <motion.span
+                      layoutId="studio-lab-hover-bubble"
+                      aria-hidden="true"
+                      transition={prefersReducedMotion ? { duration: 0 } : BUBBLE_SPRING}
+                      className="pointer-events-none absolute inset-0 z-0 rounded-full bg-[#DFC8A6]/12 border border-[#DFC8A6]/18"
+                    />
+                  )}
                   {isActive && (
                     <motion.span
                       layoutId="studio-lab-tab"
-                      transition={{ type: 'spring', stiffness: 360, damping: 32 }}
-                      className="absolute inset-0 z-0 rounded-full bg-[#DFC8A6]"
+                      aria-hidden="true"
+                      transition={prefersReducedMotion ? { duration: 0 } : BUBBLE_SPRING}
+                      className="pointer-events-none absolute inset-0 z-0 rounded-full bg-[#DFC8A6]"
                     />
                   )}
                   <span className="relative z-10 tabular-nums opacity-75">{tab.code}</span>
@@ -119,13 +225,18 @@ export const CreativeLabPage: React.FC = () => {
         </div>
       </section>
 
-      {/* Main Interactive Stage */}
+      {/* Main Interactive Stage (Mounts ONLY Active Lazy Module) */}
       <section className="relative bg-[#2A1F1A] text-[#F6F1E9] py-8 sm:py-12 md:py-14 px-5 sm:px-7 md:px-10 lg:px-12 min-h-[64vh] overflow-hidden">
-        <CalmBackdrop variant="drafting-calm" tone="dark" className="opacity-55" />
+        <CalmBackdrop variant="drafting-nodes" tone="dark" className="opacity-45" />
         <div className="relative z-10 max-w-[1280px] mx-auto space-y-5">
-          <p className="font-sans text-xs sm:text-sm text-[#EAE0D0]/82 leading-relaxed">
-            {activeModule.hint}
-          </p>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <p className="font-sans text-xs sm:text-sm text-[#EAE0D0]/84 leading-relaxed max-w-3xl">
+              {activeModule.hint}
+            </p>
+            <span className="sm:hidden font-mono text-[10px] tracking-[0.18em] text-[#DFC8A6] tabular-nums">
+              {activeModule.code} / 05
+            </span>
+          </div>
 
           <AnimatePresence mode="wait">
             <motion.div
@@ -134,11 +245,21 @@ export const CreativeLabPage: React.FC = () => {
               animate={{ opacity: 1, y: 0 }}
               exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -6 }}
               transition={{ duration: 0.2, ease: EASE_LUXURY }}
-              className="rounded-2xl bg-[#33241C] border border-[#453227] p-5 sm:p-7 md:p-8 shadow-[0_24px_60px_rgba(10,6,4,0.36)]"
+              className="rounded-2xl bg-[#33241C] border border-[#453227] p-5 sm:p-7 md:p-8 shadow-md"
             >
-              {activeId === 'qa-inspector' && <QaLayoutInspectorExhibit />}
-              {activeId === 'media-compare' && <MediaCompareSliderExhibit />}
-              {activeId === 'card3d' && <AtelierCard3DExhibit />}
+              <Suspense
+                fallback={
+                  <div className="min-h-[380px] flex items-center justify-center font-mono text-[11px] tracking-[0.2em] uppercase text-[#DFC8A6]/75">
+                    MEMUAT ALAT {activeModule.code} · STUDIO LAB
+                  </div>
+                }
+              >
+                {activeId === 'qa-inspector' && <QaLayoutInspectorExhibit />}
+                {activeId === 'media-compare' && <MediaCompareSliderExhibit />}
+                {activeId === 'motion-physics' && <MotionPhysicsExhibit />}
+                {activeId === 'wcag-contrast' && <WcagContrastExhibit />}
+                {activeId === 'card3d' && <AtelierCard3DExhibit />}
+              </Suspense>
             </motion.div>
           </AnimatePresence>
         </div>

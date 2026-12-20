@@ -120,7 +120,7 @@ export const ProjectsPage: React.FC = () => {
     <div className="w-full overflow-x-clip">
       <section className="relative bg-obsidian text-ivory pt-28 sm:pt-32 md:pt-36 pb-12 sm:pb-16 md:pb-18 px-5 sm:px-7 md:px-10 lg:px-12 border-b border-brass/20 overflow-hidden">
         <CanvasPaperTexture tone="dark" />
-        <CalmBackdrop variant="quiet-horizon" tone="dark" />
+        <CalmBackdrop variant="topo-horizon" tone="dark" />
         <div className="relative z-10 max-w-[1440px] mx-auto">
           <Reveal variant="up">
             <span className="text-[10px] md:text-xs font-mono uppercase tracking-[0.18em] whitespace-nowrap font-medium text-champagne">

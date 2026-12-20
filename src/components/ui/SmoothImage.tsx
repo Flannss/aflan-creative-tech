@@ -16,6 +16,7 @@ export const SmoothImage: React.FC<SmoothImageProps> = ({
   onError,
   src,
   alt = '',
+  decoding = 'async',
   ...rest
 }) => {
   const imgRef = useRef<HTMLImageElement | null>(null);
@@ -39,6 +40,7 @@ export const SmoothImage: React.FC<SmoothImageProps> = ({
       ref={imgRef}
       src={src}
       alt={alt}
+      decoding={decoding}
       onLoad={(e) => {
         setLoadedSrc(resolvedSrc);
         onLoad?.(e);

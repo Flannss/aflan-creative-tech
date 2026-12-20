@@ -19,19 +19,31 @@ export const KineticWaveField: React.FC<KineticWaveFieldProps> = ({
   const containerRef = useRef<HTMLDivElement | null>(null);
   const prefersReducedMotion = useReducedMotion();
   const [inView, setInView] = useState(true);
+  const [tabHidden, setTabHidden] = useState(
+    () => typeof document !== 'undefined' && document.hidden,
+  );
 
   useEffect(() => {
     const el = containerRef.current;
-    if (!el || typeof IntersectionObserver === 'undefined') return;
-    const observer = new IntersectionObserver(
-      ([entry]) => setInView(Boolean(entry?.isIntersecting)),
-      { threshold: 0.01 },
-    );
-    observer.observe(el);
-    return () => observer.disconnect();
+    const observer =
+      el && typeof IntersectionObserver !== 'undefined'
+        ? new IntersectionObserver(
+            ([entry]) => setInView(Boolean(entry?.isIntersecting)),
+            { threshold: 0.01 },
+          )
+        : null;
+    if (el && observer) observer.observe(el);
+
+    const onVisibility = () => setTabHidden(document.hidden);
+    document.addEventListener('visibilitychange', onVisibility);
+
+    return () => {
+      observer?.disconnect();
+      document.removeEventListener('visibilitychange', onVisibility);
+    };
   }, []);
 
-  const shouldRotate = active && inView && !prefersReducedMotion;
+  const shouldRotate = active && inView && !tabHidden && !prefersReducedMotion;
 
   return (
     <div

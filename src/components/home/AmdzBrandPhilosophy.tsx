@@ -321,6 +321,59 @@ export const AmdzBrandPhilosophy: React.FC = () => {
                 <span className="text-champagne shrink-0">{activePillar.tag}</span>
               </div>
             </button>
+
+            {/* Interactive A · M · D · Z Worm Pagination & Pillar Pill Switcher */}
+            <div
+              role="group"
+              aria-label="Pilih huruf monogram AMDZ"
+              className="mt-4 flex items-center justify-between gap-3 rounded-full bg-[#1F1612]/90 border border-champagne/18 px-3 py-2"
+            >
+              <div className="flex items-center gap-1">
+                {PILLAR_ORDER.map((letter) => {
+                  const isCurrent = letter === activeId;
+                  return (
+                    <button
+                      key={letter}
+                      type="button"
+                      onClick={() => setActiveId(letter)}
+                      aria-pressed={isCurrent}
+                      className={`relative isolate min-w-[40px] min-h-[36px] px-3 rounded-full font-mono text-xs tracking-[0.16em] uppercase transition-colors cursor-pointer ${
+                        isCurrent
+                          ? 'text-[#211814] font-semibold'
+                          : 'text-champagne/72 hover:text-ivory'
+                      }`}
+                    >
+                      {isCurrent && (
+                        <motion.span
+                          layoutId="amdz-worm-pill"
+                          aria-hidden="true"
+                          transition={
+                            prefersReducedMotion
+                              ? { duration: 0 }
+                              : { type: 'spring', stiffness: 380, damping: 28 }
+                          }
+                          className="pointer-events-none absolute inset-0 z-0 rounded-full bg-[#DFC8A6]"
+                        />
+                      )}
+                      <span className="relative z-10">{letter}</span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div aria-hidden="true" className="hidden sm:flex items-center gap-1.5 pr-1.5">
+                {PILLAR_ORDER.map((letter) => (
+                  <motion.span
+                    key={`worm-${letter}`}
+                    layout
+                    transition={{ type: 'spring', stiffness: 360, damping: 28 }}
+                    className={`block h-1.5 rounded-full transition-colors ${
+                      letter === activeId ? 'w-6 bg-[#DFC8A6]' : 'w-1.5 bg-[#DFC8A6]/28'
+                    }`}
+                  />
+                ))}
+              </div>
+            </div>
           </Reveal>
 
           {/* RIGHT: Interactive 4-Pillar Dissection Tabs */}

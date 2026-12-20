@@ -1,4 +1,4 @@
-import React, { useMemo, useRef } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   motion,
@@ -8,9 +8,14 @@ import {
 } from 'framer-motion';
 import { ArrowRight, ArrowUpRight, FileText } from 'lucide-react';
 import { projectsData } from '@/data/projects';
+import { personalData } from '@/data/personal';
 import { openCvModal } from '@/data/cv';
 import { EASE_LUXURY } from '@/utils/motion';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
+import {
+  SideRailMarker,
+  type SideRailSection,
+} from '@/components/layout/SideRailMarker';
 import { AmdzBrandPhilosophy } from '@/components/home/AmdzBrandPhilosophy';
 import { ClosingExpandPortal } from '@/components/home/ClosingExpandPortal';
 import { HeroOrbitField } from '@/components/home/HeroOrbitField';
@@ -40,12 +45,43 @@ const FLAGSHIP_SLUGS = [
   'somasii-lost-and-found',
 ] as const;
 
+const HOME_RAIL_SECTIONS: readonly SideRailSection[] = [
+  { id: 'home-hero', code: '01', label: 'Hero' },
+  { id: 'home-works', code: '02', label: 'Karya' },
+  { id: 'home-manifesto', code: '03', label: 'Prinsip' },
+  { id: 'home-fokus', code: '04', label: 'Fokus' },
+  { id: 'home-amdz', code: '05', label: 'AMDZ' },
+] as const;
+
+function getPurwokertoWibClock(): string {
+  try {
+    return new Intl.DateTimeFormat('id-ID', {
+      timeZone: personalData.timezone,
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false,
+    })
+      .format(new Date())
+      .replace('.', ':');
+  } catch {
+    return '--:--';
+  }
+}
+
 export const HomePage: React.FC<HomePageProps> = ({ introReady = true }) => {
   const prefersReducedMotion = useReducedMotion();
   const isTabletOrDesktop = useMediaQuery('(min-width: 768px)');
   const isDesktopLayout = useMediaQuery('(min-width: 1024px)');
   const disableMotion = Boolean(prefersReducedMotion);
   const enableHeroParallax = isTabletOrDesktop && !disableMotion;
+  const [wibClock, setWibClock] = useState<string>(getPurwokertoWibClock);
+
+  useEffect(() => {
+    const id = window.setInterval(() => {
+      setWibClock(getPurwokertoWibClock());
+    }, 60_000);
+    return () => window.clearInterval(id);
+  }, []);
 
   const heroRef = useRef<HTMLElement | null>(null);
   const startedHiddenRef = useRef<boolean>(!introReady);
@@ -101,10 +137,13 @@ export const HomePage: React.FC<HomePageProps> = ({ introReady = true }) => {
 
   return (
     <div className="w-full overflow-x-clip">
+      <SideRailMarker sections={HOME_RAIL_SECTIONS} />
+
       {/* =====================================================================
           SECTION 1 — UNCROPPED FLAT-ANCHORED HERO WITH LAYERED GPU PARALLAX
       ====================================================================== */}
       <section
+        id="home-hero"
         ref={heroRef}
         className="bg-warm-atelier relative min-h-[100svh] text-ivory flex flex-col justify-between pt-[78px] sm:pt-[90px] lg:pt-[94px] pb-5 sm:pb-6 px-4 sm:px-7 md:px-10 lg:px-12 overflow-hidden"
       >
@@ -188,7 +227,7 @@ export const HomePage: React.FC<HomePageProps> = ({ introReady = true }) => {
                       onMouseEnter={() => prefetchRoute('/projects')}
                       onFocus={() => prefetchRoute('/projects')}
                       onTouchStart={() => prefetchRoute('/projects')}
-                      className="group inline-flex items-center gap-2.5 min-h-[48px] px-7 py-3.5 rounded-full bg-linear-to-r from-[#DFC8A6] to-[#B98D61] text-[#211814] font-mono text-xs tracking-[0.16em] uppercase font-medium hover:opacity-95 hover:shadow-[0_16px_36px_rgba(33,24,20,0.44)] active:scale-[0.98] transition-all duration-300 shadow-[0_12px_32px_rgba(33,24,20,0.36)]"
+                      className="group inline-flex items-center gap-2.5 min-h-[48px] px-7 py-3.5 rounded-full bg-linear-to-r from-[#DFC8A6] to-[#B98D61] text-[#211814] font-mono text-xs tracking-[0.16em] uppercase font-medium hover:opacity-95 hover:-translate-y-0.5 active:scale-[0.97] transition-[transform,opacity] duration-250 shadow-md"
                     >
                       <KineticLabel>Explore Works</KineticLabel>
                       <ArrowUpRight
@@ -261,15 +300,16 @@ export const HomePage: React.FC<HomePageProps> = ({ introReady = true }) => {
           </motion.div>
           </div>
 
-          {/* Minimal Bottom Anchor & Scroll Cue */}
+          {/* Minimal Bottom Anchor, Live Purwokerto Clock & Scroll Cue */}
           <motion.div
             initial={disableMotion ? false : { opacity: 0 }}
             animate={introReady ? { opacity: 1 } : { opacity: 0 }}
             transition={{ duration: disableMotion ? 0 : 0.48, delay: disableMotion ? 0 : 0.16, ease: EASE_LUXURY }}
             className="relative z-20 max-w-[1440px] w-full mx-auto pt-1 flex items-center justify-between gap-4"
           >
-            <span className="font-mono text-[10px] tracking-[0.22em] uppercase text-taupe/85">
-              PURWOKERTO · ID
+            <span className="inline-flex items-center gap-2 font-mono text-[10px] tracking-[0.2em] uppercase text-taupe/90 tabular-nums">
+              <span aria-hidden="true" className="size-1.5 rounded-full bg-[#B08960]" />
+              <span>PURWOKERTO · {wibClock} WIB</span>
             </span>
             <div className="flex items-center gap-3">
               <span className="font-mono text-[10px] tracking-[0.24em] uppercase text-champagne/90">
@@ -291,9 +331,12 @@ export const HomePage: React.FC<HomePageProps> = ({ introReady = true }) => {
       <VelocityMarqueeBridge active={introReady} />
 
       {/* =====================================================================
-          SECTION 3 — 3D RECEDING DEPTH DECK FOR SELECTED WORKS (`#2A1F1A`)
+          SECTION 3 — 2D GPU STICKY FOLDING DECK FOR SELECTED WORKS (`#2A1F1A`)
       ====================================================================== */}
-      <section className="relative bg-[#2A1F1A] text-[#F6F1E9] pt-14 sm:pt-18 pb-16 sm:pb-22 md:pb-24 px-5 sm:px-7 md:px-10 lg:px-12 overflow-x-clip">
+      <section
+        id="home-works"
+        className="relative bg-[#2A1F1A] text-[#F6F1E9] pt-14 sm:pt-18 pb-16 sm:pb-22 md:pb-24 px-5 sm:px-7 md:px-10 lg:px-12 overflow-x-clip"
+      >
         <CanvasPaperTexture tone="dark" />
         <div className="relative z-10 max-w-[1440px] mx-auto space-y-10 sm:space-y-12">
           <div className="space-y-5">
@@ -340,17 +383,23 @@ export const HomePage: React.FC<HomePageProps> = ({ introReady = true }) => {
       {/* =====================================================================
           SECTION 4 — INLINE MICRO-MEDIA MANIFESTO STATEMENT (`#EAE0D0`)
       ====================================================================== */}
-      <InlineMediaManifesto />
+      <div id="home-manifesto">
+        <InlineMediaManifesto />
+      </div>
 
       {/* =====================================================================
-          SECTION 5 — PINNED GIANT HEADLINE + GLIDING GLASS CAPABILITIES (`#F6F1E9`)
+          SECTION 5 — INTERACTIVE FOKUS MATRIX (`#F6F1E9`)
       ====================================================================== */}
-      <PinnedCapabilitiesTrack />
+      <div id="home-fokus">
+        <PinnedCapabilitiesTrack />
+      </div>
 
       {/* =====================================================================
           SECTION 6 — INTERACTIVE AMDZ MONOGRAM ATELIER (WARM WALNUT WASH)
       ====================================================================== */}
-      <AmdzBrandPhilosophy />
+      <div id="home-amdz">
+        <AmdzBrandPhilosophy />
+      </div>
 
       {/* =====================================================================
           SECTION 7 — SCROLL-EXPAND CLOSING FRAME -> SOFT-FOCUS CONTACT PORTAL

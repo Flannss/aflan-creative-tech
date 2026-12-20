@@ -9,16 +9,14 @@ import {
 } from 'framer-motion';
 import {
   ArrowUpRight,
-  Compass,
   FileText,
+  FlaskConical,
   FolderKanban,
   Gamepad2,
   Github,
   Home,
   Linkedin,
-  Menu,
   Search,
-  X,
 } from 'lucide-react';
 import { BrandSignature } from '@/components/brand/Monogram';
 import { CopyLinkButton } from '@/components/ui/CopyLinkButton';
@@ -26,7 +24,7 @@ import { navigationRoutes, personalData } from '@/data/personal';
 import { contactData } from '@/data/contact';
 import { useCanHoverFine } from '@/hooks/useMediaQuery';
 import { useSmoothScroll } from '@/hooks/useSmoothScroll';
-import { EASE_LUXURY, SPRING_NAV_PILL } from '@/utils/motion';
+import { EASE_LUXURY } from '@/utils/motion';
 import { prefetchRoute } from '@/utils/routePrefetch';
 
 interface NavbarProps {
@@ -34,16 +32,11 @@ interface NavbarProps {
   onOpenCv?: () => void;
 }
 
-const ROUTE_BRIEF_MAP: Record<string, string> = {
-  '/': 'Halaman depan: perkenalan singkat, filosofi monogram AMDZ, dan empat karya utama.',
-  '/about': 'Cerita kuliah TI24A Amikom, magang PT Puskomedia, dan organisasi HMPSTI.',
-  '/journey': 'Linimasa kronologis dari PKL SMK di GT Computer sampai magang dan proyek terbaru.',
-  '/skills': 'Daftar stack web, mobile Flutter, uji Software QA, jaringan CCNA, dan AI-assisted coding.',
-  '/projects': 'Studi kasus nyata: Kompresor Media, SatuRuang Creative, SOMASII, dan ASIS Builder.',
-  '/lab': 'Ruang eksperimen langsung buat coba sistem motion, warna, dan mikro-interaksi.',
-  '/games': 'Main Atelier Chess, Atelier Quadra 6×6, atau Velvet Rally — lawan AI, lokal, atau online 1v1.',
-  '/achievements': 'Sertifikat resmi Cisco CCNA dan publikasi jurnal JPMBA (pratinjau & unduh PDF).',
-  '/contact': 'Kirim pesan langsung ke email Aflan atau hubungi lewat LinkedIn, WhatsApp, dan GitHub.',
+const BUBBLE_SPRING = {
+  type: 'spring' as const,
+  stiffness: 380,
+  damping: 30,
+  mass: 0.65,
 };
 
 function getPurwokertoWibTime(): string {
@@ -75,12 +68,69 @@ function isRoutePathActive(routePath: string, currentPath: string): boolean {
   return currentPath === routePath;
 }
 
+/**
+ * Animated SVG Hamburger-to-X morph icon (pure GPU transform/opacity).
+ */
+const HamburgerToXIcon: React.FC<{ open: boolean }> = ({ open }) => (
+  <svg
+    viewBox="0 0 20 20"
+    width="17"
+    height="17"
+    fill="none"
+    aria-hidden="true"
+    className="relative z-10 shrink-0"
+  >
+    <motion.line
+      x1="3"
+      x2="17"
+      y1="6"
+      y2="6"
+      stroke="currentColor"
+      strokeWidth="1.6"
+      strokeLinecap="round"
+      animate={open ? { y: 4, rotate: 45 } : { y: 0, rotate: 0 }}
+      style={{ originX: '10px', originY: '6px' }}
+      transition={{ duration: 0.24, ease: EASE_LUXURY }}
+    />
+    <motion.line
+      x1="3"
+      x2="17"
+      y1="10"
+      y2="10"
+      stroke="currentColor"
+      strokeWidth="1.6"
+      strokeLinecap="round"
+      animate={open ? { opacity: 0, scaleX: 0.2 } : { opacity: 1, scaleX: 1 }}
+      transition={{ duration: 0.16, ease: EASE_LUXURY }}
+    />
+    <motion.line
+      x1="3"
+      x2="17"
+      y1="14"
+      y2="14"
+      stroke="currentColor"
+      strokeWidth="1.6"
+      strokeLinecap="round"
+      animate={open ? { y: -4, rotate: -45 } : { y: 0, rotate: 0 }}
+      style={{ originX: '10px', originY: '14px' }}
+      transition={{ duration: 0.24, ease: EASE_LUXURY }}
+    />
+  </svg>
+);
+
+const MOBILE_DOCK_TABS = [
+  { path: '/', label: 'Home', icon: Home },
+  { path: '/projects', label: 'Projects', icon: FolderKanban },
+  { path: '/lab', label: 'Lab', icon: FlaskConical },
+  { path: '/games', label: 'Games', icon: Gamepad2 },
+] as const;
+
 const NavbarComponent: React.FC<NavbarProps> = ({ onOpenCommandPalette, onOpenCv }) => {
   const location = useLocation();
   const [menuOpenPath, setMenuOpenPath] = useState<string | null>(null);
   const [scrolled, setScrolled] = useState(false);
+  const [headerHidden, setHeaderHidden] = useState(false);
   const [overDarkSurface, setOverDarkSurface] = useState(false);
-  const [hoveredPath, setHoveredPath] = useState<string | null>(null);
   const [navHoverPath, setNavHoverPath] = useState<string | null>(null);
   const [wibTime, setWibTime] = useState<string>(getPurwokertoWibTime);
   const prefersReducedMotion = useReducedMotion();
@@ -96,55 +146,102 @@ const NavbarComponent: React.FC<NavbarProps> = ({ onOpenCommandPalette, onOpenCv
 
   const menuOpen = menuOpenPath === location.pathname;
   const openMenu = () => {
-    setHoveredPath(null);
     setWibTime(getPurwokertoWibTime());
+    setHeaderHidden(false);
     setMenuOpenPath(location.pathname);
   };
   const closeMenu = () => {
-    setHoveredPath(null);
     setMenuOpenPath(null);
   };
 
+  // rAF-throttled scroll direction (Hide-on-Scroll) + header theme sync (0 setState per pixel)
   useEffect(() => {
-    const syncHeaderSurface = () => {
-      setScrolled(window.scrollY > 24);
+    let lastScrollY = window.scrollY;
+    let rafPending = false;
+    let prevScrolled = window.scrollY > 24;
+    let prevHidden = false;
+    let prevDark = false;
+
+    const evaluate = () => {
+      rafPending = false;
+      const currentY = window.scrollY;
+      const delta = currentY - lastScrollY;
+      lastScrollY = currentY;
+
+      const nextScrolled = currentY > 24;
+      if (nextScrolled !== prevScrolled) {
+        prevScrolled = nextScrolled;
+        setScrolled(nextScrolled);
+      }
+
+      let nextHidden = prevHidden;
+      if (currentY <= 100) {
+        nextHidden = false;
+      } else if (delta > 8 && currentY > 140) {
+        nextHidden = true;
+      } else if (delta < -6) {
+        nextHidden = false;
+      }
+      if (nextHidden !== prevHidden) {
+        prevHidden = nextHidden;
+        setHeaderHidden(nextHidden);
+      }
 
       const forcedTheme = document.documentElement.dataset.headerTheme;
+      let nextDark = false;
       if (forcedTheme === 'dark') {
-        setOverDarkSurface(true);
-        return;
+        nextDark = true;
+      } else if (forcedTheme === 'light') {
+        nextDark = false;
+      } else {
+        const darkSections = document.querySelectorAll<HTMLElement>(
+          '[data-nav-surface="dark"]',
+        );
+        const probeY = 56;
+        darkSections.forEach((section) => {
+          const rect = section.getBoundingClientRect();
+          if (rect.top <= probeY && rect.bottom > probeY) {
+            nextDark = true;
+          }
+        });
       }
-      if (forcedTheme === 'light') {
-        setOverDarkSurface(false);
-        return;
+      if (nextDark !== prevDark) {
+        prevDark = nextDark;
+        setOverDarkSurface(nextDark);
       }
-
-      const darkSections = document.querySelectorAll<HTMLElement>(
-        '[data-nav-surface="dark"]',
-      );
-      const probeY = 56;
-      let intersectsDark = false;
-      darkSections.forEach((section) => {
-        const rect = section.getBoundingClientRect();
-        if (rect.top <= probeY && rect.bottom > probeY) {
-          intersectsDark = true;
-        }
-      });
-      setOverDarkSurface(intersectsDark);
     };
 
-    syncHeaderSurface();
-    const rafId = window.requestAnimationFrame(syncHeaderSurface);
-    window.addEventListener('scroll', syncHeaderSurface, { passive: true });
-    window.addEventListener('resize', syncHeaderSurface, { passive: true });
-    window.addEventListener('aflan-nav-theme-sync', syncHeaderSurface);
+    const scheduleEvaluate = () => {
+      if (rafPending) return;
+      rafPending = true;
+      window.requestAnimationFrame(evaluate);
+    };
+
+    const onPointerTopReveal = (e: MouseEvent) => {
+      if (e.clientY <= 64 && prevHidden) {
+        prevHidden = false;
+        setHeaderHidden(false);
+      }
+    };
+
+    setHeaderHidden(false);
+    evaluate();
+    window.addEventListener('scroll', scheduleEvaluate, { passive: true });
+    window.addEventListener('resize', scheduleEvaluate, { passive: true });
+    window.addEventListener('aflan-nav-theme-sync', scheduleEvaluate);
+    if (canHoverFine) {
+      window.addEventListener('mousemove', onPointerTopReveal, { passive: true });
+    }
+
     return () => {
-      window.cancelAnimationFrame(rafId);
-      window.removeEventListener('scroll', syncHeaderSurface);
-      window.removeEventListener('resize', syncHeaderSurface);
-      window.removeEventListener('aflan-nav-theme-sync', syncHeaderSurface);
+      window.removeEventListener('scroll', scheduleEvaluate);
+      window.removeEventListener('resize', scheduleEvaluate);
+      window.removeEventListener('aflan-nav-theme-sync', scheduleEvaluate);
+      if (canHoverFine) {
+        window.removeEventListener('mousemove', onPointerTopReveal);
+      }
     };
-  }, [location.pathname]);
+  }, [canHoverFine, location.pathname]);
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -156,7 +253,6 @@ const NavbarComponent: React.FC<NavbarProps> = ({ onOpenCommandPalette, onOpenCv
 
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
-        setHoveredPath(null);
         setMenuOpenPath(null);
         triggerRef.current?.focus();
       }
@@ -170,30 +266,26 @@ const NavbarComponent: React.FC<NavbarProps> = ({ onOpenCommandPalette, onOpenCv
     };
   }, [menuOpen, pauseScroll, resumeScroll]);
 
-  const activePreviewRoute =
-    navigationRoutes.find((r) => r.path === hoveredPath) ??
-    navigationRoutes.find((r) => isRoutePathActive(r.path, location.pathname)) ??
-    navigationRoutes[0];
-
-  const activeRouteBrief =
-    ROUTE_BRIEF_MAP[activePreviewRoute.path] ?? activePreviewRoute.subtitle;
-
   const isLightHeaderRoute =
     (location.pathname === '/about' || location.pathname === '/contact') &&
     !overDarkSurface;
+
+  const hideTopChrome = headerHidden && !menuOpen;
 
   return (
     <>
       <header
         data-global-chrome="true"
-        className={`fixed top-0 inset-x-0 z-50 transition-all duration-400 ${
+        className={`fixed top-0 inset-x-0 z-50 transition-[transform,background-color,padding,border-color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          hideTopChrome ? '-translate-y-full' : 'translate-y-0'
+        } ${
           isLightHeaderRoute
             ? scrolled
-              ? 'bg-[#FAF7F1]/[0.90] border-b border-espresso/12 py-2 shadow-[0_8px_24px_rgba(33,24,20,0.06)]'
-              : 'bg-[#FAF7F1]/[0.78] border-b border-espresso/8 py-3.5'
+              ? 'bg-[#FAF7F1]/[0.92] border-b border-espresso/12 py-2 shadow-sm'
+              : 'bg-[#FAF7F1]/[0.80] border-b border-espresso/8 py-3.5'
             : scrolled
-              ? 'bg-[#231A15]/[0.88] border-b border-[#DFC8A6]/14 py-2 shadow-[0_10px_28px_rgba(10,7,5,0.28)]'
-              : 'bg-[#231A15]/[0.68] border-b border-[#DFC8A6]/10 py-3.5'
+              ? 'bg-[#231A15]/[0.90] border-b border-[#DFC8A6]/14 py-2 shadow-md'
+              : 'bg-[#231A15]/[0.70] border-b border-[#DFC8A6]/10 py-3.5'
         }`}
       >
         <div className="max-w-[1440px] mx-auto px-5 sm:px-7 md:px-10 lg:px-12 flex items-center justify-between gap-3 sm:gap-4">
@@ -210,6 +302,7 @@ const NavbarComponent: React.FC<NavbarProps> = ({ onOpenCommandPalette, onOpenCv
             />
           </Link>
 
+          {/* Desktop Bubble Tab Bar with Gliding Hover Ghost + Active Champagne Bubble */}
           <nav
             aria-label="Primary navigation"
             onMouseMove={(e) => {
@@ -255,13 +348,13 @@ const NavbarComponent: React.FC<NavbarProps> = ({ onOpenCommandPalette, onOpenCv
                   className={({ isActive }) => {
                     const active = isActive || isMatchedPath;
                     if (isLightHeaderRoute) {
-                      return `group/nav relative z-10 isolate px-2.5 2xl:px-3.5 py-1.5 rounded-full font-mono text-[10px] 2xl:text-[11px] tracking-[0.14em] uppercase whitespace-nowrap transition-colors duration-300 ${
+                      return `group/nav relative z-10 isolate px-2.5 2xl:px-3.5 py-1.5 rounded-full font-mono text-[10px] 2xl:text-[11px] tracking-[0.14em] uppercase whitespace-nowrap transition-colors duration-250 ${
                         active
                           ? 'text-[#FAF7F1] font-medium'
                           : 'text-[#4A3728] hover:text-[#231A15]'
                       }`;
                     }
-                    return `group/nav relative z-10 isolate px-2.5 2xl:px-3.5 py-1.5 rounded-full font-mono text-[10px] 2xl:text-[11px] tracking-[0.14em] uppercase whitespace-nowrap transition-colors duration-300 ${
+                    return `group/nav relative z-10 isolate px-2.5 2xl:px-3.5 py-1.5 rounded-full font-mono text-[10px] 2xl:text-[11px] tracking-[0.14em] uppercase whitespace-nowrap transition-colors duration-250 ${
                       active
                         ? 'text-[#231A15] font-medium'
                         : 'text-[#C2AA91] hover:text-[#FAF7F1]'
@@ -274,27 +367,29 @@ const NavbarComponent: React.FC<NavbarProps> = ({ onOpenCommandPalette, onOpenCv
                       <>
                         {!active && isGhostHovered && (
                           <motion.span
-                            layoutId="nav-hover"
+                            layoutId="nav-hover-bubble"
                             aria-hidden="true"
                             transition={
-                              prefersReducedMotion ? { duration: 0 } : SPRING_NAV_PILL
+                              prefersReducedMotion ? { duration: 0 } : BUBBLE_SPRING
                             }
                             className={`pointer-events-none absolute inset-0 z-0 rounded-full ${
-                              isLightHeaderRoute ? 'bg-[#231A15]/8' : 'bg-[#DFC8A6]/12'
+                              isLightHeaderRoute
+                                ? 'bg-[#231A15]/8 border border-[#231A15]/14'
+                                : 'bg-[#DFC8A6]/12 border border-[#DFC8A6]/18'
                             }`}
                           />
                         )}
                         {active && (
                           <motion.span
-                            layoutId="aflan-nav-pill"
+                            layoutId="nav-active-bubble"
                             aria-hidden="true"
                             transition={
-                              prefersReducedMotion ? { duration: 0 } : SPRING_NAV_PILL
+                              prefersReducedMotion ? { duration: 0 } : BUBBLE_SPRING
                             }
                             className={`pointer-events-none absolute inset-0 z-0 rounded-full ${
                               isLightHeaderRoute
-                                ? 'bg-[#231A15] shadow-[inset_0_1px_0_rgba(223,200,166,0.22),0_4px_12px_rgba(33,24,20,0.18)]'
-                                : 'bg-[#DFC8A6] shadow-[inset_0_1px_0_rgba(246,241,233,0.30),0_4px_12px_rgba(10,7,5,0.24)]'
+                                ? 'bg-[#231A15] shadow-[inset_0_1px_0_rgba(223,200,166,0.22)]'
+                                : 'bg-[#DFC8A6] shadow-[inset_0_1px_0_rgba(246,241,233,0.30)]'
                             }`}
                           >
                             <span
@@ -332,8 +427,8 @@ const NavbarComponent: React.FC<NavbarProps> = ({ onOpenCommandPalette, onOpenCv
                 data-cursor-label="INDEX"
                 className={`inline-flex items-center gap-1.5 h-10 px-3.5 rounded-full border font-mono text-[10px] tracking-[0.16em] uppercase transition-colors cursor-pointer shrink-0 ${
                   isLightHeaderRoute
-                    ? 'border-[#231A15]/18 bg-[#FAF7F1]/85 text-[#3A2A20] hover:border-[#8A6D4B] hover:text-[#231A15]'
-                    : 'border-[#DFC8A6]/18 bg-[#2E221B]/72 text-champagne/90 hover:border-champagne/50 hover:text-ivory'
+                    ? 'border-[#231A15]/18 bg-[#FAF7F1]/88 text-[#3A2A20] hover:border-[#8A6D4B] hover:text-[#231A15]'
+                    : 'border-[#DFC8A6]/18 bg-[#2E221B]/78 text-champagne/90 hover:border-champagne/50 hover:text-ivory'
                 }`}
               >
                 <Search className="size-3.5" aria-hidden="true" />
@@ -344,40 +439,39 @@ const NavbarComponent: React.FC<NavbarProps> = ({ onOpenCommandPalette, onOpenCv
         </div>
       </header>
 
-      {/* Mobile & Tablet (<1280px) Floating Pill Bottom Tab Bar (Thumb-Friendly 5-Item Dock) */}
+      {/* Mobile & Tablet (<1280px) Floating Pill Dock with Label Tab Expand + Hamburger-to-X */}
       <nav
         data-global-chrome="true"
         aria-label="Navigasi cepat bawah"
         style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
-        className="xl:hidden fixed bottom-3.5 left-1/2 -translate-x-1/2 z-50 w-[min(94vw,430px)] pointer-events-none"
+        className="xl:hidden fixed bottom-3.5 left-1/2 -translate-x-1/2 z-70 w-auto max-w-[94vw] pointer-events-none"
       >
         <div
-          className={`pointer-events-auto relative isolate flex items-center justify-between gap-1 px-2 py-1.5 rounded-full ${
-            isLightHeaderRoute ? 'glass-liquid-lens-light' : 'glass-liquid-lens'
+          className={`pointer-events-auto relative isolate flex items-center justify-center gap-1.5 px-2 py-1.5 rounded-full ${
+            isLightHeaderRoute && !menuOpen
+              ? 'glass-liquid-lens-light'
+              : 'glass-liquid-lens'
           }`}
         >
-          {(
-            [
-              { path: '/', label: 'Home', icon: Home },
-              { path: '/projects', label: 'Works', icon: FolderKanban },
-              { path: '/journey', label: 'Journey', icon: Compass },
-              { path: '/games', label: 'Games', icon: Gamepad2 },
-            ] as const
-          ).map(({ path, label, icon: Icon }) => {
+          {MOBILE_DOCK_TABS.map(({ path, label, icon: Icon }) => {
             const active = !menuOpen && isRoutePathActive(path, location.pathname);
             return (
               <Link
                 key={path}
                 to={path}
+                onClick={closeMenu}
                 onTouchStart={() => prefetchRoute(path)}
                 onMouseEnter={() => prefetchRoute(path)}
                 aria-current={active ? 'page' : undefined}
-                className={`relative isolate flex-1 min-h-[46px] px-1.5 py-1.5 rounded-full flex flex-col items-center justify-center gap-0.5 transition-colors ${
+                aria-label={label}
+                className={`relative isolate h-11 rounded-full flex items-center justify-center transition-colors ${
+                  active ? 'px-4 gap-2' : 'w-11 px-0'
+                } ${
                   active
-                    ? isLightHeaderRoute
+                    ? isLightHeaderRoute && !menuOpen
                       ? 'text-[#FAF7F1]'
                       : 'text-[#231A15]'
-                    : isLightHeaderRoute
+                    : isLightHeaderRoute && !menuOpen
                       ? 'text-[#4A3728] hover:text-[#231A15]'
                       : 'text-[#C2AA91] hover:text-[#FAF7F1]'
                 }`}
@@ -386,16 +480,23 @@ const NavbarComponent: React.FC<NavbarProps> = ({ onOpenCommandPalette, onOpenCv
                   <motion.span
                     layoutId="mobile-tab-pill"
                     aria-hidden="true"
-                    transition={prefersReducedMotion ? { duration: 0 } : SPRING_NAV_PILL}
+                    transition={prefersReducedMotion ? { duration: 0 } : BUBBLE_SPRING}
                     className={`pointer-events-none absolute inset-0 z-0 rounded-full ${
-                      isLightHeaderRoute ? 'bg-[#231A15]' : 'bg-[#DFC8A6]'
+                      isLightHeaderRoute && !menuOpen ? 'bg-[#231A15]' : 'bg-[#DFC8A6]'
                     }`}
                   />
                 )}
-                <Icon className="relative z-10 size-4 shrink-0" aria-hidden="true" />
-                <span className="relative z-10 font-mono text-[9px] tracking-[0.12em] uppercase leading-none font-medium">
-                  {label}
-                </span>
+                <Icon className="relative z-10 size-[17px] shrink-0" aria-hidden="true" />
+                {active && (
+                  <motion.span
+                    initial={prefersReducedMotion ? false : { opacity: 0, width: 0 }}
+                    animate={{ opacity: 1, width: 'auto' }}
+                    transition={{ duration: 0.22, ease: EASE_LUXURY }}
+                    className="relative z-10 overflow-hidden whitespace-nowrap font-mono text-[10px] tracking-[0.14em] uppercase leading-none font-medium"
+                  >
+                    {label}
+                  </motion.span>
+                )}
               </Link>
             );
           })}
@@ -405,13 +506,13 @@ const NavbarComponent: React.FC<NavbarProps> = ({ onOpenCommandPalette, onOpenCv
             type="button"
             onClick={() => (menuOpen ? closeMenu() : openMenu())}
             aria-expanded={menuOpen}
-            aria-controls="aflan-editorial-menu"
+            aria-controls="aflan-bottom-sheet-menu"
             aria-label={menuOpen ? 'Tutup menu navigasi' : 'Buka menu lengkap'}
-            className={`relative isolate flex-1 min-h-[46px] px-1.5 py-1.5 rounded-full flex flex-col items-center justify-center gap-0.5 transition-colors cursor-pointer ${
+            className={`relative isolate h-11 rounded-full flex items-center justify-center transition-colors cursor-pointer ${
+              menuOpen ? 'px-4 gap-2' : 'w-11 px-0'
+            } ${
               menuOpen
-                ? isLightHeaderRoute
-                  ? 'text-[#FAF7F1]'
-                  : 'text-[#231A15]'
+                ? 'text-[#231A15]'
                 : isLightHeaderRoute
                   ? 'text-[#4A3728] hover:text-[#231A15]'
                   : 'text-[#C2AA91] hover:text-[#FAF7F1]'
@@ -421,141 +522,113 @@ const NavbarComponent: React.FC<NavbarProps> = ({ onOpenCommandPalette, onOpenCv
               <motion.span
                 layoutId="mobile-tab-pill"
                 aria-hidden="true"
-                transition={prefersReducedMotion ? { duration: 0 } : SPRING_NAV_PILL}
-                className={`pointer-events-none absolute inset-0 z-0 rounded-full ${
-                  isLightHeaderRoute ? 'bg-[#231A15]' : 'bg-[#DFC8A6]'
-                }`}
+                transition={prefersReducedMotion ? { duration: 0 } : BUBBLE_SPRING}
+                className="pointer-events-none absolute inset-0 z-0 rounded-full bg-[#DFC8A6]"
               />
             )}
-            {menuOpen ? (
-              <X className="relative z-10 size-4 shrink-0" aria-hidden="true" />
-            ) : (
-              <Menu className="relative z-10 size-4 shrink-0" aria-hidden="true" />
+            <HamburgerToXIcon open={menuOpen} />
+            {menuOpen && (
+              <motion.span
+                initial={prefersReducedMotion ? false : { opacity: 0, width: 0 }}
+                animate={{ opacity: 1, width: 'auto' }}
+                transition={{ duration: 0.22, ease: EASE_LUXURY }}
+                className="relative z-10 overflow-hidden whitespace-nowrap font-mono text-[10px] tracking-[0.14em] uppercase leading-none font-medium"
+              >
+                Tutup
+              </motion.span>
             )}
-            <span className="relative z-10 font-mono text-[9px] tracking-[0.12em] uppercase leading-none font-medium">
-              {menuOpen ? 'Close' : 'Menu'}
-            </span>
           </button>
         </div>
       </nav>
 
-      {/* Modern Asymmetric Editorial Main Menu Overlay (Zero Button Duplication) */}
+      {/* Tactile Bottom Sheet Menu (Warm Espresso rounded-t-3xl Drawer for Mobile & Tablet) */}
       <AnimatePresence>
         {menuOpen && (
           <motion.div
-            id="aflan-editorial-menu"
-            role="dialog"
-            aria-modal="true"
-            aria-label="Navigasi lengkap situs"
-            initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -12 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={
-              prefersReducedMotion
-                ? { opacity: 0 }
-                : { opacity: 0, y: -10, transition: { duration: 0.28, ease: EASE_LUXURY } }
-            }
-            transition={{ duration: prefersReducedMotion ? 0.16 : 0.38, ease: EASE_LUXURY }}
-            data-lenis-prevent
-            className="fixed inset-0 z-65 bg-[#1A120E] text-ivory overflow-y-auto overscroll-contain will-change-[transform,opacity]"
+            key="aflan-bottom-sheet-backdrop"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: prefersReducedMotion ? 0.12 : 0.24, ease: EASE_LUXURY }}
+            onClick={closeMenu}
+            className="xl:hidden fixed inset-0 z-65 bg-[#16100D]/76 flex items-end justify-center"
           >
-            <div className="min-h-dvh flex flex-col justify-between px-5 sm:px-8 md:px-10 lg:px-12 py-5 sm:py-7">
-              {/* Minimal Top Bar: Monogram Left | Single Close Button Right */}
-              <div className="max-w-[1360px] w-full mx-auto flex items-center justify-between gap-4 pb-4 border-b border-champagne/14">
-                <Link to="/" onClick={closeMenu} aria-label="AFLAN Home" className="shrink-0">
-                  <BrandSignature tone="light" />
-                </Link>
-                <button
-                  type="button"
-                  onClick={() => {
-                    closeMenu();
-                    triggerRef.current?.focus();
-                  }}
-                  aria-label="Tutup menu navigasi"
-                  className="glass-liquid-badge inline-flex items-center gap-2 min-h-[44px] px-4 py-2 rounded-full text-champagne hover:border-champagne hover:text-ivory transition-colors shrink-0 cursor-pointer"
-                >
-                  <span className="relative z-10 font-mono text-[10.5px] tracking-[0.18em] uppercase">
-                    Tutup · Esc
+            <motion.div
+              id="aflan-bottom-sheet-menu"
+              role="dialog"
+              aria-modal="true"
+              aria-label="Navigasi lengkap situs"
+              initial={prefersReducedMotion ? { opacity: 0 } : { y: '100%' }}
+              animate={{ y: 0, opacity: 1 }}
+              exit={
+                prefersReducedMotion
+                  ? { opacity: 0 }
+                  : { y: '100%', transition: { duration: 0.26, ease: EASE_LUXURY } }
+              }
+              transition={{ duration: prefersReducedMotion ? 0.14 : 0.36, ease: EASE_LUXURY }}
+              onClick={(e) => e.stopPropagation()}
+              data-lenis-prevent
+              className="w-full max-w-2xl max-h-[84dvh] rounded-t-3xl bg-[#211814] text-ivory border-t border-x border-[#DFC8A6]/22 overflow-y-auto overscroll-contain pb-24 shadow-lg"
+            >
+              {/* Tactile Drag Handle */}
+              <div className="sticky top-0 z-10 bg-[#211814]/96 pt-3 pb-3.5 px-6 border-b border-champagne/12">
+                <div
+                  aria-hidden="true"
+                  className="mx-auto mb-3.5 h-1 w-11 rounded-full bg-[#DFC8A6]/28"
+                />
+                <div className="flex items-center justify-between gap-3">
+                  <span className="font-mono text-[10px] tracking-[0.2em] uppercase text-champagne">
+                    MENU NAVIGASI · 09 HALAMAN
                   </span>
-                  <X className="relative z-10 size-4" aria-hidden="true" />
-                </button>
+                  <span className="font-mono text-[10px] tracking-[0.16em] uppercase text-taupe tabular-nums">
+                    Purwokerto · {wibTime} WIB
+                  </span>
+                </div>
               </div>
 
-              {/* Asymmetric Studio Grid (~58% Airy Serif List | ~42% Smoked Cocoa Bento Card) */}
-              <div className="max-w-[1360px] w-full mx-auto py-6 sm:py-8 grid grid-cols-1 md:grid-cols-12 gap-8 lg:gap-12 items-center my-auto">
-                <nav
-                  aria-label="Daftar halaman portofolio"
-                  onMouseLeave={() => setHoveredPath(null)}
-                  className="md:col-span-7 min-w-0 divide-y divide-champagne/10 border-y border-champagne/10"
-                >
+              {/* Staggered 9-Route Editorial List */}
+              <nav aria-label="Daftar halaman portofolio" className="px-4 sm:px-6 py-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
                   {navigationRoutes.map((route, i) => {
                     const isCurrent = isRoutePathActive(route.path, location.pathname);
-                    const isHighlighted =
-                      hoveredPath !== null ? hoveredPath === route.path : isCurrent;
-                    const isDimmed = hoveredPath !== null && !isHighlighted;
-
                     return (
                       <motion.div
                         key={route.path}
-                        whileTap={prefersReducedMotion ? undefined : { scale: 0.985 }}
-                        className={`relative transition-opacity duration-300 ${
-                          isDimmed ? 'md:opacity-40' : 'opacity-100'
-                        }`}
+                        initial={prefersReducedMotion ? false : { opacity: 0, y: 10 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{
+                          delay: prefersReducedMotion ? 0 : 0.02 + i * 0.022,
+                          duration: 0.26,
+                          ease: EASE_LUXURY,
+                        }}
                       >
                         <Link
                           to={route.path}
-                          onMouseEnter={() => {
-                            setHoveredPath(route.path);
-                            prefetchRoute(route.path);
-                          }}
-                          onFocus={() => {
-                            setHoveredPath(route.path);
-                            prefetchRoute(route.path);
-                          }}
-                          onTouchStart={() => prefetchRoute(route.path)}
                           onClick={closeMenu}
-                          className="relative isolate group flex items-center justify-between gap-4 py-3 sm:py-3.5 px-3 sm:px-4 min-h-[52px] transition-colors"
+                          onTouchStart={() => prefetchRoute(route.path)}
+                          className={`group flex items-center justify-between gap-3 px-4 py-3 rounded-xl border transition-colors min-h-[50px] ${
+                            isCurrent
+                              ? 'bg-[#33241C] border-[#DFC8A6]/42 text-champagne'
+                              : 'bg-[#2A1F1A]/55 border-[#DFC8A6]/10 text-ivory hover:bg-[#33241C]/80 hover:border-[#DFC8A6]/28'
+                          }`}
                         >
-                          {isHighlighted && (
-                            <motion.span
-                              layoutId="menu-row-highlight"
-                              aria-hidden="true"
-                              transition={prefersReducedMotion ? { duration: 0 } : SPRING_NAV_PILL}
-                              className="pointer-events-none absolute inset-0 z-0 bg-[#2E221B]/85 border-l-2 border-champagne"
-                            />
-                          )}
-
-                          <div className="relative z-10 flex items-baseline gap-4 min-w-0">
-                            <span className="font-mono text-[10.5px] tracking-[0.2em] text-champagne/70 tabular-nums shrink-0">
+                          <div className="flex items-baseline gap-3 min-w-0">
+                            <span className="font-mono text-[10px] tracking-[0.18em] text-champagne/70 tabular-nums shrink-0">
                               {route.index}
                             </span>
-                            <motion.span
-                              initial={prefersReducedMotion ? false : { opacity: 0, y: 10 }}
-                              animate={{ opacity: 1, y: 0 }}
-                              transition={{
-                                delay: prefersReducedMotion ? 0 : 0.03 + i * 0.025,
-                                duration: 0.32,
-                                ease: EASE_LUXURY,
-                              }}
-                              className={`inline-block font-serif text-2xl sm:text-3xl lg:text-[2.25rem] leading-[1.2] font-light transition-[transform,color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                                isHighlighted
-                                  ? 'text-champagne italic translate-x-2'
-                                  : 'text-ivory group-hover:text-champagne group-hover:italic group-hover:translate-x-2'
+                            <span
+                              className={`font-serif text-xl leading-tight font-light truncate ${
+                                isCurrent ? 'italic text-champagne' : 'text-ivory'
                               }`}
                             >
                               {route.label}
-                            </motion.span>
-                            {isCurrent && (
-                              <span className="font-mono text-[9px] tracking-[0.16em] uppercase text-champagne/80">
-                                · Aktif
-                              </span>
-                            )}
+                            </span>
                           </div>
-
                           <ArrowUpRight
-                            className={`relative z-10 size-4 shrink-0 transition-all duration-300 ${
-                              isHighlighted
-                                ? 'text-champagne translate-x-0.5 -translate-y-0.5'
-                                : 'text-champagne/45 group-hover:text-champagne group-hover:translate-x-0.5 group-hover:-translate-y-0.5'
+                            className={`size-4 shrink-0 ${
+                              isCurrent
+                                ? 'text-champagne'
+                                : 'text-champagne/45 group-hover:text-champagne'
                             }`}
                             aria-hidden="true"
                           />
@@ -563,92 +636,25 @@ const NavbarComponent: React.FC<NavbarProps> = ({ onOpenCommandPalette, onOpenCv
                       </motion.div>
                     );
                   })}
-                </nav>
+                </div>
+              </nav>
 
-                {/* Right Column (~42%): Smoked Cocoa Bento Preview + Unified Quick Actions */}
-                <aside className="md:col-span-5 min-w-0 flex flex-col gap-5">
-                  <div className="rounded-2xl border border-champagne/16 bg-[#2E221B] p-6 sm:p-7 space-y-6 shadow-[0_20px_50px_rgba(10,6,4,0.45)]">
-                    <motion.div
-                      key={activePreviewRoute.path}
-                      initial={prefersReducedMotion ? false : { opacity: 0.72, y: 4 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ duration: 0.2, ease: EASE_LUXURY }}
-                      className="space-y-2.5"
-                    >
-                      <span className="font-mono text-[10px] tracking-[0.2em] uppercase text-champagne/80 tabular-nums">
-                        HALAMAN {activePreviewRoute.index}
-                      </span>
-                      <p className="font-serif text-3xl sm:text-4xl font-light text-ivory leading-tight">
-                        {activePreviewRoute.label}
-                      </p>
-                      <p className="font-sans text-sm text-ivory/80 leading-[1.68]">
-                        {activeRouteBrief}
-                      </p>
-                    </motion.div>
+              {/* Quick Actions Footer Inside Bottom Sheet */}
+              <div className="mx-4 sm:mx-6 mt-2 pt-4 border-t border-champagne/14 flex flex-wrap items-center gap-2">
+                {onOpenCv && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      closeMenu();
+                      onOpenCv();
+                    }}
+                    className="inline-flex items-center gap-1.5 min-h-[42px] px-4 py-2 rounded-full bg-champagne text-[#1A120E] font-mono text-[10px] tracking-[0.15em] uppercase font-medium hover:bg-ivory transition-colors cursor-pointer"
+                  >
+                    <FileText className="size-3.5" aria-hidden="true" />
+                    <span>Unduh CV</span>
+                  </button>
+                )}
 
-                    <div className="pt-5 border-t border-champagne/14 space-y-3">
-                      <p className="font-mono text-[10px] tracking-[0.2em] uppercase text-taupe">
-                        AKSI CEPAT
-                      </p>
-                      <div className="flex flex-wrap items-center gap-2.5">
-                        {onOpenCv && (
-                          <button
-                            type="button"
-                            onClick={() => {
-                              closeMenu();
-                              onOpenCv();
-                            }}
-                            data-cursor-label="CV"
-                            className="inline-flex items-center gap-1.5 min-h-[42px] px-4 py-2 rounded-full bg-champagne text-[#1A120E] font-mono text-[10px] tracking-[0.15em] uppercase font-medium hover:bg-ivory transition-colors cursor-pointer"
-                          >
-                            <FileText className="size-3.5" aria-hidden="true" />
-                            <span>CV PDF</span>
-                          </button>
-                        )}
-
-                        <a
-                          href={contactData.linkedinHref}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          data-cursor="open"
-                          className="inline-flex items-center gap-1.5 min-h-[42px] px-3.5 py-2 rounded-full border border-champagne/25 bg-[#231A15] font-mono text-[10px] tracking-[0.14em] uppercase text-ivory hover:border-champagne hover:text-champagne transition-colors"
-                        >
-                          <Linkedin className="size-3.5" aria-hidden="true" />
-                          <span>LinkedIn</span>
-                        </a>
-
-                        <a
-                          href={contactData.githubHref}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          data-cursor="open"
-                          className="inline-flex items-center gap-1.5 min-h-[42px] px-3.5 py-2 rounded-full border border-champagne/25 bg-[#231A15] font-mono text-[10px] tracking-[0.14em] uppercase text-ivory hover:border-champagne hover:text-champagne transition-colors"
-                        >
-                          <Github className="size-3.5" aria-hidden="true" />
-                          <span>GitHub</span>
-                        </a>
-
-                        <CopyLinkButton
-                          url={contactData.email}
-                          label="Salin Email"
-                          copiedLabel="Tersalin"
-                          toastTitle="Email Tersalin"
-                          surface="dark"
-                          size="sm"
-                          className="min-h-[42px]"
-                        />
-                      </div>
-                    </div>
-                  </div>
-                </aside>
-              </div>
-
-              {/* Minimal Single-Line Footer */}
-              <div className="max-w-[1360px] w-full mx-auto pt-4 border-t border-champagne/14 flex flex-wrap items-center justify-between gap-3 font-mono text-[10.5px] tracking-[0.16em] uppercase text-taupe">
-                <span className="inline-flex items-center gap-2 text-champagne/85 tabular-nums">
-                  <span aria-hidden="true" className="size-1.5 rounded-full bg-champagne" />
-                  Purwokerto · {wibTime} WIB
-                </span>
                 {onOpenCommandPalette && (
                   <button
                     type="button"
@@ -656,14 +662,44 @@ const NavbarComponent: React.FC<NavbarProps> = ({ onOpenCommandPalette, onOpenCv
                       closeMenu();
                       onOpenCommandPalette();
                     }}
-                    className="inline-flex items-center gap-1.5 min-h-[38px] text-champagne/85 hover:text-ivory transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1.5 min-h-[42px] px-3.5 py-2 rounded-full border border-champagne/28 bg-[#2A1F1A] font-mono text-[10px] tracking-[0.14em] uppercase text-champagne hover:border-champagne transition-colors cursor-pointer"
                   >
                     <Search className="size-3.5" aria-hidden="true" />
-                    <span>⌘K Cari Cepat</span>
+                    <span>⌘K Cari</span>
                   </button>
                 )}
+
+                <a
+                  href={contactData.linkedinHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 min-h-[42px] px-3.5 py-2 rounded-full border border-champagne/20 bg-[#2A1F1A] font-mono text-[10px] tracking-[0.14em] uppercase text-ivory hover:border-champagne hover:text-champagne transition-colors"
+                >
+                  <Linkedin className="size-3.5" aria-hidden="true" />
+                  <span>LinkedIn</span>
+                </a>
+
+                <a
+                  href={contactData.githubHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 min-h-[42px] px-3.5 py-2 rounded-full border border-champagne/20 bg-[#2A1F1A] font-mono text-[10px] tracking-[0.14em] uppercase text-ivory hover:border-champagne hover:text-champagne transition-colors"
+                >
+                  <Github className="size-3.5" aria-hidden="true" />
+                  <span>GitHub</span>
+                </a>
+
+                <CopyLinkButton
+                  url={contactData.email}
+                  label="Salin Email"
+                  copiedLabel="Tersalin"
+                  toastTitle="Email Tersalin"
+                  surface="dark"
+                  size="sm"
+                  className="min-h-[42px]"
+                />
               </div>
-            </div>
+            </motion.div>
           </motion.div>
         )}
       </AnimatePresence>

@@ -164,7 +164,7 @@ export const GamesPage: React.FC = () => {
     <div className="w-full overflow-x-clip">
       {/* Compact Warm Espresso Lounge Header + Calm Quiet Horizon Backdrop */}
       <section className="relative bg-[#211814] text-[#F6F1E9] pt-28 sm:pt-32 md:pt-34 pb-6 sm:pb-7 px-4 sm:px-6 lg:px-10 border-b border-[#453227] overflow-hidden">
-        <CalmBackdrop variant="quiet-horizon" tone="dark" className="opacity-80" />
+        <CalmBackdrop variant="topo-horizon" tone="dark" className="opacity-55" />
         <div className="relative z-10 max-w-[1520px] mx-auto">
           <Reveal variant="up">
             <span className="inline-flex items-center gap-2 text-[10px] md:text-xs font-mono uppercase tracking-[0.18em] whitespace-nowrap font-medium text-[#DFC8A6]">

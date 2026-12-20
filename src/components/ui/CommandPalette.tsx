@@ -213,6 +213,45 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
         },
       },
       {
+        id: 'action-open-qa-lab',
+        group: 'QUICK ACTIONS',
+        title: 'Buka QA X-Ray Loupe (Studio Lab)',
+        subtitle: 'Uji bug vs perbaikan layout di 3 ukuran layar',
+        badge: 'LAB',
+        keywords: 'qa x-ray loupe lab inspector layout bug audit',
+        prefetchPath: '/lab',
+        onSelect: () => {
+          closePalette(true);
+          navigate('/lab?tool=qa-inspector');
+        },
+      },
+      {
+        id: 'action-open-webp-lab',
+        group: 'QUICK ACTIONS',
+        title: 'Kompresor WebP Nyata (Studio Lab)',
+        subtitle: 'Kompresi gambar lokal di browser via Canvas API',
+        badge: 'LAB',
+        keywords: 'kompresor webp gambar foto canvas compress lab',
+        prefetchPath: '/lab',
+        onSelect: () => {
+          closePalette(true);
+          navigate('/lab?tool=media-compare');
+        },
+      },
+      {
+        id: 'action-open-chess',
+        group: 'QUICK ACTIONS',
+        title: 'Main Atelier Chess (Catur)',
+        subtitle: 'Lawan AI, duel lokal 2P, atau online 1v1',
+        badge: 'GAME',
+        keywords: 'main catur chess game arcade ai online 1v1',
+        prefetchPath: '/games',
+        onSelect: () => {
+          closePalette(true);
+          navigate('/games?game=chess');
+        },
+      },
+      {
         id: 'action-copy-email',
         group: 'QUICK ACTIONS',
         title: 'Copy Official Email',
@@ -462,10 +501,11 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
                 ? { opacity: 0 }
                 : { opacity: 0, y: -8, scale: 0.985 }
             }
-            transition={{
-              duration: prefersReducedMotion ? 0.12 : 0.28,
-              ease: EASE_LUXURY,
-            }}
+            transition={
+              prefersReducedMotion
+                ? { duration: 0.12 }
+                : { type: 'spring', stiffness: 380, damping: 32, mass: 0.65 }
+            }
             onClick={(e) => e.stopPropagation()}
             className="glass-atelier-sheet w-full max-w-xl rounded-2xl text-ivory overflow-hidden flex flex-col max-h-[78dvh]"
           >

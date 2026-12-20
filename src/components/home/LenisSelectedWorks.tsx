@@ -1,4 +1,4 @@
-import React, { useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   motion,
@@ -129,7 +129,7 @@ const ProjectCardInterior: React.FC<CardContentProps> = ({
     return (
       <div className="grid grid-cols-1 lg:grid-cols-12 h-full">
         <div className="lg:col-span-7 bg-[#1F1612] border-b lg:border-b-0 lg:border-r border-[#DFC8A6]/14 p-4 sm:p-6 flex flex-col justify-center">
-          <div className="rounded-xl overflow-hidden border border-[#DFC8A6]/22 bg-[#16100D] shadow-[0_18px_40px_rgba(0,0,0,0.42)]">
+          <div className="rounded-xl overflow-hidden border border-[#DFC8A6]/22 bg-[#16100D] shadow-md">
             <div className="px-3.5 py-2 bg-[#2A1F1A] border-b border-[#DFC8A6]/14 flex items-center justify-between gap-2">
               <div className="flex items-center gap-1.5">
                 <span className="size-2 rounded-full bg-[#B08960]/70" />
@@ -235,7 +235,7 @@ const ProjectCardInterior: React.FC<CardContentProps> = ({
     return (
       <div className="grid grid-cols-1 lg:grid-cols-12 h-full">
         <div className="lg:col-span-6 bg-[#16100D] border-b lg:border-b-0 lg:border-r border-[#DFC8A6]/14 p-6 sm:p-8 lg:p-9 flex items-center justify-center overflow-hidden">
-          <div className="relative w-full max-w-[380px] rounded-2xl bg-[#241A15] border border-[#DFC8A6]/24 p-3 sm:p-3.5 shadow-[0_24px_54px_rgba(0,0,0,0.58)]">
+          <div className="relative w-full max-w-[380px] rounded-2xl bg-[#241A15] border border-[#DFC8A6]/24 p-3 sm:p-3.5 shadow-md">
             <div className="flex items-center justify-between pb-2.5 px-1 font-mono text-[9px] tracking-[0.18em] uppercase text-[#C2AA91]/80">
               <span>FLUTTER MOBILE APP</span>
               <span>SOMASII</span>
@@ -338,6 +338,7 @@ interface StickyFoldingSlotProps {
   project: ProjectEntry;
   index: number;
   total: number;
+  onBecomeVisible: (index: number) => void;
 }
 
 /**
@@ -350,10 +351,26 @@ const StickyFoldingSlot: React.FC<StickyFoldingSlotProps> = ({
   project,
   index,
   total,
+  onBecomeVisible,
 }) => {
   const slotRef = useRef<HTMLDivElement | null>(null);
   const spec = getCardSpec(project.slug);
   const isLast = index === total - 1;
+
+  useEffect(() => {
+    const el = slotRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry?.isIntersecting) {
+          onBecomeVisible(index);
+        }
+      },
+      { rootMargin: '-32% 0px -42% 0px', threshold: 0.1 },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [index, onBecomeVisible]);
 
   const { scrollYProgress } = useScroll({
     target: slotRef,
@@ -381,14 +398,14 @@ const StickyFoldingSlot: React.FC<StickyFoldingSlotProps> = ({
     <div
       ref={slotRef}
       style={{
-        top: `${82 + index * 16}px`,
+        top: `${96 + index * 16}px`,
         zIndex: index + 1,
       }}
       className="sticky w-full"
     >
       <motion.article
         style={{ scale: cardScale, y: cardY }}
-        className={`relative rounded-2xl border overflow-hidden min-h-[460px] lg:h-[min(74vh,590px)] shadow-[0_28px_68px_rgba(8,5,3,0.5)] origin-top will-change-transform ${spec.surfaceClass}`}
+        className={`relative rounded-2xl border overflow-hidden min-h-[460px] lg:h-[min(74vh,590px)] shadow-md origin-top will-change-transform ${spec.surfaceClass}`}
       >
         <ProjectCardInterior
           project={project}
@@ -402,7 +419,7 @@ const StickyFoldingSlot: React.FC<StickyFoldingSlotProps> = ({
           <motion.div
             aria-hidden="true"
             style={{ opacity: veilOpacity }}
-            className="pointer-events-none absolute inset-0 z-30 bg-[#1A120E] will-change-opacity"
+            className="pointer-events-none absolute inset-0 z-30 bg-[#1A120E]"
           />
         )}
       </motion.article>
@@ -411,9 +428,9 @@ const StickyFoldingSlot: React.FC<StickyFoldingSlotProps> = ({
 };
 
 /**
- * Varied 2D-GPU Sticky Folding Project Deck:
+ * Varied 2D-GPU Sticky Folding Project Deck with Worm Pagination:
  * - Desktop (`>=1024px`, motion allowed): Sticky folding stack with 4 distinct editorial card
- *   archetypes and pure 2D GPU scale/translate/veil choreography (zero text blur).
+ *   archetypes + IntersectionObserver-synced Worm Pagination (`01 / 04`).
  * - Mobile & Tablet (`<1024px`) / reduced-motion: Clean non-sticky vertical cards.
  */
 export const LenisSelectedWorks: React.FC<LenisSelectedWorksProps> = ({
@@ -422,18 +439,56 @@ export const LenisSelectedWorks: React.FC<LenisSelectedWorksProps> = ({
   const prefersReducedMotion = useReducedMotion();
   const isDesktop = useMediaQuery('(min-width: 1024px)');
   const enableStickyFolding = isDesktop && !prefersReducedMotion;
+  const [activeIndex, setActiveIndex] = useState(0);
 
   if (enableStickyFolding) {
+    const activeProject = projects[activeIndex] ?? projects[0];
     return (
-      <div className="max-w-[1140px] mx-auto space-y-12 pb-16">
-        {projects.map((project, idx) => (
-          <StickyFoldingSlot
-            key={project.slug}
-            project={project}
-            index={idx}
-            total={projects.length}
-          />
-        ))}
+      <div className="max-w-[1140px] mx-auto space-y-8 pb-16">
+        {/* Sleek Sticky Worm Pagination Synced to Active Folding Card */}
+        <div className="sticky top-[52px] z-40 flex items-center justify-between gap-4 rounded-full bg-[#211814]/92 border border-[#DFC8A6]/22 px-4 py-2 shadow-sm">
+          <div className="flex items-center gap-3 min-w-0">
+            <span className="font-mono text-[10.5px] tracking-[0.2em] uppercase text-[#DFC8A6] tabular-nums shrink-0">
+              {String(activeIndex + 1).padStart(2, '0')} /{' '}
+              {String(projects.length).padStart(2, '0')}
+            </span>
+            <span aria-hidden="true" className="h-3 w-px bg-[#DFC8A6]/22" />
+            <span className="font-serif italic text-sm text-[#F6F1E9]/90 truncate">
+              {activeProject?.title}
+            </span>
+          </div>
+
+          <div
+            aria-label="Indikator urutan karya aktif"
+            className="flex items-center gap-1.5 shrink-0"
+          >
+            {projects.map((p, idx) => {
+              const isCurrent = idx === activeIndex;
+              return (
+                <motion.span
+                  key={p.slug}
+                  layout
+                  transition={{ type: 'spring', stiffness: 360, damping: 28 }}
+                  className={`block h-1.5 rounded-full transition-colors ${
+                    isCurrent ? 'w-8 bg-[#DFC8A6]' : 'w-2 bg-[#DFC8A6]/28'
+                  }`}
+                />
+              );
+            })}
+          </div>
+        </div>
+
+        <div className="space-y-12">
+          {projects.map((project, idx) => (
+            <StickyFoldingSlot
+              key={project.slug}
+              project={project}
+              index={idx}
+              total={projects.length}
+              onBecomeVisible={setActiveIndex}
+            />
+          ))}
+        </div>
       </div>
     );
   }
@@ -445,7 +500,7 @@ export const LenisSelectedWorks: React.FC<LenisSelectedWorksProps> = ({
         return (
           <article
             key={project.slug}
-            className={`relative rounded-2xl border overflow-hidden shadow-[0_20px_48px_rgba(8,5,3,0.38)] ${spec.surfaceClass}`}
+            className={`relative rounded-2xl border overflow-hidden shadow-md ${spec.surfaceClass}`}
           >
             <ProjectCardInterior
               project={project}

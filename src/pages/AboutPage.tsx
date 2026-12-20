@@ -174,12 +174,12 @@ export const AboutPage: React.FC = () => {
   return (
     <div className="w-full overflow-x-clip">
       <section className="relative bg-warm-paper text-espresso pt-28 sm:pt-32 md:pt-36 pb-14 sm:pb-16 md:pb-20 lg:pb-24 px-4 sm:px-7 md:px-10 lg:px-12 border-b border-bronze/20">
-        {/* Isolated Calm Ambient Veil Backdrop (Top Header Area Only — Keeps Portrait Sticky Safe) */}
+        {/* Isolated Silk Caustic Backdrop (Top Header Area Only — Keeps Portrait Sticky Safe) */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-x-0 top-0 h-[440px] sm:h-[490px] overflow-hidden"
         >
-          <CalmBackdrop variant="ambient-veil" tone="light" />
+          <CalmBackdrop variant="silk-caustic" tone="light" />
           <div className="absolute inset-x-0 bottom-0 h-28 bg-linear-to-b from-transparent to-[#F6F1E9]" />
         </div>
 

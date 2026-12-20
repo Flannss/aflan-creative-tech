@@ -819,57 +819,217 @@ html.lenis body {
   }
 }
 
-/* Quiet-Luxury Calm Atmosphere Drift Keyframes (100% GPU Compositor Only: transform & opacity) */
+/* Living Quiet-Luxury Hero Atmosphere Keyframes (100% GPU Compositor: transform, opacity, stroke-dashoffset) */
 @keyframes aflan-calm-drift-a {
   0%, 100% {
-    transform: translate3d(-2.2%, -1.4%, 0) scale(1);
-    opacity: 0.86;
+    transform: translate3d(-3.4%, -2.2%, 0) scale(1);
+    opacity: 0.78;
   }
   33% {
-    transform: translate3d(2.4%, -0.8%, 0) scale(1.05);
+    transform: translate3d(3.8%, -1.2%, 0) scale(1.07);
     opacity: 1;
   }
   66% {
-    transform: translate3d(1.2%, 2.2%, 0) scale(1.07);
-    opacity: 0.92;
+    transform: translate3d(1.8%, 3.2%, 0) scale(1.09);
+    opacity: 0.90;
   }
 }
 
 @keyframes aflan-calm-drift-b {
   0%, 100% {
-    transform: translate3d(2%, 1.6%, 0) scale(1.04);
-    opacity: 0.82;
+    transform: translate3d(3.2%, 2.4%, 0) scale(1.06);
+    opacity: 0.76;
   }
   50% {
-    transform: translate3d(-2.4%, -1.8%, 0) scale(0.98);
+    transform: translate3d(-3.6%, -2.6%, 0) scale(0.97);
     opacity: 1;
   }
 }
 
 @keyframes aflan-calm-drift-c {
   0%, 100% {
-    transform: translate3d(-1.4%, 1.2%, 0) scale(0.99);
-    opacity: 0.80;
+    transform: translate3d(-2.2%, 1.8%, 0) scale(0.98);
+    opacity: 0.75;
   }
   50% {
-    transform: translate3d(1.6%, -1.2%, 0) scale(1.05);
+    transform: translate3d(2.6%, -1.8%, 0) scale(1.07);
     opacity: 1;
   }
 }
 
+@keyframes aflan-sunbeam-glide-a {
+  0%, 100% {
+    transform: translate3d(-5%, -2%, 0) rotate(-10deg) scaleX(0.96);
+    opacity: 0.55;
+  }
+  50% {
+    transform: translate3d(7%, 3%, 0) rotate(-7deg) scaleX(1.08);
+    opacity: 1;
+  }
+}
+
+@keyframes aflan-sunbeam-glide-b {
+  0%, 100% {
+    transform: translate3d(6%, 2%, 0) rotate(-14deg) scaleX(1.05);
+    opacity: 0.48;
+  }
+  50% {
+    transform: translate3d(-6%, -2%, 0) rotate(-11deg) scaleX(0.94);
+    opacity: 0.95;
+  }
+}
+
+@keyframes aflan-mote-rise {
+  0% {
+    transform: translate3d(0, 18px, 0) scale(0.75);
+    opacity: 0;
+  }
+  25% {
+    opacity: 0.55;
+  }
+  70% {
+    opacity: 0.32;
+  }
+  100% {
+    transform: translate3d(16px, -96px, 0) scale(1.08);
+    opacity: 0;
+  }
+}
+
+@keyframes aflan-caustic-fold-a {
+  0%, 100% {
+    transform: translate3d(-4%, -2%, 0) scale(1);
+    opacity: 0.76;
+  }
+  50% {
+    transform: translate3d(5%, 3%, 0) scale(1.1);
+    opacity: 1;
+  }
+}
+
+@keyframes aflan-caustic-fold-b {
+  0%, 100% {
+    transform: translate3d(4%, 3%, 0) scale(1.08);
+    opacity: 0.72;
+  }
+  50% {
+    transform: translate3d(-5%, -2%, 0) scale(0.98);
+    opacity: 1;
+  }
+}
+
+@keyframes aflan-ribbon-trace {
+  0% {
+    stroke-dashoffset: 1600;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes aflan-node-pulse {
+  0%, 100% {
+    transform: translate(-50%, -50%) scale(0.86);
+    opacity: 0.20;
+  }
+  50% {
+    transform: translate(-50%, -50%) scale(1.12);
+    opacity: 0.85;
+  }
+}
+
+@keyframes aflan-topo-drift-a {
+  0%, 100% {
+    transform: translate3d(-2.2%, -1.4%, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(2.4%, 1.6%, 0) scale(1.035);
+  }
+}
+
+@keyframes aflan-topo-drift-b {
+  0%, 100% {
+    transform: translate3d(2.2%, 1.4%, 0) scale(1.035);
+  }
+  50% {
+    transform: translate3d(-2.2%, -1.4%, 0) scale(1);
+  }
+}
+
+@keyframes aflan-horizon-sweep {
+  0% {
+    transform: translate3d(-110%, 0, 0);
+    opacity: 0;
+  }
+  18% {
+    opacity: 0.85;
+  }
+  82% {
+    opacity: 0.85;
+  }
+  100% {
+    transform: translate3d(330%, 0, 0);
+    opacity: 0;
+  }
+}
+
 .aflan-calm-pool-a {
-  animation: aflan-calm-drift-a 26s ease-in-out infinite;
+  animation: aflan-calm-drift-a 14s ease-in-out infinite;
 }
 
 .aflan-calm-pool-b {
-  animation: aflan-calm-drift-b 34s ease-in-out infinite reverse;
+  animation: aflan-calm-drift-b 19s ease-in-out infinite reverse;
 }
 
 .aflan-calm-pool-c {
-  animation: aflan-calm-drift-c 40s ease-in-out infinite;
+  animation: aflan-calm-drift-c 24s ease-in-out infinite;
 }
 
-/* Automatic Zero-Rerender Compositor Pause When Scrolled Past Hero */
+.aflan-sunbeam-a {
+  animation: aflan-sunbeam-glide-a 17s ease-in-out infinite;
+}
+
+.aflan-sunbeam-b {
+  animation: aflan-sunbeam-glide-b 23s ease-in-out infinite;
+}
+
+.aflan-dust-mote {
+  animation: aflan-mote-rise 10s ease-in-out infinite;
+}
+
+.aflan-caustic-a {
+  animation: aflan-caustic-fold-a 15s ease-in-out infinite;
+}
+
+.aflan-caustic-b {
+  animation: aflan-caustic-fold-b 21s ease-in-out infinite;
+}
+
+.aflan-ribbon-trace-a {
+  animation: aflan-ribbon-trace 14s linear infinite;
+}
+
+.aflan-ribbon-trace-b {
+  animation: aflan-ribbon-trace 18s linear infinite reverse;
+}
+
+.aflan-node-breathe {
+  animation: aflan-node-pulse 5.6s ease-in-out infinite;
+}
+
+.aflan-topo-a {
+  animation: aflan-topo-drift-a 16s ease-in-out infinite;
+}
+
+.aflan-topo-b {
+  animation: aflan-topo-drift-b 23s ease-in-out infinite;
+}
+
+.aflan-horizon-sheen {
+  animation: aflan-horizon-sweep 14s ease-in-out infinite;
+}
+
+/* Automatic Zero-Rerender Compositor Pause When Scrolled Past Hero or Tab Hidden */
 .hero-atmos-stage[data-inview="false"] * {
   animation-play-state: paused !important;
 }
@@ -877,8 +1037,22 @@ html.lenis body {
 @media (prefers-reduced-motion: reduce) {
   .aflan-calm-pool-a,
   .aflan-calm-pool-b,
-  .aflan-calm-pool-c {
+  .aflan-calm-pool-c,
+  .aflan-sunbeam-a,
+  .aflan-sunbeam-b,
+  .aflan-dust-mote,
+  .aflan-caustic-a,
+  .aflan-caustic-b,
+  .aflan-ribbon-trace-a,
+  .aflan-ribbon-trace-b,
+  .aflan-node-breathe,
+  .aflan-topo-a,
+  .aflan-topo-b,
+  .aflan-horizon-sheen {
     animation: none !important;
+  }
+  .aflan-dust-mote {
+    opacity: 0.25;
   }
 }
 

@@ -14,8 +14,8 @@ interface SmoothScrollProviderProps {
  * Refresh-Rate-Independent 60-120 FPS Desktop Lenis Smooth Scroll Provider:
  * - Active strictly on Desktop fine-pointer devices (`(pointer: fine)`), disabled on
  *   touchscreens and `prefers-reduced-motion: reduce`.
- * - Uses time-based exponential easing (`duration: 1.05`) instead of frame-dependent `lerp`
- *   so 60Hz, 90Hz, 120Hz, and 144Hz monitors glide with identical, stutter-free inertia.
+ * - Uses time-based exponential easing (`duration: 0.82`) instead of frame-dependent `lerp`
+ *   so 60Hz, 90Hz, 120Hz, and 144Hz monitors glide with crisp, weightless inertia.
  * - Driven strictly inside Framer Motion's unified `frame.update(..., true)` loop.
  */
 export const SmoothScrollProvider: React.FC<SmoothScrollProviderProps> = ({
@@ -37,9 +37,9 @@ export const SmoothScrollProvider: React.FC<SmoothScrollProviderProps> = ({
     }
 
     const lenis = new Lenis({
-      duration: 1.05,
+      duration: 0.82,
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-      wheelMultiplier: 0.9,
+      wheelMultiplier: 1.05,
       smoothWheel: true,
       syncTouch: false,
       autoRaf: false,

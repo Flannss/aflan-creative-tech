@@ -429,7 +429,7 @@ export const JourneyPage: React.FC = () => {
       {/* Calm Warm Espresso Header with Quiet Horizon Backdrop */}
       <section className="relative bg-[#211814] text-ivory pt-28 sm:pt-32 md:pt-36 pb-12 sm:pb-14 md:pb-16 px-5 sm:px-7 md:px-10 lg:px-12 border-b border-[#453227]/80 overflow-hidden">
         <CanvasPaperTexture tone="dark" />
-        <CalmBackdrop variant="quiet-horizon" tone="dark" />
+        <CalmBackdrop variant="topo-horizon" tone="dark" />
         <div className="relative z-10 max-w-[1440px] mx-auto">
           <Reveal variant="up">
             <span className="text-[10px] md:text-xs font-mono uppercase tracking-[0.18em] whitespace-nowrap font-medium text-[#DFC8A6]">

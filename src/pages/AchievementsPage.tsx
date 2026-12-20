@@ -67,7 +67,7 @@ export const AchievementsPage: React.FC = () => {
   return (
     <div className="w-full overflow-x-clip">
       <section className="relative bg-obsidian text-ivory pt-28 sm:pt-32 md:pt-36 pb-12 sm:pb-14 md:pb-16 px-5 sm:px-7 md:px-10 lg:px-12 border-b border-champagne/16 overflow-hidden">
-        <CalmBackdrop variant="quiet-horizon" tone="dark" />
+        <CalmBackdrop variant="topo-horizon" tone="dark" />
         <div className="relative z-10 max-w-[1440px] mx-auto">
           <Reveal variant="up">
             <span className="inline-flex items-center gap-2 text-[10px] md:text-xs font-mono uppercase tracking-[0.18em] whitespace-nowrap font-medium text-champagne">
@@ -260,7 +260,7 @@ export const AchievementsPage: React.FC = () => {
           </div>
 
           {activeEntry && (
-            <aside className="hidden md:block lg:col-span-5 lg:sticky lg:top-24 bg-[#2A1F1A] border border-[#DFC8A6]/22 shadow-[0_22px_54px_rgba(12,8,6,0.3)] rounded-2xl text-ivory p-7 sm:p-9">
+            <aside className="hidden md:block lg:col-span-5 lg:sticky lg:top-24 bg-[#2A1F1A] border border-[#DFC8A6]/22 shadow-md rounded-2xl text-ivory p-7 sm:p-9">
               <AnimatePresence mode="wait">
                 <motion.div
                   key={activeEntry.id}
