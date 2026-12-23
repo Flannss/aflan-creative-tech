@@ -55,8 +55,8 @@ const ROUTE_ENGLISH_ALIASES: Record<string, string> = {
   '/journey': 'journey experience linimasa riwayat',
   '/skills': 'skills keahlian stack',
   '/projects': 'projects karya arsip',
-  '/lab': 'lab creative-lab workbench motion eksperimen',
-  '/games': 'games arcade catur chess quadra pentago kuadran rally air hockey duel ai online live multiplayer',
+  '/lab': 'lab creative-lab workbench motion eksperimen qa webp wcag clamp fluid typography',
+  '/games': 'games arcade catur chess chronos drift velvet rally lumina prism optik tempo pulse refleks ai online 1v1',
   '/achievements': 'honors achievements sertifikasi ccna jpmba',
   '/contact': 'contact hubungi email whatsapp',
 };
@@ -228,14 +228,27 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
       {
         id: 'action-open-webp-lab',
         group: 'QUICK ACTIONS',
-        title: 'Kompresor WebP Nyata (Studio Lab)',
-        subtitle: 'Kompresi gambar lokal di browser via Canvas API',
+        title: 'Kompresor Gambar Nyata (Studio Lab)',
+        subtitle: 'Optimasi WebP, JPEG, PNG & resize lokal di browser',
         badge: 'LAB',
-        keywords: 'kompresor webp gambar foto canvas compress lab',
+        keywords: 'kompresor webp jpeg png resize gambar foto canvas compress lab',
         prefetchPath: '/lab',
         onSelect: () => {
           closePalette(true);
           navigate('/lab?tool=media-compare');
+        },
+      },
+      {
+        id: 'action-open-fluid-lab',
+        group: 'QUICK ACTIONS',
+        title: 'Kalkulator Fluid Clamp (Studio Lab)',
+        subtitle: 'Hitung skala CSS clamp() & kelas Tailwind dengan simulator layar',
+        badge: 'LAB',
+        keywords: 'fluid clamp tipografi font skala css tailwind responsive lab',
+        prefetchPath: '/lab',
+        onSelect: () => {
+          closePalette(true);
+          navigate('/lab?tool=fluid-type');
         },
       },
       {

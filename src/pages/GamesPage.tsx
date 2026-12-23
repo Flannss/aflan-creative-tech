@@ -10,12 +10,9 @@ import { TextReveal } from '@/components/motion/TextReveal';
 import { useSmoothScroll } from '@/hooks/useSmoothScroll';
 import { useSpecularBorder } from '@/hooks/useSpecularBorder';
 import { useArcadeScore } from '@/lib/games/arcadeScore';
-import {
-  parseArcadeUrlParams,
-  type ArcadeGameId,
-} from '@/lib/games/onlineRoom';
+import { parseArcadeUrlParams } from '@/lib/games/onlineRoom';
 
-type LoungeGameId = ArcadeGameId | '2048' | 'circuit';
+type LoungeGameId = 'chess' | 'chronos' | 'rally' | 'prism' | 'tempo';
 
 // All 5 games cleanly code-split via React.lazy()
 const AtelierChessGame = lazy(() =>
@@ -23,9 +20,9 @@ const AtelierChessGame = lazy(() =>
     default: m.AtelierChessGame,
   })),
 );
-const AtelierQuadraGame = lazy(() =>
-  import('@/components/games/AtelierQuadraGame').then((m) => ({
-    default: m.AtelierQuadraGame,
+const ChronosDriftGame = lazy(() =>
+  import('@/components/games/ChronosDriftGame').then((m) => ({
+    default: m.ChronosDriftGame,
   })),
 );
 const VelvetRallyGame = lazy(() =>
@@ -33,14 +30,14 @@ const VelvetRallyGame = lazy(() =>
     default: m.VelvetRallyGame,
   })),
 );
-const Atelier2048Game = lazy(() =>
-  import('@/components/games/Atelier2048Game').then((m) => ({
-    default: m.Atelier2048Game,
+const LuminaPrismGame = lazy(() =>
+  import('@/components/games/LuminaPrismGame').then((m) => ({
+    default: m.LuminaPrismGame,
   })),
 );
-const AtelierCircuitGame = lazy(() =>
-  import('@/components/games/AtelierCircuitGame').then((m) => ({
-    default: m.AtelierCircuitGame,
+const TempoPulseGame = lazy(() =>
+  import('@/components/games/TempoPulseGame').then((m) => ({
+    default: m.TempoPulseGame,
   })),
 );
 
@@ -49,6 +46,7 @@ interface GameCatalogItem {
   code: string;
   label: string;
   genre: string;
+  controls: readonly string[];
   hint: string;
 }
 
@@ -58,37 +56,79 @@ const GAME_CATALOG: readonly GameCatalogItem[] = [
     code: '01',
     label: 'Atelier Chess',
     genre: 'Strategi',
-    hint: 'Pilih bidak lalu klik petak tujuan — tersedia AI, Lokal 2P, dan Online 1v1.',
+    controls: ['Klik Bidak', 'AI / 2P / Online 1v1'],
+    hint: 'Pilih bidak lalu klik petak tujuan — tersedia lawan AI, Duel Lokal 2P, dan Online 1v1.',
   },
   {
-    value: 'quadra',
+    value: 'chronos',
     code: '02',
-    label: 'Atelier Quadra',
-    genre: 'Blok',
-    hint: 'Taruh 1 bidak lalu putar satu kuadran 90° untuk menyusun 5 sejajar.',
+    label: 'Chronos Drift',
+    genre: 'Refleks',
+    controls: ['A/D · ←/→', 'Spasi Slow-Mo', 'Sentuh Kiri/Kanan'],
+    hint: 'Putar pointer Champagne melewati celah cincin perunggu dan tekan Spasi untuk Focus Pulse.',
   },
   {
     value: 'rally',
     code: '03',
     label: 'Velvet Rally',
     genre: 'Arkade',
-    hint: 'Geser pemukul dengan mouse atau sentuhan untuk cetak 7 gol lebih dulu.',
+    controls: ['Mouse / Sentuh', 'AI / Online 1v1'],
+    hint: 'Geser pemukul dengan mouse atau sentuhan untuk mencetak 7 gol lebih dulu.',
   },
   {
-    value: '2048',
+    value: 'prism',
     code: '04',
-    label: 'Atelier 2048',
-    genre: 'Angka',
-    hint: 'Geser atau tekan panah/WASD untuk menggabungkan ubin hingga mencapai 2048.',
+    label: 'Lumina Prism',
+    genre: 'Optik',
+    controls: ['Klik Cermin / Splitter', '12 Level'],
+    hint: 'Putar cermin perunggu dan prisma splitter sampai seluruh kristal target menyala bersamaan.',
   },
   {
-    value: 'circuit',
+    value: 'tempo',
     code: '05',
-    label: 'Atelier Circuit',
-    genre: 'Logika',
-    hint: 'Ketuk ubin untuk menyalakan dirinya & 4 sisi sekitar hingga seluruh papan menyala.',
+    label: 'Tempo Pulse',
+    genre: 'Ritme',
+    controls: ['Spasi / Sentuh', '1–9 Memori', '3 Mode'],
+    hint: 'Pilih Kunci Presisi kronograf, tes Refleks Kilat 5 ronde, atau pola harmonik Jejak Memori.',
   },
 ] as const;
+
+interface PersonalBests {
+  chronos: number;
+  prismCount: number;
+  tempoLock: number;
+  tempoMs: number;
+}
+
+function readPersonalBests(): PersonalBests {
+  if (typeof window === 'undefined') {
+    return { chronos: 0, prismCount: 0, tempoLock: 0, tempoMs: 0 };
+  }
+  const readNum = (k: string) => {
+    try {
+      const n = Number.parseInt(window.localStorage.getItem(k) ?? '0', 10);
+      return Number.isFinite(n) && n > 0 ? n : 0;
+    } catch {
+      return 0;
+    }
+  };
+  let prismCount = 0;
+  try {
+    const raw = window.localStorage.getItem('aflan_game_best_prism');
+    if (raw) {
+      const parsed: unknown = JSON.parse(raw);
+      if (Array.isArray(parsed)) prismCount = parsed.length;
+    }
+  } catch {
+    prismCount = 0;
+  }
+  return {
+    chronos: readNum('aflan_game_best_chronos'),
+    prismCount,
+    tempoLock: readNum('aflan_game_best_tempo'),
+    tempoMs: readNum('aflan_game_best_tempo_ms'),
+  };
+}
 
 const GameMiniGlyph: React.FC<{ id: LoungeGameId }> = ({ id }) => {
   switch (id) {
@@ -98,13 +138,12 @@ const GameMiniGlyph: React.FC<{ id: LoungeGameId }> = ({ id }) => {
           <path d="M8 19h8M9.5 16h5l-.8-5.5 2.3-2.5-2.2-2.2L12 7.2 10.2 5.8 8 8l2.3 2.5L9.5 16Z" strokeLinejoin="round" />
         </svg>
       );
-    case 'quadra':
+    case 'chronos':
       return (
         <svg viewBox="0 0 24 24" className="size-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
-          <rect x="4" y="4" width="6.5" height="6.5" rx="1.2" />
-          <rect x="13.5" y="4" width="6.5" height="6.5" rx="1.2" />
-          <rect x="4" y="13.5" width="6.5" height="6.5" rx="1.2" />
-          <circle cx="16.75" cy="16.75" r="3" />
+          <circle cx="12" cy="12" r="8" strokeDasharray="34 14" />
+          <circle cx="12" cy="12" r="3" />
+          <path d="M12 4.5 L14 8 L10 8 Z" fill="currentColor" stroke="none" />
         </svg>
       );
     case 'rally':
@@ -116,31 +155,34 @@ const GameMiniGlyph: React.FC<{ id: LoungeGameId }> = ({ id }) => {
           <circle cx="16" cy="12" r="2" />
         </svg>
       );
-    case '2048':
+    case 'prism':
       return (
         <svg viewBox="0 0 24 24" className="size-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
-          <rect x="4" y="4" width="16" height="16" rx="3" />
-          <line x1="12" y1="4" x2="12" y2="20" />
-          <line x1="4" y1="12" x2="20" y2="12" />
+          <path d="M4 12h7l5-5M11 12l5 5" strokeLinecap="round" strokeLinejoin="round" />
+          <polygon points="18,6 20,8 18,10 16,8" />
+          <polygon points="18,14 20,16 18,18 16,16" />
         </svg>
       );
-    case 'circuit':
+    case 'tempo':
       return (
         <svg viewBox="0 0 24 24" className="size-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
-          <circle cx="12" cy="12" r="2.5" />
-          <path d="M12 4v5.5M12 14.5V20M4 12h5.5M14.5 12H20" strokeLinecap="round" />
+          <circle cx="12" cy="12" r="8" />
+          <path d="M12 12L16.5 7.5" strokeLinecap="round" />
+          <circle cx="12" cy="12" r="1.5" fill="currentColor" />
         </svg>
       );
   }
 };
 
 function parseLoungeGameParam(raw: string | null): LoungeGameId | null {
-  if (raw === '2048' || raw === 'circuit') return raw;
+  if (raw === 'chess' || raw === 'chronos' || raw === 'rally' || raw === 'prism' || raw === 'tempo') {
+    return raw;
+  }
   return null;
 }
 
 const GameStageFallback: React.FC = () => (
-  <div className="min-h-[480px] flex flex-col items-center justify-center gap-3 text-taupe">
+  <div className="min-h-[440px] flex flex-col items-center justify-center gap-3 text-taupe">
     <span className="block w-12 h-px bg-champagne/45 animate-pulse motion-reduce:animate-none" />
     <span className="font-mono text-[10px] tracking-[0.22em] uppercase text-champagne/80">
       MEMUAT ARENA · AMDZ
@@ -155,12 +197,16 @@ export const GamesPage: React.FC = () => {
   const specularProps = useSpecularBorder();
   const arcadeScore = useArcadeScore();
 
-  const [activeGame, setActiveGame] = useState<LoungeGameId>(
-    () => parseLoungeGameParam(searchParams.get('game')) ?? parsedInitial.game ?? 'chess',
-  );
-  const [inviteRoomCode, setInviteRoomCode] = useState<string | null>(
-    parsedInitial.room,
-  );
+  const [bests, setBests] = useState<PersonalBests>(readPersonalBests);
+  const [activeGame, setActiveGame] = useState<LoungeGameId>(() => {
+    const direct = parseLoungeGameParam(searchParams.get('game'));
+    if (direct) return direct;
+    if (parsedInitial.game === 'chess' || parsedInitial.game === 'rally') {
+      return parsedInitial.game;
+    }
+    return 'chess';
+  });
+  const [inviteRoomCode, setInviteRoomCode] = useState<string | null>(parsedInitial.room);
   const [isNativeFullscreen, setIsNativeFullscreen] = useState(false);
   const [isTheaterMode, setIsTheaterMode] = useState(false);
   const [soundMuted, setSoundMuted] = useState(false);
@@ -169,6 +215,16 @@ export const GamesPage: React.FC = () => {
   const isExpanded = isNativeFullscreen || isTheaterMode;
   const activeItem =
     GAME_CATALOG.find((g) => g.value === activeGame) ?? GAME_CATALOG[0];
+
+  useEffect(() => {
+    const syncBests = () => setBests(readPersonalBests());
+    window.addEventListener('aflan-game-best-updated', syncBests);
+    window.addEventListener('storage', syncBests);
+    return () => {
+      window.removeEventListener('aflan-game-best-updated', syncBests);
+      window.removeEventListener('storage', syncBests);
+    };
+  }, []);
 
   useEffect(() => {
     if (typeof document === 'undefined') return;
@@ -225,9 +281,11 @@ export const GamesPage: React.FC = () => {
   }, [isTheaterMode, pauseScroll, resumeScroll]);
 
   useEffect(() => {
-    const extra = parseLoungeGameParam(searchParams.get('game'));
+    const direct = parseLoungeGameParam(searchParams.get('game'));
     const parsed = parseArcadeUrlParams(searchParams.toString());
-    const nextGame = extra ?? parsed.game;
+    const nextGame =
+      direct ??
+      (parsed.game === 'chess' || parsed.game === 'rally' ? parsed.game : null);
     if (nextGame && nextGame !== activeGame) {
       setActiveGame(nextGame);
     }
@@ -244,28 +302,45 @@ export const GamesPage: React.FC = () => {
     }
   };
 
+  const getBestBadgeText = (id: LoungeGameId): string => {
+    switch (id) {
+      case 'chess':
+        return arcadeScore.wins > 0 ? `Menang: ${arcadeScore.wins}` : 'AI & Online 1v1';
+      case 'chronos':
+        return bests.chronos > 0 ? `Terbaik: ${bests.chronos}` : 'Slow-Mo Orbit';
+      case 'rally':
+        return 'First to 7 · 1v1';
+      case 'prism':
+        return bests.prismCount > 0 ? `Selesai: ${bests.prismCount}/12` : '12 Level Optik';
+      case 'tempo':
+        if (bests.tempoLock > 0) return `Terbaik: ${bests.tempoLock}`;
+        if (bests.tempoMs > 0) return `Refleks: ${bests.tempoMs}ms`;
+        return '3 Mode Presisi';
+    }
+  };
+
   return (
     <div className="w-full overflow-x-clip">
-      {/* Compact Modern Atelier Game Lounge Header */}
+      {/* Modern Atelier Arcade Showcase Header */}
       <section className="relative bg-[#241914] text-[#FAF6F0] pt-24 pb-8 sm:pt-30 sm:pb-10 px-4 sm:px-6 lg:px-10 overflow-hidden">
         <CalmBackdrop variant="topo-horizon" tone="dark" opacity={0.42} maxFps={60} />
         <div className="relative z-10 max-w-[1280px] mx-auto space-y-4">
           <div className="flex items-center justify-between gap-4">
             <Reveal variant="up">
-              <span className="inline-flex items-center gap-2 text-[10px] md:text-xs font-mono uppercase tracking-[0.18em] font-medium text-[#DFC8A6]">
+              <span className="inline-flex items-center gap-2 text-[10px] md:text-xs font-mono uppercase tracking-[0.18em] font-medium text-[#E5D0AE]">
                 <Gamepad2 className="size-3.5" aria-hidden="true" />
-                ATELIER LOUNGE · 5 GAME
+                ATELIER LOUNGE · 5 GAME MODERN
               </span>
             </Reveal>
 
             <span
               aria-label={`Skor sesi arcade ${arcadeScore.points} poin`}
-              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-[#B08960]/35 bg-[#33241C] font-mono text-[10px] tracking-[0.14em] uppercase text-[#DFC8A6] tabular-nums"
+              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-[#C29868]/38 bg-[#302119] font-mono text-[10px] tracking-[0.14em] uppercase text-[#E5D0AE] tabular-nums"
             >
               <Sparkles className="size-3" aria-hidden="true" />
               <span>POIN {arcadeScore.points}</span>
               {arcadeScore.streak >= 2 && (
-                <span className="inline-flex items-center gap-0.5 pl-1.5 ml-0.5 border-l border-[#DFC8A6]/25 text-[#F6F1E9]">
+                <span className="inline-flex items-center gap-0.5 pl-1.5 ml-0.5 border-l border-[#E5D0AE]/25 text-[#FAF6F0]">
                   <Flame className="size-3" aria-hidden="true" />
                   ×{arcadeScore.streak >= 3 ? '2' : '1.5'}
                 </span>
@@ -279,19 +354,19 @@ export const GamesPage: React.FC = () => {
             <TextReveal
               as="h1"
               immediate
-              className="font-serif text-2xl sm:text-3xl md:text-4xl leading-[1.08] font-light tracking-tight text-[#F6F1E9]"
+              className="font-serif text-2xl sm:text-3xl md:text-4xl leading-[1.08] font-light tracking-tight text-[#FAF6F0]"
               lines={[
                 <>
-                  Atelier <span className="italic text-[#DFC8A6]">Game Lounge</span>
+                  Atelier <span className="italic text-metallic-champagne">Game Lounge</span>
                 </>,
               ]}
             />
-            <p className="hidden sm:block font-sans text-xs sm:text-sm text-[#EAE0D0]/78">
-              Lima permainan ringan lintas genre langsung di browser.
+            <p className="hidden sm:block font-sans text-xs sm:text-sm text-[#EFE6D8]/78">
+              Lima game lintas genre — dari strategi catur, refleks orbit, sampai optik laser &amp; ritme kronograf.
             </p>
           </div>
 
-          {/* Desktop 5-Column Visual Card Selector Strip */}
+          {/* Desktop 5-Column Atelier Arcade Showcase Strip */}
           <nav
             aria-label="Pilih game di Atelier Lounge"
             className="hidden lg:grid grid-cols-5 gap-2.5 pt-1"
@@ -305,24 +380,26 @@ export const GamesPage: React.FC = () => {
                   {...specularProps}
                   onClick={() => handleSelectGame(item.value)}
                   aria-pressed={isSelected}
-                  className={`relative isolate text-left rounded-xl px-3.5 py-3 cursor-pointer ${
+                  className={`relative isolate text-left rounded-xl px-3.5 py-3.5 cursor-pointer ${
                     isSelected
                       ? 'border border-[#E5D0AE] text-[#241914]'
-                      : 'surface-dossier-folio specular-card text-[#EAE0D0]'
+                      : 'surface-dossier-folio specular-card text-[#EFE6D8]'
                   }`}
                 >
                   {isSelected && (
                     <motion.span
                       layoutId="arcade-lounge-card"
                       transition={{ type: 'spring', stiffness: 360, damping: 30 }}
-                      className="pointer-events-none absolute inset-0 z-0 rounded-xl bg-[#DFC8A6]"
+                      className="pointer-events-none absolute inset-0 z-0 rounded-xl bg-[#E5D0AE]"
                     />
                   )}
-                  <div className="relative z-10 flex items-center justify-between gap-2 mb-1.5">
+                  <div className="relative z-10 flex items-center justify-between gap-2 mb-2">
                     <GameMiniGlyph id={item.value} />
                     <span
-                      className={`font-mono text-[9.5px] tracking-[0.14em] uppercase ${
-                        isSelected ? 'text-[#211814]/80 font-medium' : 'text-[#DFC8A6]/75'
+                      className={`font-mono text-[9px] tracking-[0.14em] uppercase px-2 py-0.5 rounded-full ${
+                        isSelected
+                          ? 'bg-[#241914]/12 text-[#241914] font-medium'
+                          : 'bg-[#1B120E]/75 text-[#E5D0AE]/85 border border-[#E5D0AE]/18'
                       }`}
                     >
                       {item.genre}
@@ -330,6 +407,13 @@ export const GamesPage: React.FC = () => {
                   </div>
                   <span className="relative z-10 block font-serif text-base leading-tight font-medium truncate">
                     {item.label}
+                  </span>
+                  <span
+                    className={`relative z-10 block font-mono text-[9px] tracking-[0.12em] uppercase mt-1.5 truncate tabular-nums ${
+                      isSelected ? 'text-[#302119]/82' : 'text-[#C4AB90]/82'
+                    }`}
+                  >
+                    {getBestBadgeText(item.value)}
                   </span>
                 </button>
               );
@@ -351,8 +435,8 @@ export const GamesPage: React.FC = () => {
                   aria-pressed={isSelected}
                   className={`shrink-0 inline-flex items-center gap-2 min-h-[40px] px-3.5 py-1.5 rounded-full border font-mono text-[10.5px] tracking-[0.12em] uppercase transition-colors cursor-pointer ${
                     isSelected
-                      ? 'bg-[#DFC8A6] text-[#211814] border-[#DFC8A6] font-medium'
-                      : 'bg-[#2A1F1A]/85 text-[#EAE0D0]/85 border-[#453227] hover:border-[#DFC8A6]/45'
+                      ? 'bg-[#E5D0AE] text-[#241914] border-[#E5D0AE] font-medium'
+                      : 'bg-[#302119]/85 text-[#EFE6D8]/85 border-[#4B3529] hover:border-[#E5D0AE]/45'
                   }`}
                 >
                   <GameMiniGlyph id={item.value} />
@@ -373,25 +457,25 @@ export const GamesPage: React.FC = () => {
         />
       )}
 
-      {/* Clean Full-Stage Game Arena + Unified 44px Fullscreen Top Bar */}
+      {/* Clean Studio Arena Frame + Unified 44px Fullscreen Top Bar */}
       <section className="relative bg-[#302119] text-[#FAF6F0] pt-5 sm:pt-7 pb-24 xl:pb-12 px-4 sm:px-6 lg:px-10 min-h-[70vh] overflow-hidden">
         <div
           ref={stageRef}
           data-lenis-prevent={isExpanded ? true : undefined}
           className={
             isExpanded
-              ? 'fixed inset-0 z-[90] h-[100dvh] w-screen bg-[#1A120E] overflow-hidden flex flex-col'
+              ? 'fixed inset-0 z-[90] h-[100dvh] w-screen bg-[#1B120E] overflow-hidden flex flex-col'
               : 'relative z-10 max-w-[1280px] mx-auto w-full flex flex-col gap-4'
           }
         >
           {isExpanded ? (
             /* Single Razor-Thin 44px Fullscreen Top Bar Across All 5 Games */
-            <div className="h-11 shrink-0 px-4 flex items-center justify-between gap-3 border-b border-[#DFC8A6]/12 bg-[#211814]">
+            <div className="h-11 shrink-0 px-4 flex items-center justify-between gap-3 border-b border-[#E5D0AE]/14 bg-[#241914]">
               <div className="flex items-center gap-3 min-w-0">
-                <span className="font-serif text-base sm:text-lg text-[#F6F1E9] truncate">
+                <span className="font-serif text-base sm:text-lg text-[#FAF6F0] truncate">
                   {activeItem.label}
                 </span>
-                <span className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border border-[#B08960]/35 bg-[#33241C] font-mono text-[10px] tracking-[0.14em] uppercase text-[#DFC8A6] tabular-nums shrink-0">
+                <span className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border border-[#C29868]/35 bg-[#302119] font-mono text-[10px] tracking-[0.14em] uppercase text-[#E5D0AE] tabular-nums shrink-0">
                   <Sparkles className="size-3" aria-hidden="true" />
                   <span>POIN {arcadeScore.points}</span>
                 </span>
@@ -403,7 +487,7 @@ export const GamesPage: React.FC = () => {
                   onClick={() => setSoundMuted((prev) => !prev)}
                   aria-pressed={soundMuted}
                   aria-label={soundMuted ? 'Aktifkan suara arena' : 'Bisukan suara arena'}
-                  className="inline-flex items-center justify-center size-8 rounded-full border border-[#453227] bg-[#1A120E] text-[#DFC8A6] hover:border-[#DFC8A6] transition-colors cursor-pointer"
+                  className="inline-flex items-center justify-center size-8 rounded-full border border-[#4B3529] bg-[#1B120E] text-[#E5D0AE] hover:border-[#E5D0AE] transition-colors cursor-pointer"
                 >
                   {soundMuted ? (
                     <VolumeX className="size-3.5" aria-hidden="true" />
@@ -415,7 +499,7 @@ export const GamesPage: React.FC = () => {
                   type="button"
                   onClick={toggleExpandedMode}
                   aria-label="Keluar dari Mode Penuh"
-                  className="inline-flex items-center gap-1.5 h-8 px-3 rounded-full border border-[#B08960]/50 bg-[#33241C] text-[#DFC8A6] hover:border-[#DFC8A6] hover:bg-[#DFC8A6] hover:text-[#211814] font-mono text-[10px] tracking-[0.14em] uppercase font-medium transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1.5 h-8 px-3 rounded-full border border-[#C29868]/50 bg-[#302119] text-[#E5D0AE] hover:border-[#E5D0AE] hover:bg-[#E5D0AE] hover:text-[#241914] font-mono text-[10px] tracking-[0.14em] uppercase font-medium transition-colors cursor-pointer"
                 >
                   <Minimize2 className="size-3.5" aria-hidden="true" />
                   <span className="hidden sm:inline">Keluar Penuh (Esc)</span>
@@ -424,14 +508,13 @@ export const GamesPage: React.FC = () => {
               </div>
             </div>
           ) : (
-            /* Minimal Action Strip (Sound + Fullscreen Only — Zero Verbose Rules Wall) */
             <div className="flex items-center justify-between gap-3">
               <div className="flex items-center gap-2 min-w-0">
-                <span className="font-mono text-[10px] tracking-[0.18em] uppercase text-[#DFC8A6] tabular-nums">
+                <span className="font-mono text-[10px] tracking-[0.18em] uppercase text-[#E5D0AE] tabular-nums">
                   {activeItem.code} · {activeItem.genre}
                 </span>
-                <span className="hidden sm:inline text-[#DFC8A6]/35">·</span>
-                <span className="hidden sm:inline font-serif text-base text-[#F6F1E9] truncate">
+                <span className="hidden sm:inline text-[#E5D0AE]/35">·</span>
+                <span className="hidden sm:inline font-serif text-base text-[#FAF6F0] truncate">
                   {activeItem.label}
                 </span>
               </div>
@@ -442,7 +525,7 @@ export const GamesPage: React.FC = () => {
                   onClick={() => setSoundMuted((prev) => !prev)}
                   aria-pressed={soundMuted}
                   aria-label={soundMuted ? 'Aktifkan suara' : 'Bisukan suara'}
-                  className="inline-flex items-center justify-center size-9 rounded-full border border-[#453227] bg-[#211814] text-[#DFC8A6] hover:border-[#DFC8A6] transition-colors cursor-pointer"
+                  className="inline-flex items-center justify-center size-9 rounded-full border border-[#4B3529] bg-[#241914] text-[#E5D0AE] hover:border-[#E5D0AE] transition-colors cursor-pointer"
                 >
                   {soundMuted ? (
                     <VolumeX className="size-3.5" aria-hidden="true" />
@@ -455,7 +538,7 @@ export const GamesPage: React.FC = () => {
                   onClick={toggleExpandedMode}
                   aria-pressed={isExpanded}
                   aria-label="Buka Mode Penuh"
-                  className="btn-atelier-ghost inline-flex items-center gap-1.5 min-h-[38px] px-3.5 py-1.5 rounded-full border border-[#B08960]/45 bg-[#211814] text-[#DFC8A6] hover:border-[#DFC8A6] hover:bg-[#DFC8A6] hover:text-[#211814] font-mono text-[10px] tracking-[0.14em] uppercase font-medium transition-colors cursor-pointer"
+                  className="btn-atelier-ghost inline-flex items-center gap-1.5 min-h-[38px] px-3.5 py-1.5 rounded-full border border-[#C29868]/45 bg-[#241914] text-[#E5D0AE] hover:border-[#E5D0AE] hover:bg-[#E5D0AE] hover:text-[#241914] font-mono text-[10px] tracking-[0.14em] uppercase font-medium transition-colors cursor-pointer"
                 >
                   <Maximize2 className="size-3.5" aria-hidden="true" />
                   <span>Mode Penuh</span>
@@ -471,7 +554,13 @@ export const GamesPage: React.FC = () => {
                 : 'w-full'
             }
           >
-            <div className={isExpanded ? 'w-full max-w-[1280px] mx-auto lg:h-full flex flex-col justify-center' : 'w-full'}>
+            <div
+              className={
+                isExpanded
+                  ? 'w-full max-w-[1280px] mx-auto lg:h-full flex flex-col justify-center'
+                  : 'w-full'
+              }
+            >
               <Suspense fallback={<GameStageFallback />}>
                 {activeGame === 'chess' && (
                   <AtelierChessGame
@@ -480,11 +569,11 @@ export const GamesPage: React.FC = () => {
                     initialRoomCode={activeGame === 'chess' ? inviteRoomCode : null}
                   />
                 )}
-                {activeGame === 'quadra' && (
-                  <AtelierQuadraGame
-                    key="quadra-arena"
+                {activeGame === 'chronos' && (
+                  <ChronosDriftGame
+                    key="chronos-arena"
                     isFullscreen={isExpanded}
-                    initialRoomCode={activeGame === 'quadra' ? inviteRoomCode : null}
+                    muted={soundMuted}
                   />
                 )}
                 {activeGame === 'rally' && (
@@ -494,16 +583,16 @@ export const GamesPage: React.FC = () => {
                     initialRoomCode={activeGame === 'rally' ? inviteRoomCode : null}
                   />
                 )}
-                {activeGame === '2048' && (
-                  <Atelier2048Game
-                    key="2048-arena"
+                {activeGame === 'prism' && (
+                  <LuminaPrismGame
+                    key="prism-arena"
                     isFullscreen={isExpanded}
                     muted={soundMuted}
                   />
                 )}
-                {activeGame === 'circuit' && (
-                  <AtelierCircuitGame
-                    key="circuit-arena"
+                {activeGame === 'tempo' && (
+                  <TempoPulseGame
+                    key="tempo-arena"
                     isFullscreen={isExpanded}
                     muted={soundMuted}
                   />
@@ -512,11 +601,21 @@ export const GamesPage: React.FC = () => {
             </div>
           </div>
 
-          {/* Compact 1-Line Control Hint Below Board (Standard Mode Only) */}
+          {/* Minimal Bottom Control Keycap Strip (Standard Mode Only) */}
           {!isExpanded && (
-            <p className="text-center font-sans text-xs text-[#EAE0D0]/70 pt-1">
-              {activeItem.hint}
-            </p>
+            <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs text-[#EFE6D8]/72">
+              <p className="font-sans">{activeItem.hint}</p>
+              <div className="flex flex-wrap items-center gap-1.5">
+                {activeItem.controls.map((ctrl) => (
+                  <span
+                    key={ctrl}
+                    className="px-2.5 py-0.5 rounded-md bg-[#241914] border border-[#4B3529] font-mono text-[9.5px] tracking-[0.12em] uppercase text-[#E5D0AE]"
+                  >
+                    {ctrl}
+                  </span>
+                ))}
+              </div>
+            </div>
           )}
         </div>
       </section>

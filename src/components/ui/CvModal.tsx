@@ -109,10 +109,12 @@ export const CvModal: React.FC<CvModalProps> = ({ open, onClose }) => {
 
   const handlePrintA4 = () => {
     document.body.setAttribute('data-printing-cv', 'true');
-    window.print();
-    const cleanupTimer = window.setTimeout(() => {
+    const clearPrintAttr = () => {
       document.body.removeAttribute('data-printing-cv');
-    }, 800);
+    };
+    window.addEventListener('focus', clearPrintAttr, { once: true });
+    window.print();
+    const cleanupTimer = window.setTimeout(clearPrintAttr, 1500);
     timersRef.current.push(cleanupTimer);
   };
 

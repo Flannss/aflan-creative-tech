@@ -317,12 +317,32 @@ export const ContactPage: React.FC = () => {
     }
   };
 
+  const requireDraftMessage = (): boolean => {
+    if (values.message.trim().length >= 5) return true;
+    setErrors((prev) => ({
+      ...prev,
+      message:
+        'Tulis pesan singkat dulu (minimal 5 karakter) atau pilih salah satu topik cepat di atas.',
+    }));
+    const msgEl = document.getElementById('contact-message');
+    if (msgEl instanceof HTMLTextAreaElement) {
+      msgEl.focus();
+    }
+    if (!prefersReducedMotion) {
+      void messageShake.start({
+        x: ERROR_SHAKE_KEYFRAMES,
+        transition: { duration: 0.42, ease: EASE_LUXURY },
+      });
+    }
+    return false;
+  };
+
   const buildFormattedDraft = (): { subject: string; body: string } => {
     const selectedTopic =
       QUICK_TOPICS.find((t) => t.id === activeTopicId) ?? QUICK_TOPICS[0];
     const senderName = values.name.trim() || 'Pengunjung Portofolio';
     const subjectLine = values.subject.trim() || selectedTopic.subject;
-    const messageBody = values.message.trim() || selectedTopic.starter.trim();
+    const messageBody = values.message.trim();
     const senderEmail = values.email.trim();
 
     const lines = [
@@ -339,6 +359,7 @@ export const ContactPage: React.FC = () => {
   };
 
   const handleOpenWhatsAppDraft = () => {
+    if (!requireDraftMessage()) return;
     const { body } = buildFormattedDraft();
     const digits = contactData.whatsappNumber.replace(/\D/g, '');
     const waUrl = `https://wa.me/${digits}?text=${encodeURIComponent(body)}`;
@@ -347,12 +368,14 @@ export const ContactPage: React.FC = () => {
   };
 
   const handleOpenMailtoDraft = () => {
+    if (!requireDraftMessage()) return;
     const { subject, body } = buildFormattedDraft();
     const mailtoUrl = `mailto:${contactData.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
     window.location.href = mailtoUrl;
   };
 
   const handleCopyDraft = () => {
+    if (!requireDraftMessage()) return;
     const { subject, body } = buildFormattedDraft();
     void copyValue(
       'draft-message',

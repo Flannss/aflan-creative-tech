@@ -398,9 +398,15 @@ const FooterComponent: React.FC<FooterProps> = ({
                 className="relative flex items-center justify-center gap-x-4 xl:gap-x-8"
                 onMouseLeave={() => setHoveredLetterId(null)}
               >
-                {WORDMARK_LETTERS.map((item) => {
+                {WORDMARK_LETTERS.map((item, idx) => {
                   const isHovered = hoveredLetterId === item.id;
                   const isDimmed = hoveredLetterId !== null && !isHovered;
+                  const previewAlignClass =
+                    idx === 0
+                      ? 'left-0'
+                      : idx === WORDMARK_LETTERS.length - 1
+                        ? 'right-0'
+                        : 'left-1/2 -translate-x-1/2';
                   return (
                     <div key={item.id} className="relative flex items-center justify-center">
                       <AnimatePresence>
@@ -412,7 +418,7 @@ const FooterComponent: React.FC<FooterProps> = ({
                             animate={{ opacity: 1, y: 0, scale: 1 }}
                             exit={{ opacity: 0, y: 6, scale: 0.96 }}
                             transition={{ duration: 0.22, ease: EASE_LUXURY }}
-                            className="pointer-events-none absolute -top-[122px] left-1/2 -translate-x-1/2 z-30 w-[148px] rounded-xl overflow-hidden border border-[#E5D0AE]/48 bg-[#1B120E] shadow-[0_18px_36px_rgba(10,6,4,0.62)] will-change-[transform,opacity]"
+                            className={`pointer-events-none absolute -top-[122px] ${previewAlignClass} z-30 w-[148px] rounded-xl overflow-hidden border border-[#E5D0AE]/48 bg-[#1B120E] shadow-[0_18px_36px_rgba(10,6,4,0.62)] will-change-[transform,opacity]`}
                           >
                             <div
                               style={{ backgroundColor: item.bgColor }}

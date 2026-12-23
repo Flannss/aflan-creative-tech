@@ -37,9 +37,9 @@ export const SmoothScrollProvider: React.FC<SmoothScrollProviderProps> = ({
     }
 
     const lenis = new Lenis({
-      duration: 0.82,
+      duration: 0.92,
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-      wheelMultiplier: 1.05,
+      wheelMultiplier: 0.95,
       smoothWheel: true,
       syncTouch: false,
       autoRaf: false,

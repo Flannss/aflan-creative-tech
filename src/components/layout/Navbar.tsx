@@ -138,6 +138,7 @@ const NavbarComponent: React.FC<NavbarProps> = ({ onOpenCommandPalette, onOpenCv
   const enableSheenFx = canHoverFine && !prefersReducedMotion;
   const { pauseScroll, resumeScroll } = useSmoothScroll();
   const triggerRef = useRef<HTMLButtonElement | null>(null);
+  const navPillRectRef = useRef<DOMRect | null>(null);
 
   const navX = useMotionValue(0);
   const navY = useMotionValue(0);
@@ -157,13 +158,13 @@ const NavbarComponent: React.FC<NavbarProps> = ({ onOpenCommandPalette, onOpenCv
   // rAF-throttled scroll direction (Hide-on-Scroll) + header theme sync (0 setState per pixel)
   useEffect(() => {
     let lastScrollY = window.scrollY;
-    let rafPending = false;
+    let rafId: number | null = null;
     let prevScrolled = window.scrollY > 24;
     let prevHidden = false;
     let prevDark = false;
 
     const evaluate = () => {
-      rafPending = false;
+      rafId = null;
       const currentY = window.scrollY;
       const delta = currentY - lastScrollY;
       lastScrollY = currentY;
@@ -212,9 +213,9 @@ const NavbarComponent: React.FC<NavbarProps> = ({ onOpenCommandPalette, onOpenCv
     };
 
     const scheduleEvaluate = () => {
-      if (rafPending) return;
-      rafPending = true;
-      window.requestAnimationFrame(evaluate);
+      navPillRectRef.current = null;
+      if (rafId !== null) return;
+      rafId = window.requestAnimationFrame(evaluate);
     };
 
     const onPointerTopReveal = (e: MouseEvent) => {
@@ -234,6 +235,7 @@ const NavbarComponent: React.FC<NavbarProps> = ({ onOpenCommandPalette, onOpenCv
     }
 
     return () => {
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
       window.removeEventListener('scroll', scheduleEvaluate);
       window.removeEventListener('resize', scheduleEvaluate);
       window.removeEventListener('aflan-nav-theme-sync', scheduleEvaluate);
@@ -305,15 +307,21 @@ const NavbarComponent: React.FC<NavbarProps> = ({ onOpenCommandPalette, onOpenCv
           {/* Desktop Bubble Tab Bar with Gliding Hover Ghost + Active Champagne Bubble */}
           <nav
             aria-label="Primary navigation"
+            onMouseEnter={(e) => {
+              if (!enableSheenFx) return;
+              navPillRectRef.current = e.currentTarget.getBoundingClientRect();
+            }}
             onMouseMove={(e) => {
               if (!enableSheenFx) return;
-              const rect = e.currentTarget.getBoundingClientRect();
+              const rect =
+                navPillRectRef.current ?? e.currentTarget.getBoundingClientRect();
+              navPillRectRef.current = rect;
               const x = e.clientX - rect.left;
               const y = e.clientY - rect.top;
               navX.set(x);
               navY.set(y);
-              e.currentTarget.style.setProperty('--gx', `${x}px`);
-              e.currentTarget.style.setProperty('--gy', `${y}px`);
+              e.currentTarget.style.setProperty('--gx', `${x.toFixed(1)}px`);
+              e.currentTarget.style.setProperty('--gy', `${y.toFixed(1)}px`);
             }}
             onMouseLeave={() => setNavHoverPath(null)}
             className={`group/pill relative isolate overflow-hidden hidden xl:flex items-center gap-0.5 2xl:gap-1 px-2 2xl:px-2.5 py-1.5 rounded-full ${

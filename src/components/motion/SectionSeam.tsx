@@ -33,16 +33,17 @@ export const SectionSeam: React.FC<SectionSeamProps> = ({
       <div
         aria-hidden="true"
         style={{ backgroundColor: fromColor }}
-        className={`relative w-full h-9 sm:h-11 select-none pointer-events-none overflow-hidden -mt-px -mb-px ${className}`}
+        className={`relative block w-full h-9 sm:h-11 select-none pointer-events-none overflow-hidden -my-[1px] ${className}`}
       >
         <svg
           viewBox="0 0 1440 44"
           preserveAspectRatio="none"
+          shapeRendering="geometricPrecision"
           className="block w-full h-full"
         >
-          {/* Architectural Chamfered Folio Step */}
+          {/* Architectural Chamfered Folio Step (extended +2px below baseline for zero subpixel seam) */}
           <path
-            d="M0,12 L488,12 L520,34 L920,34 L952,12 L1440,12 L1440,44 L0,44 Z"
+            d="M-2,12 L488,12 L520,34 L920,34 L952,12 L1442,12 L1442,46 L-2,46 Z"
             fill={toColor}
           />
           {/* Razor-Thin Metallic Champagne / Bronze Chamfer Crease */}

@@ -257,7 +257,7 @@ export const HomePage: React.FC<HomePageProps> = ({ introReady = true }) => {
                       onMouseEnter={() => prefetchRoute('/projects')}
                       onFocus={() => prefetchRoute('/projects')}
                       onTouchStart={() => prefetchRoute('/projects')}
-                      className="btn-atelier-primary group inline-flex items-center gap-2.5 min-h-[48px] px-7 py-3.5 rounded-full bg-linear-to-r from-[#E5D0AE] to-[#C29868] text-[#241914] font-mono text-xs tracking-[0.16em] uppercase font-medium hover:opacity-95 hover:-translate-y-0.5 transition-[transform,opacity] duration-250 shadow-md"
+                      className="btn-atelier-primary group inline-flex items-center justify-center gap-2.5 min-h-[48px] px-7 py-3.5 rounded-full bg-linear-to-r from-[#E5D0AE] to-[#C29868] text-[#241914] font-mono text-xs leading-none tracking-[0.16em] uppercase font-medium hover:opacity-95 hover:-translate-y-0.5 transition-[transform,opacity] duration-250 shadow-md"
                     >
                       <KineticLabel>Lihat Karya</KineticLabel>
                       <ArrowUpRight
@@ -315,9 +315,9 @@ export const HomePage: React.FC<HomePageProps> = ({ introReady = true }) => {
                       type="button"
                       onClick={openCvModal}
                       data-cursor-label="CV"
-                      className="btn-atelier-ghost inline-flex items-center gap-1.5 min-h-[44px] px-4 py-2 rounded-full border border-champagne/30 bg-obsidian/55 text-champagne font-mono text-[11px] tracking-[0.15em] uppercase hover:border-champagne hover:bg-champagne/12 hover:text-ivory transition-all duration-300 cursor-pointer"
+                      className="btn-atelier-ghost inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-3 rounded-full border border-champagne/32 bg-obsidian/60 text-champagne font-mono text-[11px] leading-none tracking-[0.15em] uppercase hover:border-champagne hover:bg-champagne/12 hover:text-ivory transition-all duration-300 cursor-pointer"
                     >
-                      <FileText className="size-3.5" aria-hidden="true" />
+                      <FileText className="size-3.5 shrink-0" aria-hidden="true" />
                       <span>CV / Resume</span>
                     </button>
                   </MagneticButton>
@@ -328,11 +328,11 @@ export const HomePage: React.FC<HomePageProps> = ({ introReady = true }) => {
                       onMouseEnter={() => prefetchRoute('/about')}
                       onFocus={() => prefetchRoute('/about')}
                       onTouchStart={() => prefetchRoute('/about')}
-                      className="btn-atelier-ghost group inline-flex items-center gap-2 min-h-[44px] px-5 py-2 rounded-full bg-[#33241C]/92 border border-[#E5D0AE]/28 text-ivory font-mono text-[11px] tracking-[0.15em] uppercase hover:border-[#E5D0AE]/65 hover:text-champagne transition-all duration-300"
+                      className="btn-atelier-ghost group inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-3 rounded-full bg-[#33241C]/92 border border-[#E5D0AE]/30 text-ivory font-mono text-[11px] leading-none tracking-[0.15em] uppercase hover:border-[#E5D0AE]/65 hover:text-champagne transition-all duration-300"
                     >
-                      <span className="relative z-10">Kenal Lebih Dekat</span>
+                      <span>Kenal Lebih Dekat</span>
                       <ArrowRight
-                        className="relative z-10 size-3.5 text-champagne transition-transform duration-300 group-hover:translate-x-0.5"
+                        className="size-3.5 shrink-0 text-champagne transition-transform duration-300 group-hover:translate-x-0.5"
                         aria-hidden="true"
                       />
                     </Link>
