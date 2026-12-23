@@ -1,12 +1,23 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { ArrowUpRight, Check, Copy, FileText, Github, Linkedin, Search } from 'lucide-react';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import {
+  ArrowUpRight,
+  Check,
+  Copy,
+  FileText,
+  Github,
+  Linkedin,
+  Search,
+} from 'lucide-react';
 import { BrandSignature } from '@/components/brand/Monogram';
 import { KineticLabel } from '@/components/motion/KineticLabel';
 import { navigationRoutes, personalData } from '@/data/personal';
 import { contactData } from '@/data/contact';
+import { useCanHoverFine, useMediaQuery } from '@/hooks/useMediaQuery';
 import { useToast } from '@/hooks/useToast';
 import { copyTextSafely } from '@/utils/clipboard';
+import { EASE_LUXURY } from '@/utils/motion';
 import { prefetchRoute } from '@/utils/routePrefetch';
 
 interface FooterProps {
@@ -14,6 +25,70 @@ interface FooterProps {
   onOpenCv?: () => void;
   hideTopCta?: boolean;
 }
+
+interface WordmarkLetterItem {
+  id: string;
+  char: string;
+  to: string;
+  image: string;
+  imageClass: string;
+  bgColor: string;
+  caption: string;
+  ariaLabel: string;
+}
+
+const WORDMARK_LETTERS: readonly WordmarkLetterItem[] = [
+  {
+    id: 'letter-a1',
+    char: 'A',
+    to: '/about',
+    image: '/images/aflan.jpeg',
+    imageClass: 'object-cover object-top',
+    bgColor: '#241914',
+    caption: 'Purwokerto · TI24A',
+    ariaLabel: 'A — Buka halaman Tentang Aflan',
+  },
+  {
+    id: 'letter-f',
+    char: 'F',
+    to: '/projects/asis-builder-page-generator',
+    image: '/images/asis-builder.jpg',
+    imageClass: 'object-cover object-top',
+    bgColor: '#1B120E',
+    caption: '1.950 Audit QA',
+    ariaLabel: 'F — Buka studi kasus ASIS Builder',
+  },
+  {
+    id: 'letter-l',
+    char: 'L',
+    to: '/projects/kompresor-media',
+    image: '/images/kompresor-media.png',
+    imageClass: 'object-cover object-top',
+    bgColor: '#241914',
+    caption: 'Web App Lokal',
+    ariaLabel: 'L — Buka studi kasus Kompresor Media',
+  },
+  {
+    id: 'letter-a2',
+    char: 'A',
+    to: '/projects/satu-ruang-creative',
+    image: '/images/satu-ruang-creative.png',
+    imageClass: 'object-contain p-3',
+    bgColor: '#302119',
+    caption: 'Studio & Desain',
+    ariaLabel: 'A — Buka studi kasus SatuRuang Creative',
+  },
+  {
+    id: 'letter-n',
+    char: 'N',
+    to: '/projects/somasii-lost-and-found',
+    image: '/images/somasii.jpg',
+    imageClass: 'object-contain p-2',
+    bgColor: '#1B120E',
+    caption: 'Flutter · Firebase',
+    ariaLabel: 'N — Buka studi kasus SOMASII',
+  },
+] as const;
 
 function getPurwokertoWibTime(): string {
   try {
@@ -37,7 +112,13 @@ const FooterComponent: React.FC<FooterProps> = ({
 }) => {
   const location = useLocation();
   const shouldHideTopCta = hideTopCta ?? location.pathname === '/';
+  const prefersReducedMotion = useReducedMotion();
+  const canHoverFine = useCanHoverFine();
+  const isDesktop = useMediaQuery('(min-width: 1024px)');
+  const enableInteractiveWordmark = canHoverFine && isDesktop && !prefersReducedMotion;
+
   const [copied, setCopied] = useState(false);
+  const [hoveredLetterId, setHoveredLetterId] = useState<string | null>(null);
   const [wibTime, setWibTime] = useState<string>(() => getPurwokertoWibTime());
   const copyTimerRef = useRef<number | null>(null);
   const { showToast } = useToast();
@@ -64,31 +145,53 @@ const FooterComponent: React.FC<FooterProps> = ({
       if (copyTimerRef.current !== null) {
         window.clearTimeout(copyTimerRef.current);
       }
-      copyTimerRef.current = window.setTimeout(() => setCopied(false), 3000);
+      copyTimerRef.current = window.setTimeout(() => setCopied(false), 1800);
     } else {
       window.location.href = `mailto:${contactData.email}`;
     }
   };
 
+  const staircaseTransition = (stepIndex: number) => ({
+    duration: prefersReducedMotion ? 0 : 0.48,
+    delay: prefersReducedMotion ? 0 : stepIndex * 0.06,
+    ease: EASE_LUXURY,
+  });
+
   return (
     <footer
       data-nav-surface="dark"
-      className="relative bg-deep-roast text-ivory border-t border-champagne/18 overflow-hidden"
+      className="relative bg-[#241914] text-ivory overflow-x-clip"
     >
+      {/* Crisp 1px Brushed Champagne Top Hairline Rim + Guilloché Trim */}
       <div
-        className={`relative z-10 max-w-[1440px] mx-auto px-4 sm:px-7 md:px-10 lg:px-12 pb-28 xl:pb-16 ${
-          shouldHideTopCta ? 'pt-2 sm:pt-4' : 'pt-10 sm:pt-14 lg:pt-16'
+        aria-hidden="true"
+        className="w-full h-px bg-linear-to-r from-transparent via-[#E5D0AE]/45 to-transparent"
+      />
+      <div
+        aria-hidden="true"
+        className="w-full h-3 micro-guilloche-dark border-b border-[#E5D0AE]/10"
+      />
+
+      <div
+        className={`relative z-10 max-w-[1440px] mx-auto px-4 sm:px-7 md:px-10 lg:px-12 pb-28 xl:pb-14 ${
+          shouldHideTopCta ? 'pt-6 sm:pt-8' : 'pt-10 sm:pt-14 lg:pt-16'
         }`}
       >
         {!shouldHideTopCta && (
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 pb-9 sm:pb-11 border-b border-champagne/15 items-end">
+          <motion.div
+            initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.2 }}
+            transition={staircaseTransition(0)}
+            className="grid grid-cols-1 lg:grid-cols-12 gap-6 pb-9 sm:pb-11 border-b border-champagne/15 items-end"
+          >
             <div className="lg:col-span-7">
               <p className="text-[10px] md:text-xs font-mono uppercase tracking-[0.18em] font-medium text-champagne mb-2.5">
                 TERBUKA UNTUK DISKUSI
               </p>
               <h2 className="font-serif text-2xl sm:text-3xl md:text-4xl leading-[1.1] font-light tracking-tight text-ivory/95">
                 Ada ide web atau kebutuhan{' '}
-                <span className="italic text-champagne/90">pengujian QA?</span>
+                <span className="italic text-metallic-champagne">pengujian QA?</span>
               </h2>
             </div>
 
@@ -99,7 +202,7 @@ const FooterComponent: React.FC<FooterProps> = ({
                 onMouseEnter={() => prefetchRoute('/contact')}
                 onFocus={() => prefetchRoute('/contact')}
                 onTouchStart={() => prefetchRoute('/contact')}
-                className="group inline-flex items-center gap-2.5 min-h-[44px] px-6 py-3.5 rounded-full bg-champagne text-obsidian font-mono text-xs tracking-[0.18em] uppercase font-medium hover:bg-ivory active:scale-[0.97] transition-all"
+                className="btn-atelier-primary group inline-flex items-center gap-2.5 min-h-[44px] px-6 py-3.5 rounded-full bg-champagne text-obsidian font-mono text-xs tracking-[0.18em] uppercase font-medium hover:bg-ivory transition-all"
               >
                 <KineticLabel>Kirim Pesan</KineticLabel>
                 <ArrowUpRight
@@ -111,7 +214,7 @@ const FooterComponent: React.FC<FooterProps> = ({
                 type="button"
                 onClick={handleCopyEmail}
                 data-cursor="copy"
-                className="inline-flex items-center gap-2 min-h-[44px] px-5 py-3.5 rounded-full border border-champagne/35 bg-espresso/60 text-ivory font-mono text-xs tracking-[0.16em] uppercase hover:border-champagne hover:bg-espresso active:scale-[0.97] transition-all cursor-pointer"
+                className="btn-atelier-ghost inline-flex items-center gap-2 min-h-[44px] px-5 py-3.5 rounded-full border border-champagne/35 bg-[#302119]/75 text-ivory font-mono text-xs tracking-[0.16em] uppercase hover:border-champagne hover:bg-[#3A281F] transition-all cursor-pointer"
               >
                 {copied ? (
                   <>
@@ -126,27 +229,35 @@ const FooterComponent: React.FC<FooterProps> = ({
                 )}
               </button>
             </div>
-          </div>
+          </motion.div>
         )}
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 py-14 sm:py-16 border-b border-champagne/15">
-          <div className="md:col-span-2 lg:col-span-4 space-y-5">
+        {/* Staircase Staggered 3-Column Architectural Grid (`0.06s` apart) */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 py-12 sm:py-14 border-b border-champagne/15">
+          {/* Column 1: Identity & Quick Actions */}
+          <motion.div
+            initial={prefersReducedMotion ? false : { opacity: 0, y: 18 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.18 }}
+            transition={staircaseTransition(0)}
+            className="md:col-span-2 lg:col-span-4 space-y-5"
+          >
             <BrandSignature tone="light" />
-            <p className="font-sans text-sm md:text-base leading-relaxed text-ivory/80 max-w-prose">
+            <p className="font-sans text-sm md:text-base leading-relaxed text-ivory/82 max-w-prose">
               <span className="text-ivory font-medium">{personalData.fullName}</span>{' '}
               {`· ${personalData.positioning}. Mahasiswa ${personalData.studyProgram} di ${personalData.university}.`}
             </p>
             <p className="text-[10px] md:text-xs font-mono uppercase tracking-[0.15em] text-taupe">
               {personalData.currentLocation}
             </p>
-            <div className="flex flex-wrap items-center gap-3 pt-1">
+            <div className="flex flex-wrap items-center gap-2.5 pt-1">
               <a
                 href={contactData.linkedinHref}
                 target="_blank"
                 rel="noopener noreferrer"
                 data-cursor="open"
                 aria-label="LinkedIn Aflan Mu'afa Dzulfiqar"
-                className="group inline-flex items-center gap-2 min-h-[44px] sm:min-h-[38px] px-3.5 py-2 rounded-full border border-champagne/20 bg-espresso/50 text-[10px] md:text-xs font-mono uppercase tracking-[0.15em] whitespace-nowrap text-ivory/90 hover:border-champagne hover:text-champagne active:scale-[0.985] transition-all"
+                className="btn-atelier-ghost group inline-flex items-center gap-2 min-h-[44px] sm:min-h-[38px] px-3.5 py-2 rounded-full border border-champagne/22 bg-[#302119]/75 text-[10px] md:text-xs font-mono uppercase tracking-[0.15em] whitespace-nowrap text-ivory/90 hover:border-champagne hover:text-champagne transition-all"
               >
                 <Linkedin className="size-3.5" aria-hidden="true" />
                 <span>LinkedIn</span>
@@ -161,7 +272,7 @@ const FooterComponent: React.FC<FooterProps> = ({
                 rel="noopener noreferrer"
                 data-cursor="open"
                 aria-label={`GitHub ${contactData.githubHandle}`}
-                className="group inline-flex items-center gap-2 min-h-[44px] sm:min-h-[38px] px-3.5 py-2 rounded-full border border-champagne/20 bg-espresso/50 text-[10px] md:text-xs font-mono uppercase tracking-[0.15em] whitespace-nowrap text-ivory/90 hover:border-champagne hover:text-champagne active:scale-[0.985] transition-all"
+                className="btn-atelier-ghost group inline-flex items-center gap-2 min-h-[44px] sm:min-h-[38px] px-3.5 py-2 rounded-full border border-champagne/22 bg-[#302119]/75 text-[10px] md:text-xs font-mono uppercase tracking-[0.15em] whitespace-nowrap text-ivory/90 hover:border-champagne hover:text-champagne transition-all"
               >
                 <Github className="size-3.5" aria-hidden="true" />
                 <span>GitHub · {contactData.githubHandle}</span>
@@ -176,7 +287,7 @@ const FooterComponent: React.FC<FooterProps> = ({
                   onClick={onOpenCv}
                   data-cursor-label="CV"
                   aria-label="Lihat dan unduh CV Aflan Mu'afa Dzulfiqar"
-                  className="inline-flex items-center gap-2 min-h-[44px] sm:min-h-[38px] px-3.5 py-2 rounded-full border border-champagne/30 bg-espresso/60 text-[10px] md:text-xs font-mono uppercase tracking-[0.15em] whitespace-nowrap text-champagne hover:border-champagne hover:bg-champagne/15 hover:text-ivory active:scale-[0.97] transition-all cursor-pointer"
+                  className="btn-atelier-ghost inline-flex items-center gap-2 min-h-[44px] sm:min-h-[38px] px-3.5 py-2 rounded-full border border-champagne/32 bg-[#302119]/85 text-[10px] md:text-xs font-mono uppercase tracking-[0.15em] whitespace-nowrap text-champagne hover:border-champagne hover:bg-champagne/14 hover:text-ivory transition-all cursor-pointer"
                 >
                   <FileText className="size-3.5" aria-hidden="true" />
                   <span>CV / Resume</span>
@@ -187,16 +298,23 @@ const FooterComponent: React.FC<FooterProps> = ({
                   type="button"
                   onClick={onOpenCommandPalette}
                   aria-label="Buka indeks cepat Command Palette"
-                  className="inline-flex items-center gap-2 min-h-[44px] sm:min-h-[38px] px-3.5 py-2 rounded-full border border-champagne/20 bg-espresso/50 text-[10px] md:text-xs font-mono uppercase tracking-[0.15em] whitespace-nowrap text-champagne/90 hover:border-champagne hover:text-ivory active:scale-[0.97] transition-all cursor-pointer"
+                  className="btn-atelier-ghost inline-flex items-center gap-2 min-h-[44px] sm:min-h-[38px] px-3.5 py-2 rounded-full border border-champagne/22 bg-[#302119]/70 text-[10px] md:text-xs font-mono uppercase tracking-[0.15em] whitespace-nowrap text-champagne/90 hover:border-champagne hover:text-ivory transition-all cursor-pointer"
                 >
                   <Search className="size-3.5" aria-hidden="true" />
                   <span>⌘K · Cari Cepat</span>
                 </button>
               )}
             </div>
-          </div>
+          </motion.div>
 
-          <div className="md:col-span-1 lg:col-span-4">
+          {/* Column 2: Quick Navigation */}
+          <motion.div
+            initial={prefersReducedMotion ? false : { opacity: 0, y: 18 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.18 }}
+            transition={staircaseTransition(1)}
+            className="md:col-span-1 lg:col-span-4"
+          >
             <p className="font-mono text-[11px] tracking-[0.26em] uppercase text-champagne mb-5">
               NAVIGASI
             </p>
@@ -208,7 +326,7 @@ const FooterComponent: React.FC<FooterProps> = ({
                     onMouseEnter={() => prefetchRoute(route.path)}
                     onFocus={() => prefetchRoute(route.path)}
                     onTouchStart={() => prefetchRoute(route.path)}
-                    className="group inline-flex items-baseline gap-2.5 py-0.5 text-[15px] md:text-sm text-ivory/75 hover:text-champagne hover:tracking-[0.03em] transition-[color,letter-spacing] duration-300"
+                    className="group inline-flex items-baseline gap-2.5 py-0.5 text-[15px] md:text-sm text-ivory/78 hover:text-champagne hover:tracking-[0.03em] transition-[color,letter-spacing] duration-300"
                   >
                     <span className="font-mono text-[10px] text-taupe tabular-nums group-hover:text-champagne transition-colors">
                       {route.index}
@@ -224,9 +342,16 @@ const FooterComponent: React.FC<FooterProps> = ({
                 </li>
               ))}
             </ul>
-          </div>
+          </motion.div>
 
-          <div className="md:col-span-1 lg:col-span-4">
+          {/* Column 3: Official Channels */}
+          <motion.div
+            initial={prefersReducedMotion ? false : { opacity: 0, y: 18 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.18 }}
+            transition={staircaseTransition(2)}
+            className="md:col-span-1 lg:col-span-4"
+          >
             <p className="font-mono text-[11px] tracking-[0.26em] uppercase text-champagne mb-5">
               KANAL RESMI
             </p>
@@ -256,37 +381,118 @@ const FooterComponent: React.FC<FooterProps> = ({
                 </li>
               ))}
             </ul>
-          </div>
+          </motion.div>
         </div>
 
-        <div className="py-10 sm:py-12 select-none overflow-hidden">
-          <Link
-            to="/contact"
-            data-cursor="CONTACT"
-            onMouseEnter={() => prefetchRoute('/contact')}
-            onFocus={() => prefetchRoute('/contact')}
-            className="group block text-center"
-            aria-label="AFLAN CONNECT · Hubungi Aflan"
-          >
-            <div
-              aria-hidden="true"
-              className="flex flex-wrap items-baseline justify-center gap-x-3 sm:gap-x-5 leading-none"
-            >
-              <span className="font-serif font-light tracking-tight text-4xl sm:text-5xl md:text-6xl text-ivory group-hover:text-champagne transition-colors duration-500">
-                AFLAN
-              </span>{' '}
-              <span className="font-serif italic font-light tracking-tight text-4xl sm:text-5xl md:text-6xl editorial-outline group-hover:text-champagne/25 transition-all duration-500">
-                CONNECT
-              </span>
+        {/* Signature Interactive Hover-Image Wordmark: A F L A N */}
+        <motion.div
+          initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.2 }}
+          transition={staircaseTransition(3)}
+          className="relative py-10 sm:py-14 lg:pt-20 lg:pb-10 select-none overflow-visible"
+        >
+          {enableInteractiveWordmark ? (
+            <div className="flex flex-col items-center gap-3">
+              <div
+                className="relative flex items-center justify-center gap-x-4 xl:gap-x-8"
+                onMouseLeave={() => setHoveredLetterId(null)}
+              >
+                {WORDMARK_LETTERS.map((item) => {
+                  const isHovered = hoveredLetterId === item.id;
+                  const isDimmed = hoveredLetterId !== null && !isHovered;
+                  return (
+                    <div key={item.id} className="relative flex items-center justify-center">
+                      <AnimatePresence>
+                        {isHovered && (
+                          <motion.div
+                            key={`preview-${item.id}`}
+                            aria-hidden="true"
+                            initial={{ opacity: 0, y: 10, scale: 0.94 }}
+                            animate={{ opacity: 1, y: 0, scale: 1 }}
+                            exit={{ opacity: 0, y: 6, scale: 0.96 }}
+                            transition={{ duration: 0.22, ease: EASE_LUXURY }}
+                            className="pointer-events-none absolute -top-[122px] left-1/2 -translate-x-1/2 z-30 w-[148px] rounded-xl overflow-hidden border border-[#E5D0AE]/48 bg-[#1B120E] shadow-[0_18px_36px_rgba(10,6,4,0.62)] will-change-[transform,opacity]"
+                          >
+                            <div
+                              style={{ backgroundColor: item.bgColor }}
+                              className="w-[148px] h-[84px] overflow-hidden flex items-center justify-center"
+                            >
+                              <img
+                                src={item.image}
+                                alt=""
+                                loading="lazy"
+                                decoding="async"
+                                className={`w-full h-full ${item.imageClass}`}
+                              />
+                            </div>
+                            <div className="px-2.5 py-1.5 bg-[#241914] border-t border-[#E5D0AE]/20 flex items-center justify-between gap-1">
+                              <span className="font-mono text-[8.5px] tracking-[0.14em] uppercase text-[#E5D0AE] truncate">
+                                {item.caption}
+                              </span>
+                              <ArrowUpRight className="size-2.5 text-[#E5D0AE] shrink-0" />
+                            </div>
+                          </motion.div>
+                        )}
+                      </AnimatePresence>
+
+                      <Link
+                        to={item.to}
+                        aria-label={item.ariaLabel}
+                        data-cursor-label="OPEN"
+                        onMouseEnter={() => {
+                          setHoveredLetterId(item.id);
+                          prefetchRoute(item.to);
+                        }}
+                        onFocus={() => {
+                          setHoveredLetterId(item.id);
+                          prefetchRoute(item.to);
+                        }}
+                        onBlur={() => setHoveredLetterId(null)}
+                        style={{
+                          fontSize: 'clamp(4.4rem, 9.8vw, 7.6rem)',
+                        }}
+                        className={`inline-block font-masthead font-normal leading-[0.9] tracking-[0.04em] transition-[transform,color,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform ${
+                          isHovered
+                            ? '-translate-y-1.5 text-[#E5D0AE] opacity-100'
+                            : isDimmed
+                              ? 'translate-y-0 text-[#FAF6F0]/35 opacity-55'
+                              : 'translate-y-0 text-[#FAF6F0]/90 opacity-100'
+                        }`}
+                      >
+                        {item.char}
+                      </Link>
+                    </div>
+                  );
+                })}
+              </div>
+              <p className="font-mono text-[9.5px] tracking-[0.22em] uppercase text-taupe/70">
+                ARAHKAN KURSOR KE HURUF · KLIK UNTUK MEMBUKA KARYA
+              </p>
             </div>
-          </Link>
-        </div>
+          ) : (
+            <Link
+              to="/contact"
+              onMouseEnter={() => prefetchRoute('/contact')}
+              onFocus={() => prefetchRoute('/contact')}
+              className="group block text-center"
+              aria-label="AFLAN · Hubungi Aflan"
+            >
+              <span
+                style={{ fontSize: 'clamp(3rem, 15vw, 5.5rem)' }}
+                className="block font-masthead font-normal leading-[0.95] tracking-[0.18em] text-[#FAF6F0]/92 group-hover:text-[#E5D0AE] transition-colors duration-300"
+              >
+                AFLAN
+              </span>
+            </Link>
+          )}
+        </motion.div>
 
         <div className="pt-6 border-t border-champagne/15 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 font-mono text-[11px] tracking-[0.16em] uppercase text-taupe">
           <p>
             {`© ${currentYear} ${personalData.fullName} (${personalData.monogram}). Dibangun dan terus disempurnakan dari Purwokerto.`}
           </p>
-          <p className="inline-flex items-center gap-2 text-champagne/80 tabular-nums">
+          <p className="inline-flex items-center gap-2 text-champagne/85 tabular-nums">
             <span
               aria-hidden="true"
               className="size-1.5 rounded-full bg-champagne animate-pulse motion-reduce:animate-none"

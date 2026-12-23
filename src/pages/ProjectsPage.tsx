@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
-import { Bookmark, LayoutGrid, List } from 'lucide-react';
+import { Bookmark, LayoutGrid, List, Search, X } from 'lucide-react';
 import {
   projectCategories,
   projectsData,
@@ -13,12 +13,14 @@ import { ProjectPreviewModal } from '@/components/projects/ProjectPreviewModal';
 import { ProjectVisualGridCard } from '@/components/projects/ProjectVisualGridCard';
 import { CalmBackdrop } from '@/components/motion/CalmBackdrop';
 import { Reveal, HairlineRule } from '@/components/motion/Reveal';
+import { SectionSeam } from '@/components/motion/SectionSeam';
 import { TextReveal } from '@/components/motion/TextReveal';
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { useBookmarkedProjects } from '@/hooks/useBookmarkedProjects';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 
-type FilterValue = 'All' | ProjectCategory | 'Saved';
+type FilterValue = 'All' | ProjectCategory;
+type StatusFilter = 'all' | 'live' | 'case-study' | 'saved';
 type ViewMode = 'index' | 'grid';
 
 const COMPACT_CATEGORY_LABELS: Record<ProjectCategory, string> = {
@@ -29,6 +31,8 @@ const COMPACT_CATEGORY_LABELS: Record<ProjectCategory, string> = {
 
 export const ProjectsPage: React.FC = () => {
   const [selectedCategory, setSelectedCategory] = useState<FilterValue>('All');
+  const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
+  const [searchQuery, setSearchQuery] = useState<string>('');
   const [userViewMode, setUserViewMode] = useState<ViewMode | null>(null);
   const [previewProject, setPreviewProject] = useState<ProjectEntry | null>(null);
 
@@ -37,13 +41,39 @@ export const ProjectsPage: React.FC = () => {
 
   const { bookmarkedSlugs, count: bookmarkedCount } = useBookmarkedProjects();
 
+  const normalizedQuery = searchQuery.trim().toLowerCase();
+
   const filteredProjects = useMemo(() => {
-    if (selectedCategory === 'All') return projectsData;
-    if (selectedCategory === 'Saved') {
-      return projectsData.filter((p) => bookmarkedSlugs.includes(p.slug));
-    }
-    return projectsData.filter((p) => p.category === selectedCategory);
-  }, [bookmarkedSlugs, selectedCategory]);
+    return projectsData.filter((project) => {
+      if (selectedCategory !== 'All' && project.category !== selectedCategory) {
+        return false;
+      }
+      if (statusFilter === 'live' && !project.liveUrl) {
+        return false;
+      }
+      if (statusFilter === 'case-study' && Boolean(project.liveUrl)) {
+        return false;
+      }
+      if (statusFilter === 'saved' && !bookmarkedSlugs.includes(project.slug)) {
+        return false;
+      }
+      if (normalizedQuery.length > 0) {
+        const haystack = [
+          project.title,
+          project.subtitle,
+          project.category,
+          project.role,
+          project.platform,
+          project.summary,
+          ...project.stack,
+        ]
+          .join(' ')
+          .toLowerCase();
+        return haystack.includes(normalizedQuery);
+      }
+      return true;
+    });
+  }, [bookmarkedSlugs, normalizedQuery, selectedCategory, statusFilter]);
 
   const categoryOptions = useMemo(
     () => [
@@ -54,14 +84,41 @@ export const ProjectsPage: React.FC = () => {
           value: cat as FilterValue,
           label: COMPACT_CATEGORY_LABELS[cat],
         })),
-      {
-        value: 'Saved' as FilterValue,
-        label: 'Tersimpan',
-        badge: bookmarkedCount > 0 ? bookmarkedCount : undefined,
-      },
     ],
-    [bookmarkedCount],
+    [],
   );
+
+  const statusChips: ReadonlyArray<{ id: StatusFilter; label: string; count?: number }> =
+    useMemo(
+      () => [
+        { id: 'all', label: 'Semua Status' },
+        {
+          id: 'live',
+          label: 'Live',
+          count: projectsData.filter((p) => Boolean(p.liveUrl)).length,
+        },
+        {
+          id: 'case-study',
+          label: 'Studi Kasus',
+          count: projectsData.filter((p) => !p.liveUrl).length,
+        },
+        {
+          id: 'saved',
+          label: 'Tersimpan',
+          count: bookmarkedCount,
+        },
+      ],
+      [bookmarkedCount],
+    );
+
+  const hasActiveFilters =
+    selectedCategory !== 'All' || statusFilter !== 'all' || normalizedQuery.length > 0;
+
+  const resetAllFilters = () => {
+    setSelectedCategory('All');
+    setStatusFilter('all');
+    setSearchQuery('');
+  };
 
   const renderViewSwitcher = () => (
     <div
@@ -117,7 +174,7 @@ export const ProjectsPage: React.FC = () => {
 
   return (
     <div className="w-full overflow-x-clip">
-      <section className="relative bg-[#241914] text-ivory pt-24 pb-10 sm:pt-32 sm:pb-14 px-4 sm:px-7 md:px-10 lg:px-12 border-b border-brass/18 overflow-hidden">
+      <section className="relative bg-[#241914] text-ivory pt-24 pb-10 sm:pt-32 sm:pb-14 px-4 sm:px-7 md:px-10 lg:px-12 overflow-hidden">
         <CalmBackdrop variant="topo-horizon" tone="dark" />
         <div className="relative z-10 max-w-[1280px] mx-auto">
           <Reveal variant="up">
@@ -165,34 +222,121 @@ export const ProjectsPage: React.FC = () => {
               {renderViewSwitcher()}
             </div>
           </div>
+
+          {/* Instant Search + Status Filter Strip */}
+          <div className="mt-5 flex flex-col lg:flex-row lg:items-center justify-between gap-3.5">
+            <div className="relative w-full lg:max-w-sm">
+              <Search
+                className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 size-4 text-champagne/65"
+                aria-hidden="true"
+              />
+              <input
+                type="search"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                aria-label="Cari proyek berdasarkan nama, peran, atau stack"
+                placeholder="Cari proyek atau stack (React, Flutter, QA...)"
+                className="w-full min-h-[42px] pl-10 pr-9 py-2 rounded-full bg-[#302119]/88 border border-[#E5D0AE]/20 text-sm text-ivory placeholder:text-taupe/70 focus:border-[#E5D0AE]/65 focus:outline-hidden transition-colors"
+              />
+              {searchQuery.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery('')}
+                  aria-label="Bersihkan pencarian proyek"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 size-7 rounded-full flex items-center justify-center text-taupe hover:text-ivory cursor-pointer"
+                >
+                  <X className="size-3.5" aria-hidden="true" />
+                </button>
+              )}
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between lg:justify-end gap-2">
+              <div
+                role="group"
+                aria-label="Filter status proyek"
+                className="flex flex-wrap items-center gap-1.5"
+              >
+                {statusChips.map((chip) => {
+                  const active = statusFilter === chip.id;
+                  return (
+                    <button
+                      key={chip.id}
+                      type="button"
+                      onClick={() => setStatusFilter(chip.id)}
+                      aria-pressed={active}
+                      className={`inline-flex items-center gap-1.5 min-h-[36px] px-3 py-1 rounded-full border font-mono text-[10px] tracking-[0.13em] uppercase transition-colors cursor-pointer ${
+                        active
+                          ? 'bg-[#E5D0AE] text-[#241914] border-[#E5D0AE] font-medium'
+                          : 'bg-[#302119]/70 text-ivory/80 border-[#4B3529] hover:border-[#E5D0AE]/45 hover:text-champagne'
+                      }`}
+                    >
+                      <span>{chip.label}</span>
+                      {typeof chip.count === 'number' && (
+                        <span
+                          className={`tabular-nums text-[9.5px] ${
+                            active ? 'text-[#241914]/75' : 'text-taupe'
+                          }`}
+                        >
+                          {chip.count}
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <span className="font-mono text-[10px] tracking-[0.16em] uppercase text-taupe tabular-nums pl-1">
+                {filteredProjects.length} / {projectsData.length}
+              </span>
+            </div>
+          </div>
         </div>
       </section>
+
+      <SectionSeam
+        variant="horizon-rule"
+        fromColor="#241914"
+        toColor="#302119"
+        tone="dark"
+      />
 
       <section className="relative bg-[#302119] text-ivory py-12 sm:py-16 md:py-20 px-5 sm:px-7 md:px-10 lg:px-12 min-h-[55vh] overflow-hidden">
         <div className="relative z-10 max-w-[1280px] mx-auto">
           {filteredProjects.length === 0 ? (
             <div className="surface-atelier-bevel max-w-xl mx-auto my-8 p-8 sm:p-10 rounded-2xl text-center space-y-5">
               <span className="mx-auto size-12 rounded-full border border-champagne/30 bg-espresso/80 flex items-center justify-center text-champagne">
-                <Bookmark className="size-5" aria-hidden="true" />
+                {statusFilter === 'saved' && !normalizedQuery ? (
+                  <Bookmark className="size-5" aria-hidden="true" />
+                ) : (
+                  <Search className="size-5" aria-hidden="true" />
+                )}
               </span>
               <div className="space-y-2">
                 <p className="font-mono text-[10px] tracking-[0.24em] uppercase text-champagne">
-                  BELUM ADA SIMPANAN
+                  {statusFilter === 'saved' && !normalizedQuery
+                    ? 'BELUM ADA SIMPANAN'
+                    : 'TIDAK ADA YANG COCOK'}
                 </p>
                 <h2 className="font-serif text-2xl sm:text-3xl font-light text-ivory">
-                  Belum ada proyek yang ditandai.
+                  {statusFilter === 'saved' && !normalizedQuery
+                    ? 'Belum ada proyek yang ditandai.'
+                    : 'Pencarian tidak menemukan proyek.'}
                 </h2>
                 <p className="font-sans text-sm text-ivory/78 leading-[1.7] max-w-[48ch] mx-auto">
-                  Ketuk ikon bookmark pada proyek mana saja kalau ingin menandai beberapa karya untuk dibaca lagi nanti.
+                  {statusFilter === 'saved' && !normalizedQuery
+                    ? 'Ketuk ikon bookmark pada proyek mana saja kalau ingin menandai beberapa karya untuk dibaca lagi nanti.'
+                    : 'Coba kata kunci lain seperti React, Flutter, QA, Laravel, atau atur ulang filter di atas.'}
                 </p>
               </div>
-              <button
-                type="button"
-                onClick={() => setSelectedCategory('All')}
-                className="inline-flex items-center justify-center min-h-[44px] px-6 py-2.5 rounded-full bg-champagne text-obsidian font-mono text-[11px] uppercase tracking-[0.16em] font-medium hover:bg-ivory active:scale-[0.97] transition-all cursor-pointer"
-              >
-                Tampilkan Semua Proyek
-              </button>
+              {hasActiveFilters && (
+                <button
+                  type="button"
+                  onClick={resetAllFilters}
+                  className="btn-atelier-primary inline-flex items-center justify-center min-h-[44px] px-6 py-2.5 rounded-full bg-champagne text-obsidian font-mono text-[11px] uppercase tracking-[0.16em] font-medium hover:bg-ivory transition-all cursor-pointer"
+                >
+                  Tampilkan Semua Proyek
+                </button>
+              )}
             </div>
           ) : viewMode === 'index' ? (
             <ProjectPreviewList projects={filteredProjects} />

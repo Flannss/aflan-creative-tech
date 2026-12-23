@@ -40,10 +40,10 @@ export interface CvCredentialItem {
   detail?: string;
 }
 
-export interface CvSkillLine {
+export interface CvSkillGroup {
   id: string;
   label: string;
-  items: string;
+  tags: readonly string[];
 }
 
 export const CV_PDF_PATH = '/cv/CV-Aflan-Muafa-Dzulfiqar.pdf';
@@ -60,9 +60,8 @@ const ccnaEntry = achievementsData.find((a) => a.id === 'cisco-ccna-intro-networ
 const jpmbaEntry = achievementsData.find((a) => a.id === 'publikasi-pengabdian-garuda');
 
 /**
- * Clean, Non-Redundant Formal CV Data (Synced 1:1 with Modal & A4 PDF):
- * - ASIS Builder is featured cleanly under PT Puskomedia Experience (zero duplication in Projects).
- * - Projects lists 3 distinct works (Kompresor Media · BY AMDZ, SOMASII, AFLAN DOSSIER).
+ * Single Source of Truth for Editorial CV Modal & Matching A4 Vector PDF.
+ * 100% verified factual records, zero fabricated metrics, zero fake percentage bars.
  */
 export const cvData = {
   pdfPath: CV_PDF_PATH,
@@ -73,9 +72,9 @@ export const cvData = {
     firstName: personalData.firstName,
     restName: "MU'AFA DZULFIQAR",
     monogram: personalData.monogram,
-    roleLine: 'Mahasiswa Teknologi Informasi · Web Developer & Software QA',
+    roleLine: 'Frontend Web · UI/UX · Software QA',
     positioning: personalData.positioning,
-    location: personalData.currentLocation,
+    location: 'Purwokerto, Jawa Tengah',
     email: contactData.email,
     phone: contactData.whatsappNumber,
     phoneDisplay: '+62 831-4613-4546',
@@ -83,17 +82,19 @@ export const cvData = {
     linkedinUrl: contactData.linkedinHref,
     githubLabel: `github.com/${contactData.githubHandle}`,
     githubUrl: contactData.githubHref,
+    instagramHandle: contactData.instagramHandle,
+    instagramUrl: contactData.instagramHref,
     portfolioLabel: personalData.siteDomain,
     portfolioUrl: personalData.siteUrl,
   },
   profileSummary:
-    'Mahasiswa S1 Teknologi Informasi (TI24A, Semester 5) Universitas Amikom Purwokerto yang terbiasa membangun web frontend, aplikasi Flutter, dan menjalankan uji Software QA berbasis bukti visual.',
+    'Mahasiswa S1 Teknologi Informasi (TI24A, Semester 5) di Universitas Amikom Purwokerto yang terbiasa membangun antarmuka web modern dan menguji kualitas produk secara langsung. Berpengalaman mengevaluasi 1.950 komponen ASIS Builder saat magang di PT Puskomedia, ikut membangun studio SatuRuang Creative, serta aktif mengurus kaderisasi HMPSTI.',
   education: [
     {
       id: 'edu-amikom',
       institution: 'Universitas Amikom Purwokerto',
       detail: 'S1 Teknologi Informasi (TI24A) · Fakultas Ilmu Komputer',
-      period: '2024 – Sekarang · Semester 5',
+      period: '2024 – Sekarang · Semester 5 Aktif',
     },
     {
       id: 'edu-smk',
@@ -102,28 +103,28 @@ export const cvData = {
       period: 'Lulus',
     },
   ] satisfies CvEducationItem[],
-  skillLines: [
+  skillGroups: [
     {
-      id: 'sk-web',
-      label: 'Web',
-      items: 'HTML/CSS, JavaScript, TypeScript, React.js, Tailwind CSS, PHP, Laravel, Java, Python',
+      id: 'sg-frontend',
+      label: 'Frontend & UI/UX',
+      tags: ['React', 'TypeScript', 'Tailwind CSS', 'HTML/CSS', 'Figma'],
     },
     {
-      id: 'sk-mobile',
-      label: 'Mobile & Database',
-      items: 'Flutter, Dart, MySQL, Firebase (Auth, Cloud Firestore, Storage)',
+      id: 'sg-qa',
+      label: 'Pengujian & QA',
+      tags: ['UI/UX Audit', 'Manual & Functional Testing', 'Dokumentasi Bug'],
     },
     {
-      id: 'sk-qa',
-      label: 'QA & UI/UX',
-      items: 'Functional Testing, QA Audit, System Analysis, Responsive UI/UX',
+      id: 'sg-mobile-backend',
+      label: 'Mobile & Backend',
+      tags: ['Flutter', 'Firebase', 'MySQL', 'Python'],
     },
     {
-      id: 'sk-net-ai',
-      label: 'Jaringan & AI-Assisted Dev',
-      items: 'CCNA, Cybersecurity, Git/GitHub, Framer, Vibe Coding & Structured Prompting',
+      id: 'sg-network',
+      label: 'Jaringan',
+      tags: ['Cisco CCNA', 'Dasar Infrastruktur'],
     },
-  ] satisfies CvSkillLine[],
+  ] satisfies CvSkillGroup[],
   credentials: [
     {
       id: 'cred-ccna',
@@ -142,31 +143,31 @@ export const cvData = {
   experience: [
     {
       id: 'exp-puskomedia',
-      role: 'Programmer Intern',
+      role: 'Programmer Intern · Software QA',
       organization: 'PT Puskomedia Indonesia Kreatif',
       period: 'Magang Kampus Berdampak',
       highlights: [
-        'Merancang alur penerapan templat ASIS Builder (profil, kabar, kontak, halaman lembaga) beserta pengisian otomatis data akun lembaga supaya website sekolah tampil rapi di desktop, tablet, dan ponsel tanpa ngoding (Laravel, PHP, Tailwind CSS, Alpine.js).',
-        'Mengaudit 1.950 komponen ASIS Builder secara sistematis: 769 lolos standar (39.4%) dan 1.181 didokumentasikan lengkap dengan bukti visual serta rekomendasi perbaikan untuk tim pengembang.',
+        'Merancang alur penerapan templat ASIS Builder (profil, kabar, kontak, halaman lembaga) dan pengisian otomatis data akun lembaga supaya situs sekolah siap terbit rapi lintas perangkat (Laravel, PHP, Tailwind CSS, Alpine.js).',
+        'Mengevaluasi 1.950 komponen ASIS Builder secara sistematis: 769 komponen lolos standar produksi (39.4%) dan 1.181 catatan perbaikan terdokumentasi rapi lengkap dengan bukti visual untuk tim pengembang.',
       ],
     },
     {
       id: 'exp-saturuang',
-      role: 'Co-Founder, Developer & Visual Designer',
+      role: 'Co-Founder · Developer & Visual Designer',
       organization: 'SatuRuang Creative',
       period: 'Studio Aktif · Purwokerto',
       highlights: [
-        'Membangun antarmuka responsif dan showcase studio (saturuangcreative.framer.website) bersama situs edukasi lingkungan RuangHijau Nusantara.',
-        'Menyelesaikan proyek klien Bapak Indra Nurseto (Sokaraja) dalam 3 hari kerja (desain + maks. 3 revisi; pra-cetak CMYK 150–300 DPI, margin 3 cm & QC) lengkap dengan Quotation, SPK, PRD, Lisensi, Invoice, dan BAST.',
+        'Mengembangkan web showcase studio (saturuangcreative.framer.website) dan platform RuangHijau Nusantara, serta merancang UI/UX dan desain visual bersama tim dari konsep sampai serah terima.',
+        'Menangani proyek klien Bapak Indra Nurseto (Sokaraja) dalam 3 hari kerja beserta pra-cetak CMYK 150–300 DPI, QC fisik, dan tata kelola dokumen (Quotation, SPK, PRD, Lisensi, Invoice, BAST).',
       ],
     },
     {
       id: 'exp-gtcomputer',
       role: 'Technical Support & Hardware (PKL)',
       organization: 'GT Computer Purwokerto',
-      period: 'PKL 3 Bulan · Kelas XI',
+      period: 'PKL · 3 Bulan',
       highlights: [
-        'Menangani diagnostik dan perbaikan hardware/software PC & laptop, pencatatan stok suku cadang, serta konsultasi spesifikasi pengadaan unit pelanggan.',
+        'Menangani perawatan perangkat keras, perbaikan hardware/software PC & laptop, instalasi sistem, pencatatan suku cadang, serta dukungan teknis operasional pelanggan.',
       ],
     },
   ] satisfies CvExperienceItem[],
@@ -177,16 +178,16 @@ export const cvData = {
       meta: 'kompresor-media.vercel.app',
       url: 'https://kompresor-media.vercel.app/',
       summary:
-        'Studio kompresi & peningkatan foto (2K–8K) dan video (1080p HD) 100% lokal di browser tanpa unggah server maupun watermark.',
-      stack: 'Client-Side Media, Hardware Acceleration, Before/After UI',
+        'Aplikasi web kompresi & peningkatan kualitas foto (2K–8K) serta video (1080p HD) 100% lokal di browser tanpa unggah server.',
+      stack: 'Client-Side Media · Browser Hardware Acceleration · Before/After UI',
     },
     {
       slug: 'somasii-lost-and-found',
       title: 'SOMASII (Lost & Found Kampus)',
-      meta: 'Proyek Tugas Akhir',
+      meta: 'Proyek Akhir Akademik',
       summary:
-        'Aplikasi mobile Flutter dengan real-time CRUD Cloud Firestore, unggah foto Firebase Storage, kontak WhatsApp, dan verifikasi klaim admin.',
-      stack: 'Flutter, Dart, Firebase Auth, Cloud Firestore, Storage',
+        'Aplikasi mobile Lost & Found kampus memakai Flutter & Firebase (Auth, Cloud Firestore CRUD real-time, Storage) dengan kontak WhatsApp dan verifikasi admin.',
+      stack: 'Flutter · Dart · Firebase Auth · Cloud Firestore · Storage',
     },
     {
       slug: 'aflan-digital-identity',
@@ -194,8 +195,8 @@ export const cvData = {
       meta: 'aflandossier.vercel.app',
       url: 'https://aflandossier.vercel.app/',
       summary:
-        'Situs portofolio personal responsif lintas perangkat dengan arsitektur data terpusat dan performa animasi halus.',
-      stack: 'React.js, TypeScript, Tailwind CSS, Framer Motion, Vite',
+        'Portofolio web editorial interaktif 9 halaman (60–120 FPS) lengkap dengan 5 alat Studio Lab dan Atelier Game Lounge.',
+      stack: 'React · TypeScript · Tailwind CSS · Framer Motion · Vite',
     },
   ] satisfies CvProjectItem[],
   organizations: [
@@ -204,14 +205,32 @@ export const cvData = {
       organization: 'HMPSTI — Universitas Amikom Purwokerto',
       rolePeriod: 'Kepala Bidang Kaderisasi · 2025 – Sekarang',
       summary:
-        'Mengoordinasikan program kaderisasi & kolaborasi pengurus: Bonding & Upgrading, Evaluasi Kinerja berkala, dan Malam Keakraban (Makrab TI).',
+        'Mengawal program kaderisasi anggota, Bonding & Upgrading, Evaluasi Kinerja pengurus, serta Malam Keakraban (Makrab TI).',
     },
     {
       id: 'org-tech4fest',
       organization: 'TECH4FEST',
       rolePeriod: 'Panitia',
       summary:
-        'Mendukung persiapan teknis, koordinasi operasional, dan kelancaran acara bersama tim panitia lintas divisi.',
+        'Mendukung persiapan teknis, koordinasi operasional, dan kelancaran rangkaian acara bersama panitia lintas divisi.',
     },
   ] satisfies CvOrganizationItem[],
 } as const;
+
+export function buildCvPlainSummary(): string {
+  const { identity, profileSummary } = cvData;
+  return [
+    `${identity.fullName} — ${identity.roleLine}`,
+    `Domisili: ${identity.location}`,
+    `Email: ${identity.email}`,
+    `WhatsApp: ${identity.phoneDisplay}`,
+    `Portofolio: https://${identity.portfolioLabel}`,
+    `GitHub: https://${identity.githubLabel}`,
+    `LinkedIn: ${identity.linkedinUrl}`,
+    `Instagram: ${identity.instagramHandle}`,
+    '',
+    profileSummary,
+    '',
+    'Sorotan Utama: Magang PT Puskomedia (ASIS Builder · Audit QA 1.950 komponen, 769 lolos standar, 1.181 catatan perbaikan), Co-Founder SatuRuang Creative, Kepala Bidang Kaderisasi HMPSTI, Cisco CCNA (Jul 2026), Publikasi JPMBA Vol. 3 No. 11 (2026).',
+  ].join('\n');
+}

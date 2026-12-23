@@ -28,6 +28,7 @@ import { personalData } from '@/data/personal';
 import { NextChapterStrip } from '@/components/layout/NextChapterStrip';
 import { CalmBackdrop } from '@/components/motion/CalmBackdrop';
 import { HairlineRule, Reveal } from '@/components/motion/Reveal';
+import { SectionSeam } from '@/components/motion/SectionSeam';
 import { SpotlightCard } from '@/components/motion/SpotlightCard';
 import { TextReveal } from '@/components/motion/TextReveal';
 import { useToast } from '@/hooks/useToast';
@@ -316,9 +317,54 @@ export const ContactPage: React.FC = () => {
     }
   };
 
+  const buildFormattedDraft = (): { subject: string; body: string } => {
+    const selectedTopic =
+      QUICK_TOPICS.find((t) => t.id === activeTopicId) ?? QUICK_TOPICS[0];
+    const senderName = values.name.trim() || 'Pengunjung Portofolio';
+    const subjectLine = values.subject.trim() || selectedTopic.subject;
+    const messageBody = values.message.trim() || selectedTopic.starter.trim();
+    const senderEmail = values.email.trim();
+
+    const lines = [
+      `Halo Aflan, saya ${senderName}.`,
+      `Topik: ${subjectLine}`,
+      ...(senderEmail ? [`Email balasan: ${senderEmail}`] : []),
+      '',
+      messageBody,
+    ];
+    return {
+      subject: `[AFLAN DOSSIER] ${subjectLine} — ${senderName}`,
+      body: lines.join('\n'),
+    };
+  };
+
+  const handleOpenWhatsAppDraft = () => {
+    const { body } = buildFormattedDraft();
+    const digits = contactData.whatsappNumber.replace(/\D/g, '');
+    const waUrl = `https://wa.me/${digits}?text=${encodeURIComponent(body)}`;
+    window.open(waUrl, '_blank', 'noopener,noreferrer');
+    showToast('Membuka WhatsApp', 'Draf pesan sudah otomatis terisi.');
+  };
+
+  const handleOpenMailtoDraft = () => {
+    const { subject, body } = buildFormattedDraft();
+    const mailtoUrl = `mailto:${contactData.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    window.location.href = mailtoUrl;
+  };
+
+  const handleCopyDraft = () => {
+    const { subject, body } = buildFormattedDraft();
+    void copyValue(
+      'draft-message',
+      `${subject}\n\n${body}`,
+      'Draf Pesan Tersalin',
+      'Siap ditempel ke Email atau WhatsApp.',
+    );
+  };
+
   return (
     <div className="w-full overflow-x-clip">
-      <section className="relative bg-[#FAF6F0] text-espresso pt-24 pb-10 sm:pt-32 sm:pb-14 px-4 sm:px-7 md:px-10 lg:px-12 border-b border-espresso/12 overflow-hidden">
+      <section className="relative bg-[#FAF6F0] text-espresso pt-24 pb-10 sm:pt-32 sm:pb-14 px-4 sm:px-7 md:px-10 lg:px-12 overflow-hidden">
         <CalmBackdrop variant="silk-caustic" tone="light" />
         <div className="relative z-10 max-w-[1280px] mx-auto">
           <Reveal
@@ -358,6 +404,13 @@ export const ContactPage: React.FC = () => {
           </div>
         </div>
       </section>
+
+      <SectionSeam
+        variant="editorial-notch"
+        fromColor="#FAF6F0"
+        toColor="#241914"
+        tone="dark"
+      />
 
       <section
         data-nav-surface="dark"
@@ -402,7 +455,7 @@ export const ContactPage: React.FC = () => {
                   type="button"
                   onClick={openCvModal}
                   data-cursor-label="CV"
-                  className="inline-flex items-center gap-2 min-h-[44px] px-4 py-2 rounded-full bg-champagne text-obsidian font-mono text-[10px] tracking-[0.16em] uppercase font-medium hover:bg-ivory active:scale-[0.97] transition-all cursor-pointer"
+                  className="btn-atelier-primary inline-flex items-center gap-2 min-h-[44px] px-4 py-2 rounded-full bg-champagne text-obsidian font-mono text-[10px] tracking-[0.16em] uppercase font-medium hover:bg-ivory transition-all cursor-pointer"
                 >
                   <FileText className="size-3.5" aria-hidden="true" />
                   <span>Lihat &amp; Unduh CV</span>
@@ -411,7 +464,7 @@ export const ContactPage: React.FC = () => {
                   href={cvData.pdfPath}
                   download={cvData.pdfFilename}
                   data-cursor-label="PDF"
-                  className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-full border border-champagne/30 bg-obsidian/60 text-champagne font-mono text-[10px] tracking-[0.15em] uppercase hover:border-champagne hover:text-ivory active:scale-[0.97] transition-all"
+                  className="btn-atelier-ghost inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-full border border-champagne/30 bg-obsidian/60 text-champagne font-mono text-[10px] tracking-[0.15em] uppercase hover:border-champagne hover:text-ivory transition-all"
                 >
                   <Download className="size-3.5" aria-hidden="true" />
                   <span>Unduh PDF</span>
@@ -843,7 +896,7 @@ export const ContactPage: React.FC = () => {
                       type="submit"
                       disabled={submitPhase === 'loading'}
                       aria-busy={submitPhase === 'loading'}
-                      className={`group inline-flex items-center justify-center text-center gap-2.5 w-full sm:w-auto max-w-full sm:min-w-[240px] min-h-[48px] px-5 sm:px-7 py-3.5 rounded-full text-[10px] md:text-xs font-mono uppercase tracking-[0.15em] font-medium active:scale-[0.97] transition-all duration-300 cursor-pointer disabled:opacity-75 disabled:cursor-wait ${
+                      className={`btn-atelier-primary group inline-flex items-center justify-center text-center gap-2.5 w-full sm:w-auto max-w-full sm:min-w-[240px] min-h-[48px] px-5 sm:px-7 py-3.5 rounded-full text-[10px] md:text-xs font-mono uppercase tracking-[0.15em] font-medium transition-all duration-300 cursor-pointer disabled:opacity-75 disabled:cursor-wait ${
                         submitPhase === 'success'
                           ? 'bg-bronze text-ivory'
                           : 'bg-espresso text-ivory hover:bg-bronze'
@@ -924,6 +977,51 @@ export const ContactPage: React.FC = () => {
                   <span className="text-[10px] font-mono uppercase tracking-[0.15em] text-espresso/60">
                     LANGSUNG KE INBOX · TANPA REDIRECT
                   </span>
+                </div>
+
+                {/* Dual-Delivery Composer Strip: WhatsApp, Mailto, & Copy Draft */}
+                <div className="pt-5 border-t border-espresso/14 space-y-2.5">
+                  <p className="font-mono text-[9.5px] tracking-[0.18em] uppercase text-cognac">
+                    ATAU KIRIM DRAF INI LEWAT JALUR CEPAT
+                  </p>
+                  <div className="flex flex-wrap items-center gap-2.5">
+                    <button
+                      type="button"
+                      onClick={handleOpenWhatsAppDraft}
+                      data-cursor="open"
+                      className="btn-atelier-ghost inline-flex items-center gap-2 min-h-[40px] px-4 py-2 rounded-full border border-espresso/22 bg-[#FAF6F0] text-espresso font-mono text-[10px] tracking-[0.14em] uppercase font-medium hover:border-espresso hover:bg-espresso hover:text-ivory transition-colors cursor-pointer"
+                    >
+                      <MessageCircle className="size-3.5" aria-hidden="true" />
+                      <span>Kirim via WhatsApp</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleOpenMailtoDraft}
+                      data-cursor="open"
+                      className="btn-atelier-ghost inline-flex items-center gap-2 min-h-[40px] px-4 py-2 rounded-full border border-espresso/22 bg-[#FAF6F0] text-espresso font-mono text-[10px] tracking-[0.14em] uppercase font-medium hover:border-espresso hover:bg-espresso hover:text-ivory transition-colors cursor-pointer"
+                    >
+                      <Mail className="size-3.5" aria-hidden="true" />
+                      <span>Kirim via Email</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleCopyDraft}
+                      data-cursor="copy"
+                      className="btn-atelier-ghost inline-flex items-center gap-2 min-h-[40px] px-4 py-2 rounded-full border border-bronze/35 bg-[#EFE6D8]/80 text-espresso font-mono text-[10px] tracking-[0.14em] uppercase font-medium hover:border-espresso transition-colors cursor-pointer"
+                    >
+                      {copiedId === 'draft-message' ? (
+                        <>
+                          <Check className="size-3.5 stroke-[2.4]" aria-hidden="true" />
+                          <span>Draf Tersalin</span>
+                        </>
+                      ) : (
+                        <>
+                          <Copy className="size-3.5" aria-hidden="true" />
+                          <span>Salin Draf Pesan</span>
+                        </>
+                      )}
+                    </button>
+                  </div>
                 </div>
               </form>
 

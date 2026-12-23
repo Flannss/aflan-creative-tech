@@ -28,6 +28,7 @@ import { KineticLabel } from '@/components/motion/KineticLabel';
 import { KineticWaveField } from '@/components/motion/KineticWaveField';
 import { MagneticButton } from '@/components/motion/MagneticButton';
 import { HairlineRule } from '@/components/motion/Reveal';
+import { SectionSeam } from '@/components/motion/SectionSeam';
 import { TextReveal } from '@/components/motion/TextReveal';
 import { prefetchRoute } from '@/utils/routePrefetch';
 
@@ -256,7 +257,7 @@ export const HomePage: React.FC<HomePageProps> = ({ introReady = true }) => {
                       onMouseEnter={() => prefetchRoute('/projects')}
                       onFocus={() => prefetchRoute('/projects')}
                       onTouchStart={() => prefetchRoute('/projects')}
-                      className="group inline-flex items-center gap-2.5 min-h-[48px] px-7 py-3.5 rounded-full bg-linear-to-r from-[#DFC8A6] to-[#B98D61] text-[#211814] font-mono text-xs tracking-[0.16em] uppercase font-medium hover:opacity-95 hover:-translate-y-0.5 active:scale-[0.97] transition-[transform,opacity] duration-250 shadow-md"
+                      className="btn-atelier-primary group inline-flex items-center gap-2.5 min-h-[48px] px-7 py-3.5 rounded-full bg-linear-to-r from-[#E5D0AE] to-[#C29868] text-[#241914] font-mono text-xs tracking-[0.16em] uppercase font-medium hover:opacity-95 hover:-translate-y-0.5 transition-[transform,opacity] duration-250 shadow-md"
                     >
                       <KineticLabel>Lihat Karya</KineticLabel>
                       <ArrowUpRight
@@ -314,7 +315,7 @@ export const HomePage: React.FC<HomePageProps> = ({ introReady = true }) => {
                       type="button"
                       onClick={openCvModal}
                       data-cursor-label="CV"
-                      className="inline-flex items-center gap-1.5 min-h-[44px] px-4 py-2 rounded-full border border-champagne/30 bg-obsidian/55 text-champagne font-mono text-[11px] tracking-[0.15em] uppercase hover:border-champagne hover:bg-champagne/12 hover:text-ivory active:scale-[0.97] transition-all duration-300 cursor-pointer"
+                      className="btn-atelier-ghost inline-flex items-center gap-1.5 min-h-[44px] px-4 py-2 rounded-full border border-champagne/30 bg-obsidian/55 text-champagne font-mono text-[11px] tracking-[0.15em] uppercase hover:border-champagne hover:bg-champagne/12 hover:text-ivory transition-all duration-300 cursor-pointer"
                     >
                       <FileText className="size-3.5" aria-hidden="true" />
                       <span>CV / Resume</span>
@@ -327,7 +328,7 @@ export const HomePage: React.FC<HomePageProps> = ({ introReady = true }) => {
                       onMouseEnter={() => prefetchRoute('/about')}
                       onFocus={() => prefetchRoute('/about')}
                       onTouchStart={() => prefetchRoute('/about')}
-                      className="group inline-flex items-center gap-2 min-h-[44px] px-5 py-2 rounded-full bg-[#33241C]/92 border border-[#DFC8A6]/28 text-ivory font-mono text-[11px] tracking-[0.15em] uppercase hover:border-[#DFC8A6]/60 hover:text-champagne active:scale-[0.97] transition-all duration-300"
+                      className="btn-atelier-ghost group inline-flex items-center gap-2 min-h-[44px] px-5 py-2 rounded-full bg-[#33241C]/92 border border-[#E5D0AE]/28 text-ivory font-mono text-[11px] tracking-[0.15em] uppercase hover:border-[#E5D0AE]/65 hover:text-champagne transition-all duration-300"
                     >
                       <span className="relative z-10">Kenal Lebih Dekat</span>
                       <ArrowRight
@@ -421,26 +422,55 @@ export const HomePage: React.FC<HomePageProps> = ({ introReady = true }) => {
         </div>
       </section>
 
+      <SectionSeam
+        variant="editorial-notch"
+        fromColor="#302119"
+        toColor="#FAF6F0"
+        tone="light"
+      />
+
       {/* =====================================================================
-          SECTION 4 — INLINE MICRO-MEDIA MANIFESTO STATEMENT (`#EAE0D0`)
+          SECTION 4 — INLINE MICRO-MEDIA MANIFESTO STATEMENT (`#FAF6F0`)
       ====================================================================== */}
       <div id="home-manifesto">
         <InlineMediaManifesto />
       </div>
 
+      <SectionSeam
+        variant="atelier-ribbon"
+        fromColor="#FAF6F0"
+        toColor="#EFE6D8"
+        tone="light"
+        chapterLabel="FOKUS KEAHLIAN"
+      />
+
       {/* =====================================================================
-          SECTION 5 — INTERACTIVE FOKUS MATRIX (`#F6F1E9`)
+          SECTION 5 — INTERACTIVE FOKUS MATRIX (`#EFE6D8`)
       ====================================================================== */}
       <div id="home-fokus">
         <PinnedCapabilitiesTrack />
       </div>
 
+      <SectionSeam
+        variant="editorial-notch"
+        fromColor="#EFE6D8"
+        toColor="#241914"
+        tone="dark"
+      />
+
       {/* =====================================================================
-          SECTION 6 — INTERACTIVE AMDZ MONOGRAM ATELIER (WARM WALNUT WASH)
+          SECTION 6 — INTERACTIVE AMDZ MONOGRAM ATELIER (`#241914`)
       ====================================================================== */}
       <div id="home-amdz">
         <AmdzBrandPhilosophy />
       </div>
+
+      <SectionSeam
+        variant="horizon-rule"
+        fromColor="#241914"
+        toColor="#241914"
+        tone="dark"
+      />
 
       {/* =====================================================================
           SECTION 7 — SCROLL-EXPAND CLOSING FRAME -> SOFT-FOCUS CONTACT PORTAL

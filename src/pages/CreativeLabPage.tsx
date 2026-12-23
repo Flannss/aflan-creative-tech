@@ -4,6 +4,7 @@ import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { NextChapterStrip } from '@/components/layout/NextChapterStrip';
 import { CalmBackdrop } from '@/components/motion/CalmBackdrop';
 import { HairlineRule, Reveal } from '@/components/motion/Reveal';
+import { SectionSeam } from '@/components/motion/SectionSeam';
 import { TextReveal } from '@/components/motion/TextReveal';
 import { useSpecularBorder } from '@/hooks/useSpecularBorder';
 import { EASE_LUXURY } from '@/utils/motion';
@@ -128,7 +129,7 @@ export const CreativeLabPage: React.FC = () => {
   return (
     <div className="w-full overflow-x-clip">
       {/* Compact Studio Lab Header + Bubble Tab Bar + Worm Pagination */}
-      <section className="relative bg-[#241914] text-[#FAF6F0] pt-24 pb-10 sm:pt-32 sm:pb-12 px-4 sm:px-7 md:px-10 lg:px-12 border-b border-[#4B3529]/65 overflow-hidden">
+      <section className="relative bg-[#241914] text-[#FAF6F0] pt-24 pb-10 sm:pt-32 sm:pb-12 px-4 sm:px-7 md:px-10 lg:px-12 overflow-hidden">
         <CalmBackdrop variant="drafting-nodes" tone="dark" />
         <div className="relative z-10 max-w-[1280px] mx-auto space-y-6">
           <div className="flex items-center justify-between gap-4">
@@ -226,6 +227,13 @@ export const CreativeLabPage: React.FC = () => {
           </nav>
         </div>
       </section>
+
+      <SectionSeam
+        variant="horizon-rule"
+        fromColor="#241914"
+        toColor="#302119"
+        tone="dark"
+      />
 
       {/* Main Interactive Stage (Mounts ONLY Active Lazy Module) */}
       <section className="relative bg-[#302119] text-[#FAF6F0] pt-6 sm:pt-10 pb-24 xl:pb-14 px-4 sm:px-7 md:px-10 lg:px-12 min-h-[64vh] overflow-hidden">

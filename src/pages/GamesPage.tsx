@@ -5,6 +5,7 @@ import { Flame, Gamepad2, Maximize2, Minimize2, Sparkles, Volume2, VolumeX } fro
 import { NextChapterStrip } from '@/components/layout/NextChapterStrip';
 import { CalmBackdrop } from '@/components/motion/CalmBackdrop';
 import { HairlineRule, Reveal } from '@/components/motion/Reveal';
+import { SectionSeam } from '@/components/motion/SectionSeam';
 import { TextReveal } from '@/components/motion/TextReveal';
 import { useSmoothScroll } from '@/hooks/useSmoothScroll';
 import { useSpecularBorder } from '@/hooks/useSpecularBorder';
@@ -246,7 +247,7 @@ export const GamesPage: React.FC = () => {
   return (
     <div className="w-full overflow-x-clip">
       {/* Compact Modern Atelier Game Lounge Header */}
-      <section className="relative bg-[#241914] text-[#FAF6F0] pt-24 pb-8 sm:pt-30 sm:pb-10 px-4 sm:px-6 lg:px-10 border-b border-[#4B3529]/65 overflow-hidden">
+      <section className="relative bg-[#241914] text-[#FAF6F0] pt-24 pb-8 sm:pt-30 sm:pb-10 px-4 sm:px-6 lg:px-10 overflow-hidden">
         <CalmBackdrop variant="topo-horizon" tone="dark" opacity={0.42} maxFps={60} />
         <div className="relative z-10 max-w-[1280px] mx-auto space-y-4">
           <div className="flex items-center justify-between gap-4">
@@ -363,6 +364,15 @@ export const GamesPage: React.FC = () => {
         </div>
       </section>
 
+      {!isExpanded && (
+        <SectionSeam
+          variant="horizon-rule"
+          fromColor="#241914"
+          toColor="#302119"
+          tone="dark"
+        />
+      )}
+
       {/* Clean Full-Stage Game Arena + Unified 44px Fullscreen Top Bar */}
       <section className="relative bg-[#302119] text-[#FAF6F0] pt-5 sm:pt-7 pb-24 xl:pb-12 px-4 sm:px-6 lg:px-10 min-h-[70vh] overflow-hidden">
         <div
@@ -445,7 +455,7 @@ export const GamesPage: React.FC = () => {
                   onClick={toggleExpandedMode}
                   aria-pressed={isExpanded}
                   aria-label="Buka Mode Penuh"
-                  className="inline-flex items-center gap-1.5 min-h-[38px] px-3.5 py-1.5 rounded-full border border-[#B08960]/45 bg-[#211814] text-[#DFC8A6] hover:border-[#DFC8A6] hover:bg-[#DFC8A6] hover:text-[#211814] font-mono text-[10px] tracking-[0.14em] uppercase font-medium transition-colors cursor-pointer"
+                  className="btn-atelier-ghost inline-flex items-center gap-1.5 min-h-[38px] px-3.5 py-1.5 rounded-full border border-[#B08960]/45 bg-[#211814] text-[#DFC8A6] hover:border-[#DFC8A6] hover:bg-[#DFC8A6] hover:text-[#211814] font-mono text-[10px] tracking-[0.14em] uppercase font-medium transition-colors cursor-pointer"
                 >
                   <Maximize2 className="size-3.5" aria-hidden="true" />
                   <span>Mode Penuh</span>

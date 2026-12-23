@@ -7,28 +7,41 @@ import {
 } from 'framer-motion';
 import { CheckCircle2, ChevronDown, MapPin } from 'lucide-react';
 import {
-  journeyCategories,
   journeyMilestones,
-  type JourneyCategory,
   type JourneyMilestone,
 } from '@/data/journey';
 import { NextChapterStrip } from '@/components/layout/NextChapterStrip';
 import { CalmBackdrop } from '@/components/motion/CalmBackdrop';
 import { CountUpNumber } from '@/components/motion/EditorialText';
 import { HairlineRule, Reveal } from '@/components/motion/Reveal';
+import { SectionSeam } from '@/components/motion/SectionSeam';
 import { TextReveal } from '@/components/motion/TextReveal';
-import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { useSmoothScroll } from '@/hooks/useSmoothScroll';
 import { EASE_LUXURY } from '@/utils/motion';
 
-const COMPACT_JOURNEY_LABELS: Record<'Semua' | JourneyCategory, string> = {
-  Semua: 'Semua',
-  'Pengalaman Profesional': 'Profesional',
-  Organisasi: 'Organisasi',
-  'Proyek & Studio': 'Studio & Proyek',
-  Pendidikan: 'Pendidikan',
+type JourneyFilterTab = 'semua' | 'industri' | 'akademik' | 'studio-org';
+
+const JOURNEY_BUBBLE_TABS: ReadonlyArray<{ id: JourneyFilterTab; label: string }> = [
+  { id: 'semua', label: 'Semua' },
+  { id: 'industri', label: 'Industri' },
+  { id: 'akademik', label: 'Akademik' },
+  { id: 'studio-org', label: 'Studio & Organisasi' },
+] as const;
+
+const JOURNEY_BUBBLE_SPRING = {
+  type: 'spring' as const,
+  stiffness: 380,
+  damping: 30,
+  mass: 0.65,
 };
+
+function matchesJourneyTab(item: JourneyMilestone, tab: JourneyFilterTab): boolean {
+  if (tab === 'semua') return true;
+  if (tab === 'industri') return item.category === 'Pengalaman Profesional';
+  if (tab === 'akademik') return item.category === 'Pendidikan';
+  return item.category === 'Proyek & Studio' || item.category === 'Organisasi';
+}
 
 type CardTone = 'walnut' | 'ivory' | 'almond';
 
@@ -342,7 +355,8 @@ const DesktopRailFill: React.FC<{
 };
 
 export const JourneyPage: React.FC = () => {
-  const [selectedCategory, setSelectedCategory] = useState<'Semua' | JourneyCategory>('Semua');
+  const [selectedTab, setSelectedTab] = useState<JourneyFilterTab>('semua');
+  const [hoveredTab, setHoveredTab] = useState<JourneyFilterTab | null>(null);
   const [activeId, setActiveId] = useState<string>(journeyMilestones[0].id);
   const railRef = useRef<HTMLDivElement | null>(null);
   const cardRefs = useRef<Record<string, HTMLElement | null>>({});
@@ -352,10 +366,10 @@ export const JourneyPage: React.FC = () => {
   const isDesktop = useMediaQuery('(min-width: 1024px)');
   const { scrollTo } = useSmoothScroll();
 
-  const filteredMilestones = useMemo(() => {
-    if (selectedCategory === 'Semua') return journeyMilestones;
-    return journeyMilestones.filter((m) => m.category === selectedCategory);
-  }, [selectedCategory]);
+  const filteredMilestones = useMemo(
+    () => journeyMilestones.filter((m) => matchesJourneyTab(m, selectedTab)),
+    [selectedTab],
+  );
 
   const activeIndex = useMemo(() => {
     const idx = filteredMilestones.findIndex((m) => m.id === activeId);
@@ -364,16 +378,14 @@ export const JourneyPage: React.FC = () => {
 
   const activeMilestone = filteredMilestones[activeIndex] ?? filteredMilestones[0];
 
-  const categoryOptions = useMemo(
+  const tabCounts = useMemo(
     () =>
-      journeyCategories.map((cat) => ({
-        value: cat,
-        label: COMPACT_JOURNEY_LABELS[cat],
-        badge:
-          cat === 'Semua'
-            ? journeyMilestones.length
-            : journeyMilestones.filter((m) => m.category === cat).length,
-      })),
+      Object.fromEntries(
+        JOURNEY_BUBBLE_TABS.map((t) => [
+          t.id,
+          journeyMilestones.filter((m) => matchesJourneyTab(m, t.id)).length,
+        ]),
+      ) as Record<JourneyFilterTab, number>,
     [],
   );
 
@@ -433,12 +445,9 @@ export const JourneyPage: React.FC = () => {
     };
   }, [filteredMilestones, isDesktop]);
 
-  const handleSelectCategory = (cat: 'Semua' | JourneyCategory) => {
-    setSelectedCategory(cat);
-    const nextList =
-      cat === 'Semua'
-        ? journeyMilestones
-        : journeyMilestones.filter((m) => m.category === cat);
+  const handleSelectTab = (tab: JourneyFilterTab) => {
+    setSelectedTab(tab);
+    const nextList = journeyMilestones.filter((m) => matchesJourneyTab(m, tab));
     if (nextList.length > 0) {
       setActiveId(nextList[0].id);
     }
@@ -447,7 +456,7 @@ export const JourneyPage: React.FC = () => {
   return (
     <div className="w-full overflow-x-clip">
       {/* Semi-Dark Roasted Chocolate Header with Interactive Topographic Spotlight */}
-      <section className="relative bg-[#241914] text-ivory pt-24 pb-10 sm:pt-32 sm:pb-14 px-4 sm:px-7 md:px-10 lg:px-12 border-b border-[#4B3529]/65 overflow-hidden">
+      <section className="relative bg-[#241914] text-ivory pt-24 pb-10 sm:pt-32 sm:pb-14 px-4 sm:px-7 md:px-10 lg:px-12 overflow-hidden">
         <CalmBackdrop variant="topo-horizon" tone="dark" />
         <div className="relative z-10 max-w-[1280px] mx-auto">
           <Reveal variant="up">
@@ -478,18 +487,65 @@ export const JourneyPage: React.FC = () => {
             </Reveal>
           </div>
 
-          <div className="mt-8 lg:mt-10">
-            <SegmentedControl
-              options={categoryOptions}
-              value={selectedCategory}
-              onChange={handleSelectCategory}
-              layoutId="journey-category-pill"
-              ariaLabel="Filter linimasa berdasarkan kategori"
-              surface="dark"
-            />
-          </div>
+          <nav
+            aria-label="Filter linimasa berdasarkan kategori"
+            onMouseLeave={() => setHoveredTab(null)}
+            className="mt-8 lg:mt-10 inline-flex max-w-full items-center gap-1 rounded-full bg-[#302119]/90 border border-[#4B3529] p-1 overflow-x-auto scrollbar-hide"
+          >
+            {JOURNEY_BUBBLE_TABS.map((tab) => {
+              const isActive = selectedTab === tab.id;
+              const isGhost = !isActive && hoveredTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => handleSelectTab(tab.id)}
+                  onMouseEnter={() => setHoveredTab(tab.id)}
+                  onFocus={() => setHoveredTab(tab.id)}
+                  aria-pressed={isActive}
+                  className={`relative isolate shrink-0 inline-flex items-center gap-2 min-h-[42px] px-4 py-1.5 rounded-full font-mono text-[10.5px] sm:text-[11px] tracking-[0.14em] uppercase transition-colors cursor-pointer ${
+                    isActive
+                      ? 'text-[#241914] font-medium'
+                      : 'text-[#EFE6D8]/80 hover:text-[#E5D0AE]'
+                  }`}
+                >
+                  {isGhost && (
+                    <motion.span
+                      layoutId="journey-bubble-hover"
+                      aria-hidden="true"
+                      transition={prefersReducedMotion ? { duration: 0 } : JOURNEY_BUBBLE_SPRING}
+                      className="pointer-events-none absolute inset-0 z-0 rounded-full bg-[#E5D0AE]/12 border border-[#E5D0AE]/20"
+                    />
+                  )}
+                  {isActive && (
+                    <motion.span
+                      layoutId="journey-bubble-tab"
+                      aria-hidden="true"
+                      transition={prefersReducedMotion ? { duration: 0 } : JOURNEY_BUBBLE_SPRING}
+                      className="pointer-events-none absolute inset-0 z-0 rounded-full bg-[#E5D0AE]"
+                    />
+                  )}
+                  <span className="relative z-10 whitespace-nowrap">{tab.label}</span>
+                  <span
+                    className={`relative z-10 font-mono text-[9.5px] tabular-nums ${
+                      isActive ? 'text-[#241914]/75' : 'text-[#C4AB90]/80'
+                    }`}
+                  >
+                    {tabCounts[tab.id]}
+                  </span>
+                </button>
+              );
+            })}
+          </nav>
         </div>
       </section>
+
+      <SectionSeam
+        variant="editorial-notch"
+        fromColor="#241914"
+        toColor="#EFE6D8"
+        tone="light"
+      />
 
       {/* Spotless Warm Almond Sand Timeline Body — 0% Clipping */}
       <section className="relative bg-[#EFE6D8] text-[#241914] py-12 sm:py-16 md:py-20 lg:py-24 px-5 sm:px-7 md:px-10 lg:px-12">
@@ -625,7 +681,7 @@ export const JourneyPage: React.FC = () => {
 
             <AnimatePresence mode="wait">
               <motion.div
-                key={selectedCategory}
+                key={selectedTab}
                 initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -8 }}
@@ -633,7 +689,7 @@ export const JourneyPage: React.FC = () => {
                 className="space-y-6 md:space-y-7"
               >
               {filteredMilestones.map((item, idx) => (
-                <React.Fragment key={`${selectedCategory}-${item.id}`}>
+                <React.Fragment key={`${selectedTab}-${item.id}`}>
                   {idx > 0 && idx % 3 === 0 && (
                     <div aria-hidden="true" className="editorial-rule-ornament py-1">
                       <span className="editorial-rule-ornament-diamond" />

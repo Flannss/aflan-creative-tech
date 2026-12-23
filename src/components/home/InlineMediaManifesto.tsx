@@ -55,7 +55,7 @@ export const InlineMediaManifesto: React.FC = () => {
       ref={sectionRef}
       aria-label="Ringkasan cara kerja Aflan"
       style={{ contain: 'layout paint' }}
-      className="relative bg-[#FAF6F0] text-[#241914] py-20 sm:py-26 px-5 sm:px-7 md:px-10 lg:px-12 border-t border-[#8A6D4B]/18 overflow-x-clip"
+      className="relative bg-[#FAF6F0] text-[#241914] py-18 sm:py-24 px-5 sm:px-7 md:px-10 lg:px-12 overflow-x-clip"
     >
       <div className="relative z-10 max-w-[1260px] mx-auto space-y-8 sm:space-y-10">
         <div className="flex items-center justify-between gap-4 font-mono text-[10px] sm:text-[11px] tracking-[0.22em] uppercase text-[#654B39]">

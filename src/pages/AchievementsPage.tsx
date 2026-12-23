@@ -11,6 +11,7 @@ import { CertificatePreviewModal } from '@/components/achievements/CertificatePr
 import { NextChapterStrip } from '@/components/layout/NextChapterStrip';
 import { CalmBackdrop } from '@/components/motion/CalmBackdrop';
 import { HairlineRule, Reveal } from '@/components/motion/Reveal';
+import { SectionSeam } from '@/components/motion/SectionSeam';
 import { TextReveal } from '@/components/motion/TextReveal';
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { useSpecularBorder } from '@/hooks/useSpecularBorder';
@@ -68,7 +69,7 @@ export const AchievementsPage: React.FC = () => {
 
   return (
     <div className="w-full overflow-x-clip">
-      <section className="relative bg-[#241914] text-ivory pt-24 pb-10 sm:pt-32 sm:pb-14 px-4 sm:px-7 md:px-10 lg:px-12 border-b border-champagne/14 overflow-hidden">
+      <section className="relative bg-[#241914] text-ivory pt-24 pb-10 sm:pt-32 sm:pb-14 px-4 sm:px-7 md:px-10 lg:px-12 overflow-hidden">
         <CalmBackdrop variant="topo-horizon" tone="dark" />
         <div className="relative z-10 max-w-[1280px] mx-auto">
           <Reveal variant="up">
@@ -113,6 +114,13 @@ export const AchievementsPage: React.FC = () => {
           </div>
         </div>
       </section>
+
+      <SectionSeam
+        variant="editorial-notch"
+        fromColor="#241914"
+        toColor="#EFE6D8"
+        tone="light"
+      />
 
       <section
         aria-labelledby="achievements-list-heading"
@@ -215,14 +223,10 @@ export const AchievementsPage: React.FC = () => {
                               type="button"
                               data-cursor="zoom"
                               onClick={() => setPreviewCertEntry(entry)}
-                              className="inline-flex items-center gap-2 min-h-[44px] px-4 py-2.5 rounded-full bg-champagne text-obsidian font-mono text-[11px] tracking-[0.16em] uppercase font-medium hover:bg-ivory active:scale-[0.97] transition-all cursor-pointer"
+                              className="btn-atelier-primary inline-flex items-center gap-2 min-h-[44px] px-4 py-2.5 rounded-full bg-champagne text-obsidian font-mono text-[11px] tracking-[0.16em] uppercase font-medium hover:bg-ivory transition-all cursor-pointer"
                             >
                               <FileText className="size-3.5 shrink-0" aria-hidden="true" />
-                              <span>
-                                {entry.category === 'Publikasi Ilmiah'
-                                  ? 'Pratinjau PDF'
-                                  : 'Lihat Sertifikat'}
-                              </span>
+                              <span>Buka Dokumen Penuh</span>
                             </button>
                           )}
                           {entry.externalUrl ? (
@@ -353,11 +357,11 @@ export const AchievementsPage: React.FC = () => {
 
                       {/* Hover Zoom Overlay */}
                       <div className="pointer-events-none absolute inset-0 z-20 bg-[#211814]/84 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
-                        <span className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#DFC8A6] text-[#211814] font-mono text-[10px] tracking-[0.18em] uppercase font-medium">
+                        <span className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#E5D0AE] text-[#241914] font-mono text-[10px] tracking-[0.18em] uppercase font-medium">
                           <FileText className="size-3.5" aria-hidden="true" />
                           <span>
                             {activeEntry.certificateUrl
-                              ? 'Buka Dokumen PDF'
+                              ? 'Buka Dokumen Penuh'
                               : 'Buka Tautan Resmi'}
                           </span>
                         </span>
@@ -390,14 +394,10 @@ export const AchievementsPage: React.FC = () => {
                           type="button"
                           data-cursor="zoom"
                           onClick={() => setPreviewCertEntry(activeEntry)}
-                          className="inline-flex items-center gap-2 min-h-[44px] px-5 py-2.5 rounded-full bg-champagne text-obsidian font-mono text-[11px] tracking-[0.16em] uppercase font-medium hover:bg-ivory active:scale-[0.985] transition-all cursor-pointer"
+                          className="btn-atelier-primary inline-flex items-center gap-2 min-h-[44px] px-5 py-2.5 rounded-full bg-champagne text-obsidian font-mono text-[11px] tracking-[0.16em] uppercase font-medium hover:bg-ivory transition-all cursor-pointer"
                         >
                           <FileText className="size-3.5 shrink-0" aria-hidden="true" />
-                          <span>
-                            {activeEntry.category === 'Publikasi Ilmiah'
-                              ? 'Pratinjau PDF'
-                              : 'Lihat Sertifikat'}
-                          </span>
+                          <span>Buka Dokumen Penuh</span>
                         </button>
                       )}
                       {activeEntry.externalUrl ? (

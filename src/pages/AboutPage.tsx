@@ -24,6 +24,7 @@ import { CountUpNumber, MarkerHighlight } from '@/components/motion/EditorialTex
 import { CalmBackdrop } from '@/components/motion/CalmBackdrop';
 import { KineticLabel } from '@/components/motion/KineticLabel';
 import { HairlineRule, Reveal, StaggerGroup, StaggerItem } from '@/components/motion/Reveal';
+import { SectionSeam } from '@/components/motion/SectionSeam';
 import { SpotlightCard } from '@/components/motion/SpotlightCard';
 import { TextReveal } from '@/components/motion/TextReveal';
 import { ParallaxFrame } from '@/components/motion/ParallaxFrame';
@@ -187,7 +188,7 @@ export const AboutPage: React.FC = () => {
 
   return (
     <div className="w-full overflow-x-clip">
-      <section className="relative bg-[#FAF6F0] text-espresso pt-24 sm:pt-32 pb-12 sm:pb-16 md:pb-20 lg:pb-24 px-4 sm:px-7 md:px-10 lg:px-12 border-b border-bronze/18">
+      <section className="relative bg-[#FAF6F0] text-espresso pt-24 sm:pt-32 pb-12 sm:pb-16 md:pb-20 lg:pb-24 px-4 sm:px-7 md:px-10 lg:px-12">
         {/* Isolated Crisp Architectural Backdrop (Top Header Area Only — Keeps Portrait Sticky Safe) */}
         <div
           aria-hidden="true"
@@ -243,26 +244,26 @@ export const AboutPage: React.FC = () => {
                   type="button"
                   onClick={openCvModal}
                   data-cursor-label="CV"
-                  className="inline-flex items-center gap-2 min-h-[44px] px-5 py-2.5 rounded-full bg-espresso text-ivory font-mono text-[11px] tracking-[0.14em] uppercase hover:bg-mocha active:scale-[0.97] transition-all cursor-pointer"
+                  className="btn-atelier-primary inline-flex items-center gap-2 min-h-[44px] px-5 py-2.5 rounded-full bg-espresso text-ivory font-mono text-[11px] tracking-[0.14em] uppercase hover:bg-mocha transition-all cursor-pointer"
                 >
                   <FileText className="size-3.5 text-champagne" aria-hidden="true" />
-                  <span>Lihat &amp; Unduh CV</span>
+                  <span>Lihat CV Terbaru</span>
                 </button>
                 <a
                   href={cvData.pdfPath}
                   download={cvData.pdfFilename}
                   data-cursor-label="PDF"
-                  className="inline-flex items-center gap-1.5 min-h-[44px] px-4 py-2.5 rounded-full border border-espresso/25 text-espresso font-mono text-[11px] tracking-[0.14em] uppercase hover:border-espresso hover:bg-espresso/5 active:scale-[0.97] transition-all"
+                  className="btn-atelier-ghost inline-flex items-center gap-1.5 min-h-[44px] px-4 py-2.5 rounded-full border border-espresso/25 text-espresso font-mono text-[11px] tracking-[0.14em] uppercase hover:border-espresso hover:bg-espresso/5 transition-all"
                 >
                   <Download className="size-3.5" aria-hidden="true" />
-                  <span>Unduh CV</span>
+                  <span>Unduh PDF</span>
                 </a>
                 <a
                   href={contactData.linkedinHref}
                   target="_blank"
                   rel="noopener noreferrer"
                   data-cursor="open"
-                  className="inline-flex items-center gap-1.5 min-h-[44px] px-4 py-2.5 rounded-full border border-espresso/25 text-espresso font-mono text-[11px] tracking-[0.14em] uppercase hover:border-espresso hover:bg-espresso/5 active:scale-[0.97] transition-all"
+                  className="btn-atelier-ghost inline-flex items-center gap-1.5 min-h-[44px] px-4 py-2.5 rounded-full border border-espresso/25 text-espresso font-mono text-[11px] tracking-[0.14em] uppercase hover:border-espresso hover:bg-espresso/5 transition-all"
                 >
                   <Linkedin className="size-3.5" aria-hidden="true" />
                   <span>LinkedIn</span>
@@ -270,6 +271,35 @@ export const AboutPage: React.FC = () => {
               </div>
             </Reveal>
           </div>
+
+          {/* Live Status & Ketersediaan Indicator Bar paired with Quick CV Action */}
+          <Reveal variant="up" delay={0.14} className="mt-8">
+            <div className="surface-warm-stationery rounded-2xl px-4 py-3.5 sm:px-6 sm:py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5">
+              <div className="flex items-start sm:items-center gap-3 min-w-0">
+                <span
+                  aria-hidden="true"
+                  className="mt-1.5 sm:mt-0 size-2 rounded-full bg-[#8A6D4B] shrink-0 animate-pulse motion-reduce:animate-none"
+                />
+                <div className="min-w-0 space-y-0.5">
+                  <p className="font-mono text-[9.5px] tracking-[0.18em] uppercase text-bronze">
+                    STATUS &amp; KETERSEDIAAN · {personalData.studyPeriod}
+                  </p>
+                  <p className="font-sans text-xs sm:text-sm font-medium text-espresso">
+                    {contactData.availabilityStatus}
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={openCvModal}
+                data-cursor-label="CV"
+                className="btn-atelier-ghost self-start sm:self-center shrink-0 inline-flex items-center gap-1.5 min-h-[40px] px-4 py-1.5 rounded-full border border-[#8A6D4B]/35 bg-[#EFE6D8]/75 text-[#241914] font-mono text-[10px] tracking-[0.15em] uppercase font-medium hover:border-[#241914] hover:bg-[#241914] hover:text-[#FAF6F0] transition-colors cursor-pointer"
+              >
+                <FileText className="size-3.5" aria-hidden="true" />
+                <span>Lihat CV Terbaru</span>
+              </button>
+            </div>
+          </Reveal>
 
           <div
             ref={narrativeTrackRef}
@@ -469,6 +499,13 @@ export const AboutPage: React.FC = () => {
         </div>
       </section>
 
+      <SectionSeam
+        variant="editorial-notch"
+        fromColor="#FAF6F0"
+        toColor="#302119"
+        tone="dark"
+      />
+
       {/* Prinsip Kerja — Natural Clear Indonesian */}
       <section
         data-nav-surface="dark"
@@ -530,8 +567,15 @@ export const AboutPage: React.FC = () => {
         </div>
       </section>
 
+      <SectionSeam
+        variant="editorial-notch"
+        fromColor="#302119"
+        toColor="#EFE6D8"
+        tone="light"
+      />
+
       {/* Biodata & Latar Belakang (Collapsed by Default) + Ringkasan Bukti Belajar */}
-      <section className="relative bg-[#EFE6D8] text-espresso py-14 sm:py-16 md:py-20 px-4 sm:px-7 md:px-10 lg:px-12 border-t border-bronze/18">
+      <section className="relative bg-[#EFE6D8] text-espresso py-14 sm:py-16 md:py-20 px-4 sm:px-7 md:px-10 lg:px-12">
         <div className="relative z-10 max-w-[1280px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
           <Reveal variant="up" className="lg:col-span-7 space-y-6">
             <div>

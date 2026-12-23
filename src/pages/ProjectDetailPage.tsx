@@ -29,6 +29,7 @@ import { TypographicDossierPlate } from '@/components/projects/TypographicDossie
 import { ApertureFrame } from '@/components/motion/ApertureFrame';
 import { KineticLabel } from '@/components/motion/KineticLabel';
 import { HairlineRule, Reveal } from '@/components/motion/Reveal';
+import { SectionSeam } from '@/components/motion/SectionSeam';
 import { TextReveal } from '@/components/motion/TextReveal';
 import { ParallaxFrame } from '@/components/motion/ParallaxFrame';
 import { BookmarkButton } from '@/components/ui/BookmarkButton';
@@ -239,7 +240,7 @@ const ProjectCaseStudyContent: React.FC<ProjectCaseStudyContentProps> = ({
 
   return (
     <div ref={articleRef} className="w-full overflow-x-clip">
-      <section className="relative bg-[#241914] text-ivory pt-24 sm:pt-32 pb-12 sm:pb-16 px-5 sm:px-7 md:px-10 lg:px-12 border-b border-champagne/14 overflow-hidden">
+      <section className="relative bg-[#241914] text-ivory pt-24 sm:pt-32 pb-12 sm:pb-16 px-5 sm:px-7 md:px-10 lg:px-12 overflow-hidden">
         <div className="relative z-10 max-w-[1280px] mx-auto">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <Link
@@ -305,7 +306,7 @@ const ProjectCaseStudyContent: React.FC<ProjectCaseStudyContentProps> = ({
                     target="_blank"
                     rel="noopener noreferrer"
                     data-cursor="open"
-                    className="group inline-flex items-center justify-center gap-2 max-w-full min-w-0 min-h-[44px] overflow-hidden px-4 xl:px-5 py-2.5 rounded-full bg-champagne text-obsidian font-mono text-[11px] xl:text-xs tracking-[0.12em] xl:tracking-[0.16em] uppercase font-medium hover:bg-ivory active:scale-[0.985] transition-all"
+                    className="btn-atelier-primary group inline-flex items-center justify-center gap-2 max-w-full min-w-0 min-h-[44px] overflow-hidden px-4 xl:px-5 py-2.5 rounded-full bg-champagne text-obsidian font-mono text-[11px] xl:text-xs tracking-[0.12em] xl:tracking-[0.16em] uppercase font-medium hover:bg-ivory transition-all"
                   >
                     <KineticLabel className="truncate text-ellipsis">
                       {project.liveUrlLabel ?? 'Live App'}
@@ -320,7 +321,7 @@ const ProjectCaseStudyContent: React.FC<ProjectCaseStudyContentProps> = ({
                   <Link
                     to={project.liveRoute}
                     data-cursor="view"
-                    className="group inline-flex items-center gap-2 min-h-[44px] px-5 py-2.5 rounded-full bg-champagne text-obsidian font-mono text-xs tracking-[0.18em] uppercase font-medium hover:bg-ivory active:scale-[0.985] transition-all"
+                    className="btn-atelier-primary group inline-flex items-center gap-2 min-h-[44px] px-5 py-2.5 rounded-full bg-champagne text-obsidian font-mono text-xs tracking-[0.18em] uppercase font-medium hover:bg-ivory transition-all"
                   >
                     <KineticLabel>Buka Studio Lab</KineticLabel>
                     <ArrowUpRight
@@ -356,6 +357,13 @@ const ProjectCaseStudyContent: React.FC<ProjectCaseStudyContentProps> = ({
           )}
         </div>
       </section>
+
+      <SectionSeam
+        variant="editorial-notch"
+        fromColor="#241914"
+        toColor="#FAF6F0"
+        tone="light"
+      />
 
       <section className="relative bg-[#FAF6F0] text-espresso py-14 sm:py-16 md:py-20 lg:py-24 px-5 sm:px-7 md:px-10 lg:px-12">
         <div className="relative z-10 max-w-[1280px] mx-auto space-y-12 sm:space-y-16">
@@ -627,9 +635,16 @@ const ProjectCaseStudyContent: React.FC<ProjectCaseStudyContentProps> = ({
         </div>
       </section>
 
+      <SectionSeam
+        variant="editorial-notch"
+        fromColor="#FAF6F0"
+        toColor="#302119"
+        tone="dark"
+      />
+
       <nav
         aria-label="Navigasi antar studi kasus proyek"
-        className="relative bg-[#302119] text-ivory border-t border-champagne/14 overflow-hidden"
+        className="relative bg-[#302119] text-ivory overflow-hidden"
       >
         <div className="relative z-10 max-w-[1280px] mx-auto grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5 p-5 sm:p-7 md:p-8 lg:p-10">
           <Link

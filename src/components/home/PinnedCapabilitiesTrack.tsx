@@ -187,7 +187,7 @@ export const PinnedCapabilitiesTrack: React.FC = () => {
       ref={sectionRef}
       aria-label="Empat fokus keahlian utama"
       style={{ contain: 'layout paint' }}
-      className="relative bg-[#EFE6D8] text-[#241914] py-16 sm:py-24 px-5 sm:px-7 md:px-10 lg:px-12 border-t border-[#8A6D4B]/18 overflow-x-clip"
+      className="relative bg-[#EFE6D8] text-[#241914] py-14 sm:py-22 px-5 sm:px-7 md:px-10 lg:px-12 overflow-x-clip"
     >
       {enableOpposingParallax ? (
         renderDesktopParallaxGrid()

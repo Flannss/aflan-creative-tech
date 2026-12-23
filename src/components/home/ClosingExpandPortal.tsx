@@ -70,36 +70,37 @@ export const ClosingExpandPortal: React.FC = () => {
   const sectionRef = useRef<HTMLElement | null>(null);
   const prefersReducedMotion = useReducedMotion();
   const isTabletOrDesktop = useMediaQuery('(min-width: 768px)');
+  const isDesktop = useMediaQuery('(min-width: 1024px)');
   const specularProps = useSpecularBorder();
   const disableMotion = Boolean(prefersReducedMotion);
   const enableParallax = isTabletOrDesktop && !disableMotion;
 
   const { scrollYProgress } = useScroll({
     target: sectionRef,
-    offset: ['start 92%', 'center 58%'],
+    offset: ['start 92%', 'end start'],
   });
 
   const plateScale = useTransform(
     scrollYProgress,
-    [0, 1],
-    disableMotion ? [1, 1] : [0.94, 1],
+    [0, 0.36, 0.72, 1],
+    disableMotion ? [1, 1, 1, 1] : isDesktop ? [0.95, 1, 1, 0.985] : [0.96, 1, 1, 1],
   );
   const plateY = useTransform(
     scrollYProgress,
-    [0, 1],
-    disableMotion ? [0, 0] : [20, 0],
+    [0, 0.36, 0.72, 1],
+    disableMotion ? [0, 0, 0, 0] : isDesktop ? [18, 0, 0, 10] : [14, 0, 0, 0],
   );
   const plateOpacity = useTransform(
     scrollYProgress,
-    [0, 1],
-    disableMotion ? [1, 1] : [0.8, 1],
+    [0, 0.32, 0.85, 1],
+    disableMotion ? [1, 1, 1, 1] : [0.82, 1, 1, 0.94],
   );
 
   return (
     <section
       ref={sectionRef}
       aria-label="Ajakan kolaborasi dan kontak"
-      className="relative bg-[#241914] text-[#FAF6F0] pt-20 sm:pt-28 pb-16 sm:pb-24 px-5 sm:px-7 md:px-10 lg:px-12 border-t border-[#4B3529]/65 overflow-hidden"
+      className="relative bg-[#241914] text-[#FAF6F0] pt-14 sm:pt-22 pb-16 sm:pb-24 px-5 sm:px-7 md:px-10 lg:px-12 overflow-hidden"
     >
       <CalmBackdrop variant="silk-caustic" tone="dark" />
 
@@ -162,7 +163,7 @@ export const ClosingExpandPortal: React.FC = () => {
                   onMouseEnter={() => prefetchRoute('/contact')}
                   onFocus={() => prefetchRoute('/contact')}
                   onTouchStart={() => prefetchRoute('/contact')}
-                  className="group inline-flex items-center gap-2 min-h-[46px] px-6 py-3 rounded-full bg-linear-to-r from-[#DFC8A6] to-[#B08960] text-[#211814] font-mono text-[11px] tracking-[0.16em] uppercase font-medium hover:opacity-95 active:scale-[0.98] transition-all duration-300 shadow-[0_12px_30px_rgba(10,6,4,0.34)]"
+                  className="btn-atelier-primary group inline-flex items-center gap-2 min-h-[46px] px-6 py-3 rounded-full bg-linear-to-r from-[#E5D0AE] to-[#C29868] text-[#241914] font-mono text-[11px] tracking-[0.16em] uppercase font-medium hover:opacity-95 transition-all duration-300 shadow-[0_12px_30px_rgba(10,6,4,0.34)]"
                 >
                   <span>Mulai Obrolan</span>
                   <ArrowRight
@@ -177,9 +178,9 @@ export const ClosingExpandPortal: React.FC = () => {
                   type="button"
                   onClick={openCvModal}
                   data-cursor-label="CV"
-                  className="inline-flex items-center gap-2 min-h-[46px] px-5 py-3 rounded-full border border-[#DFC8A6]/40 bg-[#211814]/65 text-[#F6F1E9] hover:border-[#DFC8A6] hover:text-[#DFC8A6] active:scale-[0.98] font-mono text-[11px] tracking-[0.15em] uppercase transition-all duration-300 cursor-pointer"
+                  className="btn-atelier-ghost inline-flex items-center gap-2 min-h-[46px] px-5 py-3 rounded-full border border-[#E5D0AE]/40 bg-[#241914]/70 text-[#FAF6F0] hover:border-[#E5D0AE] hover:text-[#E5D0AE] font-mono text-[11px] tracking-[0.15em] uppercase transition-all duration-300 cursor-pointer"
                 >
-                  <FileText className="size-3.5 text-[#DFC8A6]" aria-hidden="true" />
+                  <FileText className="size-3.5 text-[#E5D0AE]" aria-hidden="true" />
                   <span>Lihat &amp; Unduh CV</span>
                 </button>
               </MagneticButton>
@@ -190,11 +191,11 @@ export const ClosingExpandPortal: React.FC = () => {
                   target="_blank"
                   rel="noopener noreferrer"
                   data-cursor-label="OPEN"
-                  className="group inline-flex items-center gap-1.5 min-h-[46px] px-5 py-3 rounded-full border border-[#DFC8A6]/30 bg-transparent text-[#EAE0D0] hover:border-[#DFC8A6] hover:text-[#F6F1E9] active:scale-[0.98] font-mono text-[11px] tracking-[0.15em] uppercase transition-all duration-300"
+                  className="btn-atelier-ghost group inline-flex items-center gap-1.5 min-h-[46px] px-5 py-3 rounded-full border border-[#E5D0AE]/30 bg-transparent text-[#EFE6D8] hover:border-[#E5D0AE] hover:text-[#FAF6F0] font-mono text-[11px] tracking-[0.15em] uppercase transition-all duration-300"
                 >
                   <span>LinkedIn</span>
                   <ArrowUpRight
-                    className="size-3.5 text-[#DFC8A6] transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                    className="size-3.5 text-[#E5D0AE] transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
                     aria-hidden="true"
                   />
                 </a>

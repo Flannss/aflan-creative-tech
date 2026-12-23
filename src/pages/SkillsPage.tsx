@@ -1,11 +1,12 @@
 import React, { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { ArrowRight, ArrowUpRight } from 'lucide-react';
-import { skillDomains, type SkillTier } from '@/data/skills';
+import { ArrowRight, ArrowUpRight, ChevronDown } from 'lucide-react';
+import { skillDomains, type SkillItem, type SkillTier } from '@/data/skills';
 import { NextChapterStrip } from '@/components/layout/NextChapterStrip';
 import { CalmBackdrop } from '@/components/motion/CalmBackdrop';
 import { HairlineRule, Reveal } from '@/components/motion/Reveal';
+import { SectionSeam } from '@/components/motion/SectionSeam';
 import { SpotlightCard } from '@/components/motion/SpotlightCard';
 import { TextReveal } from '@/components/motion/TextReveal';
 import { SmoothImage } from '@/components/ui/SmoothImage';
@@ -96,15 +97,52 @@ const DOMAIN_PROOF_MAP: Record<string, DomainProofSpotlight> = {
   },
 };
 
+interface VerifiedSkillProofLink {
+  to: string;
+  label: string;
+  kind: 'Proyek' | 'Studio Lab' | 'Arsip';
+}
+
+const FALLBACK_SKILL_PROOFS: Record<string, readonly VerifiedSkillProofLink[]> = {
+  Python: [{ to: '/achievements', label: 'Publikasi JPMBA (Garuda)', kind: 'Arsip' }],
+  Java: [{ to: '/journey', label: 'Perkuliahan TI24A Amikom', kind: 'Arsip' }],
+  'Next.js': [{ to: '/lab', label: 'Eksperimen Studio Lab', kind: 'Studio Lab' }],
+  MySQL: [{ to: '/projects/somasii-lost-and-found', label: 'SOMASII · Data & Backend', kind: 'Proyek' }],
+  'Jaringan Komputer (CCNA Cisco)': [
+    { to: '/achievements', label: 'Sertifikat CCNA Cisco', kind: 'Arsip' },
+  ],
+  'Cybersecurity & Kriptografi': [
+    { to: '/journey', label: 'Kurikulum TI24A · Amikom', kind: 'Arsip' },
+  ],
+  'AI-Assisted Code & QA Verification': [
+    { to: '/lab?tool=qa-inspector', label: 'QA X-Ray Loupe', kind: 'Studio Lab' },
+  ],
+};
+
+function getSkillProofLinks(item: SkillItem): readonly VerifiedSkillProofLink[] {
+  if (item.proofProjects && item.proofProjects.length > 0) {
+    return item.proofProjects.map((p) => ({
+      to: `/projects/${p.slug}`,
+      label: p.label,
+      kind: 'Proyek' as const,
+    }));
+  }
+  return (
+    FALLBACK_SKILL_PROOFS[item.name] ?? [
+      { to: '/projects', label: 'Daftar Karya', kind: 'Proyek' as const },
+    ]
+  );
+}
+
 /**
  * Clean Swiss Capability Matrix (`/skills`):
  * - Single-row `Tab Bar Slide` + compact dynamic proof spotlight.
- * - Zero repetitive dark pill boxes: uses a crisp 2-column compact editorial grid per domain
- *   with understated muted inline tier labels, cutting vertical height by ~35%.
+ * - Interactive clickable skill rows revealing verified Bukti Nyata proof links.
  */
 export const SkillsPage: React.FC = () => {
   const prefersReducedMotion = useReducedMotion();
   const [selectedDomain, setSelectedDomain] = useState<string>('all');
+  const [activeSkillName, setActiveSkillName] = useState<string | null>(null);
   const activeProof = DOMAIN_PROOF_MAP[selectedDomain] ?? DOMAIN_PROOF_MAP.all;
 
   const visibleDomains = useMemo(
@@ -120,7 +158,7 @@ export const SkillsPage: React.FC = () => {
   return (
     <div className="w-full overflow-x-clip">
       {/* Uncluttered Header — Max 1 Control Row (Single-Row Tab Bar Slide) */}
-      <section className="relative bg-[#241914] text-[#FAF6F0] pt-24 pb-10 sm:pt-32 sm:pb-14 px-4 sm:px-7 md:px-10 lg:px-12 border-b border-[#4B3529]/65 overflow-hidden">
+      <section className="relative bg-[#241914] text-[#FAF6F0] pt-24 pb-10 sm:pt-32 sm:pb-14 px-4 sm:px-7 md:px-10 lg:px-12 overflow-hidden">
         <CalmBackdrop variant="drafting-nodes" tone="dark" />
         <div className="relative z-10 max-w-[1280px] mx-auto">
           <Reveal variant="up">
@@ -229,7 +267,7 @@ export const SkillsPage: React.FC = () => {
                     data-cursor="view"
                     onMouseEnter={() => prefetchRoute(activeProof.to)}
                     onFocus={() => prefetchRoute(activeProof.to)}
-                    className="relative z-10 self-start md:self-center shrink-0 inline-flex items-center gap-2 min-h-[44px] sm:min-h-[40px] px-4 py-2 rounded-full bg-[#DFC8A6] text-[#211814] hover:bg-[#F6F1E9] font-mono text-[10px] tracking-[0.15em] uppercase font-medium transition-colors"
+                    className="btn-atelier-primary relative z-10 self-start md:self-center shrink-0 inline-flex items-center gap-2 min-h-[44px] sm:min-h-[40px] px-4 py-2 rounded-full bg-[#E5D0AE] text-[#241914] hover:bg-[#FAF6F0] font-mono text-[10px] tracking-[0.15em] uppercase font-medium transition-colors"
                   >
                     <span>{activeProof.ctaLabel}</span>
                     <ArrowRight className="size-3.5" aria-hidden="true" />
@@ -241,19 +279,34 @@ export const SkillsPage: React.FC = () => {
         </div>
       </section>
 
+      <SectionSeam
+        variant="editorial-notch"
+        fromColor="#241914"
+        toColor="#FAF6F0"
+        tone="light"
+      />
+
       {/* Compact 2-Column Swiss Capability Matrix per Domain */}
       <div>
         {visibleDomains.map((domain, idx) => {
           const isLight = idx % 2 === 0;
           return (
-            <section
-              key={domain.id}
-              className={`relative py-12 sm:py-16 md:py-20 px-4 sm:px-7 md:px-10 lg:px-12 border-b ${
-                isLight
-                  ? 'bg-[#FAF6F0] text-[#241914] border-[#8A6D4B]/14'
-                  : 'bg-[#302119] text-[#FAF6F0] border-[#4B3529]/65'
-              }`}
-            >
+            <React.Fragment key={domain.id}>
+              {idx > 0 && (
+                <SectionSeam
+                  variant="horizon-rule"
+                  fromColor={isLight ? '#302119' : '#FAF6F0'}
+                  toColor={isLight ? '#FAF6F0' : '#302119'}
+                  tone={isLight ? 'light' : 'dark'}
+                />
+              )}
+              <section
+                className={`relative py-12 sm:py-16 md:py-20 px-4 sm:px-7 md:px-10 lg:px-12 ${
+                  isLight
+                    ? 'bg-[#FAF6F0] text-[#241914]'
+                    : 'bg-[#302119] text-[#FAF6F0]'
+                }`}
+              >
               <div className="relative z-10 max-w-[1280px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
                 <Reveal variant="up" className="lg:col-span-4 lg:sticky lg:top-28 space-y-3">
                   <div className="flex items-center gap-2.5">
@@ -297,69 +350,155 @@ export const SkillsPage: React.FC = () => {
                 </Reveal>
 
                 <div className="lg:col-span-8 grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-4 items-stretch">
-                  {domain.items.map((item) => (
-                    <div
-                      key={item.name}
-                      className={`flex flex-col py-4 pl-4 pr-2.5 rounded-r-lg gap-2 ${
-                        isLight ? 'surface-editorial-ledger-light' : 'surface-editorial-ledger'
-                      }`}
-                    >
-                      <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
-                        <h3
-                          className={`font-serif text-lg sm:text-xl leading-snug ${
-                            item.tier === 'Currently Learning'
-                              ? isLight
-                                ? 'italic text-[#654B39]'
-                                : 'italic text-[#DFC8A6]/85'
-                              : isLight
-                                ? 'font-medium text-[#211814]'
-                                : 'font-medium text-[#F6F1E9]'
-                          }`}
-                        >
-                          {item.name}
-                        </h3>
-                        <span
-                          className={`font-mono text-[9.5px] tracking-[0.16em] uppercase shrink-0 ${
-                            isLight ? 'text-[#8A6D4B]' : 'text-[#C5A27B]'
-                          }`}
-                        >
-                          {SHORT_TIER_LABELS[item.tier]}
-                        </span>
-                      </div>
-
-                      <p
-                        className={`font-sans text-xs sm:text-[13.5px] leading-[1.68] ${
-                          isLight ? 'text-[#33241C]/82' : 'text-[#EAE0D0]/78'
+                  {domain.items.map((item) => {
+                    const proofLinks = getSkillProofLinks(item);
+                    const isExpanded = activeSkillName === item.name;
+                    return (
+                      <div
+                        key={item.name}
+                        className={`flex flex-col py-4 pl-4 pr-3 rounded-r-lg gap-2 transition-colors ${
+                          isLight ? 'surface-editorial-ledger-light' : 'surface-editorial-ledger'
+                        } ${
+                          isExpanded
+                            ? isLight
+                              ? 'bg-[#EFE6D8]/70'
+                              : 'bg-[#3A281F]/80'
+                            : ''
                         }`}
                       >
-                        {item.context}
-                      </p>
-
-                      {item.proofProjects && item.proofProjects.length > 0 && (
-                        <div className="mt-auto flex flex-wrap items-center gap-x-3 gap-y-1 pt-1">
-                          {item.proofProjects.map((proof) => (
-                            <Link
-                              key={`${item.name}-${proof.slug}`}
-                              to={`/projects/${proof.slug}`}
-                              data-cursor="view"
-                              onMouseEnter={() => prefetchRoute(`/projects/${proof.slug}`)}
-                              className={`inline-flex items-center gap-1 min-h-[32px] font-mono text-[9.5px] tracking-[0.14em] uppercase border-b transition-colors ${
-                                isLight
-                                  ? 'text-[#654B39] border-[#8A6D4B]/40 hover:text-[#211814] hover:border-[#211814]'
-                                  : 'text-[#DFC8A6] border-[#DFC8A6]/35 hover:text-[#F6F1E9] hover:border-[#F6F1E9]'
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setActiveSkillName((prev) =>
+                              prev === item.name ? null : item.name,
+                            )
+                          }
+                          aria-expanded={isExpanded}
+                          className="w-full text-left flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 cursor-pointer group"
+                        >
+                          <h3
+                            className={`font-serif text-lg sm:text-xl leading-snug transition-colors ${
+                              item.tier === 'Currently Learning'
+                                ? isLight
+                                  ? 'italic text-[#654B39] group-hover:text-[#241914]'
+                                  : 'italic text-[#E5D0AE]/85 group-hover:text-[#FAF6F0]'
+                                : isLight
+                                  ? 'font-medium text-[#241914] group-hover:text-[#654B39]'
+                                  : 'font-medium text-[#FAF6F0] group-hover:text-[#E5D0AE]'
+                            }`}
+                          >
+                            {item.name}
+                          </h3>
+                          <span className="inline-flex items-center gap-1.5 shrink-0">
+                            <span
+                              className={`font-mono text-[9.5px] tracking-[0.16em] uppercase ${
+                                isLight ? 'text-[#8A6D4B]' : 'text-[#C29868]'
                               }`}
                             >
-                              <span>{proof.label}</span>
-                              <ArrowUpRight className="size-3 shrink-0" aria-hidden="true" />
-                            </Link>
-                          ))}
-                        </div>
-                      )}
-                    </div>
-                  ))}
+                              {SHORT_TIER_LABELS[item.tier]}
+                            </span>
+                            <ChevronDown
+                              className={`size-3.5 transition-transform duration-250 ${
+                                isLight ? 'text-[#8A6D4B]' : 'text-[#E5D0AE]/75'
+                              } ${isExpanded ? 'rotate-180' : ''}`}
+                              aria-hidden="true"
+                            />
+                          </span>
+                        </button>
+
+                        <p
+                          className={`font-sans text-xs sm:text-[13.5px] leading-[1.68] ${
+                            isLight ? 'text-[#33241C]/84' : 'text-[#EFE6D8]/80'
+                          }`}
+                        >
+                          {item.context}
+                        </p>
+
+                        <AnimatePresence initial={false}>
+                          {isExpanded ? (
+                            <motion.div
+                              key="proof-bar"
+                              initial={prefersReducedMotion ? { opacity: 1 } : { height: 0, opacity: 0 }}
+                              animate={{ height: 'auto', opacity: 1 }}
+                              exit={prefersReducedMotion ? { opacity: 0 } : { height: 0, opacity: 0 }}
+                              transition={{ duration: 0.22, ease: EASE_LUXURY }}
+                              className="overflow-hidden mt-auto pt-1"
+                            >
+                              <div
+                                className={`rounded-lg px-3 py-2 flex flex-wrap items-center justify-between gap-2 border ${
+                                  isLight
+                                    ? 'bg-[#FAF6F0] border-[#8A6D4B]/26'
+                                    : 'bg-[#241914]/85 border-[#E5D0AE]/22'
+                                }`}
+                              >
+                                <span
+                                  className={`font-mono text-[9px] tracking-[0.18em] uppercase ${
+                                    isLight ? 'text-[#8A6D4B]' : 'text-[#C4AB90]'
+                                  }`}
+                                >
+                                  Bukti Nyata
+                                </span>
+                                <div className="flex flex-wrap items-center gap-2.5">
+                                  {proofLinks.map((proof) => (
+                                    <Link
+                                      key={`${item.name}-${proof.to}-${proof.label}`}
+                                      to={proof.to}
+                                      data-cursor="view"
+                                      onMouseEnter={() => prefetchRoute(proof.to.split('?')[0])}
+                                      className={`inline-flex items-center gap-1 min-h-[32px] font-mono text-[9.5px] tracking-[0.13em] uppercase font-medium border-b transition-colors ${
+                                        isLight
+                                          ? 'text-[#241914] border-[#8A6D4B]/60 hover:text-[#654B39]'
+                                          : 'text-[#E5D0AE] border-[#E5D0AE]/55 hover:text-[#FAF6F0]'
+                                      }`}
+                                    >
+                                      <span>{proof.label}</span>
+                                      <ArrowUpRight className="size-3 shrink-0" aria-hidden="true" />
+                                    </Link>
+                                  ))}
+                                </div>
+                              </div>
+                            </motion.div>
+                          ) : (
+                            <div className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-1">
+                              <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                                {proofLinks.slice(0, 2).map((proof) => (
+                                  <Link
+                                    key={`${item.name}-quick-${proof.to}-${proof.label}`}
+                                    to={proof.to}
+                                    data-cursor="view"
+                                    onMouseEnter={() => prefetchRoute(proof.to.split('?')[0])}
+                                    className={`inline-flex items-center gap-1 min-h-[32px] font-mono text-[9.5px] tracking-[0.14em] uppercase border-b transition-colors ${
+                                      isLight
+                                        ? 'text-[#654B39] border-[#8A6D4B]/40 hover:text-[#241914] hover:border-[#241914]'
+                                        : 'text-[#E5D0AE] border-[#E5D0AE]/35 hover:text-[#FAF6F0] hover:border-[#FAF6F0]'
+                                    }`}
+                                  >
+                                    <span>{proof.label}</span>
+                                    <ArrowUpRight className="size-3 shrink-0" aria-hidden="true" />
+                                  </Link>
+                                ))}
+                              </div>
+                              <button
+                                type="button"
+                                onClick={() => setActiveSkillName(item.name)}
+                                className={`font-mono text-[9px] tracking-[0.16em] uppercase transition-colors cursor-pointer ${
+                                  isLight
+                                    ? 'text-[#8A6D4B]/80 hover:text-[#241914]'
+                                    : 'text-[#C4AB90]/75 hover:text-[#E5D0AE]'
+                                }`}
+                              >
+                                Cek Bukti
+                              </button>
+                            </div>
+                          )}
+                        </AnimatePresence>
+                      </div>
+                    );
+                  })}
                 </div>
               </div>
             </section>
+            </React.Fragment>
           );
         })}
       </div>

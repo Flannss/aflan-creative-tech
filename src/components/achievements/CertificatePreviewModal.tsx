@@ -120,7 +120,7 @@ export const CertificatePreviewModal: React.FC<CertificatePreviewModalProps> = (
                   target="_blank"
                   rel="noopener noreferrer"
                   data-cursor="open"
-                  className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 sm:px-4 py-2 rounded-full bg-champagne text-obsidian font-mono text-[10px] sm:text-[11px] tracking-[0.15em] uppercase font-medium hover:bg-ivory transition-colors"
+                  className="btn-atelier-primary inline-flex items-center gap-1.5 min-h-[44px] px-3.5 sm:px-4 py-2 rounded-full bg-champagne text-obsidian font-mono text-[10px] sm:text-[11px] tracking-[0.15em] uppercase font-medium hover:bg-ivory transition-colors"
                 >
                   <span>Unduh / Buka PDF</span>
                   <ExternalLink className="size-3.5 shrink-0" aria-hidden="true" />
@@ -137,12 +137,28 @@ export const CertificatePreviewModal: React.FC<CertificatePreviewModalProps> = (
               </div>
             </div>
 
+            {/* Archival Document Metadata Ribbon */}
+            <div className="shrink-0 px-4 sm:px-6 py-2.5 border-b border-champagne/14 bg-[#241914] flex flex-wrap items-center justify-between gap-2 text-[11px]">
+              <span className="font-mono text-[9.5px] tracking-[0.16em] uppercase text-champagne/90">
+                {entry.status} · {entry.category}
+              </span>
+              {entry.metadataNotes && entry.metadataNotes.length > 0 ? (
+                <span className="font-sans text-xs text-ivory/75 truncate max-w-full sm:max-w-[65%]">
+                  {entry.metadataNotes[0].label}: {entry.metadataNotes[0].value}
+                </span>
+              ) : (
+                <span className="font-sans text-xs text-ivory/75 truncate max-w-full sm:max-w-[65%]">
+                  {entry.summary}
+                </span>
+              )}
+            </div>
+
             {/* Responsive Inline PDF Viewer */}
-            <div data-lenis-prevent className="flex-1 min-h-0 bg-[#1B1310]">
+            <div data-lenis-prevent className="flex-1 min-h-0 bg-[#1B120E]">
               <iframe
                 src={`${entry.certificateUrl}#view=FitH`}
                 title={`Dokumen PDF ${entry.title}`}
-                className="w-full h-[50dvh] sm:h-[62dvh] border-0 bg-[#1B1310]"
+                className="w-full h-[48dvh] sm:h-[60dvh] border-0 bg-[#1B120E]"
               />
             </div>
 
@@ -177,7 +193,7 @@ export const CertificatePreviewModal: React.FC<CertificatePreviewModalProps> = (
                 <a
                   href={entry.certificateUrl}
                   download={entry.certificateFileName}
-                  className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-full border border-champagne/30 text-champagne hover:border-champagne hover:text-ivory font-mono text-[10px] tracking-[0.14em] uppercase transition-colors shrink-0"
+                  className="btn-atelier-ghost inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-full border border-champagne/30 text-champagne hover:border-champagne hover:text-ivory font-mono text-[10px] tracking-[0.14em] uppercase transition-colors shrink-0"
                 >
                   <Download className="size-3.5 shrink-0" aria-hidden="true" />
                   <span>Unduh PDF</span>
@@ -187,7 +203,7 @@ export const CertificatePreviewModal: React.FC<CertificatePreviewModalProps> = (
                   target="_blank"
                   rel="noopener noreferrer"
                   data-cursor="open"
-                  className="hidden sm:inline-flex items-center gap-1.5 min-h-[44px] px-4 py-2 rounded-full border border-champagne/30 text-champagne hover:border-champagne hover:text-ivory font-mono text-[10px] tracking-[0.14em] uppercase transition-colors shrink-0"
+                  className="btn-atelier-ghost hidden sm:inline-flex items-center gap-1.5 min-h-[44px] px-4 py-2 rounded-full border border-champagne/30 text-champagne hover:border-champagne hover:text-ivory font-mono text-[10px] tracking-[0.14em] uppercase transition-colors shrink-0"
                 >
                   <span>Buka di Tab Baru</span>
                   <ExternalLink className="size-3.5 shrink-0" aria-hidden="true" />
