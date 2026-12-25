@@ -158,7 +158,7 @@ export const HomePage: React.FC<HomePageProps> = ({ introReady = true }) => {
       <section
         id="home-hero"
         ref={heroRef}
-        className="bg-warm-atelier relative min-h-[100svh] text-ivory flex flex-col justify-between pt-[72px] sm:pt-[84px] lg:pt-[88px] pb-5 sm:pb-6 px-4 sm:px-7 md:px-10 lg:px-12 overflow-hidden"
+        className="bg-warm-atelier relative min-h-[100svh] text-ivory flex flex-col justify-between pt-[76px] sm:pt-[86px] lg:pt-[90px] pb-6 sm:pb-7 px-5 sm:px-8 lg:px-10 2xl:px-12 overflow-hidden"
       >
         <div
           aria-hidden="true"
@@ -175,7 +175,7 @@ export const HomePage: React.FC<HomePageProps> = ({ introReady = true }) => {
         />
 
         {/* Cover Stage: Gentle Vertical Settle Beneath Lifting Curtain (`y: 14px -> 0`) */}
-        <div className="relative z-10 max-w-[1440px] w-full mx-auto my-auto py-2 sm:py-3 lg:py-2">
+        <div className="relative z-10 max-w-[1280px] 2xl:max-w-[1400px] w-full mx-auto my-auto py-3 sm:py-4 lg:py-2">
           <motion.div
             initial={startedHiddenRef.current && !disableMotion ? { opacity: 0.92, y: 14 } : false}
             animate={introReady ? { opacity: 1, y: 0 } : { opacity: 0.92, y: 14 }}
@@ -199,7 +199,7 @@ export const HomePage: React.FC<HomePageProps> = ({ introReady = true }) => {
             </motion.div>
 
             {/* 3-Column Center-Stage Grid */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_minmax(280px,335px)_minmax(0,1fr)] xl:grid-cols-[minmax(0,1fr)_minmax(330px,380px)_minmax(0,1fr)] gap-6 sm:gap-7 lg:gap-7 xl:gap-10 items-center">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_minmax(290px,340px)_minmax(0,1fr)] xl:grid-cols-[minmax(0,1fr)_minmax(340px,390px)_minmax(0,1fr)] 2xl:grid-cols-[minmax(0,1fr)_minmax(360px,420px)_minmax(0,1fr)] gap-6 sm:gap-7 lg:gap-8 2xl:gap-12 items-center">
               {/* CENTER ANCHOR: Sculpted Atelier Double-Contour Portrait */}
               <div className="col-span-1 sm:col-span-2 lg:col-span-1 order-1 lg:order-2 flex justify-center">
                 <HeroPortrait
@@ -250,14 +250,14 @@ export const HomePage: React.FC<HomePageProps> = ({ introReady = true }) => {
                 </p>
 
                 <div className="pt-1">
-                  <MagneticButton maxPull={6}>
+                  <MagneticButton maxPull={3}>
                     <Link
                       to="/projects"
-                      data-cursor-label="VIEW"
+                      data-cursor-label="Lihat"
                       onMouseEnter={() => prefetchRoute('/projects')}
                       onFocus={() => prefetchRoute('/projects')}
                       onTouchStart={() => prefetchRoute('/projects')}
-                      className="btn-atelier-primary group inline-flex items-center justify-center gap-2.5 min-h-[48px] px-7 py-3.5 rounded-full bg-linear-to-r from-[#E5D0AE] to-[#C29868] text-[#241914] font-mono text-xs leading-none tracking-[0.16em] uppercase font-medium hover:opacity-95 hover:-translate-y-0.5 transition-[transform,opacity] duration-250 shadow-md"
+                      className="btn-atelier-primary group inline-flex items-center justify-center gap-2.5 min-h-[48px] px-7 py-3.5 rounded-full bg-linear-to-r from-[#E5D0AE] to-[#C29868] text-[#241914] font-mono text-xs leading-none tracking-[0.16em] uppercase font-medium hover:opacity-95 transition-opacity duration-250 shadow-md"
                     >
                       <KineticLabel>Lihat Karya</KineticLabel>
                       <ArrowUpRight
@@ -284,7 +284,7 @@ export const HomePage: React.FC<HomePageProps> = ({ introReady = true }) => {
                 {/* Interactive Quick-Preview Dossier Card (surface-atelier-bevel + specular-card) */}
                 <div
                   {...specularProps}
-                  className="surface-atelier-bevel specular-card w-full max-w-[330px] rounded-xl divide-y divide-champagne/12 overflow-hidden text-left"
+                  className="surface-atelier-bevel specular-card w-full max-w-[340px] 2xl:max-w-[380px] rounded-xl divide-y divide-champagne/12 overflow-hidden text-left"
                 >
                   {HERO_QUICK_LINKS.map((item) => (
                     <Link
@@ -310,21 +310,21 @@ export const HomePage: React.FC<HomePageProps> = ({ introReady = true }) => {
                 </div>
 
                 <div className="flex flex-wrap items-center justify-center sm:justify-end gap-2.5">
-                  <MagneticButton maxPull={5}>
+                  <MagneticButton maxPull={3}>
                     <button
                       type="button"
                       onClick={openCvModal}
-                      data-cursor-label="CV"
+                      data-cursor-label="Buka"
                       className="btn-atelier-ghost inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-3 rounded-full border border-champagne/32 bg-obsidian/60 text-champagne font-mono text-[11px] leading-none tracking-[0.15em] uppercase hover:border-champagne hover:bg-champagne/12 hover:text-ivory transition-all duration-300 cursor-pointer"
                     >
                       <FileText className="size-3.5 shrink-0" aria-hidden="true" />
                       <span>CV / Resume</span>
                     </button>
                   </MagneticButton>
-                  <MagneticButton maxPull={5}>
+                  <MagneticButton maxPull={3}>
                     <Link
                       to="/about"
-                      data-cursor-label="VIEW"
+                      data-cursor-label="Lihat"
                       onMouseEnter={() => prefetchRoute('/about')}
                       onFocus={() => prefetchRoute('/about')}
                       onTouchStart={() => prefetchRoute('/about')}
@@ -348,7 +348,7 @@ export const HomePage: React.FC<HomePageProps> = ({ introReady = true }) => {
             initial={disableMotion ? false : { opacity: 0 }}
             animate={introReady ? { opacity: 1 } : { opacity: 0 }}
             transition={{ duration: disableMotion ? 0 : 0.48, delay: disableMotion ? 0 : 0.16, ease: EASE_LUXURY }}
-            className="relative z-20 max-w-[1440px] w-full mx-auto pt-1 flex items-center justify-between gap-4"
+            className="relative z-20 max-w-[1280px] 2xl:max-w-[1400px] w-full mx-auto pt-2 flex items-center justify-between gap-4"
           >
             <span className="inline-flex items-center gap-2 font-mono text-[10px] tracking-[0.2em] uppercase text-taupe/90 tabular-nums">
               <span aria-hidden="true" className="size-1.5 rounded-full bg-[#B08960]" />
@@ -374,25 +374,25 @@ export const HomePage: React.FC<HomePageProps> = ({ introReady = true }) => {
       <VelocityMarqueeBridge active={introReady} />
 
       {/* =====================================================================
-          SECTION 3 — 2D GPU STICKY FOLDING DECK FOR SELECTED WORKS (`#2A1F1A`)
+          SECTION 3 — 2D GPU STICKY FOLDING DECK FOR SELECTED WORKS (`#302119`)
       ====================================================================== */}
       <section
         id="home-works"
-        className="relative bg-[#302119] text-[#FAF6F0] pt-14 sm:pt-18 pb-16 sm:pb-22 md:pb-24 px-5 sm:px-7 md:px-10 lg:px-12 overflow-x-clip"
+        className="relative bg-[#302119] text-[#FAF6F0] py-12 sm:py-16 lg:py-20 px-5 sm:px-8 lg:px-10 2xl:px-12 overflow-x-clip"
       >
-        <div className="relative z-10 max-w-[1440px] mx-auto space-y-10 sm:space-y-12">
+        <div className="relative z-10 max-w-[1280px] 2xl:max-w-[1400px] mx-auto space-y-10 sm:space-y-12">
           <div className="space-y-5">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
               <div className="space-y-2">
                 <p className="font-mono text-[10px] sm:text-[11px] tracking-[0.22em] uppercase text-[#DFC8A6]/85">
-                  KARYA PILIHAN
+                  PORTOFOLIO · 04 SOROTAN
                 </p>
                 <TextReveal
                   as="h2"
                   className="font-serif text-3xl sm:text-4xl md:text-5xl font-light tracking-tight leading-[1.08] text-[#F6F1E9]"
                   lines={[
                     <>
-                      Selected <span className="italic text-metallic-champagne">Works</span>
+                      Karya <span className="italic text-metallic-champagne">Pilihan</span>
                     </>,
                   ]}
                 />
@@ -400,7 +400,7 @@ export const HomePage: React.FC<HomePageProps> = ({ introReady = true }) => {
 
               <Link
                 to="/projects"
-                data-cursor-label="ARCHIVE"
+                data-cursor-label="Lihat"
                 onMouseEnter={() => prefetchRoute('/projects')}
                 onFocus={() => prefetchRoute('/projects')}
                 onTouchStart={() => prefetchRoute('/projects')}

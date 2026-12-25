@@ -49,7 +49,7 @@ export const Layout: React.FC<LayoutProps> = ({ children, splashActive = false }
   }, [splashActive]);
 
   return (
-    <div className="relative min-h-screen flex flex-col bg-obsidian text-ivory">
+    <div className="relative min-h-[100svh] flex flex-col bg-obsidian text-ivory">
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-90 focus:px-4 focus:py-2 focus:bg-champagne focus:text-obsidian focus:font-mono focus:text-xs focus:uppercase focus:tracking-widest"

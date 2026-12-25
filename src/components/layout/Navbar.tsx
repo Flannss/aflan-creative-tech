@@ -34,9 +34,9 @@ interface NavbarProps {
 
 const BUBBLE_SPRING = {
   type: 'spring' as const,
-  stiffness: 380,
-  damping: 30,
-  mass: 0.65,
+  stiffness: 340,
+  damping: 34,
+  mass: 0.8,
 };
 
 function getPurwokertoWibTime(): string {
@@ -155,9 +155,11 @@ const NavbarComponent: React.FC<NavbarProps> = ({ onOpenCommandPalette, onOpenCv
     setMenuOpenPath(null);
   };
 
-  // rAF-throttled scroll direction (Hide-on-Scroll) + header theme sync (0 setState per pixel)
+  // rAF-throttled scroll direction (Hide-on-Scroll with >=40px hysteresis + 240ms cooldown)
   useEffect(() => {
     let lastScrollY = window.scrollY;
+    let accumulatedDelta = 0;
+    let lastToggleTs = 0;
     let rafId: number | null = null;
     let prevScrolled = window.scrollY > 24;
     let prevHidden = false;
@@ -165,9 +167,17 @@ const NavbarComponent: React.FC<NavbarProps> = ({ onOpenCommandPalette, onOpenCv
 
     const evaluate = () => {
       rafId = null;
+      const now = performance.now();
       const currentY = window.scrollY;
       const delta = currentY - lastScrollY;
       lastScrollY = currentY;
+
+      // Accumulate continuous scroll delta in one direction; reset on reversal
+      if ((delta > 0 && accumulatedDelta < 0) || (delta < 0 && accumulatedDelta > 0)) {
+        accumulatedDelta = delta;
+      } else {
+        accumulatedDelta += delta;
+      }
 
       const nextScrolled = currentY > 24;
       if (nextScrolled !== prevScrolled) {
@@ -175,14 +185,27 @@ const NavbarComponent: React.FC<NavbarProps> = ({ onOpenCommandPalette, onOpenCv
         setScrolled(nextScrolled);
       }
 
+      const docHeight = document.documentElement.scrollHeight;
+      const distFromBottom = docHeight - (currentY + window.innerHeight);
+      const nearEdges = currentY <= 180 || distFromBottom <= 160;
+      const cooldownElapsed = now - lastToggleTs >= 240;
+
       let nextHidden = prevHidden;
-      if (currentY <= 100) {
+      if (nearEdges) {
         nextHidden = false;
-      } else if (delta > 8 && currentY > 140) {
-        nextHidden = true;
-      } else if (delta < -6) {
-        nextHidden = false;
+        accumulatedDelta = 0;
+      } else if (cooldownElapsed) {
+        if (!prevHidden && accumulatedDelta >= 40) {
+          nextHidden = true;
+          accumulatedDelta = 0;
+          lastToggleTs = now;
+        } else if (prevHidden && accumulatedDelta <= -40) {
+          nextHidden = false;
+          accumulatedDelta = 0;
+          lastToggleTs = now;
+        }
       }
+
       if (nextHidden !== prevHidden) {
         prevHidden = nextHidden;
         setHeaderHidden(nextHidden);
@@ -283,14 +306,14 @@ const NavbarComponent: React.FC<NavbarProps> = ({ onOpenCommandPalette, onOpenCv
         } ${
           isLightHeaderRoute
             ? scrolled
-              ? 'bg-[#FAF7F1]/94 backdrop-blur-sm border-b border-espresso/12 py-2 shadow-sm'
-              : 'bg-[#FAF7F1]/86 border-b border-espresso/8 py-3'
+              ? 'bg-[#FAF6F0]/96 border-b border-[#3A281F]/14 py-2 shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_6px_18px_-10px_rgba(36,25,20,0.12)]'
+              : 'bg-[#FAF6F0]/92 border-b border-[#3A281F]/8 py-3'
             : scrolled
-              ? 'bg-[#1A120E]/92 backdrop-blur-sm border-b border-[#DFC8A6]/14 py-2 shadow-sm'
-              : 'bg-[#1A120E]/78 border-b border-[#DFC8A6]/10 py-3'
+              ? 'bg-[#241914]/96 border-b border-[#E5D0AE]/16 py-2 shadow-[inset_0_1px_0_rgba(229,208,174,0.10),0_8px_22px_-10px_rgba(10,6,4,0.52)]'
+              : 'bg-[#241914]/90 border-b border-[#E5D0AE]/10 py-3'
         }`}
       >
-        <div className="max-w-[1440px] mx-auto px-5 sm:px-7 md:px-10 lg:px-12 flex items-center justify-between gap-3 sm:gap-4">
+        <div className="max-w-[1280px] 2xl:max-w-[1400px] mx-auto px-5 sm:px-8 lg:px-10 2xl:px-12 flex items-center justify-between gap-3 sm:gap-4">
           <Link
             to="/"
             aria-label="AFLAN Home"
@@ -447,12 +470,11 @@ const NavbarComponent: React.FC<NavbarProps> = ({ onOpenCommandPalette, onOpenCv
         </div>
       </header>
 
-      {/* Mobile & Tablet (<1280px) Sleek Compact Floating Pill Dock (h-13, Zero 375px Clip) */}
+      {/* Mobile & Tablet (<1280px) Sleek Safe-Area Floating Pill Dock (44px Tap Targets) */}
       <nav
         data-global-chrome="true"
         aria-label="Navigasi cepat bawah"
-        style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
-        className="xl:hidden fixed bottom-3 left-1/2 -translate-x-1/2 z-70 w-auto max-w-[95vw] pointer-events-none"
+        className="xl:hidden fixed inset-x-4 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-70 max-w-[420px] mx-auto flex justify-center pointer-events-none"
       >
         <div
           className={`pointer-events-auto relative isolate flex items-center justify-center gap-1 px-1.5 py-1 rounded-full ${
@@ -472,8 +494,8 @@ const NavbarComponent: React.FC<NavbarProps> = ({ onOpenCommandPalette, onOpenCv
                 onMouseEnter={() => prefetchRoute(path)}
                 aria-current={active ? 'page' : undefined}
                 aria-label={label}
-                className={`relative isolate h-10 rounded-full flex items-center justify-center transition-colors ${
-                  active ? 'px-3.5 gap-1.5' : 'w-10 px-0'
+                className={`relative isolate min-w-[44px] min-h-[44px] rounded-full flex items-center justify-center transition-colors ${
+                  active ? 'px-3.5 gap-1.5' : 'px-0'
                 } ${
                   active
                     ? isLightHeaderRoute && !menuOpen
@@ -516,8 +538,8 @@ const NavbarComponent: React.FC<NavbarProps> = ({ onOpenCommandPalette, onOpenCv
             aria-expanded={menuOpen}
             aria-controls="aflan-bottom-sheet-menu"
             aria-label={menuOpen ? 'Tutup menu navigasi' : 'Buka menu lengkap'}
-            className={`relative isolate h-10 rounded-full flex items-center justify-center transition-colors cursor-pointer ${
-              menuOpen ? 'px-3.5 gap-1.5' : 'w-10 px-0'
+            className={`relative isolate min-w-[44px] min-h-[44px] rounded-full flex items-center justify-center transition-colors cursor-pointer ${
+              menuOpen ? 'px-3.5 gap-1.5' : 'px-0'
             } ${
               menuOpen
                 ? 'text-[#231A15]'
@@ -559,7 +581,7 @@ const NavbarComponent: React.FC<NavbarProps> = ({ onOpenCommandPalette, onOpenCv
             exit={{ opacity: 0 }}
             transition={{ duration: prefersReducedMotion ? 0.12 : 0.24, ease: EASE_LUXURY }}
             onClick={closeMenu}
-            className="xl:hidden fixed inset-0 z-65 bg-[#16100D]/80 backdrop-blur-sm flex items-end justify-center"
+            className="xl:hidden fixed inset-0 z-65 bg-[#16100D]/86 flex items-end justify-center"
           >
             <motion.div
               id="aflan-bottom-sheet-menu"
@@ -576,7 +598,7 @@ const NavbarComponent: React.FC<NavbarProps> = ({ onOpenCommandPalette, onOpenCv
               transition={{ duration: prefersReducedMotion ? 0.14 : 0.36, ease: EASE_LUXURY }}
               onClick={(e) => e.stopPropagation()}
               data-lenis-prevent
-              className="w-full max-w-2xl max-h-[84dvh] rounded-t-3xl bg-[#211814] text-ivory border-t border-x border-[#DFC8A6]/22 overflow-y-auto overscroll-contain pb-24 shadow-lg"
+              className="w-full max-w-2xl max-h-[90dvh] rounded-t-3xl bg-[#241914] text-ivory border-t border-x border-[#E5D0AE]/22 overflow-y-auto overscroll-contain pb-[calc(6rem+env(safe-area-inset-bottom))] shadow-lg"
             >
               {/* Tactile Drag Handle */}
               <div className="sticky top-0 z-10 bg-[#211814]/96 pt-3 pb-3.5 px-6 border-b border-champagne/12">

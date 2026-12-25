@@ -47,7 +47,7 @@ export const Reveal: React.FC<RevealProps> = ({
     <motion.div
       initial={initialMap[variant]}
       whileInView={visibleMap[variant]}
-      viewport={{ once, amount: 0.08, margin: '0px 0px -24px 0px' }}
+      viewport={{ once, amount: 0.12 }}
       transition={{
         duration,
         delay,
@@ -86,7 +86,7 @@ export const StaggerGroup: React.FC<StaggerGroupProps> = ({
     <motion.div
       initial="hidden"
       whileInView="visible"
-      viewport={{ once: true, amount: 0.08, margin: '0px 0px -24px 0px' }}
+      viewport={{ once: true, amount: 0.12 }}
       variants={{
         hidden: {},
         visible: {
@@ -178,7 +178,7 @@ export const HairlineRule: React.FC<HairlineRuleProps> = ({
         ? { animate: { scaleX: 1 } }
         : {
             whileInView: { scaleX: 1 },
-            viewport: { once: true, amount: 0.08, margin: '0px 0px -24px 0px' },
+            viewport: { once: true, amount: 0.12 },
           })}
       transition={{ duration: 0.56, delay, ease: EASE_LUXURY }}
       className={`h-px w-full will-change-transform ${originClass} ${colorClass} ${className}`}

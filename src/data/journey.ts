@@ -45,16 +45,16 @@ export const journeyMilestones: JourneyMilestone[] = [
   {
     id: 'hmpsti-kaderisasi',
     chapter: '02',
-    periodLabel: '2025 – Sekarang',
+    periodLabel: '2025–Sekarang',
     isActive: true,
     category: 'Organisasi',
     title: 'Kepala Bidang Kaderisasi · HMPSTI',
     location: 'Himpunan Mahasiswa Prodi Teknologi Informasi · Amikom Purwokerto',
     summary:
-      'Memimpin Bidang Kaderisasi Himpunan Mahasiswa Program Studi Teknologi Informasi (HMPSTI) untuk mengoordinasikan pengembangan kapasitas anggota serta kolaborasi lintas pengurus.',
+      'Memimpin Bidang Kaderisasi Himpunan Mahasiswa Program Studi Teknologi Informasi (HMPSTI) untuk mengurus pengembangan anggota serta koordinasi lintas pengurus.',
     highlights: [
       'Merancang dan mengawal program Bonding & Upgrading untuk penguatan soliditas dan keterampilan organisasi anggota',
-      'Menjalankan Evaluasi Kinerja berkala guna menjaga kualitas pelaksanaan program kerja himpunan',
+      'Menjalankan Evaluasi Kinerja berkala agar program kerja himpunan tetap berjalan sesuai rencana',
       'Mengoordinasikan penyelenggaraan Malam Keakraban (Makrab TI) bersama pengurus lintas bidang',
     ],
   },
@@ -106,17 +106,17 @@ export const journeyMilestones: JourneyMilestone[] = [
   {
     id: 'amikom-purwokerto',
     chapter: '06',
-    periodLabel: '2024 – Sekarang · Sem 5',
+    periodLabel: '2024–Sekarang · Semester 5',
     isActive: true,
     category: 'Pendidikan',
     title: 'S1 Teknologi Informasi (TI24A) · Universitas Amikom Purwokerto',
     location: 'Fakultas Ilmu Komputer · Purwokerto, Jawa Tengah',
     summary:
-      'Menempuh pendidikan sarjana S1 Teknologi Informasi (TI24A, Semester 5), Fakultas Ilmu Komputer, Universitas Amikom Purwokerto, sambil membangun Kompresor Media · BY AMDZ, meraih sertifikasi CCNA Cisco (Jul 2026), dan menerbitkan artikel pengabdian di JPMBA Vol. 3 No. 11 (2026).',
+      'Menempuh kuliah S1 Teknologi Informasi (TI24A, Semester 5), Fakultas Ilmu Komputer, Universitas Amikom Purwokerto, sambil membangun Kompresor Media · BY AMDZ, meraih sertifikasi CCNA Cisco (Juli 2026), dan menerbitkan artikel pengabdian di JPMBA Vol. 3 No. 11 (2026).',
     highlights: [
-      'Program Studi: S1 Teknologi Informasi (TI24A), Fakultas Ilmu Komputer · 2024 – Sekarang (Semester 5)',
+      'Program Studi: S1 Teknologi Informasi (TI24A), Fakultas Ilmu Komputer · 2024–Sekarang (Semester 5)',
       'Merilis studio web browser-lokal Kompresor Media · BY AMDZ (kompresor-media.vercel.app)',
-      'Sertifikasi CCNA: Introduction to Networks · Cisco Networking Academy (Jul 2026)',
+      'Sertifikasi CCNA: Introduction to Networks · Cisco Networking Academy (Juli 2026)',
       'Publikasi JPMBA Vol. 3 No. 11 (2026, hal. 6496–6500 · Garuda): "Pelatihan Dasar Pemrograman Bahasa Python untuk Siswa SMP Muhammadiyah 1 Purwokerto"',
     ],
   },
@@ -128,9 +128,9 @@ export const journeyMilestones: JourneyMilestone[] = [
     title: 'Technical Support & Hardware Specialist · GT Computer Purwokerto',
     location: 'GT Computer Purwokerto · SMK Wiworotomo Purwokerto',
     summary:
-      'Menyelesaikan Praktik Kerja Lapangan (PKL) selama 3 bulan saat kelas XI SMK Wiworotomo Purwokerto di GT Computer Purwokerto, menangani diagnostik serta perbaikan hardware/software PC dan laptop, pengelolaan inventaris suku cadang, hingga konsultasi pengadaan unit pelanggan.',
+      'Menyelesaikan Praktik Kerja Lapangan (PKL) selama 3 bulan saat kelas XI SMK Wiworotomo Purwokerto di GT Computer Purwokerto, menangani diagnostik serta perbaikan hardware/software PC dan laptop, pencatatan suku cadang, hingga konsultasi pengadaan unit pelanggan.',
     highlights: [
-      'Diagnostik serta reparasi hardware & software PC dan laptop secara sistematis',
+      'Diagnostik serta reparasi hardware & software PC dan laptop dari pengecekan sampai unit kembali normal',
       'Manajemen inventaris suku cadang (spare parts) dan pencatatan kebutuhan komponen perbaikan',
       'Konsultasi teknis spesifikasi perangkat dan pendampingan pengadaan unit pelanggan',
       'Alumni SMK Wiworotomo Purwokerto · PKL SMK 3 Bulan (Kelas XI)',

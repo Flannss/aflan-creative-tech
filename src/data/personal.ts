@@ -45,7 +45,7 @@ export const personalData = {
   university: 'Universitas Amikom Purwokerto',
   faculty: 'Fakultas Ilmu Komputer',
   studyProgram: 'S1 Teknologi Informasi (TI24A)',
-  studyPeriod: '2024 – Sekarang · Semester 5',
+  studyPeriod: '2024–Sekarang · Semester 5',
   vocationalSchool: 'SMK Wiworotomo Purwokerto',
   internship: {
     role: 'Programmer Intern',
@@ -69,9 +69,9 @@ export const personalData = {
       id: 'org-hmpsti',
       role: 'Kepala Bidang Kaderisasi',
       organization: 'Himpunan Mahasiswa Program Studi Teknologi Informasi (HMPSTI)',
-      period: '2025 – Sekarang',
+      period: '2025–Sekarang',
       summary:
-        'Mengoordinasikan program kaderisasi dan pengembangan kapasitas anggota HMPSTI serta menjaga kolaborasi kerja lintas pengurus.',
+        'Mengurus program kaderisasi, pengembangan anggota HMPSTI, serta koordinasi kerja lintas pengurus.',
       highlights: [
         'Merancang dan menjalankan program Bonding & Upgrading untuk penguatan tim pengurus dan anggota',
         'Menyusun mekanisme Evaluasi Kinerja berkala serta mengawal pelaksanaan Malam Keakraban (Makrab TI)',
@@ -131,7 +131,7 @@ export const personalData = {
       title: 'Jujur Soal Peran & Batasan',
       summary: 'Semua proyek, angka, dan sertifikat ditulis apa adanya sesuai fakta.',
       detail:
-        'Proyek NDA seperti ASIS Builder dijaga kerahasiaannya, proyek kampus SOMASII ditulis sesuai statusnya, dan kredensial CCNA (Jul 2026), publikasi JPMBA (2026), serta peran di HMPSTI dicantumkan tanpa dilebih-lebihkan.',
+        'Proyek NDA seperti ASIS Builder dijaga kerahasiaannya, proyek kampus SOMASII ditulis sesuai statusnya, dan kredensial CCNA (Juli 2026), publikasi JPMBA (2026), serta peran di HMPSTI dicantumkan tanpa dilebih-lebihkan.',
     },
   ] satisfies PhilosophyPillar[],
   marqueeTerms: [
@@ -192,14 +192,14 @@ export const navigationRoutes: NavRoute[] = [
     label: 'Games',
     shortLabel: 'GAMES',
     path: '/games',
-    subtitle: 'Chess, Quadra, Rally, 2048 & Circuit',
+    subtitle: 'Chess, Chronos Drift, Rally, Lumina Prism & Tempo Pulse',
   },
   {
     index: '08',
     label: 'Honors',
     shortLabel: 'HONORS',
     path: '/achievements',
-    subtitle: 'Sertifikasi CCNA (Jul 2026) & Jurnal JPMBA',
+    subtitle: 'Sertifikasi CCNA (Juli 2026) & Jurnal JPMBA',
   },
   {
     index: '09',

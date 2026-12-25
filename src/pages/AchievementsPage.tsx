@@ -69,9 +69,9 @@ export const AchievementsPage: React.FC = () => {
 
   return (
     <div className="w-full overflow-x-clip">
-      <section className="relative bg-[#241914] text-ivory pt-24 pb-10 sm:pt-32 sm:pb-14 px-4 sm:px-7 md:px-10 lg:px-12 overflow-hidden">
+      <section className="relative bg-[#241914] text-ivory pt-24 sm:pt-28 lg:pt-32 pb-10 sm:pb-14 px-5 sm:px-8 lg:px-10 2xl:px-12 overflow-hidden">
         <CalmBackdrop variant="topo-horizon" tone="dark" />
-        <div className="relative z-10 max-w-[1280px] mx-auto">
+        <div className="relative z-10 max-w-[1280px] 2xl:max-w-[1400px] mx-auto">
           <Reveal variant="up">
             <span className="inline-flex items-center gap-2 text-[10px] md:text-xs font-mono uppercase tracking-[0.18em] whitespace-nowrap font-medium text-champagne">
               <Award className="size-4" aria-hidden="true" />
@@ -124,9 +124,9 @@ export const AchievementsPage: React.FC = () => {
 
       <section
         aria-labelledby="achievements-list-heading"
-        className="relative bg-[#EFE6D8] text-espresso py-12 sm:py-16 md:py-20 px-5 sm:px-7 md:px-10 lg:px-12"
+        className="relative bg-[#EFE6D8] text-espresso py-12 sm:py-16 lg:py-20 px-5 sm:px-8 lg:px-10 2xl:px-12"
       >
-        <div className="relative z-10 max-w-[1280px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
+        <div className="relative z-10 max-w-[1280px] 2xl:max-w-[1400px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
           <div className="lg:col-span-7 grid grid-cols-1 md:grid-cols-2 lg:flex lg:flex-col gap-3.5 md:gap-4 items-stretch">
             <h2 id="achievements-list-heading" className="sr-only">
               Daftar Kredensial, Publikasi &amp; Pengalaman Terverifikasi
@@ -316,7 +316,7 @@ export const AchievementsPage: React.FC = () => {
                   {(activeEntry.certificateUrl || activeEntry.externalUrl) && (
                     <button
                       type="button"
-                      data-cursor={activeEntry.certificateUrl ? 'zoom' : 'open'}
+                      data-cursor-label="Buka"
                       onClick={() => {
                         if (activeEntry.certificateUrl) {
                           setPreviewCertEntry(activeEntry);
@@ -324,7 +324,7 @@ export const AchievementsPage: React.FC = () => {
                           window.open(activeEntry.externalUrl, '_blank', 'noopener,noreferrer');
                         }
                       }}
-                      className="surface-warm-stationery group relative w-full text-left rounded-xl text-[#211814] border border-[#DFC8A6]/50 p-5 sm:p-6 overflow-hidden cursor-pointer transition-transform duration-300 hover:scale-[1.01]"
+                      className="surface-warm-stationery group relative w-full text-left rounded-xl text-[#211814] border border-[#DFC8A6]/50 p-5 sm:p-6 overflow-hidden cursor-pointer"
                     >
                       {/* Clean Double Archival Paper Margin Framing */}
                       <span

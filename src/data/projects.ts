@@ -82,11 +82,9 @@ export const projectsData: ProjectEntry[] = [
       'Di mode Video, alur lokalnya menangani hingga 5 berkas (MP4, MOV, WebM, MKV)—termasuk video 4K 60fps berdurasi lebih dari 30 menit—menuju keluaran 1080p HD BT.709 atau Vlog HD 8,5 Mbps, lengkap dengan 4 model penajaman, color grading, trim, audio, dan subtitle. Proses pengujian berulang di beberapa perangkat melatih saya menjaga memori browser tetap stabil tanpa unggah server maupun watermark.',
     ],
     stack: [
-      'Client-Side Media Processing',
-      'Browser Hardware Acceleration',
-      'Before/After Studio UI',
-      'Color Grading & Filters',
-      'Video BT.709 & Audio Pipeline',
+      'Client-Side Media',
+      'Hardware Accel',
+      'Before/After UI',
       'Vercel',
     ],
     architectureFocus: [
@@ -170,11 +168,10 @@ export const projectsData: ProjectEntry[] = [
       'Agar pengerjaan tidak molor dan ekspektasi klien jelas, kami membagi ritme menjadi 3 hari kerja: Mapping 1 (2 hari desain visual dengan batas 3 revisi minor mengacu PRD) dan Mapping 2 (1 hari persiapan pra-cetak CMYK 150–300 DPI, margin aman 3 cm, cetak fisik, dan cek mutu). Dari proyek ini saya belajar bahwa kerja desain yang baik selalu butuh dokumen yang jelas—mulai dari Quotation, SPK, PRD, Form Revisi, Dokumen Lisensi, Invoice, sampai BAST.',
     ],
     stack: [
-      'UI/UX & Visual Design',
+      'UI/UX & Visual',
       'Responsive Web',
       'Framer',
-      'CMYK 150–300 DPI Pre-Press',
-      'PRD & BAST Governance',
+      'CMYK Pre-Press',
     ],
     architectureFocus: [
       {
@@ -253,7 +250,7 @@ export const projectsData: ProjectEntry[] = [
       'Di lingkungan kampus, kabar barang hilang atau barang temuan biasanya tercecer di grup chat dan cepat tenggelam. SOMASII (System Online Mahasiswa Sharing Items Information) saya bangun sebagai proyek akhir akademik untuk mengumpulkan laporan itu di satu aplikasi mobile yang ringkas.',
       'Menggunakan Flutter dan Dart, alur pencatatan serta pencarian dibuat sesederhana mungkin supaya mahasiswa tidak malas melapor. Di sisi backend, Firebase Authentication menjaga akses akun, Cloud Firestore menyimpan data laporan secara real-time, dan Firebase Storage menampung foto barang. Supaya serah terima lebih aman, pelapor dan pemilik bisa langsung menghubungi lewat WhatsApp dengan tahap verifikasi klaim oleh admin.',
     ],
-    stack: ['Flutter', 'Dart', 'Firebase Authentication', 'Cloud Firestore', 'Firebase Storage', 'WhatsApp Integration'],
+    stack: ['Flutter & Dart', 'Firebase Auth', 'Cloud Firestore', 'Firebase Storage'],
     architectureFocus: [
       {
         label: 'Alur Mobile Ringkas (Flutter & Dart)',
@@ -334,12 +331,10 @@ export const projectsData: ProjectEntry[] = [
       'Bagian yang paling banyak mengasah ketelitian saya ada di pengujian QA: saya memeriksa 1.950 komponen Builder satu per satu. Hasilnya, 769 komponen dinyatakan sesuai standar (39.4%), sementara 1.181 komponen sisanya saya catat sebagai laporan perbaikan lengkap dengan bukti visual dan saran tindak lanjut agar mudah diperbaiki tim developer.',
     ],
     stack: [
-      'Laravel',
-      'PHP',
+      'Laravel & PHP',
       'Tailwind CSS',
       'Alpine.js',
-      'Template Flow & Auto-Hydration',
-      'QA Audit (1.950 Komponen)',
+      'QA Audit (1.950)',
     ],
     architectureFocus: [
       {
@@ -422,7 +417,7 @@ export const projectsData: ProjectEntry[] = [
       'Situs ini saya buat bukan sekadar sebagai daftar tautan, melainkan ruang praktik langsung untuk menguji semua hal yang saya pelajari di tampilan web dan QA—mulai dari keterbacaan tipografi, palet cokelat hangat yang tenang, sampai kelancaran gulir 60–120 FPS.',
       'Seluruh datanya dipisahkan rapi ke file TypeScript supaya mudah dicek ulang faktanya, dilengkapi form kontak langsung ke inbox, pratinjau CV PDF, 5 alat nyata di Studio Lab, serta 5 game ringan yang ikut menguji performa interaksi browser.',
     ],
-    stack: ['React.js', 'TypeScript', 'Tailwind CSS', 'Framer Motion', 'Vite', 'HTML & CSS'],
+    stack: ['React', 'TypeScript', 'Tailwind CSS', 'Framer Motion'],
     architectureFocus: [
       {
         label: '9 Rute & Data TypeScript Terpusat',
@@ -432,7 +427,7 @@ export const projectsData: ProjectEntry[] = [
       {
         label: '5 Alat Nyata di Studio Lab & Gerak Ringan',
         detail:
-          'Transisi Framer Motion berbasis GPU 60–120 FPS serta 5 alat interaktif di /lab (QA X-Ray Loupe, Kompresor WebP, Studio Kurva & Spring, Audit Kontras WCAG, dan Kartu 3D) yang patuh pada prefers-reduced-motion.',
+          'Transisi Framer Motion berbasis GPU 60–120 FPS serta 5 alat interaktif di /lab (QA X-Ray Inspector, Kompresor Gambar, Audit Kontras WCAG, Studio Kurva & Spring, dan Kalkulator Fluid Clamp) yang patuh pada prefers-reduced-motion.',
       },
     ],
     blueprintStages: [
@@ -444,9 +439,9 @@ export const projectsData: ProjectEntry[] = [
       },
       {
         step: '02 · SYSTEM',
-        stage: 'Palet Hangat & Kertas Editorial',
+        stage: 'Palet Cokelat & Permukaan Arsitektural',
         detail:
-          'Palet Warm Brown 10-nada, tekstur kertas offscreen ringan, dan hirarki serif–sans–mono yang tenang dibaca.',
+          'Palet Roasted Chocolate × Porcelain Ivory, permukaan arsitektural bersih, dan hirarki serif–sans–mono yang tenang dibaca.',
       },
       {
         step: '03 · MOTION',

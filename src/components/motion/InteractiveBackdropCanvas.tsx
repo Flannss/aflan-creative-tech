@@ -98,6 +98,8 @@ export const InteractiveBackdropCanvas: React.FC<InteractiveBackdropCanvasProps>
 
     const isReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const isCoarse = window.matchMedia('(pointer: coarse)').matches;
+    const isStaticViewport = () =>
+      isReducedMotion || isCoarse || window.innerWidth < 768;
     const glowSprite = getGlowSprite(tone);
 
     let width = 0;
@@ -107,14 +109,14 @@ export const InteractiveBackdropCanvas: React.FC<InteractiveBackdropCanvasProps>
     let rectDirty = true;
 
     let isIntersecting = true;
+    let isScrolling = false;
     let rafId: number | null = null;
     let kickoffTimerId: number | null = null;
+    let scrollResumeTimerId: number | null = null;
     let lastTs = 0;
-    let elapsed = 0;
+    let elapsed = 1.4;
     const baseMaxFps = Math.min(maxFps ?? 60, 60);
     const ambientFrameInterval = 1000 / Math.max(15, baseMaxFps);
-    const scrollFrameInterval = 1000 / 30;
-    let lastScrollTs = -1000;
     let lastRenderTs = 0;
 
     // Smoothed pointer state (exponential dt damping)
@@ -737,12 +739,12 @@ export const InteractiveBackdropCanvas: React.FC<InteractiveBackdropCanvasProps>
       if (width <= 0 || height <= 0) return;
       ctx.clearRect(0, 0, width, height);
 
-      // Exponential pointer smoothing (rate-independent 60-165Hz)
-      const pLerp = 1 - Math.exp(-10 * dt);
+      // Oil-smooth exponential pointer damping (~0.08 per 60Hz frame, rate-independent)
+      const pLerp = 1 - Math.exp(-5.0 * dt);
       smoothPx += (targetPx - smoothPx) * pLerp;
       smoothPy += (targetPy - smoothPy) * pLerp;
       const targetStr = pointerActive ? 1 : 0;
-      pointerStrength += (targetStr - pointerStrength) * (1 - Math.exp(-5.5 * dt));
+      pointerStrength += (targetStr - pointerStrength) * (1 - Math.exp(-4.8 * dt));
 
       if (motif === 'atelier-meridian') {
         renderAtelierMeridian(dt);
@@ -756,17 +758,12 @@ export const InteractiveBackdropCanvas: React.FC<InteractiveBackdropCanvasProps>
     };
 
     const tick = (now: number) => {
-      if (!isIntersecting || document.hidden) {
+      if (isScrolling || !isIntersecting || document.hidden || isStaticViewport()) {
         rafId = null;
         return;
       }
 
-      const isActivelyScrolling = now - lastScrollTs < 140;
-      const targetInterval = isActivelyScrolling
-        ? Math.max(ambientFrameInterval, scrollFrameInterval)
-        : ambientFrameInterval;
-
-      if (lastRenderTs > 0 && now - lastRenderTs < targetInterval - 0.5) {
+      if (lastRenderTs > 0 && now - lastRenderTs < ambientFrameInterval - 0.5) {
         rafId = window.requestAnimationFrame(tick);
         return;
       }
@@ -780,17 +777,6 @@ export const InteractiveBackdropCanvas: React.FC<InteractiveBackdropCanvasProps>
       rafId = window.requestAnimationFrame(tick);
     };
 
-    const startLoop = () => {
-      if (isReducedMotion) {
-        drawFrame(1 / 60);
-        return;
-      }
-      if (rafId === null && isIntersecting && !document.hidden) {
-        lastTs = 0;
-        rafId = window.requestAnimationFrame(tick);
-      }
-    };
-
     const stopLoop = () => {
       if (rafId !== null) {
         window.cancelAnimationFrame(rafId);
@@ -798,8 +784,20 @@ export const InteractiveBackdropCanvas: React.FC<InteractiveBackdropCanvasProps>
       }
     };
 
+    const startLoop = () => {
+      if (isStaticViewport()) {
+        stopLoop();
+        drawFrame(1 / 60);
+        return;
+      }
+      if (rafId === null && isIntersecting && !document.hidden && !isScrolling) {
+        lastTs = 0;
+        rafId = window.requestAnimationFrame(tick);
+      }
+    };
+
     const onPointerMove = (e: PointerEvent) => {
-      if (isCoarse || !isIntersecting) return;
+      if (isStaticViewport() || !isIntersecting || isScrolling) return;
       const rect = ensureRect();
       if (!rect) return;
       const inside =
@@ -817,7 +815,7 @@ export const InteractiveBackdropCanvas: React.FC<InteractiveBackdropCanvasProps>
     };
 
     const onPointerDown = (e: PointerEvent) => {
-      if (!isIntersecting || isReducedMotion) return;
+      if (!isIntersecting || isStaticViewport() || isScrolling) return;
       const rect = ensureRect();
       if (!rect) return;
       const inside =
@@ -838,20 +836,38 @@ export const InteractiveBackdropCanvas: React.FC<InteractiveBackdropCanvasProps>
       pointerActive = false;
     };
 
-    const onScrollOrResize = () => {
+    // Scroll-first priority: pause canvas immediately on scroll; resume 120ms after settle
+    const onScroll = () => {
       rectDirty = true;
-      lastScrollTs = performance.now();
+      if (isStaticViewport()) return;
+      if (!isScrolling) {
+        isScrolling = true;
+        stopLoop();
+      }
+      if (scrollResumeTimerId !== null) {
+        window.clearTimeout(scrollResumeTimerId);
+      }
+      scrollResumeTimerId = window.setTimeout(() => {
+        scrollResumeTimerId = null;
+        isScrolling = false;
+        startLoop();
+      }, 120);
     };
 
     const onResize = () => {
       resize();
-      if (isReducedMotion) drawFrame(1 / 60);
+      if (isStaticViewport()) {
+        stopLoop();
+        drawFrame(1 / 60);
+      } else {
+        startLoop();
+      }
     };
 
     const onVisibilityChange = () => {
       if (document.hidden) {
         stopLoop();
-      } else {
+      } else if (!isStaticViewport()) {
         startLoop();
       }
     };
@@ -871,7 +887,7 @@ export const InteractiveBackdropCanvas: React.FC<InteractiveBackdropCanvasProps>
             isIntersecting = Boolean(entry?.isIntersecting);
             if (isIntersecting) {
               rectDirty = true;
-              startLoop();
+              if (!isStaticViewport()) startLoop();
             } else {
               stopLoop();
             }
@@ -884,7 +900,7 @@ export const InteractiveBackdropCanvas: React.FC<InteractiveBackdropCanvasProps>
       window.addEventListener('pointermove', onPointerMove, { passive: true });
       window.addEventListener('pointerdown', onPointerDown, { passive: true });
       window.addEventListener('blur', onPointerLeaveWindow);
-      window.addEventListener('scroll', onScrollOrResize, { passive: true });
+      window.addEventListener('scroll', onScroll, { passive: true });
       window.addEventListener('resize', onResize, { passive: true });
       document.addEventListener('visibilitychange', onVisibilityChange);
 
@@ -897,12 +913,16 @@ export const InteractiveBackdropCanvas: React.FC<InteractiveBackdropCanvasProps>
         window.clearTimeout(kickoffTimerId);
         kickoffTimerId = null;
       }
+      if (scrollResumeTimerId !== null) {
+        window.clearTimeout(scrollResumeTimerId);
+        scrollResumeTimerId = null;
+      }
       stopLoop();
       observer?.disconnect();
       window.removeEventListener('pointermove', onPointerMove);
       window.removeEventListener('pointerdown', onPointerDown);
       window.removeEventListener('blur', onPointerLeaveWindow);
-      window.removeEventListener('scroll', onScrollOrResize);
+      window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', onResize);
       document.removeEventListener('visibilitychange', onVisibilityChange);
     };

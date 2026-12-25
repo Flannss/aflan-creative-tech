@@ -173,7 +173,7 @@ const FooterComponent: React.FC<FooterProps> = ({
       />
 
       <div
-        className={`relative z-10 max-w-[1440px] mx-auto px-4 sm:px-7 md:px-10 lg:px-12 pb-28 xl:pb-14 ${
+        className={`relative z-10 max-w-[1280px] 2xl:max-w-[1400px] mx-auto px-5 sm:px-8 lg:px-10 2xl:px-12 pb-[calc(6rem+env(safe-area-inset-bottom))] xl:pb-14 ${
           shouldHideTopCta ? 'pt-6 sm:pt-8' : 'pt-10 sm:pt-14 lg:pt-16'
         }`}
       >
@@ -233,7 +233,7 @@ const FooterComponent: React.FC<FooterProps> = ({
         )}
 
         {/* Staircase Staggered 3-Column Architectural Grid (`0.06s` apart) */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 py-12 sm:py-14 border-b border-champagne/15">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-8 sm:gap-10 py-10 sm:py-12 border-b border-champagne/15">
           {/* Column 1: Identity & Quick Actions */}
           <motion.div
             initial={prefersReducedMotion ? false : { opacity: 0, y: 18 }}
@@ -445,7 +445,7 @@ const FooterComponent: React.FC<FooterProps> = ({
                       <Link
                         to={item.to}
                         aria-label={item.ariaLabel}
-                        data-cursor-label="OPEN"
+                        data-cursor-label="Buka"
                         onMouseEnter={() => {
                           setHoveredLetterId(item.id);
                           prefetchRoute(item.to);
@@ -458,15 +458,19 @@ const FooterComponent: React.FC<FooterProps> = ({
                         style={{
                           fontSize: 'clamp(4.4rem, 9.8vw, 7.6rem)',
                         }}
-                        className={`inline-block font-masthead font-normal leading-[0.9] tracking-[0.04em] transition-[transform,color,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform ${
-                          isHovered
-                            ? '-translate-y-1.5 text-[#E5D0AE] opacity-100'
-                            : isDimmed
-                              ? 'translate-y-0 text-[#FAF6F0]/35 opacity-55'
-                              : 'translate-y-0 text-[#FAF6F0]/90 opacity-100'
-                        }`}
+                        className="pointer-events-auto inline-block py-1 font-masthead font-normal leading-[0.9] tracking-[0.04em]"
                       >
-                        {item.char}
+                        <span
+                          className={`inline-block transition-[transform,color,opacity] duration-[240ms] ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform ${
+                            isHovered
+                              ? '-translate-y-1 text-[#E5D0AE] opacity-100'
+                              : isDimmed
+                                ? 'translate-y-0 text-[#FAF6F0]/35 opacity-55'
+                                : 'translate-y-0 text-[#FAF6F0]/90 opacity-100'
+                          }`}
+                        >
+                          {item.char}
+                        </span>
                       </Link>
                     </div>
                   );

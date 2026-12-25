@@ -240,8 +240,8 @@ const ProjectCaseStudyContent: React.FC<ProjectCaseStudyContentProps> = ({
 
   return (
     <div ref={articleRef} className="w-full overflow-x-clip">
-      <section className="relative bg-[#241914] text-ivory pt-24 sm:pt-32 pb-12 sm:pb-16 px-5 sm:px-7 md:px-10 lg:px-12 overflow-hidden">
-        <div className="relative z-10 max-w-[1280px] mx-auto">
+      <section className="relative bg-[#241914] text-ivory pt-24 sm:pt-28 lg:pt-32 pb-12 sm:pb-16 px-5 sm:px-8 lg:px-10 2xl:px-12 overflow-hidden">
+        <div className="relative z-10 max-w-[1280px] 2xl:max-w-[1400px] mx-auto">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <Link
               to="/projects"
@@ -365,8 +365,8 @@ const ProjectCaseStudyContent: React.FC<ProjectCaseStudyContentProps> = ({
         tone="light"
       />
 
-      <section className="relative bg-[#FAF6F0] text-espresso py-14 sm:py-16 md:py-20 lg:py-24 px-5 sm:px-7 md:px-10 lg:px-12">
-        <div className="relative z-10 max-w-[1280px] mx-auto space-y-12 sm:space-y-16">
+      <section className="relative bg-[#FAF6F0] text-espresso py-12 sm:py-16 lg:py-20 px-5 sm:px-8 lg:px-10 2xl:px-12">
+        <div className="relative z-10 max-w-[1280px] 2xl:max-w-[1400px] mx-auto space-y-12 sm:space-y-16">
           <figure className="group rounded-2xl border border-bronze/22 bg-obsidian overflow-hidden shadow-md">
             <button
               type="button"
@@ -644,9 +644,9 @@ const ProjectCaseStudyContent: React.FC<ProjectCaseStudyContentProps> = ({
 
       <nav
         aria-label="Navigasi antar studi kasus proyek"
-        className="relative bg-[#302119] text-ivory overflow-hidden"
+        className="cv-section relative bg-[#302119] text-ivory overflow-hidden"
       >
-        <div className="relative z-10 max-w-[1280px] mx-auto grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5 p-5 sm:p-7 md:p-8 lg:p-10">
+        <div className="relative z-10 max-w-[1280px] 2xl:max-w-[1400px] mx-auto grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5 px-5 sm:px-8 lg:px-10 2xl:px-12 py-8 sm:py-10">
           <Link
             to={`/projects/${prevProject.slug}`}
             state={{ navDirection: -1 }}

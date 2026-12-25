@@ -39,6 +39,7 @@ export const ProjectVisualGridCard: React.FC<ProjectVisualGridCardProps> = ({
   const canHoverFine = useCanHoverFine();
   const prefersReducedMotion = useReducedMotion();
   const specularProps = useSpecularBorder();
+  const rectRef = React.useRef<DOMRect | null>(null);
   const mouseX = useMotionValue(0);
   const mouseY = useMotionValue(0);
 
@@ -54,15 +55,25 @@ export const ProjectVisualGridCard: React.FC<ProjectVisualGridCardProps> = ({
     : isNda
       ? 'NDA'
       : isAcademic
-        ? 'Academic'
+        ? 'Akademik'
         : 'Live';
   const staticScopeLabel = isNda ? 'Spesifikasi NDA' : 'Studi Kasus';
 
+  const handleMouseEnter = (e: React.MouseEvent<HTMLElement>) => {
+    if (!canHoverFine || prefersReducedMotion) return;
+    rectRef.current = e.currentTarget.getBoundingClientRect();
+  };
+
   const handleMouseMove = (e: React.MouseEvent<HTMLElement>) => {
     if (!canHoverFine || prefersReducedMotion) return;
-    const rect = e.currentTarget.getBoundingClientRect();
+    const rect = rectRef.current ?? e.currentTarget.getBoundingClientRect();
+    rectRef.current = rect;
     mouseX.set(e.clientX - rect.left);
     mouseY.set(e.clientY - rect.top);
+  };
+
+  const handleMouseLeave = () => {
+    rectRef.current = null;
   };
 
   const openModalOnPrimaryClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
@@ -76,8 +87,10 @@ export const ProjectVisualGridCard: React.FC<ProjectVisualGridCardProps> = ({
   return (
     <article
       {...specularProps}
+      onMouseEnter={handleMouseEnter}
       onMouseMove={handleMouseMove}
-      className={`specular-card group relative h-full rounded-2xl bg-linear-to-b from-[#3A281F] to-[#241914] border hover:-translate-y-1 hover:scale-[1.012] transition-[border-color,transform,box-shadow] duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transform-none overflow-hidden shadow-[inset_0_1px_0_rgba(229,208,174,0.20),0_18px_48px_rgba(14,9,6,0.36)] hover:shadow-[inset_0_1px_0_rgba(229,208,174,0.34),0_24px_56px_rgba(14,9,6,0.46)] will-change-transform ${
+      onMouseLeave={handleMouseLeave}
+      className={`specular-card group relative h-full rounded-2xl bg-linear-to-b from-[#3A281F] to-[#241914] border hover:-translate-y-0.5 transition-[border-color,transform,box-shadow] duration-[240ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transform-none overflow-hidden shadow-[inset_0_1px_0_rgba(229,208,174,0.20),0_18px_48px_rgba(14,9,6,0.36)] hover:shadow-[inset_0_1px_0_rgba(229,208,174,0.34),0_22px_50px_rgba(14,9,6,0.44)] will-change-transform ${
         featured ? 'grid grid-cols-1 lg:grid-cols-12' : 'flex flex-col'
       } ${
         isSelected

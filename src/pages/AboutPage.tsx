@@ -113,7 +113,7 @@ export const AboutPage: React.FC = () => {
     {
       id: 'about-organization',
       label: 'Organisasi Kampus',
-      value: 'Kepala Bidang Kaderisasi HMPSTI (2025 – Sekarang) & Panitia TECH4FEST',
+      value: 'Kepala Bidang Kaderisasi HMPSTI (2025–Sekarang) & Panitia TECH4FEST',
     },
     {
       id: 'about-studio',
@@ -188,7 +188,7 @@ export const AboutPage: React.FC = () => {
 
   return (
     <div className="w-full overflow-x-clip">
-      <section className="relative bg-[#FAF6F0] text-espresso pt-24 sm:pt-32 pb-12 sm:pb-16 md:pb-20 lg:pb-24 px-4 sm:px-7 md:px-10 lg:px-12">
+      <section className="relative bg-[#FAF6F0] text-espresso pt-24 sm:pt-28 lg:pt-32 pb-12 sm:pb-16 lg:pb-20 px-5 sm:px-8 lg:px-10 2xl:px-12">
         {/* Isolated Crisp Architectural Backdrop (Top Header Area Only — Keeps Portrait Sticky Safe) */}
         <div
           aria-hidden="true"
@@ -198,7 +198,7 @@ export const AboutPage: React.FC = () => {
           <div className="absolute inset-x-0 bottom-0 h-28 bg-linear-to-b from-transparent to-[#FAF6F0]" />
         </div>
 
-        <div className="relative z-10 max-w-[1280px] mx-auto">
+        <div className="relative z-10 max-w-[1280px] 2xl:max-w-[1400px] mx-auto">
           <Reveal variant="up">
             <span className="text-[10px] md:text-xs font-mono uppercase tracking-[0.18em] font-medium text-bronze">
               TENTANG SAYA
@@ -272,9 +272,9 @@ export const AboutPage: React.FC = () => {
             </Reveal>
           </div>
 
-          {/* Live Status & Ketersediaan Indicator Bar paired with Quick CV Action */}
+          {/* Live Status & Ketersediaan Indicator Bar paired with Direct Contact Action */}
           <Reveal variant="up" delay={0.14} className="mt-8">
-            <div className="surface-warm-stationery rounded-2xl px-4 py-3.5 sm:px-6 sm:py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5">
+            <div className="surface-warm-stationery rounded-2xl p-5 sm:px-6 sm:py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5">
               <div className="flex items-start sm:items-center gap-3 min-w-0">
                 <span
                   aria-hidden="true"
@@ -289,15 +289,14 @@ export const AboutPage: React.FC = () => {
                   </p>
                 </div>
               </div>
-              <button
-                type="button"
-                onClick={openCvModal}
-                data-cursor-label="CV"
-                className="btn-atelier-ghost self-start sm:self-center shrink-0 inline-flex items-center gap-1.5 min-h-[40px] px-4 py-1.5 rounded-full border border-[#8A6D4B]/35 bg-[#EFE6D8]/75 text-[#241914] font-mono text-[10px] tracking-[0.15em] uppercase font-medium hover:border-[#241914] hover:bg-[#241914] hover:text-[#FAF6F0] transition-colors cursor-pointer"
+              <Link
+                to="/contact"
+                data-cursor-label="Buka"
+                className="btn-atelier-ghost self-start sm:self-center shrink-0 inline-flex items-center gap-1.5 min-h-[44px] sm:min-h-[40px] px-4 py-1.5 rounded-full border border-[#8A6D4B]/35 bg-[#EFE6D8]/75 text-[#241914] font-mono text-[10px] tracking-[0.15em] uppercase font-medium hover:border-[#241914] hover:bg-[#241914] hover:text-[#FAF6F0] transition-colors"
               >
-                <FileText className="size-3.5" aria-hidden="true" />
-                <span>Lihat CV Terbaru</span>
-              </button>
+                <span>Hubungi Langsung</span>
+                <ArrowUpRight className="size-3.5" aria-hidden="true" />
+              </Link>
             </div>
           </Reveal>
 
@@ -362,7 +361,7 @@ export const AboutPage: React.FC = () => {
                     )}
                   </div>
                   <div className="flex items-center justify-between gap-2 font-mono text-[9.5px] tracking-[0.14em] uppercase text-[#33241C]">
-                    <span>TI24A · SEM 5</span>
+                    <span>TI24A · SEMESTER 5</span>
                     <span className="text-[#8A6D4B]">PUSKOMEDIA QA</span>
                   </div>
                 </div>
@@ -509,9 +508,9 @@ export const AboutPage: React.FC = () => {
       {/* Prinsip Kerja — Natural Clear Indonesian */}
       <section
         data-nav-surface="dark"
-        className="relative bg-[#302119] text-ivory py-14 sm:py-16 md:py-20 lg:py-24 px-4 sm:px-7 md:px-10 lg:px-12 overflow-hidden"
+        className="cv-section relative bg-[#302119] text-ivory py-12 sm:py-16 lg:py-20 px-5 sm:px-8 lg:px-10 2xl:px-12 overflow-hidden"
       >
-        <div className="relative z-10 max-w-[1280px] mx-auto">
+        <div className="relative z-10 max-w-[1280px] 2xl:max-w-[1400px] mx-auto">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 pb-10 sm:pb-14 lg:pb-16 border-b border-champagne/15 items-end">
             <div className="lg:col-span-7">
               <p className="font-mono text-[11px] tracking-[0.24em] uppercase text-champagne mb-4">
@@ -575,8 +574,8 @@ export const AboutPage: React.FC = () => {
       />
 
       {/* Biodata & Latar Belakang (Collapsed by Default) + Ringkasan Bukti Belajar */}
-      <section className="relative bg-[#EFE6D8] text-espresso py-14 sm:py-16 md:py-20 px-4 sm:px-7 md:px-10 lg:px-12">
-        <div className="relative z-10 max-w-[1280px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
+      <section className="cv-section relative bg-[#EFE6D8] text-espresso py-12 sm:py-16 lg:py-20 px-5 sm:px-8 lg:px-10 2xl:px-12">
+        <div className="relative z-10 max-w-[1280px] 2xl:max-w-[1400px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
           <Reveal variant="up" className="lg:col-span-7 space-y-6">
             <div>
               <p className="font-mono text-[10px] tracking-[0.2em] uppercase text-bronze font-medium mb-2">

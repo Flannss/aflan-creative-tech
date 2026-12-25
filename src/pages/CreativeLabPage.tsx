@@ -105,9 +105,9 @@ const LAB_MODULES: readonly LabModuleTab[] = [
 
 const BUBBLE_SPRING = {
   type: 'spring' as const,
-  stiffness: 380,
-  damping: 30,
-  mass: 0.65,
+  stiffness: 340,
+  damping: 34,
+  mass: 0.8,
 };
 
 function isValidLabModule(value: string | null): value is LabModuleId {
@@ -148,9 +148,9 @@ export const CreativeLabPage: React.FC = () => {
   return (
     <div className="w-full overflow-x-clip">
       {/* Studio Lab Header + 5 Clear Purpose Selector Cards */}
-      <section className="relative bg-[#241914] text-[#FAF6F0] pt-24 pb-10 sm:pt-32 sm:pb-12 px-4 sm:px-7 md:px-10 lg:px-12 overflow-hidden">
+      <section className="relative bg-[#241914] text-[#FAF6F0] pt-24 sm:pt-28 lg:pt-32 pb-10 sm:pb-12 px-5 sm:px-8 lg:px-10 2xl:px-12 overflow-hidden">
         <CalmBackdrop variant="drafting-nodes" tone="dark" />
-        <div className="relative z-10 max-w-[1280px] mx-auto space-y-6">
+        <div className="relative z-10 max-w-[1280px] 2xl:max-w-[1400px] mx-auto space-y-6">
           <div className="flex items-center justify-between gap-4">
             <Reveal variant="up">
               <span className="font-mono text-[10px] sm:text-xs tracking-[0.2em] uppercase text-[#E5D0AE]">
@@ -294,9 +294,9 @@ export const CreativeLabPage: React.FC = () => {
       />
 
       {/* Spacious Active Workbench Stage */}
-      <section className="relative bg-[#302119] text-[#FAF6F0] pt-6 sm:pt-10 pb-24 xl:pb-14 px-4 sm:px-7 md:px-10 lg:px-12 min-h-[64vh] overflow-hidden">
+      <section className="relative bg-[#302119] text-[#FAF6F0] pt-8 sm:pt-12 pb-[calc(6rem+env(safe-area-inset-bottom))] xl:pb-16 px-5 sm:px-8 lg:px-10 2xl:px-12 min-h-[64svh] overflow-hidden">
         <CalmBackdrop variant="drafting-nodes" tone="dark" opacity={0.42} />
-        <div className="relative z-10 max-w-[1280px] mx-auto space-y-5">
+        <div className="relative z-10 max-w-[1280px] 2xl:max-w-[1400px] mx-auto space-y-5">
           {/* Active Tool Context Bar + Reset Action */}
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="space-y-0.5 max-w-3xl">

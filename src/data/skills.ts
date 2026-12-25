@@ -270,7 +270,7 @@ export const skillDomains: SkillDomain[] = [
         name: 'Jaringan Komputer (CCNA Cisco)',
         tier: 'Hands-on Experience',
         context:
-          'Sertifikasi CCNA: Introduction to Networks (Cisco Networking Academy, Jul 2026) yang menguatkan pemahaman TCP/IP, IPv4/IPv6, dan konfigurasi dasar.',
+          'Sertifikasi CCNA: Introduction to Networks (Cisco Networking Academy, Juli 2026) yang menguatkan pemahaman TCP/IP, IPv4/IPv6, dan konfigurasi dasar.',
       },
       {
         name: 'Cybersecurity & Kriptografi',

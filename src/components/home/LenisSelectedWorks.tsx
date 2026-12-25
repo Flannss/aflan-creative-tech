@@ -80,10 +80,10 @@ const ProjectCardInterior: React.FC<CardContentProps> = ({
 
   const renderActions = () => (
     <div className="relative z-20 flex flex-wrap items-center gap-2.5 pt-2">
-      <MagneticButton maxPull={5}>
+      <MagneticButton maxPull={3}>
         <Link
           to={detailPath}
-          data-cursor="view"
+          data-cursor-label="Lihat"
           onMouseEnter={() => prefetchRoute(detailPath)}
           onFocus={() => prefetchRoute(detailPath)}
           onTouchStart={() => prefetchRoute(detailPath)}
@@ -431,7 +431,7 @@ export const LenisSelectedWorks: React.FC<LenisSelectedWorksProps> = ({
 
   if (enableStickyFolding) {
     return (
-      <div className="max-w-[1140px] mx-auto space-y-12 pb-16">
+      <div className="max-w-[1240px] 2xl:max-w-[1360px] mx-auto space-y-10 pb-12">
         {projects.map((project, idx) => (
           <StickyFoldingSlot
             key={project.slug}
@@ -445,7 +445,7 @@ export const LenisSelectedWorks: React.FC<LenisSelectedWorksProps> = ({
   }
 
   return (
-    <div className="max-w-[1060px] mx-auto space-y-6 sm:space-y-8">
+    <div className="max-w-[1060px] mx-auto space-y-5 sm:space-y-7">
       {projects.map((project, idx) => {
         const spec = getCardSpec(project.slug);
         return (

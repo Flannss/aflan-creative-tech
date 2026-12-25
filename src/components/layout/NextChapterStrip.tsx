@@ -28,13 +28,13 @@ export const NextChapterStrip: React.FC<NextChapterStripProps> = ({
   return (
     <section
       aria-label={`Lanjut ke ${label}`}
-      className={`border-t px-4 sm:px-7 md:px-10 lg:px-12 py-8 sm:py-10 ${
+      className={`border-t px-5 sm:px-8 lg:px-10 2xl:px-12 py-8 sm:py-10 ${
         isLight
           ? 'bg-[#FAF6F0] text-[#241914] border-[#8A6D4B]/18'
           : 'micro-guilloche-dark bg-[#2A1D16] text-[#FAF6F0] border-[#E5D0AE]/14'
       }`}
     >
-      <div className="max-w-[1280px] mx-auto">
+      <div className="max-w-[1280px] 2xl:max-w-[1400px] mx-auto">
         <Link
           to={to}
           data-cursor="view"

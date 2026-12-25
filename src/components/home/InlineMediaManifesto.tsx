@@ -55,9 +55,9 @@ export const InlineMediaManifesto: React.FC = () => {
       ref={sectionRef}
       aria-label="Ringkasan cara kerja Aflan"
       style={{ contain: 'layout paint' }}
-      className="relative bg-[#FAF6F0] text-[#241914] py-18 sm:py-24 px-5 sm:px-7 md:px-10 lg:px-12 overflow-x-clip"
+      className="relative bg-[#FAF6F0] text-[#241914] py-12 sm:py-16 lg:py-20 px-5 sm:px-8 lg:px-10 2xl:px-12 overflow-x-clip"
     >
-      <div className="relative z-10 max-w-[1260px] mx-auto space-y-8 sm:space-y-10">
+      <div className="relative z-10 max-w-[1280px] 2xl:max-w-[1400px] mx-auto space-y-8 sm:space-y-10">
         <div className="flex items-center justify-between gap-4 font-mono text-[10px] sm:text-[11px] tracking-[0.22em] uppercase text-[#654B39]">
           <span>PROFIL SINGKAT</span>
         </div>
@@ -116,8 +116,8 @@ export const InlineMediaManifesto: React.FC = () => {
         </h2>
 
         {/* Verbatim Personal Philosophy Archival Note Card (Focal Block 1/4: surface-paper-stack) */}
-        <div className="surface-warm-stationery surface-paper-stack rounded-2xl p-6 sm:p-8 flex flex-col lg:flex-row lg:items-end justify-between gap-6">
-          <div className="space-y-3 max-w-[62ch]">
+        <div className="surface-warm-stationery surface-paper-stack rounded-2xl p-5 sm:p-8 flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+          <div className="space-y-3 max-w-[68ch]">
             <div className="flex items-center gap-3 font-mono text-[9.5px] tracking-[0.22em] uppercase text-[#8A6D4B]">
               <span aria-hidden="true" className="font-serif text-2xl leading-none text-[#B08960] -mb-1">
                 &ldquo;
@@ -134,10 +134,10 @@ export const InlineMediaManifesto: React.FC = () => {
             </p>
           </div>
 
-          <MagneticButton maxPull={5}>
+          <MagneticButton maxPull={3}>
             <Link
               to="/about"
-              data-cursor-label="ABOUT"
+              data-cursor-label="Lihat"
               onMouseEnter={() => prefetchRoute('/about')}
               onFocus={() => prefetchRoute('/about')}
               onTouchStart={() => prefetchRoute('/about')}

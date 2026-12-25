@@ -9,9 +9,8 @@ import {
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import { MagneticButton } from '@/components/motion/MagneticButton';
 import { SpotlightCard } from '@/components/motion/SpotlightCard';
-import { useCanHoverFine, useMediaQuery } from '@/hooks/useMediaQuery';
+import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { useSpecularBorder } from '@/hooks/useSpecularBorder';
-import { SPRING_TACTILE } from '@/utils/motion';
 import { prefetchRoute } from '@/utils/routePrefetch';
 
 interface CapabilityItem {
@@ -80,30 +79,26 @@ export const PinnedCapabilitiesTrack: React.FC = () => {
   const sectionRef = useRef<HTMLElement | null>(null);
   const prefersReducedMotion = useReducedMotion();
   const isDesktop = useMediaQuery('(min-width: 1024px)');
-  const canHoverFine = useCanHoverFine();
+  const isWideDesktop = useMediaQuery('(min-width: 1536px)');
   const specularProps = useSpecularBorder();
   const disableMotion = Boolean(prefersReducedMotion);
-  const enableOpposingParallax = isDesktop && !disableMotion;
+  const enableOpposingParallax = isDesktop && !isWideDesktop && !disableMotion;
   const [activeCode, setActiveCode] = useState<string>('01');
 
   const renderCard = (item: CapabilityItem) => {
     const isActive = activeCode === item.code;
 
     return (
-      <motion.div
+      <div
         key={item.code}
-        whileHover={canHoverFine && !disableMotion ? { y: -4, transition: SPRING_TACTILE } : undefined}
-        onMouseEnter={() => {
-          setActiveCode(item.code);
-          prefetchRoute(item.proofRoute);
-        }}
+        onMouseEnter={() => prefetchRoute(item.proofRoute)}
         onClick={() => setActiveCode(item.code)}
         {...specularProps}
       >
         <SpotlightCard
           as="article"
           tone="light"
-          className={`surface-warm-stationery specular-card-light group flex flex-col justify-between gap-6 rounded-2xl p-6 sm:p-7 min-h-[258px] cursor-pointer ${
+          className={`surface-warm-stationery specular-card-light group h-full flex flex-col justify-between gap-5 rounded-2xl p-5 sm:p-6 lg:p-7 min-h-[258px] cursor-pointer ${
             isActive ? 'border-[#654B39]/65' : ''
           }`}
         >
@@ -148,7 +143,7 @@ export const PinnedCapabilitiesTrack: React.FC = () => {
           <div className="relative z-10 pt-2.5 border-t border-[#8A6D4B]/15 flex items-center justify-between gap-3">
             <Link
               to={item.proofRoute}
-              data-cursor-label="OPEN"
+              data-cursor-label="Buka"
               onMouseEnter={() => prefetchRoute(item.proofRoute)}
               onFocus={() => prefetchRoute(item.proofRoute)}
               onTouchStart={() => prefetchRoute(item.proofRoute)}
@@ -171,7 +166,7 @@ export const PinnedCapabilitiesTrack: React.FC = () => {
             </span>
           </div>
         </SpotlightCard>
-      </motion.div>
+      </div>
     );
   };
 
@@ -187,16 +182,15 @@ export const PinnedCapabilitiesTrack: React.FC = () => {
       ref={sectionRef}
       aria-label="Empat fokus keahlian utama"
       style={{ contain: 'layout paint' }}
-      className="relative bg-[#EFE6D8] text-[#241914] py-14 sm:py-22 px-5 sm:px-7 md:px-10 lg:px-12 overflow-x-clip"
+      className="relative bg-[#EFE6D8] text-[#241914] py-12 sm:py-16 lg:py-20 px-5 sm:px-8 lg:px-10 2xl:px-12 overflow-x-clip"
     >
       {enableOpposingParallax ? (
         renderDesktopParallaxGrid()
       ) : (
-        <div className="relative z-10 max-w-[1260px] mx-auto space-y-8 sm:space-y-12">
+        <div className="relative z-10 max-w-[1280px] 2xl:max-w-[1400px] mx-auto space-y-8 sm:space-y-10">
           <CapabilitiesHeader />
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5 items-start">
-            <div className="space-y-4 sm:space-y-5">{LEFT_ITEMS.map(renderCard)}</div>
-            <div className="space-y-4 sm:space-y-5 md:mt-6">{RIGHT_ITEMS.map(renderCard)}</div>
+          <div className="contain-grid grid grid-cols-1 md:grid-cols-2 2xl:grid-cols-4 gap-4 sm:gap-5 items-stretch">
+            {CAPABILITY_ITEMS.map(renderCard)}
           </div>
         </div>
       )}
@@ -215,10 +209,10 @@ const CapabilitiesHeader: React.FC = () => (
       </h2>
     </div>
 
-    <MagneticButton maxPull={5}>
+    <MagneticButton maxPull={3}>
       <Link
         to="/skills"
-        data-cursor-label="SKILLS"
+        data-cursor-label="Lihat"
         onMouseEnter={() => prefetchRoute('/skills')}
         onFocus={() => prefetchRoute('/skills')}
         onTouchStart={() => prefetchRoute('/skills')}
@@ -262,20 +256,20 @@ const DesktopCapabilitiesParallax: React.FC<{
         </motion.span>
       </div>
 
-      <div className="relative z-10 max-w-[1260px] mx-auto space-y-10 sm:space-y-12">
+      <div className="relative z-10 max-w-[1280px] 2xl:max-w-[1400px] mx-auto space-y-10 sm:space-y-12">
         <CapabilitiesHeader />
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5 lg:gap-7 items-start">
           <motion.div
             style={{ y: leftColY }}
-            className="space-y-5 lg:space-y-7 will-change-transform"
+            className="space-y-5 lg:space-y-6 will-change-transform"
           >
             {LEFT_ITEMS.map(renderCard)}
           </motion.div>
 
           <motion.div
             style={{ y: rightColY }}
-            className="space-y-5 lg:space-y-7 md:mt-8 will-change-transform"
+            className="space-y-5 lg:space-y-6 md:mt-6 will-change-transform"
           >
             {RIGHT_ITEMS.map(renderCard)}
           </motion.div>

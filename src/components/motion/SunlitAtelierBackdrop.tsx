@@ -36,6 +36,8 @@ export const SunlitAtelierBackdrop: React.FC<SunlitAtelierBackdropProps> = ({
     let targetX = 50;
     let targetY = 42;
     let rafId: number | null = null;
+    let scrollResumeTimer: number | null = null;
+    let isScrolling = false;
     let lastTime = 0;
     let cachedRect: DOMRect | null = null;
 
@@ -45,7 +47,7 @@ export const SunlitAtelierBackdrop: React.FC<SunlitAtelierBackdropProps> = ({
 
     const tick = (now: number) => {
       const stageEl = stageRef.current;
-      if (stageEl && stageEl.dataset.inview === 'false') {
+      if (isScrolling || document.hidden || (stageEl && stageEl.dataset.inview === 'false')) {
         rafId = null;
         return;
       }
@@ -53,7 +55,7 @@ export const SunlitAtelierBackdrop: React.FC<SunlitAtelierBackdropProps> = ({
       const dt = lastTime ? Math.min((now - lastTime) / 1000, 0.05) : 1 / 60;
       lastTime = now;
 
-      const alpha = 1 - Math.exp(-6.0 * dt);
+      const alpha = 1 - Math.exp(-4.8 * dt);
       currentX += (targetX - currentX) * alpha;
       currentY += (targetY - currentY) * alpha;
 
@@ -73,7 +75,7 @@ export const SunlitAtelierBackdrop: React.FC<SunlitAtelierBackdropProps> = ({
     };
 
     const startLoop = () => {
-      if (rafId === null) {
+      if (rafId === null && !isScrolling && !document.hidden) {
         lastTime = 0;
         rafId = window.requestAnimationFrame(tick);
       }
@@ -82,6 +84,7 @@ export const SunlitAtelierBackdrop: React.FC<SunlitAtelierBackdropProps> = ({
     const onPointerEnter = () => syncRect();
 
     const onPointerMove = (event: PointerEvent) => {
+      if (isScrolling) return;
       if (!cachedRect || cachedRect.width === 0 || cachedRect.height === 0) {
         syncRect();
       }
@@ -100,23 +103,40 @@ export const SunlitAtelierBackdrop: React.FC<SunlitAtelierBackdropProps> = ({
       startLoop();
     };
 
-    const invalidateRect = () => {
+    const onResize = () => {
       cachedRect = null;
+    };
+
+    const onScroll = () => {
+      cachedRect = null;
+      isScrolling = true;
+      if (rafId !== null) {
+        window.cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+      if (scrollResumeTimer !== null) {
+        window.clearTimeout(scrollResumeTimer);
+      }
+      scrollResumeTimer = window.setTimeout(() => {
+        scrollResumeTimer = null;
+        isScrolling = false;
+      }, 120);
     };
 
     heroEl.addEventListener('pointerenter', onPointerEnter, { passive: true });
     heroEl.addEventListener('pointermove', onPointerMove, { passive: true });
     heroEl.addEventListener('pointerleave', onPointerLeave, { passive: true });
-    window.addEventListener('resize', invalidateRect, { passive: true });
-    window.addEventListener('scroll', invalidateRect, { passive: true });
+    window.addEventListener('resize', onResize, { passive: true });
+    window.addEventListener('scroll', onScroll, { passive: true });
 
     return () => {
       if (rafId !== null) window.cancelAnimationFrame(rafId);
+      if (scrollResumeTimer !== null) window.clearTimeout(scrollResumeTimer);
       heroEl.removeEventListener('pointerenter', onPointerEnter);
       heroEl.removeEventListener('pointermove', onPointerMove);
       heroEl.removeEventListener('pointerleave', onPointerLeave);
-      window.removeEventListener('resize', invalidateRect);
-      window.removeEventListener('scroll', invalidateRect);
+      window.removeEventListener('resize', onResize);
+      window.removeEventListener('scroll', onScroll);
     };
   }, [canHoverFine, heroRef, stageRef]);
 

@@ -174,9 +174,9 @@ export const ProjectsPage: React.FC = () => {
 
   return (
     <div className="w-full overflow-x-clip">
-      <section className="relative bg-[#241914] text-ivory pt-24 pb-10 sm:pt-32 sm:pb-14 px-4 sm:px-7 md:px-10 lg:px-12 overflow-hidden">
+      <section className="relative bg-[#241914] text-ivory pt-24 sm:pt-28 lg:pt-32 pb-10 sm:pb-14 px-5 sm:px-8 lg:px-10 2xl:px-12 overflow-hidden">
         <CalmBackdrop variant="topo-horizon" tone="dark" />
-        <div className="relative z-10 max-w-[1280px] mx-auto">
+        <div className="relative z-10 max-w-[1280px] 2xl:max-w-[1400px] mx-auto">
           <Reveal variant="up">
             <span className="text-[10px] md:text-xs font-mono uppercase tracking-[0.18em] whitespace-nowrap font-medium text-champagne">
               PROJECTS
@@ -300,8 +300,8 @@ export const ProjectsPage: React.FC = () => {
         tone="dark"
       />
 
-      <section className="relative bg-[#302119] text-ivory py-12 sm:py-16 md:py-20 px-5 sm:px-7 md:px-10 lg:px-12 min-h-[55vh] overflow-hidden">
-        <div className="relative z-10 max-w-[1280px] mx-auto">
+      <section className="relative bg-[#302119] text-ivory py-12 sm:py-16 lg:py-20 px-5 sm:px-8 lg:px-10 2xl:px-12 min-h-[55svh] overflow-hidden">
+        <div className="relative z-10 max-w-[1280px] 2xl:max-w-[1400px] mx-auto">
           {filteredProjects.length === 0 ? (
             <div className="surface-atelier-bevel max-w-xl mx-auto my-8 p-8 sm:p-10 rounded-2xl text-center space-y-5">
               <span className="mx-auto size-12 rounded-full border border-champagne/30 bg-espresso/80 flex items-center justify-center text-champagne">
@@ -341,7 +341,7 @@ export const ProjectsPage: React.FC = () => {
           ) : viewMode === 'index' ? (
             <ProjectPreviewList projects={filteredProjects} />
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-7 items-stretch">
+            <div className="contain-grid grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6 lg:gap-7 items-stretch">
               {[...filteredProjects]
                 .sort((a, b) =>
                   a.slug === 'asis-builder-page-generator'
@@ -387,7 +387,7 @@ export const ProjectsPage: React.FC = () => {
         to="/lab"
         chapterCode="06 · STUDIO LAB"
         label="Studio Lab"
-        subtitle="Lima alat interaktif browser: QA X-Ray, Kompresor WebP, Studio Spring, Audit WCAG, dan Kartu 3D."
+        subtitle="Lima alat interaktif browser: QA X-Ray, Kompresor Gambar, Audit WCAG, Studio Spring, dan Fluid Clamp."
       />
     </div>
   );

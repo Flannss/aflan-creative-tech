@@ -18,7 +18,7 @@ interface PageTransitionProps {
 const SWEEP_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
 /**
- * Editorial Silk Cross-Glide (`280ms`, 100% GPU, ZERO full-page `scale` re-rasterization):
+ * Editorial Silk Cross-Glide (`240ms`, 100% GPU, ZERO full-page `scale` re-rasterization):
  * - Clears CSS `transform` to `none` once settled via `transformTemplate` so `position: sticky`
  *   children inside routes (`AboutPage`, `JourneyPage`, `Selected Works`, etc.) stay rock-solid.
  * - Instant `100ms` crossfade under `prefers-reduced-motion: reduce`.

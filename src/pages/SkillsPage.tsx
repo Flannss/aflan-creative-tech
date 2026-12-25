@@ -14,9 +14,9 @@ import { EASE_LUXURY, SPRING_SILK } from '@/utils/motion';
 import { prefetchRoute } from '@/utils/routePrefetch';
 
 const SHORT_TIER_LABELS: Record<SkillTier, string> = {
-  'Hands-on Experience': 'Hands-on',
-  'Working Knowledge': 'Working',
-  'Currently Learning': 'Learning',
+  'Hands-on Experience': 'Praktik Langsung',
+  'Working Knowledge': 'Terbiasa',
+  'Currently Learning': 'Sedang Dalami',
 };
 
 const CLEAN_DOMAIN_TABS: ReadonlyArray<{ id: string; label: string }> = [
@@ -81,7 +81,7 @@ const DOMAIN_PROOF_MAP: Record<string, DomainProofSpotlight> = {
     image: '/images/kompresor-media.png',
   },
   'network-security-tools': {
-    title: 'CCNA: Introduction to Networks (Cisco · Jul 2026)',
+    title: 'CCNA: Introduction to Networks (Cisco · Juli 2026)',
     summary:
       'Sertifikasi resmi Cisco Networking Academy untuk dasar jaringan, IP addressing, dan publikasi Python JPMBA.',
     ctaLabel: 'Lihat Sertifikat',
@@ -158,9 +158,9 @@ export const SkillsPage: React.FC = () => {
   return (
     <div className="w-full overflow-x-clip">
       {/* Uncluttered Header — Max 1 Control Row (Single-Row Tab Bar Slide) */}
-      <section className="relative bg-[#241914] text-[#FAF6F0] pt-24 pb-10 sm:pt-32 sm:pb-14 px-4 sm:px-7 md:px-10 lg:px-12 overflow-hidden">
+      <section className="relative bg-[#241914] text-[#FAF6F0] pt-24 sm:pt-28 lg:pt-32 pb-10 sm:pb-14 px-5 sm:px-8 lg:px-10 2xl:px-12 overflow-hidden">
         <CalmBackdrop variant="drafting-nodes" tone="dark" />
-        <div className="relative z-10 max-w-[1280px] mx-auto">
+        <div className="relative z-10 max-w-[1280px] 2xl:max-w-[1400px] mx-auto">
           <Reveal variant="up">
             <span className="text-[10px] md:text-xs font-mono uppercase tracking-[0.2em] font-medium text-[#DFC8A6]">
               SKILLS
@@ -301,13 +301,13 @@ export const SkillsPage: React.FC = () => {
                 />
               )}
               <section
-                className={`relative py-12 sm:py-16 md:py-20 px-4 sm:px-7 md:px-10 lg:px-12 ${
+                className={`relative py-12 sm:py-16 lg:py-20 px-5 sm:px-8 lg:px-10 2xl:px-12 ${
                   isLight
                     ? 'bg-[#FAF6F0] text-[#241914]'
                     : 'bg-[#302119] text-[#FAF6F0]'
                 }`}
               >
-              <div className="relative z-10 max-w-[1280px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+              <div className="relative z-10 max-w-[1280px] 2xl:max-w-[1400px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
                 <Reveal variant="up" className="lg:col-span-4 lg:sticky lg:top-28 space-y-3">
                   <div className="flex items-center gap-2.5">
                     <span
@@ -349,7 +349,11 @@ export const SkillsPage: React.FC = () => {
                   </div>
                 </Reveal>
 
-                <div className="lg:col-span-8 grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-4 items-stretch">
+                <div
+                  className={`contain-grid lg:col-span-8 grid grid-cols-1 gap-x-8 gap-y-4 items-stretch ${
+                    domain.items.length >= 5 ? 'md:grid-cols-2 2xl:grid-cols-3' : 'md:grid-cols-2'
+                  }`}
+                >
                   {domain.items.map((item) => {
                     const proofLinks = getSkillProofLinks(item);
                     const isExpanded = activeSkillName === item.name;

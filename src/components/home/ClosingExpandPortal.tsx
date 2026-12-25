@@ -1,41 +1,15 @@
-import React, { useRef } from 'react';
+import React from 'react';
 import { Link } from 'react-router-dom';
-import {
-  motion,
-  useReducedMotion,
-  useScroll,
-  useTransform,
-  type MotionValue,
-} from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
 import { ArrowRight, ArrowUpRight, FileText } from 'lucide-react';
 import { CalmBackdrop } from '@/components/motion/CalmBackdrop';
 import { MagneticButton } from '@/components/motion/MagneticButton';
 import { SpotlightCard } from '@/components/motion/SpotlightCard';
 import { contactData } from '@/data/contact';
 import { openCvModal } from '@/data/cv';
-import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { useSpecularBorder } from '@/hooks/useSpecularBorder';
+import { EASE_LUXURY } from '@/utils/motion';
 import { prefetchRoute } from '@/utils/routePrefetch';
-
-const EYEBROW_CHARS = Array.from('MARI BERKARYA');
-const EYEBROW_DEPTHS = [-5, 4, -3, 6, 0, -4, 5, -6, 3, -4, 6, -3, 5] as const;
-
-const ParallaxEyebrowChar: React.FC<{
-  char: string;
-  depth: number;
-  progress: MotionValue<number>;
-  active: boolean;
-}> = ({ char, depth, progress, active }) => {
-  const y = useTransform(progress, [0, 1], active ? [depth, -depth * 0.6] : [0, 0]);
-  if (char === ' ') {
-    return <span className="inline-block w-[0.55em]" aria-hidden="true" />;
-  }
-  return (
-    <motion.span style={{ y }} className="inline-block will-change-transform">
-      {char}
-    </motion.span>
-  );
-};
 
 const EtchedAmdzWatermark: React.FC<{ className?: string }> = ({ className = '' }) => (
   <svg
@@ -61,57 +35,33 @@ const EtchedAmdzWatermark: React.FC<{ className?: string }> = ({ className = '' 
 );
 
 /**
- * Single-Viewport Architectural Closing Stage (`#211814` right beneath `AmdzBrandPhilosophy`):
- * - Eliminates the empty `145vh` sticky void completely.
- * - Combines Warm God Rays, Letter Parallax on `MARI BERKARYA`, Spotlight Hover on the Warm Walnut
- *   atelier plate (`scale: 0.96 -> 1`), etched AMDZ hairline, and MagneticButton CTAs.
+ * Single-Viewport Architectural Closing Stage (`#241914` right beneath `AmdzBrandPhilosophy`):
+ * - Uses one-shot GPU `whileInView` reveal (`once: true`) + `.cv-section` offscreen skip
+ *   instead of competing `useScroll` parallax near document bottom.
  */
 export const ClosingExpandPortal: React.FC = () => {
-  const sectionRef = useRef<HTMLElement | null>(null);
   const prefersReducedMotion = useReducedMotion();
-  const isTabletOrDesktop = useMediaQuery('(min-width: 768px)');
-  const isDesktop = useMediaQuery('(min-width: 1024px)');
   const specularProps = useSpecularBorder();
   const disableMotion = Boolean(prefersReducedMotion);
-  const enableParallax = isTabletOrDesktop && !disableMotion;
-
-  const { scrollYProgress } = useScroll({
-    target: sectionRef,
-    offset: ['start 92%', 'end start'],
-  });
-
-  const plateScale = useTransform(
-    scrollYProgress,
-    [0, 0.36, 0.72, 1],
-    disableMotion ? [1, 1, 1, 1] : isDesktop ? [0.95, 1, 1, 0.985] : [0.96, 1, 1, 1],
-  );
-  const plateY = useTransform(
-    scrollYProgress,
-    [0, 0.36, 0.72, 1],
-    disableMotion ? [0, 0, 0, 0] : isDesktop ? [18, 0, 0, 10] : [14, 0, 0, 0],
-  );
-  const plateOpacity = useTransform(
-    scrollYProgress,
-    [0, 0.32, 0.85, 1],
-    disableMotion ? [1, 1, 1, 1] : [0.82, 1, 1, 0.94],
-  );
 
   return (
     <section
-      ref={sectionRef}
       aria-label="Ajakan kolaborasi dan kontak"
-      className="relative bg-[#241914] text-[#FAF6F0] pt-14 sm:pt-22 pb-16 sm:pb-24 px-5 sm:px-7 md:px-10 lg:px-12 overflow-hidden"
+      className="cv-section relative bg-[#241914] text-[#FAF6F0] py-12 sm:py-16 lg:py-20 px-5 sm:px-8 lg:px-10 2xl:px-12 overflow-hidden"
     >
       <CalmBackdrop variant="silk-caustic" tone="dark" />
 
       <motion.div
         {...specularProps}
-        style={{ scale: plateScale, y: plateY, opacity: plateOpacity }}
-        className="relative z-10 max-w-[1200px] mx-auto will-change-[transform,opacity]"
+        initial={disableMotion ? false : { opacity: 0, y: 16 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, amount: 0.12 }}
+        transition={{ duration: 0.48, ease: EASE_LUXURY }}
+        className="relative z-10 max-w-[1280px] 2xl:max-w-[1400px] mx-auto"
       >
         <SpotlightCard
           tone="dark"
-          className="surface-atelier-bevel specular-card rounded-2xl px-6 py-12 sm:px-12 sm:py-16 md:py-20 text-center"
+          className="surface-atelier-bevel specular-card rounded-2xl p-5 sm:px-10 sm:py-14 lg:py-18 text-center"
         >
           {/* Subtle Static Warm Bronze Radial Glow */}
           <div
@@ -129,22 +79,8 @@ export const ClosingExpandPortal: React.FC = () => {
           </div>
 
           <div className="relative z-20 max-w-2xl mx-auto space-y-5">
-            {/* Letter Parallax Eyebrow */}
-            <p
-              aria-label="Mari Berkarya"
-              className="font-mono text-[10px] sm:text-[11px] tracking-[0.26em] uppercase text-[#DFC8A6]"
-            >
-              <span aria-hidden="true" className="inline-flex items-center justify-center">
-                {EYEBROW_CHARS.map((char, idx) => (
-                  <ParallaxEyebrowChar
-                    key={`${char}-${idx}`}
-                    char={char}
-                    depth={EYEBROW_DEPTHS[idx % EYEBROW_DEPTHS.length]}
-                    progress={scrollYProgress}
-                    active={enableParallax}
-                  />
-                ))}
-              </span>
+            <p className="font-mono text-[10px] sm:text-[11px] tracking-[0.26em] uppercase text-[#DFC8A6]">
+              MARI BERKARYA
             </p>
 
             <h2 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-light leading-[1.12] text-[#F6F1E9]">
@@ -156,10 +92,10 @@ export const ClosingExpandPortal: React.FC = () => {
             </p>
 
             <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
-              <MagneticButton maxPull={7}>
+              <MagneticButton maxPull={3}>
                 <Link
                   to="/contact"
-                  data-cursor-label="TALK"
+                  data-cursor-label="Buka"
                   onMouseEnter={() => prefetchRoute('/contact')}
                   onFocus={() => prefetchRoute('/contact')}
                   onTouchStart={() => prefetchRoute('/contact')}
@@ -173,11 +109,11 @@ export const ClosingExpandPortal: React.FC = () => {
                 </Link>
               </MagneticButton>
 
-              <MagneticButton maxPull={6}>
+              <MagneticButton maxPull={3}>
                 <button
                   type="button"
                   onClick={openCvModal}
-                  data-cursor-label="CV"
+                  data-cursor-label="Buka"
                   className="btn-atelier-ghost inline-flex items-center gap-2 min-h-[46px] px-5 py-3 rounded-full border border-[#E5D0AE]/40 bg-[#241914]/70 text-[#FAF6F0] hover:border-[#E5D0AE] hover:text-[#E5D0AE] font-mono text-[11px] tracking-[0.15em] uppercase transition-all duration-300 cursor-pointer"
                 >
                   <FileText className="size-3.5 text-[#E5D0AE]" aria-hidden="true" />
@@ -185,12 +121,12 @@ export const ClosingExpandPortal: React.FC = () => {
                 </button>
               </MagneticButton>
 
-              <MagneticButton maxPull={6}>
+              <MagneticButton maxPull={3}>
                 <a
                   href={contactData.linkedinHref}
                   target="_blank"
                   rel="noopener noreferrer"
-                  data-cursor-label="OPEN"
+                  data-cursor-label="Buka"
                   className="btn-atelier-ghost group inline-flex items-center gap-1.5 min-h-[46px] px-5 py-3 rounded-full border border-[#E5D0AE]/30 bg-transparent text-[#EFE6D8] hover:border-[#E5D0AE] hover:text-[#FAF6F0] font-mono text-[11px] tracking-[0.15em] uppercase transition-all duration-300"
                 >
                   <span>LinkedIn</span>

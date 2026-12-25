@@ -279,7 +279,7 @@ export const ContactPage: React.FC = () => {
       setSubmitPhase('success');
       setIsActivationNotice(false);
       setFeedbackMessage(
-        `Terima kasih, ${trimmedName}. Pesan Anda telah terkirim langsung ke inbox Aflan (${contactData.email}) dan akan dibalas ke ${trimmedEmail}.`,
+        `Terima kasih, ${trimmedName}. Pesanmu sudah terkirim langsung ke inbox Aflan (${contactData.email}) dan akan dibalas ke ${trimmedEmail}.`,
       );
       setValues({
         name: '',
@@ -287,7 +287,7 @@ export const ContactPage: React.FC = () => {
         subject: SUBJECT_PRESETS[0],
         message: '',
       });
-      showToast('Pesan Terkirim Langsung', 'Pesan Anda telah masuk ke inbox Aflan.');
+      showToast('Pesan Terkirim Langsung', 'Pesanmu sudah masuk ke inbox Aflan.');
 
       resetSuccessTimerRef.current = window.setTimeout(() => {
         resetSuccessTimerRef.current = null;
@@ -387,9 +387,9 @@ export const ContactPage: React.FC = () => {
 
   return (
     <div className="w-full overflow-x-clip">
-      <section className="relative bg-[#FAF6F0] text-espresso pt-24 pb-10 sm:pt-32 sm:pb-14 px-4 sm:px-7 md:px-10 lg:px-12 overflow-hidden">
+      <section className="relative bg-[#FAF6F0] text-espresso pt-24 sm:pt-28 lg:pt-32 pb-10 sm:pb-14 px-5 sm:px-8 lg:px-10 2xl:px-12 overflow-hidden">
         <CalmBackdrop variant="silk-caustic" tone="light" />
-        <div className="relative z-10 max-w-[1280px] mx-auto">
+        <div className="relative z-10 max-w-[1280px] 2xl:max-w-[1400px] mx-auto">
           <Reveal
             variant="up"
             className="flex flex-wrap items-center justify-between gap-4"
@@ -437,9 +437,9 @@ export const ContactPage: React.FC = () => {
 
       <section
         data-nav-surface="dark"
-        className="relative bg-[#241914] text-ivory py-14 sm:py-16 md:py-20 lg:py-24 px-5 sm:px-7 md:px-10 lg:px-12 overflow-hidden"
+        className="relative bg-[#241914] text-ivory py-12 sm:py-16 lg:py-20 px-5 sm:px-8 lg:px-10 2xl:px-12 overflow-hidden"
       >
-        <div className="relative z-10 max-w-[1280px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
+        <div className="relative z-10 max-w-[1280px] 2xl:max-w-[1400px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 2xl:gap-14 items-start">
           {/* KOLOM KIRI: KANAL LANGSUNG, KETERSEDIAAN & KONTAK CEPAT */}
           <Reveal variant="up" className="lg:col-span-5 min-w-0 space-y-6">
             {/* Availability & Location Header Card (Warm Walnut Desk Surface) */}
@@ -618,8 +618,8 @@ export const ContactPage: React.FC = () => {
                       <span className="block text-[10px] font-mono uppercase tracking-[0.15em] text-champagne">
                         WHATSAPP
                       </span>
-                      <span className="block font-serif text-lg text-ivory group-hover:text-champagne transition-colors truncate">
-                        {contactData.whatsappNumber}
+                      <span className="block font-serif text-lg text-ivory group-hover:text-champagne transition-colors truncate tabular-nums">
+                        {contactData.whatsappDisplay}
                       </span>
                     </div>
                   </div>
@@ -686,7 +686,7 @@ export const ContactPage: React.FC = () => {
 
           {/* KOLOM KANAN: FORM PESAN LANGSUNG KE INBOX (Focal Block 4/4: surface-paper-stack) */}
           <Reveal variant="up" delay={0.1} className="lg:col-span-7 min-w-0">
-            <div className="surface-warm-stationery surface-paper-stack surface-paper-stack-on-dark w-full max-w-full min-w-0 rounded-2xl text-espresso p-6 sm:p-8 md:p-10 lg:p-12">
+            <div className="surface-warm-stationery surface-paper-stack surface-paper-stack-on-dark w-full max-w-full min-w-0 rounded-2xl text-espresso p-5 sm:p-8 lg:p-10 2xl:p-12">
               <div className="pb-6 mb-6 border-b border-espresso/15 space-y-4">
                 <div className="space-y-2">
                   <div className="flex items-center justify-between gap-3">

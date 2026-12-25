@@ -102,9 +102,9 @@ export const AmdzBrandPhilosophy: React.FC = () => {
   return (
     <section
       aria-label="Filosofi Logo Brand AMDZ"
-      className="relative bg-[#241914] text-ivory py-14 sm:py-18 md:py-22 lg:py-24 px-5 sm:px-7 md:px-10 lg:px-12 overflow-x-clip"
+      className="cv-section relative bg-[#241914] text-ivory py-12 sm:py-16 lg:py-20 px-5 sm:px-8 lg:px-10 2xl:px-12 overflow-x-clip"
     >
-      <div className="relative z-10 max-w-[1440px] mx-auto space-y-10 lg:space-y-12">
+      <div className="relative z-10 max-w-[1280px] 2xl:max-w-[1400px] mx-auto space-y-10 lg:space-y-12">
         <HairlineRule tone="champagne" />
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
@@ -338,7 +338,7 @@ export const AmdzBrandPhilosophy: React.FC = () => {
               />
               <p className="font-sans text-sm sm:text-base text-ivory/80 leading-[1.72] max-w-2xl">
                 Diambil dari inisial{' '}
-                <span className="font-medium text-ivory">Aflan Mu&apos;afa Dzulfiqar</span>. Arahkan kursor atau klik tiap huruf di bawah untuk melihat garis strukturnya.
+                <span className="font-medium text-ivory">Aflan Mu&apos;afa Dzulfiqar</span>. Klik tiap huruf di bawah untuk melihat garis struktur dan prinsip kerjanya.
               </p>
             </div>
 
@@ -365,7 +365,6 @@ export const AmdzBrandPhilosophy: React.FC = () => {
                           role="tab"
                           aria-selected={active}
                           onClick={() => setActiveId(pillar.id)}
-                          onMouseEnter={() => setActiveId(pillar.id)}
                           className="relative z-10 w-full min-h-[54px] py-3.5 px-4 sm:px-5 flex items-center justify-between gap-4 text-left cursor-pointer"
                         >
                           <div className="flex items-baseline gap-3.5 sm:gap-5 min-w-0">

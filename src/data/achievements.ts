@@ -43,7 +43,7 @@ export const achievementsData: AchievementEntry[] = [
     category: 'Sertifikasi',
     title: 'CCNA: Introduction to Networks',
     issuer: 'Cisco Networking Academy',
-    dateLabel: 'Jul 2026',
+    dateLabel: 'Juli 2026',
     status: 'Kredensial Terverifikasi',
     summary:
       'Menyelesaikan sertifikasi dasar jaringan komputer lewat Cisco Networking Academy pada Juli 2026.',
@@ -112,7 +112,7 @@ export const achievementsData: AchievementEntry[] = [
     category: 'Organisasi',
     title: 'Kepala Bidang Kaderisasi · HMPSTI',
     issuer: 'Himpunan Mahasiswa Program Studi Teknologi Informasi · Amikom Purwokerto',
-    dateLabel: '2025 – Sekarang',
+    dateLabel: '2025–Sekarang',
     status: 'Milestone Terverifikasi',
     summary:
       'Mengurus program kaderisasi, pengembangan anggota, dan ritme kerja bareng lintas pengurus di HMPSTI.',
@@ -138,7 +138,7 @@ export const achievementsData: AchievementEntry[] = [
     category: 'Akademik',
     title: 'Mahasiswa S1 Teknologi Informasi (TI24A · Semester 5)',
     issuer: 'Fakultas Ilmu Komputer · Universitas Amikom Purwokerto',
-    dateLabel: '2024 – Sekarang',
+    dateLabel: '2024–Sekarang',
     status: 'Milestone Terverifikasi',
     summary:
       'Sedang menempuh kuliah S1 Teknologi Informasi (TI24A, Semester 5) di Universitas Amikom Purwokerto selepas lulus dari SMK Wiworotomo Purwokerto.',

@@ -94,7 +94,7 @@ export const cvData = {
       id: 'edu-amikom',
       institution: 'Universitas Amikom Purwokerto',
       detail: 'S1 Teknologi Informasi (TI24A) · Fakultas Ilmu Komputer',
-      period: '2024 – Sekarang · Semester 5 Aktif',
+      period: '2024–Sekarang · Semester 5',
     },
     {
       id: 'edu-smk',
@@ -148,7 +148,7 @@ export const cvData = {
       period: 'Magang Kampus Berdampak',
       highlights: [
         'Merancang alur penerapan templat ASIS Builder (profil, kabar, kontak, halaman lembaga) dan pengisian otomatis data akun lembaga supaya situs sekolah siap terbit rapi lintas perangkat (Laravel, PHP, Tailwind CSS, Alpine.js).',
-        'Mengevaluasi 1.950 komponen ASIS Builder secara sistematis: 769 komponen lolos standar produksi (39.4%) dan 1.181 catatan perbaikan terdokumentasi rapi lengkap dengan bukti visual untuk tim pengembang.',
+        'Mengevaluasi 1.950 komponen ASIS Builder satu per satu: 769 komponen lolos standar produksi (39.4%) dan 1.181 catatan perbaikan terdokumentasi rapi lengkap dengan bukti visual untuk tim pengembang.',
       ],
     },
     {
@@ -203,7 +203,7 @@ export const cvData = {
     {
       id: 'org-hmpsti',
       organization: 'HMPSTI — Universitas Amikom Purwokerto',
-      rolePeriod: 'Kepala Bidang Kaderisasi · 2025 – Sekarang',
+      rolePeriod: 'Kepala Bidang Kaderisasi · 2025–Sekarang',
       summary:
         'Mengawal program kaderisasi anggota, Bonding & Upgrading, Evaluasi Kinerja pengurus, serta Malam Keakraban (Makrab TI).',
     },
@@ -231,6 +231,6 @@ export function buildCvPlainSummary(): string {
     '',
     profileSummary,
     '',
-    'Sorotan Utama: Magang PT Puskomedia (ASIS Builder · Audit QA 1.950 komponen, 769 lolos standar, 1.181 catatan perbaikan), Co-Founder SatuRuang Creative, Kepala Bidang Kaderisasi HMPSTI, Cisco CCNA (Jul 2026), Publikasi JPMBA Vol. 3 No. 11 (2026).',
+    'Sorotan Utama: Magang PT Puskomedia (ASIS Builder · Audit QA 1.950 komponen, 769 lolos standar, 1.181 catatan perbaikan), Co-Founder SatuRuang Creative, Kepala Bidang Kaderisasi HMPSTI, Cisco CCNA (Juli 2026), Publikasi JPMBA Vol. 3 No. 11 (2026).',
   ].join('\n');
 }

@@ -36,7 +36,7 @@ const PALETTE = ['#DFC8A6', '#FAF3E6', '#E5C694', '#B98D61', '#C73D4D'] as const
 
 /**
  * 120fps delta-time normalized Fireworks / Confetti Celebration Overlay:
- * - Zero ctx.shadowBlur, capped DPR, auto-stops rAF cleanly after 3.5s (0 idle burn).
+ * - Zero canvas shadow blur, capped DPR, auto-stops rAF cleanly after 3.5s (0 idle burn).
  * - Respects prefers-reduced-motion and plays a brief synthesized victory chord.
  */
 export const VictoryCelebration: React.FC<VictoryCelebrationProps> = ({

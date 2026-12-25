@@ -10,6 +10,7 @@ export interface ContactChannel {
 export const contactData = {
   email: 'aflanmuafazulfiqar02@gmail.com',
   whatsappNumber: '+6283146134546',
+  whatsappDisplay: '+62 831-4613-4546',
   whatsappHref: 'https://wa.me/6283146134546',
   linkedinLabel: 'linkedin.com/in/aflan-muafa-dzulfiqar',
   linkedinHref:
@@ -42,7 +43,7 @@ export const contactData = {
     {
       id: 'whatsapp',
       label: 'WhatsApp',
-      value: '+6283146134546',
+      value: '+62 831-4613-4546',
       displayHint: 'Chat langsung kalau butuh respon cepat',
       href: 'https://wa.me/6283146134546',
       external: true,

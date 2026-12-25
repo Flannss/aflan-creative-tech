@@ -112,8 +112,8 @@ export const VelocityMarqueeBridge: React.FC<VelocityMarqueeBridgeProps> = ({
     baseXBottom.set(wrapPercent(-50, 0, baseXBottom.get() - stepBottom));
   });
 
-  const topX = useTransform(baseXTop, (v) => `${v}%`);
-  const bottomX = useTransform(baseXBottom, (v) => `${v}%`);
+  const topTransform = useTransform(baseXTop, (v) => `translate3d(${v}%, 0, 0)`);
+  const bottomTransform = useTransform(baseXBottom, (v) => `translate3d(${v}%, 0, 0)`);
 
   return (
     <section
@@ -123,10 +123,10 @@ export const VelocityMarqueeBridge: React.FC<VelocityMarqueeBridgeProps> = ({
       className="micro-guilloche-dark relative w-full bg-linear-to-b from-[#241914] via-[#2A1D16] to-[#302119] py-6 sm:py-8 border-y border-[#E5D0AE]/14 overflow-x-clip select-none"
     >
       <div className="space-y-3 sm:space-y-3.5 overflow-hidden">
-        {/* Track 1: Primary Editorial Serif (Slow Steady Glide + Velocity Boost) */}
+        {/* Track 1: Primary Editorial Serif (Pure GPU translate3d + Velocity Boost) */}
         <div className="overflow-hidden">
           <motion.div
-            style={{ x: prefersReducedMotion ? '0%' : topX }}
+            style={{ transform: prefersReducedMotion ? 'translate3d(0%, 0, 0)' : topTransform }}
             className="flex w-max items-center will-change-transform"
           >
             {[0, 1].map((dupIdx) => (
@@ -159,10 +159,10 @@ export const VelocityMarqueeBridge: React.FC<VelocityMarqueeBridgeProps> = ({
           </motion.div>
         </div>
 
-        {/* Track 2: Counter-Direction Subtle Monospace (Muted Caramel/Bronze) */}
+        {/* Track 2: Counter-Direction Subtle Monospace (Pure GPU translate3d) */}
         <div className="overflow-hidden">
           <motion.div
-            style={{ x: prefersReducedMotion ? '0%' : bottomX }}
+            style={{ transform: prefersReducedMotion ? 'translate3d(0%, 0, 0)' : bottomTransform }}
             className="flex w-max items-center will-change-transform"
           >
             {[0, 1].map((dupIdx) => (
