@@ -488,7 +488,7 @@ export const GamesPage: React.FC = () => {
                   onClick={() => setSoundMuted((prev) => !prev)}
                   aria-pressed={soundMuted}
                   aria-label={soundMuted ? 'Aktifkan suara arena' : 'Bisukan suara arena'}
-                  className="inline-flex items-center justify-center size-8 rounded-full border border-[#4B3529] bg-[#1B120E] text-[#E5D0AE] hover:border-[#E5D0AE] transition-colors cursor-pointer"
+                  className="hit-expand-44 inline-flex items-center justify-center size-8 rounded-full border border-[#4B3529] bg-[#1B120E] text-[#E5D0AE] hover:border-[#E5D0AE] transition-colors cursor-pointer"
                 >
                   {soundMuted ? (
                     <VolumeX className="size-3.5" aria-hidden="true" />
@@ -526,7 +526,7 @@ export const GamesPage: React.FC = () => {
                   onClick={() => setSoundMuted((prev) => !prev)}
                   aria-pressed={soundMuted}
                   aria-label={soundMuted ? 'Aktifkan suara' : 'Bisukan suara'}
-                  className="inline-flex items-center justify-center size-9 rounded-full border border-[#4B3529] bg-[#241914] text-[#E5D0AE] hover:border-[#E5D0AE] transition-colors cursor-pointer"
+                  className="hit-expand-44 inline-flex items-center justify-center size-9 rounded-full border border-[#4B3529] bg-[#241914] text-[#E5D0AE] hover:border-[#E5D0AE] transition-colors cursor-pointer"
                 >
                   {soundMuted ? (
                     <VolumeX className="size-3.5" aria-hidden="true" />

@@ -280,10 +280,10 @@ export const SkillsPage: React.FC = () => {
                     data-cursor="view"
                     onMouseEnter={() => prefetchRoute(activeProof.to)}
                     onFocus={() => prefetchRoute(activeProof.to)}
-                    className="btn-atelier-primary relative z-10 self-start md:self-center shrink-0 inline-flex items-center gap-2 min-h-[44px] sm:min-h-[40px] px-4 py-2 rounded-full bg-[#E5D0AE] text-[#241914] hover:bg-[#FAF6F0] font-mono text-[10px] tracking-[0.15em] uppercase font-medium transition-colors"
+                    className="btn-atelier-primary group relative z-10 self-start md:self-center shrink-0 inline-flex items-center gap-2 min-h-[44px] sm:min-h-[40px] px-4 py-2 rounded-full bg-[#E5D0AE] text-[#241914] hover:bg-[#FAF6F0] font-mono text-[10px] tracking-[0.15em] uppercase font-medium transition-colors"
                   >
                     <span>{activeProof.ctaLabel}</span>
-                    <ArrowRight className="size-3.5" aria-hidden="true" />
+                    <ArrowRight className="size-3.5 transition-transform duration-250 group-hover:translate-x-[3px]" aria-hidden="true" />
                   </Link>
                 </SpotlightCard>
               </motion.div>

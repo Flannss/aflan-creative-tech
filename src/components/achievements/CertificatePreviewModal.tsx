@@ -80,10 +80,11 @@ export const CertificatePreviewModal: React.FC<CertificatePreviewModalProps> = (
             role="dialog"
             aria-modal="true"
             aria-label={`${documentTypeLabel}: ${entry.title}`}
+            style={{ transformOrigin: 'center center' }}
             initial={
               prefersReducedMotion
                 ? { opacity: 0 }
-                : { opacity: 0, y: 18, scale: 0.98 }
+                : { opacity: 0, y: 10, scale: 0.95 }
             }
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={
@@ -91,13 +92,13 @@ export const CertificatePreviewModal: React.FC<CertificatePreviewModalProps> = (
                 ? { opacity: 0 }
                 : {
                     opacity: 0,
-                    y: 12,
-                    scale: 0.985,
-                    transition: { duration: 0.2, ease: EASE_LUXURY },
+                    y: 8,
+                    scale: 0.96,
+                    transition: { duration: 0.16, ease: EASE_LUXURY },
                   }
             }
             transition={{
-              duration: prefersReducedMotion ? 0.14 : 0.36,
+              duration: prefersReducedMotion ? 0.12 : 0.22,
               ease: EASE_LUXURY,
             }}
             onClick={(e) => e.stopPropagation()}
@@ -130,7 +131,7 @@ export const CertificatePreviewModal: React.FC<CertificatePreviewModalProps> = (
                   type="button"
                   onClick={onClose}
                   aria-label="Tutup pratinjau dokumen PDF"
-                  className="size-11 rounded-full border border-champagne/28 bg-espresso/75 flex items-center justify-center text-champagne hover:bg-champagne hover:text-obsidian transition-colors cursor-pointer"
+                  className="hit-expand-44 size-10 sm:size-11 rounded-full border border-champagne/28 bg-espresso/75 flex items-center justify-center text-champagne hover:bg-champagne hover:text-obsidian transition-colors cursor-pointer"
                 >
                   <X className="size-4" aria-hidden="true" />
                 </button>

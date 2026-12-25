@@ -86,10 +86,11 @@ export const ProjectPreviewModal: React.FC<ProjectPreviewModalProps> = ({
             role="dialog"
             aria-modal="true"
             aria-label={`Pratinjau Case Study: ${project.title}`}
+            style={{ transformOrigin: 'center center' }}
             initial={
               prefersReducedMotion
                 ? { opacity: 0 }
-                : { opacity: 0, y: 18, scale: 0.98 }
+                : { opacity: 0, y: 10, scale: 0.95 }
             }
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={
@@ -97,13 +98,13 @@ export const ProjectPreviewModal: React.FC<ProjectPreviewModalProps> = ({
                 ? { opacity: 0 }
                 : {
                     opacity: 0,
-                    y: 12,
-                    scale: 0.985,
-                    transition: { duration: 0.2, ease: EASE_LUXURY },
+                    y: 8,
+                    scale: 0.96,
+                    transition: { duration: 0.16, ease: EASE_LUXURY },
                   }
             }
             transition={{
-              duration: prefersReducedMotion ? 0.14 : 0.38,
+              duration: prefersReducedMotion ? 0.12 : 0.22,
               ease: EASE_LUXURY,
             }}
             onClick={(e) => e.stopPropagation()}
@@ -125,7 +126,7 @@ export const ProjectPreviewModal: React.FC<ProjectPreviewModalProps> = ({
                 type="button"
                 onClick={onClose}
                 aria-label="Tutup pratinjau proyek"
-                className="relative z-10 shrink-0 size-10 sm:size-9 rounded-full border border-champagne/25 bg-espresso/80 flex items-center justify-center text-champagne hover:bg-champagne hover:text-obsidian transition-colors cursor-pointer"
+                className="hit-expand-44 relative z-10 shrink-0 size-10 sm:size-9 rounded-full border border-champagne/25 bg-espresso/80 flex items-center justify-center text-champagne hover:bg-champagne hover:text-obsidian transition-colors cursor-pointer"
               >
                 <X className="size-4" aria-hidden="true" />
               </button>
@@ -193,7 +194,7 @@ export const ProjectPreviewModal: React.FC<ProjectPreviewModalProps> = ({
 
               <div className="space-y-2.5 pt-1">
                 <p className="text-[10px] md:text-xs font-mono uppercase tracking-[0.15em] text-champagne">
-                  VERIFIED OUTCOMES
+                  HASIL UTAMA
                 </p>
                 <ul className="space-y-2">
                   {project.outcomes.slice(0, 3).map((outcome) => (
@@ -231,11 +232,11 @@ export const ProjectPreviewModal: React.FC<ProjectPreviewModalProps> = ({
                   skipFocusRestoreRef.current = true;
                   onClose();
                 }}
-                className="group inline-flex items-center gap-2 min-h-[44px] sm:min-h-0 px-5 py-2.5 rounded-full bg-champagne text-obsidian font-mono text-[11px] tracking-[0.16em] uppercase font-medium hover:bg-ivory active:scale-[0.97] transition-all"
+                className="btn-atelier-primary group inline-flex items-center gap-2 min-h-[44px] sm:min-h-0 px-5 py-2.5 rounded-full bg-champagne text-obsidian font-mono text-[11px] tracking-[0.16em] uppercase font-medium hover:bg-ivory transition-all"
               >
-                <KineticLabel>Buka Case Study Penuh</KineticLabel>
+                <KineticLabel>Buka Studi Kasus</KineticLabel>
                 <ArrowUpRight
-                  className="size-3.5 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 motion-reduce:transform-none"
+                  className="size-3.5 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 motion-reduce:transform-none"
                   aria-hidden="true"
                 />
               </Link>
@@ -247,7 +248,8 @@ export const ProjectPreviewModal: React.FC<ProjectPreviewModalProps> = ({
                       ? `${window.location.origin}/projects/${project.slug}`
                       : `https://aflandossier.vercel.app/projects/${project.slug}`
                   }
-                  label="Copy Link"
+                  label="Salin Tautan"
+                  copiedLabel="Tersalin"
                   surface="dark"
                   size="sm"
                 />
@@ -263,7 +265,7 @@ export const ProjectPreviewModal: React.FC<ProjectPreviewModalProps> = ({
                     href={project.liveUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 min-h-[44px] sm:min-h-[38px] px-4 py-2 rounded-full border border-champagne/25 text-champagne font-mono text-[10px] tracking-[0.16em] uppercase hover:border-champagne hover:text-ivory transition-colors"
+                    className="btn-atelier-ghost inline-flex items-center gap-1.5 min-h-[44px] sm:min-h-[38px] px-4 py-2 rounded-full border border-champagne/25 text-champagne font-mono text-[10px] tracking-[0.16em] uppercase hover:border-champagne hover:text-ivory transition-colors"
                   >
                     <span>{project.liveUrlLabel ?? 'Live App'}</span>
                     <ExternalLink className="size-3" aria-hidden="true" />
@@ -276,9 +278,9 @@ export const ProjectPreviewModal: React.FC<ProjectPreviewModalProps> = ({
                       skipFocusRestoreRef.current = true;
                       onClose();
                     }}
-                    className="inline-flex items-center gap-1.5 min-h-[44px] sm:min-h-[38px] px-4 py-2 rounded-full border border-champagne/25 text-champagne font-mono text-[10px] tracking-[0.16em] uppercase hover:border-champagne hover:text-ivory transition-colors"
+                    className="btn-atelier-ghost inline-flex items-center gap-1.5 min-h-[44px] sm:min-h-[38px] px-4 py-2 rounded-full border border-champagne/25 text-champagne font-mono text-[10px] tracking-[0.16em] uppercase hover:border-champagne hover:text-ivory transition-colors"
                   >
-                    <span>Creative Lab</span>
+                    <span>Studio Lab</span>
                     <ArrowUpRight className="size-3" aria-hidden="true" />
                   </Link>
                 )}

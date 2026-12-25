@@ -88,7 +88,7 @@ export const cvData = {
     portfolioUrl: personalData.siteUrl,
   },
   profileSummary:
-    'Mahasiswa S1 Teknologi Informasi (TI24A, Semester 5) di Universitas Amikom Purwokerto yang terbiasa membangun antarmuka web modern dan menguji kualitas produk secara langsung. Berpengalaman mengevaluasi 1.950 komponen ASIS Builder saat magang di PT Puskomedia, ikut membangun studio SatuRuang Creative, serta aktif mengurus kaderisasi HMPSTI.',
+    'Mahasiswa S1 Teknologi Informasi (TI24A, Semester 5) Universitas Amikom Purwokerto yang terbiasa membangun antarmuka web modern dan menguji kualitas produk secara langsung. Berpengalaman mengaudit 1.950 komponen ASIS Builder di PT Puskomedia, ikut membangun SatuRuang Creative, dan memimpin Kaderisasi HMPSTI.',
   education: [
     {
       id: 'edu-amikom',
@@ -147,27 +147,27 @@ export const cvData = {
       organization: 'PT Puskomedia Indonesia Kreatif',
       period: 'Magang Kampus Berdampak',
       highlights: [
-        'Merancang alur penerapan templat ASIS Builder (profil, kabar, kontak, halaman lembaga) dan pengisian otomatis data akun lembaga supaya situs sekolah siap terbit rapi lintas perangkat (Laravel, PHP, Tailwind CSS, Alpine.js).',
-        'Mengevaluasi 1.950 komponen ASIS Builder satu per satu: 769 komponen lolos standar produksi (39.4%) dan 1.181 catatan perbaikan terdokumentasi rapi lengkap dengan bukti visual untuk tim pengembang.',
+        'Merancang alur templat halaman (profil, kabar, kontak, lembaga) dan pengisian otomatis data akun lembaga pada ASIS Builder (Laravel, PHP, Tailwind CSS, Alpine.js).',
+        'Mengaudit 1.950 komponen ASIS Builder: 769 lolos standar produksi (39,4%) dan 1.181 catatan perbaikan terdokumentasi lengkap dengan bukti visual untuk tim pengembang.',
       ],
     },
     {
       id: 'exp-saturuang',
       role: 'Co-Founder · Developer & Visual Designer',
-      organization: 'SatuRuang Creative',
-      period: 'Studio Aktif · Purwokerto',
+      organization: 'SatuRuang Creative · Purwokerto',
+      period: 'Studio Aktif',
       highlights: [
-        'Mengembangkan web showcase studio (saturuangcreative.framer.website) dan platform RuangHijau Nusantara, serta merancang UI/UX dan desain visual bersama tim dari konsep sampai serah terima.',
-        'Menangani proyek klien Bapak Indra Nurseto (Sokaraja) dalam 3 hari kerja beserta pra-cetak CMYK 150–300 DPI, QC fisik, dan tata kelola dokumen (Quotation, SPK, PRD, Lisensi, Invoice, BAST).',
+        'Mengembangkan situs studio (saturuangcreative.framer.website) dan platform RuangHijau Nusantara bersama tim.',
+        'Menyelesaikan proyek klien Bapak Indra Nurseto (Sokaraja) dalam 3 hari kerja beserta pra-cetak CMYK 150–300 DPI, QC fisik, dan dokumen Quotation–SPK–PRD–BAST.',
       ],
     },
     {
       id: 'exp-gtcomputer',
       role: 'Technical Support & Hardware (PKL)',
       organization: 'GT Computer Purwokerto',
-      period: 'PKL · 3 Bulan',
+      period: 'PKL SMK · 3 Bulan',
       highlights: [
-        'Menangani perawatan perangkat keras, perbaikan hardware/software PC & laptop, instalasi sistem, pencatatan suku cadang, serta dukungan teknis operasional pelanggan.',
+        'Menangani diagnostik dan perbaikan hardware/software PC serta laptop, pencatatan suku cadang, hingga konsultasi spesifikasi unit pelanggan.',
       ],
     },
   ] satisfies CvExperienceItem[],
@@ -178,15 +178,15 @@ export const cvData = {
       meta: 'kompresor-media.vercel.app',
       url: 'https://kompresor-media.vercel.app/',
       summary:
-        'Aplikasi web kompresi & peningkatan kualitas foto (2K–8K) serta video (1080p HD) 100% lokal di browser tanpa unggah server.',
-      stack: 'Client-Side Media · Browser Hardware Acceleration · Before/After UI',
+        'Kompresi & peningkatan kualitas foto (2K–8K) serta video (1080p HD) 100% lokal di browser tanpa unggah server.',
+      stack: 'Client-Side Media · Hardware Accel · Before/After UI',
     },
     {
       slug: 'somasii-lost-and-found',
       title: 'SOMASII (Lost & Found Kampus)',
-      meta: 'Proyek Akhir Akademik',
+      meta: 'Proyek Akademik',
       summary:
-        'Aplikasi mobile Lost & Found kampus memakai Flutter & Firebase (Auth, Cloud Firestore CRUD real-time, Storage) dengan kontak WhatsApp dan verifikasi admin.',
+        'Aplikasi mobile Flutter & Firebase (Auth, Cloud Firestore real-time, Storage) dengan kontak WhatsApp dan verifikasi admin.',
       stack: 'Flutter · Dart · Firebase Auth · Cloud Firestore · Storage',
     },
     {
@@ -195,7 +195,7 @@ export const cvData = {
       meta: 'aflandossier.vercel.app',
       url: 'https://aflandossier.vercel.app/',
       summary:
-        'Portofolio web editorial interaktif 9 halaman (60–120 FPS) lengkap dengan 5 alat Studio Lab dan Atelier Game Lounge.',
+        'Portofolio web editorial 9 halaman (60–120 FPS) lengkap dengan 5 alat Studio Lab dan Atelier Game Lounge.',
       stack: 'React · TypeScript · Tailwind CSS · Framer Motion · Vite',
     },
   ] satisfies CvProjectItem[],

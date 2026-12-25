@@ -288,7 +288,7 @@ const CapabilitiesHeader: React.FC = () => (
           Lihat Semua Keahlian
         </span>
         <ArrowRight
-          className="size-4 transition-transform duration-300 group-hover:translate-x-1"
+          className="size-4 transition-transform duration-250 group-hover:translate-x-[3px]"
           aria-hidden="true"
         />
       </Link>

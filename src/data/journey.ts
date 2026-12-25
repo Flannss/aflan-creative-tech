@@ -112,7 +112,7 @@ export const journeyMilestones: JourneyMilestone[] = [
     title: 'S1 Teknologi Informasi (TI24A) · Universitas Amikom Purwokerto',
     location: 'Fakultas Ilmu Komputer · Purwokerto, Jawa Tengah',
     summary:
-      'Menempuh kuliah S1 Teknologi Informasi (TI24A, Semester 5), Fakultas Ilmu Komputer, Universitas Amikom Purwokerto, sambil membangun Kompresor Media · BY AMDZ, meraih sertifikasi CCNA Cisco (Juli 2026), dan menerbitkan artikel pengabdian di JPMBA Vol. 3 No. 11 (2026).',
+      'Menempuh kuliah S1 Teknologi Informasi (TI24A, Semester 5) di Universitas Amikom Purwokerto sambil merilis Kompresor Media · BY AMDZ, lulus sertifikasi CCNA Cisco (Juli 2026), dan menerbitkan artikel pengabdian di JPMBA (2026).',
     highlights: [
       'Program Studi: S1 Teknologi Informasi (TI24A), Fakultas Ilmu Komputer · 2024–Sekarang (Semester 5)',
       'Merilis studio web browser-lokal Kompresor Media · BY AMDZ (kompresor-media.vercel.app)',
@@ -128,7 +128,7 @@ export const journeyMilestones: JourneyMilestone[] = [
     title: 'Technical Support & Hardware Specialist · GT Computer Purwokerto',
     location: 'GT Computer Purwokerto · SMK Wiworotomo Purwokerto',
     summary:
-      'Menyelesaikan Praktik Kerja Lapangan (PKL) selama 3 bulan saat kelas XI SMK Wiworotomo Purwokerto di GT Computer Purwokerto, menangani diagnostik serta perbaikan hardware/software PC dan laptop, pencatatan suku cadang, hingga konsultasi pengadaan unit pelanggan.',
+      'Menjalani PKL 3 bulan saat kelas XI SMK Wiworotomo Purwokerto di GT Computer—menangani cek & perbaikan PC/laptop, stok suku cadang, hingga konsultasi spesifikasi unit pelanggan.',
     highlights: [
       'Diagnostik serta reparasi hardware & software PC dan laptop dari pengecekan sampai unit kembali normal',
       'Manajemen inventaris suku cadang (spare parts) dan pencatatan kebutuhan komponen perbaikan',

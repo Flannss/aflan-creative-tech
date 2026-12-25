@@ -20,10 +20,11 @@ import { getProjectBySlug } from '@/data/projects';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { calculateExactAge } from '@/utils/age';
 import { NextChapterStrip } from '@/components/layout/NextChapterStrip';
-import { CountUpNumber, MarkerHighlight } from '@/components/motion/EditorialText';
+import { MarkerHighlight } from '@/components/motion/EditorialText';
 import { CalmBackdrop } from '@/components/motion/CalmBackdrop';
 import { KineticLabel } from '@/components/motion/KineticLabel';
 import { HairlineRule, Reveal, StaggerGroup, StaggerItem } from '@/components/motion/Reveal';
+import { RollingNumber } from '@/components/motion/RollingNumber';
 import { SectionSeam } from '@/components/motion/SectionSeam';
 import { SpotlightCard } from '@/components/motion/SpotlightCard';
 import { TextReveal } from '@/components/motion/TextReveal';
@@ -457,10 +458,10 @@ export const AboutPage: React.FC = () => {
                         MAGANG PUSKOMEDIA
                       </p>
                       <p className="font-serif text-xl sm:text-2xl font-light text-[#DFC8A6]">
-                        <CountUpNumber value={1950} /> Komponen QA
+                        <RollingNumber value="1.950" rollOnView /> Komponen QA
                       </p>
                       <p className="font-sans text-xs text-[#EAE0D0]/74">
-                        <CountUpNumber value={769} /> lolos · 1.181 catatan
+                        <RollingNumber value="769" rollOnView /> lolos · <RollingNumber value="1.181" rollOnView /> catatan
                       </p>
                     </div>
 
@@ -492,7 +493,7 @@ export const AboutPage: React.FC = () => {
                         Lihat Perjalanan Lengkap
                       </span>
                       <ArrowRight
-                        className="size-3.5 transition-transform duration-300 group-hover:translate-x-1"
+                        className="size-3.5 transition-transform duration-250 group-hover:translate-x-[3px]"
                         aria-hidden="true"
                       />
                     </Link>

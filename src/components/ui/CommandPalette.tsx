@@ -15,7 +15,7 @@ import { contactData } from '@/data/contact';
 import { useToast } from '@/hooks/useToast';
 import { useSmoothScroll } from '@/hooks/useSmoothScroll';
 import { copyTextSafely } from '@/utils/clipboard';
-import { EASE_LUXURY, SPRING_SILK } from '@/utils/motion';
+import { EASE_LUXURY } from '@/utils/motion';
 import { prefetchRoute } from '@/utils/routePrefetch';
 
 type CommandGroup = 'NAVIGATION' | 'SELECTED WORKS' | 'QUICK ACTIONS';
@@ -504,22 +504,22 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
             role="dialog"
             aria-modal="true"
             aria-label="Indeks Cepat dan Pencarian Editorial AFLAN"
+            style={{ transformOrigin: 'center top' }}
             initial={
               prefersReducedMotion
                 ? { opacity: 0 }
-                : { opacity: 0, y: -12, scale: 0.98 }
+                : { opacity: 0, y: -10, scale: 0.95 }
             }
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={
               prefersReducedMotion
                 ? { opacity: 0 }
-                : { opacity: 0, y: -8, scale: 0.985 }
+                : { opacity: 0, y: -6, scale: 0.96, transition: { duration: 0.16, ease: EASE_LUXURY } }
             }
-            transition={
-              prefersReducedMotion
-                ? { duration: 0.12 }
-                : { type: 'spring', stiffness: 380, damping: 32, mass: 0.65 }
-            }
+            transition={{
+              duration: prefersReducedMotion ? 0.12 : 0.2,
+              ease: EASE_LUXURY,
+            }}
             onClick={(e) => e.stopPropagation()}
             data-cursor-tone="dark"
             className="glass-atelier-sheet w-full max-w-3xl rounded-2xl text-ivory overflow-hidden flex flex-col max-h-[82dvh]"
@@ -613,20 +613,12 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
                                 if (item.prefetchPath) prefetchRoute(item.prefetchPath);
                               }}
                               onClick={() => item.onSelect()}
-                              className={`relative isolate w-full text-left px-4 sm:px-5 py-2.5 flex items-center justify-between gap-3 transition-colors cursor-pointer ${
-                                isSelected ? 'text-ivory' : 'text-ivory/80 hover:text-ivory'
+                              className={`relative isolate w-full text-left px-4 sm:px-5 py-2.5 flex items-center justify-between gap-3 border-l-2 cursor-pointer ${
+                                isSelected
+                                  ? 'bg-[#2A1E18] border-champagne text-ivory'
+                                  : 'border-transparent text-ivory/80 hover:text-ivory'
                               }`}
                             >
-                              {isSelected && (
-                                <motion.span
-                                  layoutId="cmd-active-row"
-                                  aria-hidden="true"
-                                  transition={
-                                    prefersReducedMotion ? { duration: 0 } : SPRING_SILK
-                                  }
-                                  className="pointer-events-none absolute inset-0 z-0 bg-[#2A1E18] border-l-2 border-champagne"
-                                />
-                              )}
                               <div className="relative z-10 flex items-baseline gap-3 min-w-0 flex-1">
                                 {item.index && (
                                   <span

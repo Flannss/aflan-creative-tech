@@ -81,15 +81,15 @@ export const ClosingExpandPortal: React.FC = () => {
 
           <div className="relative z-20 max-w-2xl mx-auto space-y-5">
             <p className="font-mono text-[10px] sm:text-[11px] tracking-[0.26em] uppercase text-[#DFC8A6]">
-              MARI BERKARYA
+              TERBUKA UNTUK OBROLAN
             </p>
 
             <h2 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-light leading-[1.12] text-[#F6F1E9]">
-              Punya proyek web atau peluang magang?
+              Punya ide web atau butuh bantuan QA?
             </h2>
 
             <p className="font-sans text-sm sm:text-base text-[#EAE0D0]/84 leading-[1.7] max-w-lg mx-auto">
-              Silakan kirim pesan jika ingin berdiskusi soal pengembangan website, desain antarmuka, pengujian Software QA, atau peluang magang.
+              Kirim pesan singkat saja kalau ingin ngobrol soal bikin website, desain antarmuka, pengujian Software QA, atau peluang magang.
             </p>
 
             <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
@@ -100,11 +100,11 @@ export const ClosingExpandPortal: React.FC = () => {
                   onMouseEnter={() => prefetchRoute('/contact')}
                   onFocus={() => prefetchRoute('/contact')}
                   onTouchStart={() => prefetchRoute('/contact')}
-                  className="btn-atelier-primary group inline-flex items-center gap-2 min-h-[46px] px-6 py-3 rounded-full bg-linear-to-r from-[#E5D0AE] to-[#C29868] text-[#241914] font-mono text-[11px] tracking-[0.16em] uppercase font-medium hover:opacity-95 transition-all duration-300 shadow-[0_12px_30px_rgba(10,6,4,0.34)]"
+                  className="btn-atelier-primary organic-shimmer group inline-flex items-center gap-2 min-h-[46px] px-6 py-3 rounded-full bg-linear-to-r from-[#E5D0AE] to-[#C29868] text-[#241914] font-mono text-[11px] tracking-[0.16em] uppercase font-medium hover:opacity-95 transition-all duration-300 shadow-[0_12px_30px_rgba(10,6,4,0.34)]"
                 >
                   <span>Mulai Obrolan</span>
                   <ArrowRight
-                    className="size-3.5 transition-transform duration-300 group-hover:translate-x-1"
+                    className="size-3.5 transition-transform duration-250 group-hover:translate-x-[3px]"
                     aria-hidden="true"
                   />
                 </Link>

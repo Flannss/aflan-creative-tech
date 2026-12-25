@@ -66,18 +66,19 @@ export const ToastProvider: React.FC<ToastProviderProps> = ({ children }) => {
                 <motion.div
                   key={toast.id}
                   role="status"
+                  style={{ transformOrigin: 'center top' }}
                   initial={
                     prefersReducedMotion
                       ? { opacity: 0 }
-                      : { opacity: 0, y: -24, scale: 0.96 }
+                      : { opacity: 0, y: -10, scale: 0.95 }
                   }
                   animate={{ opacity: 1, y: 0, scale: 1 }}
                   exit={
                     prefersReducedMotion
                       ? { opacity: 0 }
-                      : { opacity: 0, y: -14, scale: 0.97 }
+                      : { opacity: 0, y: -8, scale: 0.96, transition: { duration: 0.16, ease: EASE_LUXURY } }
                   }
-                  transition={{ duration: 0.38, ease: EASE_LUXURY }}
+                  transition={{ duration: 0.2, ease: EASE_LUXURY }}
                   className="glass-liquid-lens pointer-events-auto relative overflow-hidden max-w-md w-full sm:w-auto min-w-[240px] rounded-2xl text-ivory px-4 sm:px-5 py-3.5"
                 >
                   <div className="relative z-10 flex items-center gap-3">
@@ -101,7 +102,7 @@ export const ToastProvider: React.FC<ToastProviderProps> = ({ children }) => {
                       type="button"
                       onClick={dismissToast}
                       aria-label="Tutup notifikasi"
-                      className="shrink-0 size-9 rounded-full flex items-center justify-center text-champagne/70 hover:text-champagne hover:bg-espresso/80 transition-colors cursor-pointer"
+                      className="hit-expand-44 shrink-0 size-9 rounded-full flex items-center justify-center text-champagne/70 hover:text-champagne hover:bg-espresso/80 transition-colors cursor-pointer"
                     >
                       <X className="size-3.5" aria-hidden="true" />
                     </button>

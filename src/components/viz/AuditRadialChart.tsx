@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
+import { RollingNumber } from '@/components/motion/RollingNumber';
 import { EASE_LUXURY } from '@/utils/motion';
 
 export type AuditSegmentId = 'all' | 'verified' | 'documented';
@@ -208,7 +209,7 @@ export const AuditRadialChart: React.FC<AuditRadialChartProps> = ({
               isCompact ? 'text-2xl' : 'text-[2.05rem]'
             }`}
           >
-            {readout.value}
+            <RollingNumber value={readout.value} />
           </span>
           <span
             className={`mt-1.5 font-mono uppercase tracking-[0.16em] leading-none tabular-nums ${
@@ -226,7 +227,7 @@ export const AuditRadialChart: React.FC<AuditRadialChartProps> = ({
       <div className={isCompact ? 'flex-1 min-w-0 space-y-2.5 w-full' : 'md:col-span-7 space-y-4 min-w-0'}>
         <div className="space-y-1">
           <p className="font-mono text-[9.5px] tracking-[0.2em] uppercase text-[#E5D0AE]/85">
-            TELEMETRI AUDIT QA · ASIS BUILDER
+            BUKTI LANGSUNG · AUDIT ASIS BUILDER
           </p>
           {!isCompact && (
             <h4 className="font-serif text-xl sm:text-2xl font-light text-[#FAF6F0] leading-snug">

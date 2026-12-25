@@ -113,11 +113,11 @@ const ProjectCardInterior: React.FC<CardContentProps> = ({
           onMouseEnter={() => prefetchRoute(detailPath)}
           onFocus={() => prefetchRoute(detailPath)}
           onTouchStart={() => prefetchRoute(detailPath)}
-          className="group/btn inline-flex items-center gap-2 min-h-[44px] px-5 py-2.5 rounded-full bg-[#DFC8A6] text-[#211814] hover:bg-[#F6F1E9] font-mono text-[11px] tracking-[0.15em] uppercase font-medium transition-colors"
+          className="btn-atelier-primary group/btn inline-flex items-center gap-2 min-h-[44px] px-5 py-2.5 rounded-full bg-[#DFC8A6] text-[#211814] hover:bg-[#F6F1E9] font-mono text-[11px] tracking-[0.15em] uppercase font-medium transition-colors"
         >
           <span>Lihat Detail</span>
           <ArrowRight
-            className="size-3.5 transition-transform duration-300 group-hover/btn:translate-x-1"
+            className="size-3.5 transition-transform duration-250 group-hover/btn:translate-x-[3px]"
             aria-hidden="true"
           />
         </Link>
@@ -129,7 +129,7 @@ const ProjectCardInterior: React.FC<CardContentProps> = ({
           target="_blank"
           rel="noopener noreferrer"
           data-cursor="open"
-          className="inline-flex items-center gap-1.5 min-h-[44px] px-4 py-2.5 rounded-full border border-[#DFC8A6]/36 text-[#DFC8A6] hover:border-[#DFC8A6] hover:text-[#F6F1E9] font-mono text-[10.5px] tracking-[0.15em] uppercase transition-colors"
+          className="btn-atelier-ghost inline-flex items-center gap-1.5 min-h-[44px] px-4 py-2.5 rounded-full border border-[#DFC8A6]/36 text-[#DFC8A6] hover:border-[#DFC8A6] hover:text-[#F6F1E9] font-mono text-[10.5px] tracking-[0.15em] uppercase transition-colors"
         >
           <span>Live App</span>
           <ExternalLink className="size-3.5" aria-hidden="true" />

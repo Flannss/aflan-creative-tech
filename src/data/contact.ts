@@ -22,7 +22,7 @@ export const contactData = {
   location: 'Purwokerto, Jawa Tengah, Indonesia',
   availabilityStatus: 'Terbuka untuk Proyek Web, Software QA & Magang',
   availabilityNote:
-    'Saat ini aktif kuliah sambil terbuka untuk diskusi proyek web, pengujian Software QA, atau peluang magang dan kerja sama tim.',
+    'Aktif kuliah sambil terbuka untuk diskusi proyek web, pengujian Software QA, atau peluang magang dan kolaborasi tim.',
   channels: [
     {
       id: 'email',

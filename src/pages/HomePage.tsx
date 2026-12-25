@@ -28,6 +28,7 @@ import { KineticLabel } from '@/components/motion/KineticLabel';
 import { KineticWaveField } from '@/components/motion/KineticWaveField';
 import { MagneticButton } from '@/components/motion/MagneticButton';
 import { HairlineRule } from '@/components/motion/Reveal';
+import { RollingNumber } from '@/components/motion/RollingNumber';
 import { SectionSeam } from '@/components/motion/SectionSeam';
 import { TextReveal } from '@/components/motion/TextReveal';
 import { prefetchRoute } from '@/utils/routePrefetch';
@@ -258,7 +259,7 @@ export const HomePage: React.FC<HomePageProps> = ({ introReady = true }) => {
                       onMouseEnter={() => prefetchRoute('/projects')}
                       onFocus={() => prefetchRoute('/projects')}
                       onTouchStart={() => prefetchRoute('/projects')}
-                      className="btn-atelier-primary group inline-flex items-center justify-center gap-2.5 min-h-[48px] px-7 py-3.5 rounded-full bg-linear-to-r from-[#E5D0AE] to-[#C29868] text-[#241914] font-mono text-xs leading-none tracking-[0.16em] uppercase font-medium hover:opacity-95 transition-opacity duration-250 shadow-md"
+                      className="btn-atelier-primary organic-shimmer group inline-flex items-center justify-center gap-2.5 min-h-[48px] px-7 py-3.5 rounded-full bg-linear-to-r from-[#E5D0AE] to-[#C29868] text-[#241914] font-mono text-xs leading-none tracking-[0.16em] uppercase font-medium hover:opacity-95 transition-opacity duration-250 shadow-md"
                     >
                       <KineticLabel>Lihat Karya</KineticLabel>
                       <ArrowUpRight
@@ -295,7 +296,7 @@ export const HomePage: React.FC<HomePageProps> = ({ introReady = true }) => {
                       />
                       <span>AKTIF · PURWOKERTO</span>
                     </span>
-                    <span className="text-taupe tabular-nums">DOSSIER</span>
+                    <span className="text-taupe tabular-nums">RINGKASNYA</span>
                   </div>
                   <div className="divide-y divide-champagne/12">
                     {HERO_QUICK_LINKS.map((item) => (
@@ -353,7 +354,7 @@ export const HomePage: React.FC<HomePageProps> = ({ introReady = true }) => {
                     >
                       <span>Kenal Lebih Dekat</span>
                       <ArrowRight
-                        className="size-3.5 shrink-0 text-champagne transition-transform duration-300 group-hover:translate-x-0.5"
+                        className="size-3.5 shrink-0 text-champagne transition-transform duration-250 group-hover:translate-x-[3px]"
                         aria-hidden="true"
                       />
                     </Link>
@@ -373,7 +374,11 @@ export const HomePage: React.FC<HomePageProps> = ({ introReady = true }) => {
           >
             <span className="inline-flex items-center gap-2 font-mono text-[10px] tracking-[0.2em] uppercase text-taupe/90 tabular-nums">
               <span aria-hidden="true" className="size-1.5 rounded-full bg-[#B08960]" />
-              <span>PURWOKERTO · {wibClock} WIB</span>
+              <span className="inline-flex items-baseline gap-1">
+                <span>PURWOKERTO ·</span>
+                <RollingNumber value={wibClock} />
+                <span>WIB</span>
+              </span>
             </span>
             <div className="flex items-center gap-3">
               <span className="font-mono text-[10px] tracking-[0.24em] uppercase text-champagne/90">
@@ -407,7 +412,7 @@ export const HomePage: React.FC<HomePageProps> = ({ introReady = true }) => {
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
               <div className="space-y-2">
                 <p className="font-mono text-[10px] sm:text-[11px] tracking-[0.22em] uppercase text-[#DFC8A6]/85">
-                  PORTOFOLIO · 04 SOROTAN
+                  KARYA PILIHAN · 04 SOROTAN
                 </p>
                 <TextReveal
                   as="h2"
@@ -432,7 +437,7 @@ export const HomePage: React.FC<HomePageProps> = ({ introReady = true }) => {
                   Lihat Semua Karya
                 </span>
                 <ArrowRight
-                  className="size-4 transition-transform duration-300 group-hover:translate-x-1"
+                  className="size-4 transition-transform duration-250 group-hover:translate-x-[3px]"
                   aria-hidden="true"
                 />
               </Link>

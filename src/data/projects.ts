@@ -64,18 +64,18 @@ export const projectsData: ProjectEntry[] = [
     index: '01',
     title: 'Kompresor Media · BY AMDZ',
     subtitle:
-      'Alat kompresi dan peningkatan kualitas foto 2K–8K serta video 1080p HD yang berjalan lokal di browser',
+      'Kompresi dan penajaman foto 2K–8K serta video 1080p HD, 100% lokal di browser',
     platform: 'Web Application · Media Engineering',
     category: 'Web Development',
     yearLabel: 'Live Production',
     verificationState: 'Verified Live Work',
     role: 'Creator & Frontend Engineer',
     contributionScope:
-      'Saya merancang antarmuka dual mode foto dan video, menyusun alur pemrosesan 100% lokal di browser dengan akselerasi perangkat keras, dan menambahkan pembanding Before/After langsung tanpa unggah file ke server.',
+      'Merancang tampilan dual mode foto & video, menyusun pemrosesan 100% lokal di browser dengan akselerasi perangkat keras, dan menambahkan pembanding Before/After langsung tanpa unggah server.',
     notableWork:
-      'Mode RealPhoto 2K–8K dengan 9 alat perbaikan piksel dan 12 filter warna, serta studio Video 1080p HD BT.709 / Vlog HD 8,5 Mbps untuk berkas 4K 60fps berdurasi 30+ menit langsung di perangkat.',
+      'Mode RealPhoto 2K–8K dengan 9 alat piksel dan 12 filter warna, serta studio Video 1080p HD BT.709 / Vlog HD 8,5 Mbps untuk berkas 4K 60fps berdurasi 30+ menit langsung di perangkat.',
     summary:
-      'Aplikasi web kompresi dan perbaikan kualitas media di browser dengan mode Foto (RealPhoto 2K–8K) dan Video (1080p HD BT.709) — diproses 100% lokal tanpa unggah server dan tanpa watermark.',
+      'Aplikasi web untuk mengecilkan dan menajamkan foto (RealPhoto 2K–8K) serta video (1080p HD) langsung di perangkat—100% lokal tanpa unggah server dan tanpa watermark.',
     overview: [
       'Berawal dari rasa kurang nyaman saat harus mengunggah foto atau video pribadi ke situs kompresor daring yang sering lambat dan memberi watermark, saya membangun Kompresor Media · BY AMDZ (kompresor-media.vercel.app) agar semuanya cukup diproses langsung di perangkat sendiri.',
       'Di mode Foto, pengguna bisa mengolah hingga 9 berkas sekaligus (JPG, PNG, WebP, AVIF) memakai preset RealPhoto 2K hingga 8K, 9 alat perbaikan piksel, 12 filter warna, dan geser perbandingan Before/After untuk mengecek ketajaman sebelum disimpan.',
@@ -150,18 +150,18 @@ export const projectsData: ProjectEntry[] = [
     index: '02',
     title: 'SatuRuang Creative',
     subtitle:
-      'Studio kecil web & desain visual yang dibangun bareng tim di Purwokerto dengan alur kerja klien yang rapi',
+      'Studio kecil web & desain visual di Purwokerto dengan alur kerja klien 3 hari yang tertib',
     platform: 'Web & Visual Studio',
     category: 'Web Development',
     yearLabel: 'Studio Aktif',
     verificationState: 'Live Studio Initiative',
     role: 'Co-Founder · Developer & Visual Designer',
     contributionScope:
-      'Bersama tim pendiri, saya ikut merancang showcase studio (saturuangcreative.framer.website) dan web RuangHijau Nusantara, serta mengerjakan proyek klien dengan alur Mapping 3 hari kerja, standar pra-cetak CMYK 150–300 DPI, dan kelengkapan dokumen kerja.',
+      'Ikut merancang showcase studio (saturuangcreative.framer.website) dan RuangHijau Nusantara, serta mengerjakan proyek klien lewat alur Mapping 3 hari kerja, pra-cetak CMYK 150–300 DPI, dan dokumen kerja lengkap.',
     notableWork:
-      'Showcase studio & RuangHijau Nusantara, serta penyelesaian proyek klien Bapak Indra Nurseto (Desa Jompo Kulon, Sokaraja) lengkap dengan dokumen Quotation–SPK–PRD–BAST.',
+      'Showcase studio & RuangHijau Nusantara, plus proyek klien Bapak Indra Nurseto (Desa Jompo Kulon, Sokaraja) lengkap dengan dokumen Quotation–SPK–PRD–BAST.',
     summary:
-      'Studio kreatif dan digital di Purwokerto tempat saya ikut merancang web (RuangHijau Nusantara) sekaligus mengerjakan proyek klien bareng tim lewat alur Mapping 3 hari kerja dan dokumen kerja yang tertib.',
+      'Studio web dan desain visual bareng tim di Purwokerto—mengerjakan situs studio, RuangHijau Nusantara, hingga proyek klien lewat alur Mapping 3 hari kerja yang rapi.',
     overview: [
       'SatuRuang Creative lahir dari keinginan saya dan teman-teman di Purwokerto untuk punya ruang kerja bareng yang serius menggarap web dan desain visual. Di sini saya ikut berperan sebagai Co-Founder, Developer & Visual Designer—mulai dari merapikan situs resmi saturuangcreative.framer.website hingga membangun web edukasi lingkungan RuangHijau Nusantara yang responsif dengan kalkulator dampak interaktif.',
       'Waktu menangani proyek klien nyata untuk Bapak Indra Nurseto (Desa Jompo Kulon, Sokaraja), kami bekerja sebagai satu tim lintas peran bersama Project Manager, Account Manager, Business Analyst, dan rekan desainer/developer lain.',
@@ -245,7 +245,7 @@ export const projectsData: ProjectEntry[] = [
     contributionScope:
       'Membangun aplikasi mobile Flutter & Dart dengan autentikasi Firebase, Cloud Firestore untuk pencatatan laporan real-time, Firebase Storage untuk foto barang, tautan langsung ke WhatsApp, serta alur verifikasi klaim oleh admin.',
     summary:
-      'Aplikasi mobile Lost & Found kampus (proyek akhir akademik) dengan pencatatan real-time di Cloud Firestore, kontak langsung WhatsApp, dan verifikasi klaim oleh admin.',
+      'Aplikasi mobile kampus untuk mencatat dan mencari barang hilang-temuan secara real-time di Cloud Firestore, lengkap dengan kontak WhatsApp dan cek klaim admin.',
     overview: [
       'Di lingkungan kampus, kabar barang hilang atau barang temuan biasanya tercecer di grup chat dan cepat tenggelam. SOMASII (System Online Mahasiswa Sharing Items Information) saya bangun sebagai proyek akhir akademik untuk mengumpulkan laporan itu di satu aplikasi mobile yang ringkas.',
       'Menggunakan Flutter dan Dart, alur pencatatan serta pencarian dibuat sesederhana mungkin supaya mahasiswa tidak malas melapor. Di sisi backend, Firebase Authentication menjaga akses akun, Cloud Firestore menyimpan data laporan secara real-time, dan Firebase Storage menampung foto barang. Supaya serah terima lebih aman, pelapor dan pemilik bisa langsung menghubungi lewat WhatsApp dengan tahap verifikasi klaim oleh admin.',
@@ -324,7 +324,7 @@ export const projectsData: ProjectEntry[] = [
     notableWork:
       'Audit 1.950 komponen Builder: 769 lolos standar (39.4%) & 1.181 catatan perbaikan dengan bukti visual.',
     summary:
-      'Kontribusi magang pada generator halaman templat tanpa ngoding untuk sekolah & yayasan — mencakup alur templat, pengisian otomatis data lembaga, dan audit QA 1.950 komponen.',
+      'Generator halaman templat tanpa ngoding untuk sekolah & yayasan—mencakup alur templat, isi otomatis data akun lembaga, dan audit QA 1.950 komponen (769 lolos, 1.181 catatan).',
     overview: [
       'Banyak sekolah dan yayasan butuh website yang rapi tanpa harus menyentuh kode. Selama Magang Kampus Berdampak sebagai Programmer Intern di PT Puskomedia Indonesia Kreatif (Purwokerto), saya ikut mendukung tim pengembang ASIS Builder—sistem berbasis Laravel, PHP, Tailwind CSS, dan Alpine.js untuk membantu kebutuhan tersebut.',
       'Di sisi fitur, saya ikut menyusun alur penerapan templat (halaman profil, kabar, kontak, dan halaman lembaga lainnya) serta pengisian data otomatis dari akun lembaga supaya nama, kontak, dan statistik langsung terpasang rapi di desktop, tablet, dan ponsel.',
@@ -403,16 +403,16 @@ export const projectsData: ProjectEntry[] = [
     slug: 'aflan-digital-identity',
     index: '05',
     title: 'AFLAN DOSSIER · Personal Digital Identity',
-    subtitle: 'Web portofolio 9 halaman, 5 alat Studio Lab, dan ruang eksperimen antarmuka React/TypeScript',
+    subtitle: 'Portofolio web 9 halaman, 5 alat Studio Lab, dan 5 game ringan berbasis React & TypeScript',
     platform: 'Web Application',
     category: 'Web Development',
     yearLabel: 'Live Production',
     verificationState: 'Verified Live Work',
     role: 'Web Developer & UI Engineer (Proyek Pribadi)',
     contributionScope:
-      'Saya bangun sendiri dari awal memakai React, TypeScript, Tailwind CSS, dan Framer Motion—lengkap dengan 5 alat interaktif di Studio Lab, 5 game ringan di browser, dan pengujian lintas ukuran layar.',
+      'Dibangun sendiri memakai React, TypeScript, Tailwind CSS, dan Framer Motion—lengkap dengan 5 alat interaktif Studio Lab, 5 game ringan browser, dan uji lintas layar.',
     summary:
-      'Situs personal 9 halaman di aflandossier.vercel.app tempat saya merangkum karya, catatan belajar, 5 alat uji di Studio Lab, dan eksperimen antarmuka yang terus saya perbaiki.',
+      'Situs personal di aflandossier.vercel.app tempat saya merangkum karya, 5 alat harian Studio Lab, 5 game browser, dan eksperimen antarmuka 60–120 FPS.',
     overview: [
       'Situs ini saya buat bukan sekadar sebagai daftar tautan, melainkan ruang praktik langsung untuk menguji semua hal yang saya pelajari di tampilan web dan QA—mulai dari keterbacaan tipografi, palet cokelat hangat yang tenang, sampai kelancaran gulir 60–120 FPS.',
       'Seluruh datanya dipisahkan rapi ke file TypeScript supaya mudah dicek ulang faktanya, dilengkapi form kontak langsung ke inbox, pratinjau CV PDF, 5 alat nyata di Studio Lab, serta 5 game ringan yang ikut menguji performa interaksi browser.',

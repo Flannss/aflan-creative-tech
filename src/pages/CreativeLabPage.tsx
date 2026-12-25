@@ -154,7 +154,7 @@ export const CreativeLabPage: React.FC = () => {
           <div className="flex items-center justify-between gap-4">
             <Reveal variant="up">
               <span className="font-mono text-[10px] sm:text-xs tracking-[0.2em] uppercase text-[#E5D0AE]">
-                STUDIO LAB · 5 ALAT HARIAN
+                COBA LANGSUNG · 5 ALAT HARIAN
               </span>
             </Reveal>
 

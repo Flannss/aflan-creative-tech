@@ -54,7 +54,7 @@ export const personalData = {
     period: 'Magang Kampus Berdampak · Purwokerto',
     isActive: true,
     focus:
-      'Mendukung ASIS Builder membantu sekolah dan yayasan memiliki website profesional tanpa menulis kode: merancang alur penerapan templat, mengembangkan pengisian data otomatis lembaga, serta mengevaluasi 1.950 komponen Builder (769 terverifikasi sesuai standar, 1.181 didokumentasikan untuk perbaikan bersama bukti visual).',
+      'Ikut mengembangkan ASIS Builder agar sekolah dan yayasan punya website rapi tanpa menulis kode. Fokus pada alur templat, pengisian otomatis data lembaga, dan audit 1.950 komponen QA (769 lolos standar, 1.181 catatan perbaikan bergambar).',
   },
   vocationalInternship: {
     role: 'Technical Support & Hardware Specialist',
@@ -62,7 +62,7 @@ export const personalData = {
     school: 'SMK Wiworotomo Purwokerto',
     period: 'PKL SMK · 3 Bulan (Kelas XI)',
     focus:
-      'Diagnostik dan reparasi hardware/software PC & laptop, manajemen inventaris suku cadang (spare parts), serta konsultasi teknis dan pengadaan unit pelanggan.',
+      'Menangani cek kerusakan hardware/software PC & laptop, pencatatan suku cadang, serta konsultasi spesifikasi unit pelanggan.',
   },
   organizations: [
     {
@@ -94,9 +94,9 @@ export const personalData = {
   personalPhilosophy:
     'Sebuah kemewahan itu berasal dari ilmu pengetahuan yang selalu terbuka dan diperbarui oleh alur yang selalu bergerak maju.',
   headlineDescriptor:
-    'Mahasiswa S1 Teknologi Informasi Semester 5 (TI24A) di Universitas Amikom Purwokerto. Sehari-hari fokus membangun tampilan web, menguji kualitas aplikasi di ASIS Builder (PT Puskomedia), dan mengurus Kaderisasi HMPSTI.',
+    'Mahasiswa S1 Teknologi Informasi Semester 5 (TI24A) di Universitas Amikom Purwokerto. Sehari-hari fokus bikin tampilan web yang rapi, uji kualitas aplikasi di ASIS Builder (PT Puskomedia), dan mengurus Kaderisasi HMPSTI.',
   shortBio:
-    'Mahasiswa S1 Teknologi Informasi (TI24A, Semester 5) Universitas Amikom Purwokerto yang suka membangun website, aplikasi Flutter, dan menguji Software QA. Pernah magang di PT Puskomedia untuk ASIS Builder (audit 1.950 komponen), ikut membangun SatuRuang Creative, dan memimpin Bidang Kaderisasi HMPSTI.',
+    'Mahasiswa S1 Teknologi Informasi (TI24A, Semester 5) Universitas Amikom Purwokerto yang terbiasa membangun web, aplikasi Flutter, dan pengujian Software QA. Pernah mengaudit 1.950 komponen ASIS Builder di PT Puskomedia, ikut membangun SatuRuang Creative, dan memimpin Kaderisasi HMPSTI.',
   extendedStory: [
     "Halo, saya Aflan Mu'afa Dzulfiqar. Saat ini saya sedang menempuh pendidikan di Program Studi Teknologi Informasi, Universitas Amikom Purwokerto. Ketertarikan saya cukup dekat dengan dunia teknologi, khususnya pengembangan website, desain digital, dan proses membangun sesuatu dari ide hingga bisa digunakan.",
     'Saya suka memperhatikan bagaimana sebuah produk bekerja, bukan hanya bagaimana tampilannya terlihat. Karena itu, saya juga tertarik dengan proses pengujian, mencari kekurangan, dan memperbaiki hal-hal kecil yang sering kali terlewat.',

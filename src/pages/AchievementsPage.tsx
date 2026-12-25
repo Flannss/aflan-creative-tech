@@ -329,176 +329,182 @@ export const AchievementsPage: React.FC = () => {
           </div>
 
           {activeEntry && (
-            /* Active Document Preview Desk (Focal Block 3/4: surface-paper-stack + specular-card) */
-            <aside
-              {...specularProps}
-              data-cursor-tone="dark"
-              className="surface-dossier-folio surface-paper-stack specular-card hidden md:block lg:col-span-5 lg:sticky lg:top-24 rounded-2xl text-ivory p-7 sm:p-9"
-            >
-              <AnimatePresence mode="wait">
-                <motion.div
-                  key={activeEntry.id}
-                  initial={
-                    prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 8 }
-                  }
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={
-                    prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -6 }
-                  }
-                  transition={{
-                    duration: prefersReducedMotion ? 0.12 : 0.22,
-                    ease: EASE_LUXURY,
-                  }}
-                  className="space-y-6"
-                >
-                  <div className="flex items-center justify-between gap-3 pb-5 border-b border-champagne/15 tabular-nums">
-                    <div className="min-w-0 space-y-1">
-                      <span className="block text-[10px] md:text-xs font-mono uppercase tracking-[0.15em] whitespace-nowrap text-champagne">
-                        ARSIP CATATAN · {activeEntry.code}
-                      </span>
-                      <span className="block text-[10px] font-mono uppercase tracking-[0.15em] whitespace-nowrap text-taupe">
-                        {activeEntry.dateLabel}
-                      </span>
-                    </div>
-                    <ArchivalBrassSeal entryId={activeEntry.id} />
-                  </div>
-
-                  <div className="space-y-3">
-                    <span className="inline-block rounded-full text-[10px] md:text-xs font-mono uppercase tracking-[0.15em] whitespace-nowrap px-3.5 py-1 border border-champagne/30 text-champagne">
-                      {activeEntry.status}
-                    </span>
-                    <h3 className="font-serif text-2xl sm:text-3xl font-light tracking-tight leading-tight text-ivory/95">
-                      {activeEntry.title}
-                    </h3>
-                    <p className="text-[10px] md:text-xs font-mono uppercase tracking-[0.15em] text-taupe">
-                      {activeEntry.issuer}
-                    </p>
-                  </div>
-
-                  {/* Archival Paper Folio Miniature Document Preview Plate */}
-                  {(activeEntry.certificateUrl || activeEntry.externalUrl) && (
-                    <button
-                      type="button"
-                      data-cursor-label="Buka ↗"
-                      onClick={() => {
-                        if (activeEntry.certificateUrl) {
-                          setPreviewCertEntry(activeEntry);
-                        } else if (activeEntry.externalUrl) {
-                          window.open(activeEntry.externalUrl, '_blank', 'noopener,noreferrer');
-                        }
-                      }}
-                      className="surface-warm-stationery group relative w-full text-left rounded-xl text-[#211814] border border-[#DFC8A6]/50 p-5 sm:p-6 overflow-hidden cursor-pointer"
-                    >
-                      {/* Clean Double Archival Paper Margin Framing */}
-                      <span
-                        aria-hidden="true"
-                        className="pointer-events-none absolute inset-2.5 rounded-lg border border-[#8A6D4B]/32"
-                      />
-                      <span
-                        aria-hidden="true"
-                        className="pointer-events-none absolute inset-[13px] rounded-md border border-[#8A6D4B]/14"
-                      />
-                      <div className="relative z-10 p-1 space-y-3">
-                        <div className="flex items-center justify-between gap-2 font-mono text-[9px] tracking-[0.2em] uppercase text-[#654B39]">
-                          <span className="truncate">{activeEntry.issuer}</span>
-                          <span className="shrink-0 tabular-nums">{activeEntry.dateLabel}</span>
-                        </div>
-                        <p className="font-serif text-lg sm:text-xl leading-snug font-medium text-[#211814] line-clamp-2">
-                          {activeEntry.title}
-                        </p>
-                        {/* Crisp Monospace Verification Date Stamp Line */}
-                        <div className="pt-2.5 border-t border-dashed border-[#8A6D4B]/35 flex items-center justify-between gap-2 font-mono text-[9px] tracking-[0.16em] uppercase text-[#654B39] tabular-nums">
-                          <span className="truncate">
-                            VERIFIKASI · {activeEntry.code} · {activeEntry.dateLabel}
-                          </span>
-                          <span className="inline-flex items-center gap-1 text-[#211814] font-medium shrink-0">
-                            <FileText className="size-3" aria-hidden="true" />
-                            <span>Buka PDF</span>
-                          </span>
-                        </div>
-                      </div>
-
-                      {/* Hover Zoom Overlay */}
-                      <div className="pointer-events-none absolute inset-0 z-20 bg-[#211814]/84 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
-                        <span className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#E5D0AE] text-[#241914] font-mono text-[10px] tracking-[0.18em] uppercase font-medium">
-                          <FileText className="size-3.5" aria-hidden="true" />
-                          <span>
-                            {activeEntry.certificateUrl
-                              ? 'Buka Dokumen Penuh'
-                              : 'Buka Tautan Resmi'}
-                          </span>
+            /* Active Document Preview Desk — Tactile Card Stack Hover Peek (Outer Stationary Wrapper + Moving Backing Sheet) */
+            <div className="card-stack-peek relative hidden md:block lg:col-span-5 lg:sticky lg:top-24">
+              <div
+                aria-hidden="true"
+                className="card-stack-peek-sheet pointer-events-none absolute inset-0 rounded-2xl border border-[#8A6D4B]/42 bg-[#E3D5C0] translate-x-[3px] translate-y-[3px] opacity-85"
+              />
+              <aside
+                {...specularProps}
+                data-cursor-tone="dark"
+                className="surface-dossier-folio specular-card relative z-10 rounded-2xl text-ivory p-7 sm:p-9"
+              >
+                <AnimatePresence mode="wait">
+                  <motion.div
+                    key={activeEntry.id}
+                    initial={
+                      prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 8 }
+                    }
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={
+                      prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -6 }
+                    }
+                    transition={{
+                      duration: prefersReducedMotion ? 0.12 : 0.22,
+                      ease: EASE_LUXURY,
+                    }}
+                    className="space-y-6"
+                  >
+                    <div className="flex items-center justify-between gap-3 pb-5 border-b border-champagne/15 tabular-nums">
+                      <div className="min-w-0 space-y-1">
+                        <span className="block text-[10px] md:text-xs font-mono uppercase tracking-[0.15em] whitespace-nowrap text-champagne">
+                          CATATAN · {activeEntry.code}
+                        </span>
+                        <span className="block text-[10px] font-mono uppercase tracking-[0.15em] whitespace-nowrap text-taupe">
+                          {activeEntry.dateLabel}
                         </span>
                       </div>
-                    </button>
-                  )}
+                      <ArchivalBrassSeal entryId={activeEntry.id} />
+                    </div>
 
-                  <div className="space-y-4 pt-3 border-t border-champagne/15 text-sm md:text-base text-ivory/82 prose-editorial">
-                    <p>{activeEntry.summary}</p>
-                    <p>{activeEntry.details}</p>
-                  </div>
+                    <div className="space-y-3">
+                      <span className="inline-block rounded-full text-[10px] md:text-xs font-mono uppercase tracking-[0.15em] whitespace-nowrap px-3.5 py-1 border border-champagne/30 text-champagne">
+                        {activeEntry.status}
+                      </span>
+                      <h3 className="font-serif text-2xl sm:text-3xl font-light tracking-tight leading-tight text-ivory/95">
+                        {activeEntry.title}
+                      </h3>
+                      <p className="text-[10px] md:text-xs font-mono uppercase tracking-[0.15em] text-taupe">
+                        {activeEntry.issuer}
+                      </p>
+                    </div>
 
-                  {activeEntry.metadataNotes && activeEntry.metadataNotes.length > 0 && (
-                    <dl className="pt-4 border-t border-champagne/15 grid grid-cols-1 gap-3 text-xs sm:text-sm">
-                      {activeEntry.metadataNotes.map((meta) => (
-                        <div key={meta.label} className="space-y-0.5">
-                          <dt className="font-mono text-[10px] tracking-[0.18em] uppercase text-champagne/80">
-                            {meta.label}
-                          </dt>
-                          <dd className="text-ivory/85 leading-relaxed">{meta.value}</dd>
+                    {/* Archival Paper Folio Miniature Document Preview Plate */}
+                    {(activeEntry.certificateUrl || activeEntry.externalUrl) && (
+                      <button
+                        type="button"
+                        data-cursor-label="Buka ↗"
+                        onClick={() => {
+                          if (activeEntry.certificateUrl) {
+                            setPreviewCertEntry(activeEntry);
+                          } else if (activeEntry.externalUrl) {
+                            window.open(activeEntry.externalUrl, '_blank', 'noopener,noreferrer');
+                          }
+                        }}
+                        className="surface-warm-stationery group relative w-full text-left rounded-xl text-[#211814] border border-[#DFC8A6]/50 p-5 sm:p-6 overflow-hidden cursor-pointer"
+                      >
+                        {/* Clean Double Archival Paper Margin Framing */}
+                        <span
+                          aria-hidden="true"
+                          className="pointer-events-none absolute inset-2.5 rounded-lg border border-[#8A6D4B]/32"
+                        />
+                        <span
+                          aria-hidden="true"
+                          className="pointer-events-none absolute inset-[13px] rounded-md border border-[#8A6D4B]/14"
+                        />
+                        <div className="relative z-10 p-1 space-y-3">
+                          <div className="flex items-center justify-between gap-2 font-mono text-[9px] tracking-[0.2em] uppercase text-[#654B39]">
+                            <span className="truncate">{activeEntry.issuer}</span>
+                            <span className="shrink-0 tabular-nums">{activeEntry.dateLabel}</span>
+                          </div>
+                          <p className="font-serif text-lg sm:text-xl leading-snug font-medium text-[#211814] line-clamp-2">
+                            {activeEntry.title}
+                          </p>
+                          {/* Crisp Monospace Verification Date Stamp Line */}
+                          <div className="pt-2.5 border-t border-dashed border-[#8A6D4B]/35 flex items-center justify-between gap-2 font-mono text-[9px] tracking-[0.16em] uppercase text-[#654B39] tabular-nums">
+                            <span className="truncate">
+                              BUKTI RESMI · {activeEntry.code} · {activeEntry.dateLabel}
+                            </span>
+                            <span className="inline-flex items-center gap-1 text-[#211814] font-medium shrink-0">
+                              <FileText className="size-3" aria-hidden="true" />
+                              <span>Buka PDF</span>
+                            </span>
+                          </div>
                         </div>
-                      ))}
-                    </dl>
-                  )}
 
-                  {(activeEntry.certificateUrl || activeEntry.externalUrl) && (
-                    <div className="pt-4 border-t border-champagne/15 flex flex-wrap items-center gap-3">
-                      {activeEntry.certificateUrl && (
-                        <button
-                          type="button"
-                          data-cursor-label="Buka ↗"
-                          onClick={() => setPreviewCertEntry(activeEntry)}
-                          className="btn-atelier-primary inline-flex items-center gap-2 min-h-[44px] px-5 py-2.5 rounded-full bg-champagne text-obsidian font-mono text-[11px] tracking-[0.16em] uppercase font-medium hover:bg-ivory transition-all cursor-pointer"
-                        >
-                          <FileText className="size-3.5 shrink-0" aria-hidden="true" />
-                          <span>Buka Dokumen Penuh</span>
-                        </button>
-                      )}
-                      {activeEntry.externalUrl ? (
-                        <a
-                          href={activeEntry.externalUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          data-cursor="open"
-                          className="group inline-flex items-center gap-2 min-h-[44px] px-5 py-2.5 rounded-full border border-champagne/35 text-champagne hover:border-champagne hover:text-ivory active:scale-[0.985] font-mono text-[11px] tracking-[0.16em] uppercase transition-all"
-                        >
-                          <span>{activeEntry.externalLabel ?? 'Baca di Jurnal'}</span>
-                          <ExternalLink
-                            className="size-3.5 shrink-0 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 motion-reduce:transform-none"
-                            aria-hidden="true"
-                          />
-                        </a>
-                      ) : (
-                        activeEntry.certificateUrl && (
+                        {/* Hover Zoom Overlay */}
+                        <div className="pointer-events-none absolute inset-0 z-20 bg-[#211814]/84 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
+                          <span className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#E5D0AE] text-[#241914] font-mono text-[10px] tracking-[0.18em] uppercase font-medium">
+                            <FileText className="size-3.5" aria-hidden="true" />
+                            <span>
+                              {activeEntry.certificateUrl
+                                ? 'Buka Dokumen Penuh'
+                                : 'Buka Tautan Resmi'}
+                            </span>
+                          </span>
+                        </div>
+                      </button>
+                    )}
+
+                    <div className="space-y-4 pt-3 border-t border-champagne/15 text-sm md:text-base text-ivory/82 prose-editorial">
+                      <p>{activeEntry.summary}</p>
+                      <p>{activeEntry.details}</p>
+                    </div>
+
+                    {activeEntry.metadataNotes && activeEntry.metadataNotes.length > 0 && (
+                      <dl className="pt-4 border-t border-champagne/15 grid grid-cols-1 gap-3 text-xs sm:text-sm">
+                        {activeEntry.metadataNotes.map((meta) => (
+                          <div key={meta.label} className="space-y-0.5">
+                            <dt className="font-mono text-[10px] tracking-[0.18em] uppercase text-champagne/80">
+                              {meta.label}
+                            </dt>
+                            <dd className="text-ivory/85 leading-relaxed">{meta.value}</dd>
+                          </div>
+                        ))}
+                      </dl>
+                    )}
+
+                    {(activeEntry.certificateUrl || activeEntry.externalUrl) && (
+                      <div className="pt-4 border-t border-champagne/15 flex flex-wrap items-center gap-3">
+                        {activeEntry.certificateUrl && (
+                          <button
+                            type="button"
+                            data-cursor-label="Buka ↗"
+                            onClick={() => setPreviewCertEntry(activeEntry)}
+                            className="btn-atelier-primary organic-shimmer inline-flex items-center gap-2 min-h-[44px] px-5 py-2.5 rounded-full bg-champagne text-obsidian font-mono text-[11px] tracking-[0.16em] uppercase font-medium hover:bg-ivory transition-all cursor-pointer"
+                          >
+                            <FileText className="size-3.5 shrink-0" aria-hidden="true" />
+                            <span>Buka Dokumen Penuh</span>
+                          </button>
+                        )}
+                        {activeEntry.externalUrl ? (
                           <a
-                            href={activeEntry.certificateUrl}
+                            href={activeEntry.externalUrl}
                             target="_blank"
                             rel="noopener noreferrer"
                             data-cursor="open"
-                            className="group inline-flex items-center gap-2 min-h-[44px] px-5 py-2.5 rounded-full border border-champagne/35 text-champagne hover:border-champagne hover:text-ivory active:scale-[0.985] font-mono text-[11px] tracking-[0.16em] uppercase transition-all"
+                            className="btn-atelier-ghost group inline-flex items-center gap-2 min-h-[44px] px-5 py-2.5 rounded-full border border-champagne/35 text-champagne hover:border-champagne hover:text-ivory font-mono text-[11px] tracking-[0.16em] uppercase transition-all"
                           >
-                            <span>Unduh / Buka PDF</span>
+                            <span>{activeEntry.externalLabel ?? 'Baca di Jurnal'}</span>
                             <ExternalLink
                               className="size-3.5 shrink-0 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 motion-reduce:transform-none"
                               aria-hidden="true"
                             />
                           </a>
-                        )
-                      )}
-                    </div>
-                  )}
-                </motion.div>
-              </AnimatePresence>
-            </aside>
+                        ) : (
+                          activeEntry.certificateUrl && (
+                            <a
+                              href={activeEntry.certificateUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              data-cursor="open"
+                              className="btn-atelier-ghost group inline-flex items-center gap-2 min-h-[44px] px-5 py-2.5 rounded-full border border-champagne/35 text-champagne hover:border-champagne hover:text-ivory font-mono text-[11px] tracking-[0.16em] uppercase transition-all"
+                            >
+                              <span>Unduh / Buka PDF</span>
+                              <ExternalLink
+                                className="size-3.5 shrink-0 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 motion-reduce:transform-none"
+                                aria-hidden="true"
+                              />
+                            </a>
+                          )
+                        )}
+                      </div>
+                    )}
+                  </motion.div>
+                </AnimatePresence>
+              </aside>
+            </div>
           )}
         </div>
       </section>

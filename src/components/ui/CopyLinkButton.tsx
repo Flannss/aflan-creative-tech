@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { Check, Link2 } from 'lucide-react';
+import { Link2 } from 'lucide-react';
 import { useToast } from '@/hooks/useToast';
 import { copyTextSafely } from '@/utils/clipboard';
 import { EASE_LUXURY } from '@/utils/motion';
@@ -80,36 +80,69 @@ export const CopyLinkButton: React.FC<CopyLinkButtonProps> = ({
       type="button"
       onClick={handleCopy}
       data-cursor="copy"
-      whileTap={prefersReducedMotion ? undefined : { scale: 0.96 }}
+      whileTap={prefersReducedMotion ? undefined : { scale: 0.97 }}
       aria-label={copied ? copiedLabel : `${label}: ${url}`}
-      className={`inline-flex items-center justify-center gap-2 rounded-full border font-mono uppercase whitespace-nowrap transition-colors duration-300 cursor-pointer focus-visible:outline-2 focus-visible:outline-champagne ${sizeClass} ${surfaceClass} ${className}`}
+      className={`inline-flex items-center justify-center gap-2 rounded-full border font-mono uppercase whitespace-nowrap transition-colors duration-250 cursor-pointer focus-visible:outline-2 focus-visible:outline-champagne ${sizeClass} ${surfaceClass} ${className}`}
     >
-      <AnimatePresence mode="wait" initial={false}>
+      <AnimatePresence mode="popLayout" initial={false}>
         {copied ? (
           <motion.span
-            key="copied-icon"
-            initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.65 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.65 }}
-            transition={{ duration: 0.2, ease: EASE_LUXURY }}
-            className="inline-flex items-center"
+            key="copied-state"
+            initial={
+              prefersReducedMotion
+                ? { opacity: 0 }
+                : { opacity: 0, filter: 'blur(2px)', y: 3 }
+            }
+            animate={{ opacity: 1, filter: 'blur(0px)', y: 0 }}
+            exit={
+              prefersReducedMotion
+                ? { opacity: 0 }
+                : { opacity: 0, filter: 'blur(2px)', y: -3 }
+            }
+            transition={{ duration: 0.18, ease: EASE_LUXURY }}
+            className="inline-flex items-center gap-2"
           >
-            <Check className="size-3.5 stroke-[2.3]" aria-hidden="true" />
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.4"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              className="size-3.5 shrink-0"
+              aria-hidden="true"
+            >
+              <motion.path
+                d="M5 13l4 4L19 7"
+                initial={prefersReducedMotion ? false : { pathLength: 0 }}
+                animate={{ pathLength: 1 }}
+                transition={{ duration: 0.22, ease: 'easeOut' }}
+              />
+            </svg>
+            <span>{copiedLabel}</span>
           </motion.span>
         ) : (
           <motion.span
-            key="link-icon"
-            initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.8 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.8 }}
-            transition={{ duration: 0.2, ease: EASE_LUXURY }}
-            className="inline-flex items-center"
+            key="idle-state"
+            initial={
+              prefersReducedMotion
+                ? { opacity: 0 }
+                : { opacity: 0, filter: 'blur(2px)', y: 3 }
+            }
+            animate={{ opacity: 1, filter: 'blur(0px)', y: 0 }}
+            exit={
+              prefersReducedMotion
+                ? { opacity: 0 }
+                : { opacity: 0, filter: 'blur(2px)', y: -3 }
+            }
+            transition={{ duration: 0.18, ease: EASE_LUXURY }}
+            className="inline-flex items-center gap-2"
           >
-            <Link2 className="size-3.5" aria-hidden="true" />
+            <Link2 className="size-3.5 shrink-0" aria-hidden="true" />
+            <span>{label}</span>
           </motion.span>
         )}
       </AnimatePresence>
-      <span>{copied ? copiedLabel : label}</span>
     </motion.button>
   );
 };

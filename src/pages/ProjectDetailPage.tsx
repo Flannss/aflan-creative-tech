@@ -310,7 +310,11 @@ const ProjectCaseStudyContent: React.FC<ProjectCaseStudyContentProps> = ({
                     target="_blank"
                     rel="noopener noreferrer"
                     data-cursor="open"
-                    className="btn-atelier-primary group inline-flex items-center justify-center gap-2 max-w-full min-w-0 min-h-[44px] overflow-hidden px-4 xl:px-5 py-2.5 rounded-full bg-champagne text-obsidian font-mono text-[11px] xl:text-xs tracking-[0.12em] xl:tracking-[0.16em] uppercase font-medium hover:bg-ivory transition-all"
+                    className={
+                      project.liveRoute
+                        ? 'btn-atelier-ghost group inline-flex items-center justify-center gap-2 max-w-full min-w-0 min-h-[44px] overflow-hidden px-4 xl:px-5 py-2.5 rounded-full border border-champagne/35 bg-espresso/60 text-champagne font-mono text-[11px] xl:text-xs tracking-[0.12em] xl:tracking-[0.16em] uppercase hover:border-champagne hover:text-ivory transition-all'
+                        : 'btn-atelier-primary organic-shimmer group inline-flex items-center justify-center gap-2 max-w-full min-w-0 min-h-[44px] overflow-hidden px-4 xl:px-5 py-2.5 rounded-full bg-champagne text-obsidian font-mono text-[11px] xl:text-xs tracking-[0.12em] xl:tracking-[0.16em] uppercase font-medium hover:bg-ivory transition-all'
+                    }
                   >
                     <KineticLabel className="truncate text-ellipsis">
                       {project.liveUrlLabel ?? 'Live App'}
@@ -325,7 +329,7 @@ const ProjectCaseStudyContent: React.FC<ProjectCaseStudyContentProps> = ({
                   <Link
                     to={project.liveRoute}
                     data-cursor="view"
-                    className="btn-atelier-primary group inline-flex items-center gap-2 min-h-[44px] px-5 py-2.5 rounded-full bg-champagne text-obsidian font-mono text-xs tracking-[0.18em] uppercase font-medium hover:bg-ivory transition-all"
+                    className="btn-atelier-primary organic-shimmer group inline-flex items-center gap-2 min-h-[44px] px-5 py-2.5 rounded-full bg-champagne text-obsidian font-mono text-xs tracking-[0.18em] uppercase font-medium hover:bg-ivory transition-all"
                   >
                     <KineticLabel>Buka Studio Lab</KineticLabel>
                     <ArrowUpRight
@@ -736,18 +740,19 @@ const ProjectCaseStudyContent: React.FC<ProjectCaseStudyContentProps> = ({
                   role="dialog"
                   aria-modal="true"
                   aria-label={`Inspeksi Visual: ${project.title}`}
+                  style={{ transformOrigin: 'center center' }}
                   initial={
                     prefersReducedMotion
                       ? { opacity: 0 }
-                      : { opacity: 0, y: 14, scale: 0.98 }
+                      : { opacity: 0, y: 10, scale: 0.95 }
                   }
                   animate={{ opacity: 1, y: 0, scale: 1 }}
                   exit={
                     prefersReducedMotion
                       ? { opacity: 0 }
-                      : { opacity: 0, y: 10, scale: 0.985, transition: { duration: 0.18, ease: EASE_LUXURY } }
+                      : { opacity: 0, y: 8, scale: 0.96, transition: { duration: 0.16, ease: EASE_LUXURY } }
                   }
-                  transition={{ duration: prefersReducedMotion ? 0.14 : 0.34, ease: EASE_LUXURY }}
+                  transition={{ duration: prefersReducedMotion ? 0.12 : 0.22, ease: EASE_LUXURY }}
                   onClick={(e) => e.stopPropagation()}
                   className="glass-atelier-sheet w-full max-w-5xl max-h-[90dvh] rounded-2xl text-ivory overflow-hidden flex flex-col will-change-[transform,opacity]"
                 >
@@ -766,7 +771,7 @@ const ProjectCaseStudyContent: React.FC<ProjectCaseStudyContentProps> = ({
                       type="button"
                       onClick={closeLightbox}
                       aria-label="Tutup inspeksi visual"
-                      className="relative z-10 shrink-0 size-11 rounded-full border border-champagne/28 bg-espresso/75 flex items-center justify-center text-champagne hover:bg-champagne hover:text-obsidian transition-colors cursor-pointer"
+                      className="hit-expand-44 relative z-10 shrink-0 size-10 sm:size-11 rounded-full border border-champagne/28 bg-espresso/75 flex items-center justify-center text-champagne hover:bg-champagne hover:text-obsidian transition-colors cursor-pointer"
                     >
                       <X className="size-4" aria-hidden="true" />
                     </button>

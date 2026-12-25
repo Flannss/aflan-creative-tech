@@ -62,7 +62,7 @@ export const achievementsData: AchievementEntry[] = [
     dateLabel: 'Vol. 3 No. 11 · 2026',
     status: 'Publikasi Terindeks',
     summary:
-      "Artikel pengabdian masyarakat yang saya tulis sebagai Corresponding Author bersama tim Universitas Amikom Purwokerto, terbit di JPMBA Vol. 3 No. 11 (2026, hal. 6496–6500, e-ISSN 2987-0135) dan terindeks Garuda.",
+      'Artikel pengabdian masyarakat sebagai Corresponding Author bersama tim Amikom Purwokerto, terbit di JPMBA Vol. 3 No. 11 (2026, hal. 6496–6500, e-ISSN 2987-0135) dan terindeks Garuda.',
     details:
       'Di Laboratorium Komputer SMP Muhammadiyah 1 Purwokerto, kami mendampingi sekitar 15 siswa kelas VII belajar dasar Python lewat IDE Thonny—dari Hello World, variabel, tipe data, input biodata, sampai tantangan kecil. Mengajar dari nol bikin saya belajar menjelaskan konsep teknis dengan bahasa yang sederhana.',
     certificateUrl:
@@ -102,7 +102,7 @@ export const achievementsData: AchievementEntry[] = [
     dateLabel: 'Magang Kampus Berdampak · Purwokerto',
     status: 'Milestone Terverifikasi',
     summary:
-      'Ikut merancang alur penerapan templat dan pengisian data otomatis lembaga di ASIS Builder, sekaligus memeriksa 1.950 komponen satu per satu (769 lolos standar, 1.181 catatan perbaikan bergambar).',
+      'Ikut merancang alur templat dan isi otomatis data lembaga di ASIS Builder, lalu mengaudit 1.950 komponen satu per satu (769 lolos standar, 1.181 catatan bergambar).',
     details:
       'Dari magang ini saya melihat langsung bagaimana produk dipakai operator sekolah dan yayasan sehari-hari—detail kecil seperti jarak elemen, data kosong, atau tampilan di layar HP ternyata sangat menentukan. Seluruh dokumentasi proyek dijaga sesuai NDA perusahaan.',
   },

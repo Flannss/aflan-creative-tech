@@ -88,7 +88,7 @@ const QUICK_TOPICS = [
 
 const SUBJECT_PRESETS = QUICK_TOPICS.map((item) => item.subject);
 
-const ERROR_SHAKE_KEYFRAMES = [0, -7, 7, -5, 5, -2, 2, 0];
+const ERROR_SHAKE_KEYFRAMES = [0, -4, 4, -3, 3, 0];
 
 function getPurwokertoTime(): string {
   try {
@@ -214,13 +214,12 @@ export const ContactPage: React.FC = () => {
       if (!prefersReducedMotion) {
         const shakeAnimation = {
           x: ERROR_SHAKE_KEYFRAMES,
-          transition: { duration: 0.42, ease: EASE_LUXURY },
+          transition: { duration: 0.24, ease: EASE_LUXURY },
         };
         if (validationErrors.name) void nameShake.start(shakeAnimation);
         if (validationErrors.email) void emailShake.start(shakeAnimation);
         if (validationErrors.subject) void subjectShake.start(shakeAnimation);
         if (validationErrors.message) void messageShake.start(shakeAnimation);
-        void submitShake.start(shakeAnimation);
       }
       return;
     }
@@ -311,7 +310,7 @@ export const ContactPage: React.FC = () => {
       if (!prefersReducedMotion) {
         void submitShake.start({
           x: ERROR_SHAKE_KEYFRAMES,
-          transition: { duration: 0.42, ease: EASE_LUXURY },
+          transition: { duration: 0.24, ease: EASE_LUXURY },
         });
       }
     }
@@ -331,7 +330,7 @@ export const ContactPage: React.FC = () => {
     if (!prefersReducedMotion) {
       void messageShake.start({
         x: ERROR_SHAKE_KEYFRAMES,
-        transition: { duration: 0.42, ease: EASE_LUXURY },
+        transition: { duration: 0.24, ease: EASE_LUXURY },
       });
     }
     return false;
@@ -457,7 +456,7 @@ export const ContactPage: React.FC = () => {
                     aria-hidden="true"
                     className="size-2 rounded-full bg-champagne shadow-[0_0_10px_rgba(216,195,165,0.8)]"
                   />
-                  STATUS KETERSEDIAAN
+                  KETERSEDIAAN
                 </span>
                 <span className="text-[10px] md:text-xs font-mono uppercase tracking-[0.15em] whitespace-nowrap text-taupe tabular-nums">
                   {localTime} WIB
@@ -482,7 +481,7 @@ export const ContactPage: React.FC = () => {
                   type="button"
                   onClick={openCvModal}
                   data-cursor-label="CV"
-                  className="btn-atelier-primary inline-flex items-center gap-2 min-h-[44px] px-4 py-2 rounded-full bg-champagne text-obsidian font-mono text-[10px] tracking-[0.16em] uppercase font-medium hover:bg-ivory transition-all cursor-pointer"
+                  className="btn-atelier-ghost inline-flex items-center gap-2 min-h-[44px] px-4 py-2 rounded-full border border-champagne/40 bg-obsidian/70 text-champagne font-mono text-[10px] tracking-[0.16em] uppercase font-medium hover:border-champagne hover:bg-champagne/14 hover:text-ivory transition-all cursor-pointer"
                 >
                   <FileText className="size-3.5" aria-hidden="true" />
                   <span>Lihat &amp; Unduh CV</span>
@@ -491,7 +490,7 @@ export const ContactPage: React.FC = () => {
                   href={cvData.pdfPath}
                   download={cvData.pdfFilename}
                   data-cursor-label="PDF"
-                  className="btn-atelier-ghost inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-full border border-champagne/30 bg-obsidian/60 text-champagne font-mono text-[10px] tracking-[0.15em] uppercase hover:border-champagne hover:text-ivory transition-all"
+                  className="btn-atelier-ghost inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-full border border-champagne/25 bg-transparent text-ivory/85 font-mono text-[10px] tracking-[0.15em] uppercase hover:border-champagne hover:text-champagne transition-all"
                 >
                   <Download className="size-3.5" aria-hidden="true" />
                   <span>Unduh PDF</span>
@@ -546,32 +545,64 @@ export const ContactPage: React.FC = () => {
                       )
                     }
                     aria-label="Salin alamat email resmi Aflan"
-                    className="inline-flex items-center justify-center gap-2 min-h-[44px] px-4 py-2 rounded-full bg-champagne text-obsidian text-[10px] md:text-xs font-mono uppercase tracking-[0.15em] whitespace-nowrap font-medium hover:bg-ivory active:scale-[0.97] transition-all cursor-pointer"
+                    className="btn-atelier-ghost inline-flex items-center justify-center gap-2 min-h-[44px] px-4 py-2 rounded-full border border-champagne/45 bg-obsidian/70 text-champagne text-[10px] md:text-xs font-mono uppercase tracking-[0.15em] whitespace-nowrap font-medium hover:bg-champagne hover:text-obsidian transition-all cursor-pointer"
                   >
-                    <AnimatePresence mode="wait" initial={false}>
+                    <AnimatePresence mode="popLayout" initial={false}>
                       {copiedId === 'email' ? (
                         <motion.span
                           key="email-copied"
-                          initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.7 }}
-                          animate={{ opacity: 1, scale: 1 }}
-                          exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.7 }}
+                          initial={
+                            prefersReducedMotion
+                              ? { opacity: 0 }
+                              : { opacity: 0, filter: 'blur(2px)', y: 3 }
+                          }
+                          animate={{ opacity: 1, filter: 'blur(0px)', y: 0 }}
+                          exit={
+                            prefersReducedMotion
+                              ? { opacity: 0 }
+                              : { opacity: 0, filter: 'blur(2px)', y: -3 }
+                          }
                           transition={{ duration: 0.18, ease: EASE_LUXURY }}
                           className="inline-flex items-center gap-2"
                         >
-                          <Check className="size-3.5 stroke-[2.3]" aria-hidden="true" />
-                          Tersalin
+                          <svg
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2.4"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            className="size-3.5 shrink-0"
+                            aria-hidden="true"
+                          >
+                            <motion.path
+                              d="M5 13l4 4L19 7"
+                              initial={prefersReducedMotion ? false : { pathLength: 0 }}
+                              animate={{ pathLength: 1 }}
+                              transition={{ duration: 0.22, ease: 'easeOut' }}
+                            />
+                          </svg>
+                          <span>Tersalin</span>
                         </motion.span>
                       ) : (
                         <motion.span
                           key="email-copy"
-                          initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.85 }}
-                          animate={{ opacity: 1, scale: 1 }}
-                          exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.85 }}
+                          initial={
+                            prefersReducedMotion
+                              ? { opacity: 0 }
+                              : { opacity: 0, filter: 'blur(2px)', y: 3 }
+                          }
+                          animate={{ opacity: 1, filter: 'blur(0px)', y: 0 }}
+                          exit={
+                            prefersReducedMotion
+                              ? { opacity: 0 }
+                              : { opacity: 0, filter: 'blur(2px)', y: -3 }
+                          }
                           transition={{ duration: 0.18, ease: EASE_LUXURY }}
                           className="inline-flex items-center gap-2"
                         >
-                          <Copy className="size-3.5" aria-hidden="true" />
-                          Salin Email
+                          <Copy className="size-3.5 shrink-0" aria-hidden="true" />
+                          <span>Salin Email</span>
                         </motion.span>
                       )}
                     </AnimatePresence>
@@ -701,7 +732,7 @@ export const ContactPage: React.FC = () => {
                       KIRIM PESAN
                     </p>
                     <span className="font-mono text-[9.5px] tracking-[0.16em] uppercase text-bronze tabular-nums">
-                      LEMBAR CATATAN · AMDZ
+                      PESAN LANGSUNG
                     </span>
                   </div>
                   <h2 className="font-serif text-3xl md:text-4xl font-light tracking-tight text-espresso/95">
@@ -1011,7 +1042,7 @@ export const ContactPage: React.FC = () => {
                   </motion.div>
 
                   <span className="text-[10px] font-mono uppercase tracking-[0.15em] text-espresso/60">
-                    LANGSUNG KE INBOX · TANPA REDIRECT
+                    MASUK LANGSUNG KE INBOX
                   </span>
                 </div>
 
@@ -1019,7 +1050,7 @@ export const ContactPage: React.FC = () => {
                 <div className="pt-5 border-t border-espresso/14 space-y-3">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <p className="font-mono text-[9.5px] tracking-[0.18em] uppercase text-cognac">
-                      ATAU KIRIM DRAF INI LEWAT JALUR CEPAT
+                      ATAU LANJUTKAN LEWAT JALUR CEPAT
                     </p>
                     <span
                       className={`inline-flex items-center gap-1.5 font-mono text-[9.5px] tracking-[0.14em] uppercase ${
@@ -1066,17 +1097,65 @@ export const ContactPage: React.FC = () => {
                       data-cursor="copy"
                       className="btn-atelier-ghost inline-flex items-center gap-2 min-h-[40px] px-4 py-2 rounded-full border border-bronze/35 bg-[#EFE6D8]/80 text-espresso font-mono text-[10px] tracking-[0.14em] uppercase font-medium hover:border-espresso transition-colors cursor-pointer"
                     >
-                      {copiedId === 'draft-message' ? (
-                        <>
-                          <Check className="size-3.5 stroke-[2.4]" aria-hidden="true" />
-                          <span>Draf Tersalin</span>
-                        </>
-                      ) : (
-                        <>
-                          <Copy className="size-3.5" aria-hidden="true" />
-                          <span>Salin Draf Pesan</span>
-                        </>
-                      )}
+                      <AnimatePresence mode="popLayout" initial={false}>
+                        {copiedId === 'draft-message' ? (
+                          <motion.span
+                            key="draft-copied"
+                            initial={
+                              prefersReducedMotion
+                                ? { opacity: 0 }
+                                : { opacity: 0, filter: 'blur(2px)', y: 3 }
+                            }
+                            animate={{ opacity: 1, filter: 'blur(0px)', y: 0 }}
+                            exit={
+                              prefersReducedMotion
+                                ? { opacity: 0 }
+                                : { opacity: 0, filter: 'blur(2px)', y: -3 }
+                            }
+                            transition={{ duration: 0.18, ease: EASE_LUXURY }}
+                            className="inline-flex items-center gap-2"
+                          >
+                            <svg
+                              viewBox="0 0 24 24"
+                              fill="none"
+                              stroke="currentColor"
+                              strokeWidth="2.4"
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              className="size-3.5 shrink-0"
+                              aria-hidden="true"
+                            >
+                              <motion.path
+                                d="M5 13l4 4L19 7"
+                                initial={prefersReducedMotion ? false : { pathLength: 0 }}
+                                animate={{ pathLength: 1 }}
+                                transition={{ duration: 0.22, ease: 'easeOut' }}
+                              />
+                            </svg>
+                            <span>Tersalin</span>
+                          </motion.span>
+                        ) : (
+                          <motion.span
+                            key="draft-copy"
+                            initial={
+                              prefersReducedMotion
+                                ? { opacity: 0 }
+                                : { opacity: 0, filter: 'blur(2px)', y: 3 }
+                            }
+                            animate={{ opacity: 1, filter: 'blur(0px)', y: 0 }}
+                            exit={
+                              prefersReducedMotion
+                                ? { opacity: 0 }
+                                : { opacity: 0, filter: 'blur(2px)', y: -3 }
+                            }
+                            transition={{ duration: 0.18, ease: EASE_LUXURY }}
+                            className="inline-flex items-center gap-2"
+                          >
+                            <Copy className="size-3.5 shrink-0" aria-hidden="true" />
+                            <span>Salin Draf</span>
+                          </motion.span>
+                        )}
+                      </AnimatePresence>
                     </button>
                   </div>
                 </div>

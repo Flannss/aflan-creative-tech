@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
-import { motion } from 'framer-motion';
-import { Bookmark, LayoutGrid, List, Search, X } from 'lucide-react';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { Bookmark, Columns3, LayoutGrid, List, Search, X } from 'lucide-react';
 import {
   projectCategories,
   projectsData,
@@ -8,11 +8,13 @@ import {
   type ProjectEntry,
 } from '@/data/projects';
 import { NextChapterStrip } from '@/components/layout/NextChapterStrip';
+import { ProjectAccordionStrip } from '@/components/projects/ProjectAccordionStrip';
 import { ProjectPreviewList } from '@/components/projects/ProjectPreviewList';
 import { ProjectPreviewModal } from '@/components/projects/ProjectPreviewModal';
 import { ProjectVisualGridCard } from '@/components/projects/ProjectVisualGridCard';
 import { CalmBackdrop } from '@/components/motion/CalmBackdrop';
 import { Reveal, HairlineRule } from '@/components/motion/Reveal';
+import { RollingNumber } from '@/components/motion/RollingNumber';
 import { SectionSeam } from '@/components/motion/SectionSeam';
 import { TextReveal } from '@/components/motion/TextReveal';
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
@@ -21,7 +23,7 @@ import { useMediaQuery } from '@/hooks/useMediaQuery';
 
 type FilterValue = 'All' | ProjectCategory;
 type StatusFilter = 'all' | 'live' | 'case-study' | 'saved';
-type ViewMode = 'index' | 'grid';
+type ViewMode = 'rack' | 'grid' | 'index';
 
 const COMPACT_CATEGORY_LABELS: Record<ProjectCategory, string> = {
   'Web Development': 'Web',
@@ -36,8 +38,9 @@ export const ProjectsPage: React.FC = () => {
   const [userViewMode, setUserViewMode] = useState<ViewMode | null>(null);
   const [previewProject, setPreviewProject] = useState<ProjectEntry | null>(null);
 
-  const isMobileViewport = useMediaQuery('(max-width: 767px)');
-  const viewMode: ViewMode = userViewMode ?? (isMobileViewport ? 'grid' : 'index');
+  const isDesktopViewport = useMediaQuery('(min-width: 1024px)');
+  const prefersReducedMotion = useReducedMotion();
+  const viewMode: ViewMode = userViewMode ?? (isDesktopViewport ? 'rack' : 'grid');
 
   const { bookmarkedSlugs, count: bookmarkedCount } = useBookmarkedProjects();
 
@@ -123,22 +126,23 @@ export const ProjectsPage: React.FC = () => {
   const renderViewSwitcher = () => (
     <div
       role="group"
-      aria-label="Mode tampilan arsip proyek"
-      className="inline-flex items-center gap-4 shrink-0"
+      aria-label="Mode tampilan daftar karya"
+      className="inline-flex items-center gap-3 sm:gap-4 shrink-0"
     >
       <button
         type="button"
-        onClick={() => setUserViewMode('index')}
-        aria-pressed={viewMode === 'index'}
+        onClick={() => setUserViewMode('rack')}
+        aria-pressed={viewMode === 'rack'}
         className={`relative isolate inline-flex items-center gap-1.5 min-h-[44px] py-2 font-mono text-[11px] tracking-[0.14em] uppercase whitespace-nowrap transition-colors cursor-pointer ${
-          viewMode === 'index'
+          viewMode === 'rack'
             ? 'text-champagne font-medium'
             : 'text-taupe/75 hover:text-ivory'
         }`}
       >
-        <List className="size-3.5" aria-hidden="true" />
-        <span>Index</span>
-        {viewMode === 'index' && (
+        <Columns3 className="size-3.5" aria-hidden="true" />
+        <span className="hidden sm:inline">Rak Karya</span>
+        <span className="sm:hidden">Rak</span>
+        {viewMode === 'rack' && (
           <motion.span
             layoutId="projects-view-tab"
             transition={{ type: 'spring', stiffness: 360, damping: 32 }}
@@ -162,6 +166,29 @@ export const ProjectsPage: React.FC = () => {
         <LayoutGrid className="size-3.5" aria-hidden="true" />
         <span>Grid</span>
         {viewMode === 'grid' && (
+          <motion.span
+            layoutId="projects-view-tab"
+            transition={{ type: 'spring', stiffness: 360, damping: 32 }}
+            className="absolute inset-x-0 bottom-0 h-[1.5px] bg-champagne"
+          />
+        )}
+      </button>
+
+      <span aria-hidden="true" className="w-px h-3.5 bg-champagne/20" />
+
+      <button
+        type="button"
+        onClick={() => setUserViewMode('index')}
+        aria-pressed={viewMode === 'index'}
+        className={`relative isolate inline-flex items-center gap-1.5 min-h-[44px] py-2 font-mono text-[11px] tracking-[0.14em] uppercase whitespace-nowrap transition-colors cursor-pointer ${
+          viewMode === 'index'
+            ? 'text-champagne font-medium'
+            : 'text-taupe/75 hover:text-ivory'
+        }`}
+      >
+        <List className="size-3.5" aria-hidden="true" />
+        <span>Indeks</span>
+        {viewMode === 'index' && (
           <motion.span
             layoutId="projects-view-tab"
             transition={{ type: 'spring', stiffness: 360, damping: 32 }}
@@ -194,9 +221,9 @@ export const ProjectsPage: React.FC = () => {
                 immediate
                 className="font-serif text-3xl sm:text-4xl md:text-5xl leading-[1.08] font-light tracking-tight text-ivory/95"
                 lines={[
-                  <>Karya Pilihan &amp;</>,
+                  <>Karya &amp;</>,
                   <>
-                    <span className="italic text-champagne/90">Evaluasi Sistem</span>
+                    <span className="italic text-champagne/90">Evaluasi Nyata</span>
                   </>,
                 ]}
               />
@@ -241,16 +268,23 @@ export const ProjectsPage: React.FC = () => {
                 placeholder="Cari proyek atau stack (React, Flutter, QA...)"
                 className="w-full min-h-[42px] pl-10 pr-9 py-2 rounded-full bg-[#302119]/88 border border-[#E5D0AE]/20 text-sm text-ivory placeholder:text-taupe/70 focus:border-[#E5D0AE]/65 focus:outline-hidden transition-colors"
               />
-              {searchQuery.length > 0 && (
-                <button
-                  type="button"
-                  onClick={() => setSearchQuery('')}
-                  aria-label="Bersihkan pencarian proyek"
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 size-7 rounded-full flex items-center justify-center text-taupe hover:text-ivory cursor-pointer"
-                >
-                  <X className="size-3.5" aria-hidden="true" />
-                </button>
-              )}
+              <AnimatePresence>
+                {searchQuery.length > 0 && (
+                  <motion.button
+                    key="clear-search"
+                    type="button"
+                    initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.85 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.85 }}
+                    transition={{ duration: 0.14, ease: 'easeOut' }}
+                    onClick={() => setSearchQuery('')}
+                    aria-label="Bersihkan pencarian proyek"
+                    className="hit-expand-44 absolute right-2.5 top-1/2 -translate-y-1/2 size-7 rounded-full flex items-center justify-center text-taupe hover:text-ivory cursor-pointer"
+                  >
+                    <X className="size-3.5" aria-hidden="true" />
+                  </motion.button>
+                )}
+              </AnimatePresence>
             </div>
 
             <div className="flex flex-wrap items-center justify-between lg:justify-end gap-2">
@@ -288,8 +322,10 @@ export const ProjectsPage: React.FC = () => {
                 })}
               </div>
 
-              <span className="font-mono text-[10px] tracking-[0.16em] uppercase text-taupe tabular-nums pl-1">
-                {filteredProjects.length} / {projectsData.length}
+              <span className="font-mono text-[10px] tracking-[0.16em] uppercase text-taupe tabular-nums pl-1 inline-flex items-baseline gap-1">
+                <RollingNumber value={filteredProjects.length} />
+                <span>/</span>
+                <span>{projectsData.length}</span>
               </span>
             </div>
           </div>
@@ -344,6 +380,11 @@ export const ProjectsPage: React.FC = () => {
                 </button>
               )}
             </div>
+          ) : viewMode === 'rack' ? (
+            <ProjectAccordionStrip
+              projects={filteredProjects}
+              onOpenPreview={setPreviewProject}
+            />
           ) : viewMode === 'index' ? (
             <ProjectPreviewList projects={filteredProjects} />
           ) : (

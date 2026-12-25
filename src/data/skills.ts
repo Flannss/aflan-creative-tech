@@ -76,7 +76,7 @@ export const skillDomains: SkillDomain[] = [
         name: 'Tailwind CSS',
         tier: 'Hands-on Experience',
         context:
-          'Membantu saya menjaga jarak, warna, dan ukuran huruf tetap seragam lintas layar, termasuk waktu memeriksa komponen ASIS Builder.',
+          'Menjaga jarak, warna, dan ukuran teks tetap konsisten lintas layar—termasuk saat mengecek komponen ASIS Builder.',
         proofProjects: [
           { slug: 'aflan-digital-identity', label: 'AFLAN DOSSIER' },
           { slug: 'asis-builder-page-generator', label: 'ASIS Builder (NDA)' },
@@ -193,7 +193,7 @@ export const skillDomains: SkillDomain[] = [
         name: 'Evidence-Based QA Documentation',
         tier: 'Hands-on Experience',
         context:
-          'Menulis 1.181 catatan perbaikan lengkap dengan tangkapan layar, langkah ulang bug, dan saran perbaikan agar mudah ditindaklanjuti developer.',
+          'Menulis 1.181 catatan perbaikan lengkap dengan tangkapan layar, langkah ulang bug, dan saran perbaikan untuk tim developer.',
         proofProjects: [
           { slug: 'asis-builder-page-generator', label: 'ASIS Builder (NDA)' },
         ],
@@ -202,7 +202,7 @@ export const skillDomains: SkillDomain[] = [
         name: 'System Requirement Analysis',
         tier: 'Hands-on Experience',
         context:
-          'Menerjemahkan kebutuhan website sekolah dan yayasan menjadi alur templat serta pengisian data otomatis yang tidak membingungkan operator.',
+          'Menerjemahkan kebutuhan web sekolah dan yayasan jadi alur templat serta pengisian data otomatis yang mudah dipakai operator.',
         proofProjects: [
           { slug: 'asis-builder-page-generator', label: 'ASIS Builder (NDA)' },
         ],
@@ -270,7 +270,7 @@ export const skillDomains: SkillDomain[] = [
         name: 'Jaringan Komputer (CCNA Cisco)',
         tier: 'Hands-on Experience',
         context:
-          'Sertifikasi CCNA: Introduction to Networks (Cisco Networking Academy, Juli 2026) yang menguatkan pemahaman TCP/IP, IPv4/IPv6, dan konfigurasi dasar.',
+          'Sertifikasi CCNA: Introduction to Networks (Juli 2026) sebagai dasar pemahaman TCP/IP, IPv4/IPv6, dan konfigurasi jaringan.',
       },
       {
         name: 'Cybersecurity & Kriptografi',

@@ -12,8 +12,8 @@ import {
 } from '@/data/journey';
 import { NextChapterStrip } from '@/components/layout/NextChapterStrip';
 import { CalmBackdrop } from '@/components/motion/CalmBackdrop';
-import { CountUpNumber } from '@/components/motion/EditorialText';
 import { HairlineRule, Reveal } from '@/components/motion/Reveal';
+import { RollingNumber } from '@/components/motion/RollingNumber';
 import { SectionSeam } from '@/components/motion/SectionSeam';
 import { TextReveal } from '@/components/motion/TextReveal';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
@@ -236,10 +236,10 @@ const JourneyMilestoneCard: React.FC<JourneyMilestoneCardProps> = ({
         {item.id === 'intern-puskomedia' && (
           <div className="flex flex-wrap items-center gap-x-6 gap-y-2 py-2.5 px-3.5 rounded-xl bg-[#211814]/70 border border-[#DFC8A6]/16 font-mono text-[10.5px] tracking-[0.14em] uppercase">
             <span className="text-[#EAE0D0]/80">
-              <CountUpNumber value={1950} className="text-[#DFC8A6] font-medium" /> Komponen Diaudit
+              <RollingNumber value="1.950" rollOnView className="text-[#DFC8A6] font-medium" /> Komponen Diaudit
             </span>
             <span className="text-[#EAE0D0]/70">
-              <CountUpNumber value={769} className="text-[#F6F1E9] font-medium" /> Lolos Standar
+              <RollingNumber value="769" rollOnView className="text-[#F6F1E9] font-medium" /> Lolos Standar
             </span>
           </div>
         )}
@@ -624,9 +624,10 @@ export const JourneyPage: React.FC = () => {
                     </motion.span>
                   </AnimatePresence>
                 </div>
-                <span className="font-mono text-[10px] tracking-[0.16em] uppercase text-[#654B39] tabular-nums pb-1">
-                  {String(activeIndex + 1).padStart(2, '0')} /{' '}
-                  {String(filteredMilestones.length).padStart(2, '0')}
+                <span className="font-mono text-[10px] tracking-[0.16em] uppercase text-[#654B39] tabular-nums pb-1 inline-flex items-baseline gap-1">
+                  <RollingNumber value={String(activeIndex + 1).padStart(2, '0')} />
+                  <span>/</span>
+                  <RollingNumber value={String(filteredMilestones.length).padStart(2, '0')} />
                 </span>
               </div>
 

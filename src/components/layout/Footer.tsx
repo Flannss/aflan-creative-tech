@@ -3,7 +3,6 @@ import { Link, useLocation } from 'react-router-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import {
   ArrowUpRight,
-  Check,
   Copy,
   FileText,
   Github,
@@ -187,7 +186,7 @@ const FooterComponent: React.FC<FooterProps> = ({
           >
             <div className="lg:col-span-7">
               <p className="text-[10px] md:text-xs font-mono uppercase tracking-[0.18em] font-medium text-champagne mb-2.5">
-                TERBUKA UNTUK DISKUSI
+                PUNYA IDE ATAU BUTUH BANTUAN?
               </p>
               <h2 className="font-serif text-2xl sm:text-3xl md:text-4xl leading-[1.1] font-light tracking-tight text-ivory/95">
                 Ada ide web atau kebutuhan{' '}
@@ -202,11 +201,11 @@ const FooterComponent: React.FC<FooterProps> = ({
                 onMouseEnter={() => prefetchRoute('/contact')}
                 onFocus={() => prefetchRoute('/contact')}
                 onTouchStart={() => prefetchRoute('/contact')}
-                className="btn-atelier-primary group inline-flex items-center gap-2.5 min-h-[44px] px-6 py-3.5 rounded-full bg-champagne text-obsidian font-mono text-xs tracking-[0.18em] uppercase font-medium hover:bg-ivory transition-all"
+                className="btn-atelier-primary organic-shimmer group inline-flex items-center gap-2.5 min-h-[44px] px-6 py-3.5 rounded-full bg-champagne text-obsidian font-mono text-xs tracking-[0.18em] uppercase font-medium hover:bg-ivory transition-all"
               >
                 <KineticLabel>Kirim Pesan</KineticLabel>
                 <ArrowUpRight
-                  className="size-4 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 motion-reduce:transform-none"
+                  className="size-4 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 motion-reduce:transform-none"
                   aria-hidden="true"
                 />
               </Link>
@@ -216,17 +215,65 @@ const FooterComponent: React.FC<FooterProps> = ({
                 data-cursor="copy"
                 className="btn-atelier-ghost inline-flex items-center gap-2 min-h-[44px] px-5 py-3.5 rounded-full border border-champagne/35 bg-[#302119]/75 text-ivory font-mono text-xs tracking-[0.16em] uppercase hover:border-champagne hover:bg-[#3A281F] transition-all cursor-pointer"
               >
-                {copied ? (
-                  <>
-                    <Check className="size-3.5 text-champagne" aria-hidden="true" />
-                    Email Tersalin
-                  </>
-                ) : (
-                  <>
-                    <Copy className="size-3.5 text-champagne" aria-hidden="true" />
-                    Salin Email
-                  </>
-                )}
+                <AnimatePresence mode="popLayout" initial={false}>
+                  {copied ? (
+                    <motion.span
+                      key="footer-copied"
+                      initial={
+                        prefersReducedMotion
+                          ? { opacity: 0 }
+                          : { opacity: 0, filter: 'blur(2px)', y: 3 }
+                      }
+                      animate={{ opacity: 1, filter: 'blur(0px)', y: 0 }}
+                      exit={
+                        prefersReducedMotion
+                          ? { opacity: 0 }
+                          : { opacity: 0, filter: 'blur(2px)', y: -3 }
+                      }
+                      transition={{ duration: 0.18, ease: EASE_LUXURY }}
+                      className="inline-flex items-center gap-2"
+                    >
+                      <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2.4"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        className="size-3.5 text-champagne shrink-0"
+                        aria-hidden="true"
+                      >
+                        <motion.path
+                          d="M5 13l4 4L19 7"
+                          initial={prefersReducedMotion ? false : { pathLength: 0 }}
+                          animate={{ pathLength: 1 }}
+                          transition={{ duration: 0.22, ease: 'easeOut' }}
+                        />
+                      </svg>
+                      <span>Tersalin</span>
+                    </motion.span>
+                  ) : (
+                    <motion.span
+                      key="footer-copy"
+                      initial={
+                        prefersReducedMotion
+                          ? { opacity: 0 }
+                          : { opacity: 0, filter: 'blur(2px)', y: 3 }
+                      }
+                      animate={{ opacity: 1, filter: 'blur(0px)', y: 0 }}
+                      exit={
+                        prefersReducedMotion
+                          ? { opacity: 0 }
+                          : { opacity: 0, filter: 'blur(2px)', y: -3 }
+                      }
+                      transition={{ duration: 0.18, ease: EASE_LUXURY }}
+                      className="inline-flex items-center gap-2"
+                    >
+                      <Copy className="size-3.5 text-champagne shrink-0" aria-hidden="true" />
+                      <span>Salin Email</span>
+                    </motion.span>
+                  )}
+                </AnimatePresence>
               </button>
             </div>
           </motion.div>
@@ -414,10 +461,11 @@ const FooterComponent: React.FC<FooterProps> = ({
                           <motion.div
                             key={`preview-${item.id}`}
                             aria-hidden="true"
-                            initial={{ opacity: 0, y: 10, scale: 0.94 }}
+                            style={{ transformOrigin: 'center bottom' }}
+                            initial={{ opacity: 0, y: 8, scale: 0.95 }}
                             animate={{ opacity: 1, y: 0, scale: 1 }}
                             exit={{ opacity: 0, y: 6, scale: 0.96 }}
-                            transition={{ duration: 0.22, ease: EASE_LUXURY }}
+                            transition={{ duration: 0.2, ease: EASE_LUXURY }}
                             className={`pointer-events-none absolute -top-[122px] ${previewAlignClass} z-30 w-[148px] rounded-xl overflow-hidden border border-[#E5D0AE]/48 bg-[#1B120E] shadow-[0_18px_36px_rgba(10,6,4,0.62)] will-change-[transform,opacity]`}
                           >
                             <div
