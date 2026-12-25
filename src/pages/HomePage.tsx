@@ -160,7 +160,7 @@ export const HomePage: React.FC<HomePageProps> = ({ introReady = true }) => {
         id="home-hero"
         ref={heroRef}
         data-cursor-tone="dark"
-        className="bg-warm-atelier relative min-h-[100svh] text-ivory flex flex-col justify-between pt-[76px] sm:pt-[86px] lg:pt-[90px] pb-6 sm:pb-7 px-5 sm:px-8 lg:px-10 2xl:px-12 overflow-hidden"
+        className="bg-warm-atelier relative min-h-[100svh] text-ivory flex flex-col justify-between pt-[72px] sm:pt-[80px] lg:pt-[84px] pb-5 sm:pb-6 px-5 sm:px-8 lg:px-10 2xl:px-12 overflow-hidden"
       >
         <div
           aria-hidden="true"
@@ -201,7 +201,7 @@ export const HomePage: React.FC<HomePageProps> = ({ introReady = true }) => {
             </motion.div>
 
             {/* 3-Column Center-Stage Grid */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_minmax(290px,340px)_minmax(0,1fr)] xl:grid-cols-[minmax(0,1fr)_minmax(340px,390px)_minmax(0,1fr)] 2xl:grid-cols-[minmax(0,1fr)_minmax(360px,420px)_minmax(0,1fr)] gap-6 sm:gap-7 lg:gap-8 2xl:gap-12 items-center">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_minmax(270px,310px)_minmax(0,1fr)] xl:grid-cols-[minmax(0,1fr)_minmax(310px,350px)_minmax(0,1fr)] 2xl:grid-cols-[minmax(0,1fr)_minmax(330px,380px)_minmax(0,1fr)] gap-5 sm:gap-6 lg:gap-7 2xl:gap-10 items-center">
               {/* CENTER ANCHOR: Sculpted Atelier Double-Contour Portrait */}
               <div className="col-span-1 sm:col-span-2 lg:col-span-1 order-1 lg:order-2 flex justify-center">
                 <HeroPortrait

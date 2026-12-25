@@ -112,15 +112,15 @@ export const SkillDomainRadar: React.FC<SkillDomainRadarProps> = ({
   return (
     <div
       data-cursor-tone="dark"
-      className={`surface-inset-well rounded-2xl p-5 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center ${className}`}
+      className={`surface-inset-well rounded-2xl p-4 sm:p-5 grid grid-cols-1 lg:grid-cols-12 gap-5 items-center ${className}`}
     >
       {/* Polar Horology Wheel SVG */}
       <motion.div
-        initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.94 }}
+        initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.95 }}
         whileInView={{ opacity: 1, scale: 1 }}
         viewport={{ once: true, amount: 0.15 }}
-        transition={{ duration: 0.52, ease: EASE_LUXURY }}
-        className="lg:col-span-5 relative w-full max-w-[260px] mx-auto aspect-square"
+        transition={{ duration: 0.44, ease: EASE_LUXURY }}
+        className="lg:col-span-5 relative w-full max-w-[230px] mx-auto aspect-square"
       >
         <svg
           viewBox="0 0 300 300"

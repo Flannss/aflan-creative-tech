@@ -48,7 +48,7 @@ const CAPABILITY_ITEMS: readonly CapabilityItem[] = [
   {
     code: '03',
     title: 'Mobile & Web App',
-    lineOne: 'Pengembangan aplikasi mobile memakai Flutter, Dart, MySQL, dan ekosistem Firebase.',
+    lineOne: 'Pengembangan aplikasi mobile memakai Flutter, Dart, MySQL, dan layanan Firebase.',
     lineTwo: 'Real-time CRUD Cloud Firestore, autentikasi akun, serta penyimpanan foto SOMASII.',
     proofPill: 'Flutter & Firebase',
     proofRoute: '/projects/somasii-lost-and-found',
@@ -158,7 +158,7 @@ export const PinnedCapabilitiesTrack: React.FC = () => {
         <SpotlightCard
           as="article"
           tone="light"
-          className={`surface-warm-stationery specular-card-light group h-full flex flex-col justify-between gap-5 rounded-2xl p-5 sm:p-6 lg:p-7 min-h-[258px] cursor-pointer ${
+          className={`surface-warm-stationery specular-card-light group h-full flex flex-col justify-between gap-4 rounded-2xl p-5 lg:p-6 min-h-[230px] cursor-pointer ${
             isActive ? 'border-[#654B39]/65' : ''
           }`}
         >
@@ -190,8 +190,8 @@ export const PinnedCapabilitiesTrack: React.FC = () => {
               </span>
             </div>
 
-            {/* Fixed-Height Recessed Architectural Motif Stage (h-20 — Zero Layout Shift) */}
-            <div className="surface-inset-well-light h-20 w-full rounded-xl px-3 py-2 flex items-center justify-center overflow-hidden">
+            {/* Fixed-Height Recessed Architectural Motif Stage (h-14/h-16 — Zero Layout Shift) */}
+            <div className="surface-inset-well-light h-14 sm:h-16 w-full rounded-xl px-3 py-1.5 flex items-center justify-center overflow-hidden">
               <DisciplineMotifSvg code={item.code} />
             </div>
 

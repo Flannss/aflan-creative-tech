@@ -181,7 +181,7 @@ export const HeroPortrait: React.FC<HeroPortraitProps> = ({
         onMouseEnter={handleMouseEnter}
         onMouseLeave={handleMouseLeave}
         data-cursor-label="DOSSIER"
-        className="group relative z-10 w-full max-w-[232px] sm:max-w-[278px] md:max-w-[300px] lg:max-w-[min(320px,36vh)] xl:max-w-[min(365px,42vh)] aspect-[4/5] will-change-transform"
+        className="group relative z-10 w-full max-w-[224px] sm:max-w-[260px] md:max-w-[280px] lg:max-w-[min(295px,35vh)] xl:max-w-[min(330px,38vh)] aspect-[4/5] will-change-transform"
       >
         {/* Dual Concentric Champagne-Gold Hairline Halo (Outer Arch Offset 6px) */}
         <span

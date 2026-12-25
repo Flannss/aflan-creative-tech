@@ -4,7 +4,6 @@ import {
   motion,
   useReducedMotion,
   useScroll,
-  useSpring,
 } from 'framer-motion';
 import { ArrowUp } from 'lucide-react';
 import { useSmoothScroll } from '@/hooks/useSmoothScroll';
@@ -12,17 +11,13 @@ import { EASE_LUXURY } from '@/utils/motion';
 
 /**
  * Architectural Back-to-Top button with live SVG Champagne progress ring.
- * Appears smoothly after scrolling past 360px and uses Lenis smooth scroll.
+ * Modest `40x40px` footprint with `.hit-expand-44` tap target, zero `useSpring`
+ * double-smoothing, and clear safe-area spacing above the Mobile Pill Dock.
  */
 export const BackToTop: React.FC = () => {
   const { scrollTo } = useSmoothScroll();
   const { scrollYProgress } = useScroll();
   const prefersReducedMotion = useReducedMotion();
-  const smoothProgress = useSpring(scrollYProgress, {
-    stiffness: 180,
-    damping: 30,
-    restDelta: 0.001,
-  });
 
   const [visible, setVisible] = useState(false);
 
@@ -49,57 +44,58 @@ export const BackToTop: React.FC = () => {
         <motion.button
           key="aflan-back-to-top"
           data-global-chrome="true"
+          data-cursor-tone="dark"
           type="button"
           onClick={handleClick}
           aria-label="Kembali ke atas halaman"
           data-cursor="TOP"
+          style={{ transformOrigin: 'bottom right' }}
           initial={
             prefersReducedMotion
               ? { opacity: 0 }
-              : { opacity: 0, y: 12, scale: 0.92 }
+              : { opacity: 0, y: 10, scale: 0.95 }
           }
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={
             prefersReducedMotion
               ? { opacity: 0 }
-              : { opacity: 0, y: 10, scale: 0.94 }
+              : { opacity: 0, y: 8, scale: 0.95 }
           }
-          whileHover={prefersReducedMotion ? undefined : { y: -2 }}
-          whileTap={{ scale: 0.94 }}
+          whileTap={prefersReducedMotion ? undefined : { scale: 0.96 }}
           transition={{
-            duration: prefersReducedMotion ? 0.14 : 0.28,
+            duration: prefersReducedMotion ? 0.12 : 0.2,
             ease: EASE_LUXURY,
           }}
-          className="glass-liquid-lens group fixed bottom-22 right-4 sm:right-6 xl:bottom-6 xl:right-6 z-40 size-12 rounded-full text-champagne flex items-center justify-center hover:text-ivory transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-brass"
+          className="glass-liquid-lens hit-expand-44 group fixed bottom-[calc(5.6rem+env(safe-area-inset-bottom))] right-4 sm:right-5 xl:bottom-5 xl:right-5 z-40 size-10 rounded-full text-champagne flex items-center justify-center hover:text-ivory transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-brass"
         >
           <svg
             aria-hidden="true"
-            viewBox="0 0 48 48"
+            viewBox="0 0 40 40"
             className="pointer-events-none absolute inset-0 size-full -rotate-90"
           >
             <circle
-              cx="24"
-              cy="24"
-              r="21.5"
+              cx="20"
+              cy="20"
+              r="18"
               fill="none"
               stroke="rgba(176,137,96,0.26)"
-              strokeWidth="1.75"
+              strokeWidth="1.5"
             />
             <motion.circle
-              cx="24"
-              cy="24"
-              r="21.5"
+              cx="20"
+              cy="20"
+              r="18"
               fill="none"
               stroke="#DFC8A6"
-              strokeWidth="1.75"
+              strokeWidth="1.5"
               strokeLinecap="round"
               style={{
-                pathLength: prefersReducedMotion ? scrollYProgress : smoothProgress,
+                pathLength: scrollYProgress,
               }}
             />
           </svg>
           <ArrowUp
-            className="relative z-10 size-4 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-y-0.5 motion-reduce:transform-none"
+            className="relative z-10 size-3.5 transition-transform duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-y-0.5 motion-reduce:transform-none"
             aria-hidden="true"
           />
         </motion.button>

@@ -1815,22 +1815,7 @@ body[data-game-fullscreen="true"] [data-global-chrome="true"] {
   transform: translate(-50%, -50%);
 }
 
-/* Subtle Warm Organic Shimmer Sweep on Signature CTAs/Badges (Fine-Pointer Only) */
-@keyframes aflan-organic-shimmer {
-  0%,
-  70% {
-    transform: translate3d(-135%, 0, 0) skewX(-20deg);
-    opacity: 0;
-  }
-  82% {
-    opacity: 0.36;
-  }
-  100% {
-    transform: translate3d(135%, 0, 0) skewX(-20deg);
-    opacity: 0;
-  }
-}
-
+/* Subtle Warm Organic Shimmer Sweep — Strictly Hover-Only on Fine-Pointer Desktop (0 Idle GPU Loops) */
 .organic-shimmer {
   position: relative;
   overflow: hidden;
@@ -1852,10 +1837,19 @@ body[data-game-fullscreen="true"] [data-global-chrome="true"] {
     background: linear-gradient(
       90deg,
       transparent 0%,
-      rgba(255, 252, 245, 0.42) 50%,
+      rgba(255, 252, 245, 0.34) 50%,
       transparent 100%
     );
-    animation: aflan-organic-shimmer 7.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+    transform: translate3d(-135%, 0, 0) skewX(-20deg);
+    opacity: 0;
+    transition:
+      transform 520ms cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 220ms ease;
+  }
+
+  .organic-shimmer:hover::before {
+    transform: translate3d(135%, 0, 0) skewX(-20deg);
+    opacity: 0.42;
   }
 }
 
@@ -1864,7 +1858,6 @@ body[data-game-fullscreen="true"] [data-global-chrome="true"] {
   transition:
     transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
     opacity 240ms ease;
-  will-change: transform;
 }
 
 @media (hover: hover) and (pointer: fine) {

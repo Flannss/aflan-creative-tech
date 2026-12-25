@@ -308,8 +308,16 @@ const NavbarComponent: React.FC<NavbarProps> = ({ onOpenCommandPalette, onOpenCv
     <>
       <header
         data-global-chrome="true"
-        className={`fixed top-0 inset-x-0 z-50 transition-[transform,background-color,padding,border-color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-          hideTopChrome ? '-translate-y-full' : 'translate-y-0'
+        data-cursor-tone={isLightHeaderRoute ? 'light' : 'dark'}
+        style={
+          hideTopChrome
+            ? { transform: 'translate3d(0, calc(-100% - 24px), 0)' }
+            : { transform: 'translate3d(0, 0, 0)' }
+        }
+        className={`fixed top-0 inset-x-0 z-50 transition-[transform,opacity,background-color,padding,border-color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          hideTopChrome
+            ? 'opacity-0 pointer-events-none'
+            : 'opacity-100 pointer-events-auto'
         } ${
           isLightHeaderRoute
             ? scrolled

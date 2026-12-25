@@ -96,7 +96,7 @@ export const AuditRadialChart: React.FC<AuditRadialChartProps> = ({
       {/* Watch-Dial Radial Ring SVG */}
       <div
         className={`relative shrink-0 flex items-center justify-center ${
-          isCompact ? 'w-[144px] h-[144px]' : 'md:col-span-5 w-full max-w-[228px] mx-auto aspect-square'
+          isCompact ? 'w-[136px] h-[136px]' : 'md:col-span-5 w-full max-w-[188px] mx-auto aspect-square'
         }`}
       >
         <svg

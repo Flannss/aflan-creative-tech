@@ -159,6 +159,7 @@ const FooterComponent: React.FC<FooterProps> = ({
   return (
     <footer
       data-nav-surface="dark"
+      data-cursor-tone="dark"
       className="relative bg-[#241914] text-ivory overflow-x-clip"
     >
       {/* Crisp 1px Brushed Champagne Top Hairline Rim + Guilloché Trim */}
@@ -280,7 +281,7 @@ const FooterComponent: React.FC<FooterProps> = ({
         )}
 
         {/* Staircase Staggered 3-Column Architectural Grid (`0.06s` apart) */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-8 sm:gap-10 py-10 sm:py-12 border-b border-champagne/15">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-8 sm:gap-9 py-8 sm:py-10 border-b border-champagne/15">
           {/* Column 1: Identity & Quick Actions */}
           <motion.div
             initial={prefersReducedMotion ? false : { opacity: 0, y: 18 }}
@@ -437,12 +438,12 @@ const FooterComponent: React.FC<FooterProps> = ({
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.2 }}
           transition={staircaseTransition(3)}
-          className="relative py-10 sm:py-14 lg:pt-20 lg:pb-10 select-none overflow-visible"
+          className="relative pt-10 pb-6 sm:pt-12 sm:pb-7 lg:pt-14 lg:pb-8 select-none overflow-visible"
         >
           {enableInteractiveWordmark ? (
-            <div className="flex flex-col items-center gap-3">
+            <div className="flex flex-col items-center gap-2.5">
               <div
-                className="relative flex items-center justify-center gap-x-4 xl:gap-x-8"
+                className="relative flex items-center justify-center gap-x-4 xl:gap-x-7"
                 onMouseLeave={() => setHoveredLetterId(null)}
               >
                 {WORDMARK_LETTERS.map((item, idx) => {
@@ -504,9 +505,9 @@ const FooterComponent: React.FC<FooterProps> = ({
                         }}
                         onBlur={() => setHoveredLetterId(null)}
                         style={{
-                          fontSize: 'clamp(4.4rem, 9.8vw, 7.6rem)',
+                          fontSize: 'clamp(2.9rem, 7.5vw, 6.4rem)',
                         }}
-                        className="pointer-events-auto inline-block py-1 font-masthead font-normal leading-[0.9] tracking-[0.04em]"
+                        className="pointer-events-auto inline-block py-0.5 font-masthead font-normal leading-[0.92] tracking-[0.04em]"
                       >
                         <span
                           className={`inline-block transition-[transform,color,opacity] duration-[240ms] ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform ${
@@ -537,7 +538,7 @@ const FooterComponent: React.FC<FooterProps> = ({
               aria-label="AFLAN · Hubungi Aflan"
             >
               <span
-                style={{ fontSize: 'clamp(3rem, 15vw, 5.5rem)' }}
+                style={{ fontSize: 'clamp(2.6rem, 12vw, 4.6rem)' }}
                 className="block font-masthead font-normal leading-[0.95] tracking-[0.18em] text-[#FAF6F0]/92 group-hover:text-[#E5D0AE] transition-colors duration-300"
               >
                 AFLAN

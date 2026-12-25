@@ -38,7 +38,7 @@ export const journeyMilestones: JourneyMilestone[] = [
     highlights: [
       'Merancang alur penerapan templat untuk halaman profil, kabar, kontak, dan halaman lembaga',
       'Mengembangkan pengisian data otomatis dari akun lembaga supaya identitas, kontak, dan statistik langsung tampil rapi di desktop, tablet, dan ponsel',
-      'Mengaudit 1.950 komponen Builder: 769 komponen lolos standar (39.4%) dan 1.181 komponen dicatat sebagai laporan perbaikan lengkap dengan bukti visual & saran tindak lanjut',
+      'Mengaudit 1.950 komponen Builder: 769 komponen lolos standar (39,4%) dan 1.181 komponen dicatat sebagai laporan perbaikan lengkap dengan bukti visual & saran tindak lanjut',
       'Melatih analisis kebutuhan sistem, pengujian berbasis bukti, dan kerja bareng tim produk nyata',
     ],
   },

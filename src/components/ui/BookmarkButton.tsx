@@ -41,7 +41,7 @@ export const BookmarkButton: React.FC<BookmarkButtonProps> = ({
     e.stopPropagation();
     const nextSaved = toggleBookmark(slug);
     showToast(
-      nextSaved ? 'Disimpan ke Shortlist' : 'Dihapus dari Shortlist',
+      nextSaved ? 'Disimpan ke Pilihan' : 'Dihapus dari Pilihan',
       projectTitle,
     );
   };

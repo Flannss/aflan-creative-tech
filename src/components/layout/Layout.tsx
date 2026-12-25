@@ -2,7 +2,6 @@ import React, { useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { Navbar } from '@/components/layout/Navbar';
 import { Footer } from '@/components/layout/Footer';
-import { ScrollProgress } from '@/components/motion/ScrollProgress';
 import { CustomCursor } from '@/components/motion/CustomCursor';
 import { BackToTop } from '@/components/ui/BackToTop';
 import { CommandPalette } from '@/components/ui/CommandPalette';
@@ -57,7 +56,6 @@ export const Layout: React.FC<LayoutProps> = ({ children, splashActive = false }
         Lompat ke konten utama
       </a>
 
-      <ScrollProgress />
       <BackToTop />
       <CustomCursor />
       <Navbar

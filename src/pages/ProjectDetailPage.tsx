@@ -389,7 +389,7 @@ const ProjectCaseStudyContent: React.FC<ProjectCaseStudyContentProps> = ({
               <ApertureFrame>
                 {project.previewImage ? (
                   <ParallaxFrame
-                    className="aspect-video max-h-[600px] w-full flex items-center justify-center"
+                    className="aspect-video max-h-[480px] w-full flex items-center justify-center"
                     offset={10}
                   >
                     <div
@@ -753,8 +753,9 @@ const ProjectCaseStudyContent: React.FC<ProjectCaseStudyContentProps> = ({
                       : { opacity: 0, y: 8, scale: 0.96, transition: { duration: 0.16, ease: EASE_LUXURY } }
                   }
                   transition={{ duration: prefersReducedMotion ? 0.12 : 0.22, ease: EASE_LUXURY }}
+                  data-cursor-tone="dark"
                   onClick={(e) => e.stopPropagation()}
-                  className="glass-atelier-sheet w-full max-w-5xl max-h-[90dvh] rounded-2xl text-ivory overflow-hidden flex flex-col will-change-[transform,opacity]"
+                  className="glass-atelier-sheet w-full max-w-5xl max-h-[88dvh] rounded-2xl text-ivory overflow-hidden flex flex-col will-change-[transform,opacity]"
                 >
                   <div className="glass-inner-rim border-x-0 border-t-0 shrink-0 flex items-center justify-between gap-3 px-4 sm:px-6 py-3.5 border-b border-champagne/18">
                     <div className="relative z-10 min-w-0 flex-1 space-y-0.5">

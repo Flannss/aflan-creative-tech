@@ -99,7 +99,7 @@ export const personalData = {
     'Mahasiswa S1 Teknologi Informasi (TI24A, Semester 5) Universitas Amikom Purwokerto yang terbiasa membangun web, aplikasi Flutter, dan pengujian Software QA. Pernah mengaudit 1.950 komponen ASIS Builder di PT Puskomedia, ikut membangun SatuRuang Creative, dan memimpin Kaderisasi HMPSTI.',
   extendedStory: [
     "Halo, saya Aflan Mu'afa Dzulfiqar. Saat ini saya sedang menempuh pendidikan di Program Studi Teknologi Informasi, Universitas Amikom Purwokerto. Ketertarikan saya cukup dekat dengan dunia teknologi, khususnya pengembangan website, desain digital, dan proses membangun sesuatu dari ide hingga bisa digunakan.",
-    'Saya suka memperhatikan bagaimana sebuah produk bekerja, bukan hanya bagaimana tampilannya terlihat. Karena itu, saya juga tertarik dengan proses pengujian, mencari kekurangan, dan memperbaiki hal-hal kecil yang sering kali terlewat.',
+    'Saya suka memperhatikan cara kerja sebuah produk sampai ke detail kecilnya. Dari situ saya jadi tertarik ikut menguji, mencari kekurangan, dan merapikan hal-hal yang sering terlewat.',
     'Di luar perkuliahan, saya aktif mengembangkan beberapa proyek, terlibat dalam kegiatan organisasi, serta membangun ruang kreatif bersama tim melalui SatuRuang Creative. Setiap pengalaman memberi sudut pandang baru tentang bagaimana sebuah ide bisa berkembang melalui proses, kolaborasi, dan pengetahuan.',
     'Bagi saya, selalu ada sesuatu yang bisa dipelajari dari setiap proses. Tidak harus selalu dimulai dengan sesuatu yang besar, selama ada kemauan untuk mencoba dan terus memperbaikinya.',
   ],

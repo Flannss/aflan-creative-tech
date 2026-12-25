@@ -68,7 +68,7 @@ const DOMAIN_PROOF_MAP: Record<string, DomainProofSpotlight> = {
   'software-testing-qa': {
     title: 'ASIS Builder · Audit 1.950 Komponen di PT Puskomedia',
     summary:
-      '769 komponen lulus standar (39.4%) dan 1.181 temuan didokumentasikan lengkap dengan bukti visual.',
+      '769 komponen lolos standar (39,4%) dan 1.181 temuan didokumentasikan lengkap dengan bukti visual.',
     ctaLabel: 'Buka ASIS Builder',
     to: '/projects/asis-builder-page-generator',
     image: '/images/asis-builder.jpg',

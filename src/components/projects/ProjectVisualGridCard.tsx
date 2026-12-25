@@ -14,7 +14,7 @@ import { TypographicDossierPlate } from '@/components/projects/TypographicDossie
 import { BookmarkButton } from '@/components/ui/BookmarkButton';
 import { SmoothImage } from '@/components/ui/SmoothImage';
 import { useCanHoverFine } from '@/hooks/useMediaQuery';
-import { useSpecularBorder } from '@/hooks/useSpecularBorder';
+import { isScrollActiveNow, useSpecularBorder } from '@/hooks/useSpecularBorder';
 
 interface ProjectVisualGridCardProps {
   project: ProjectEntry;
@@ -68,12 +68,12 @@ export const ProjectVisualGridCard: React.FC<ProjectVisualGridCardProps> = ({
   const staticScopeLabel = isNda ? 'Spesifikasi NDA' : 'Studi Kasus';
 
   const handleMouseEnter = (e: React.MouseEvent<HTMLElement>) => {
-    if (!canHoverFine || prefersReducedMotion) return;
+    if (!canHoverFine || prefersReducedMotion || isScrollActiveNow()) return;
     rectRef.current = e.currentTarget.getBoundingClientRect();
   };
 
   const handleMouseMove = (e: React.MouseEvent<HTMLElement>) => {
-    if (!canHoverFine || prefersReducedMotion) return;
+    if (!canHoverFine || prefersReducedMotion || isScrollActiveNow()) return;
     const rect = rectRef.current ?? e.currentTarget.getBoundingClientRect();
     rectRef.current = rect;
     mouseX.set(e.clientX - rect.left);
@@ -141,7 +141,7 @@ export const ProjectVisualGridCard: React.FC<ProjectVisualGridCardProps> = ({
           data-project-preview
           className={`relative overflow-hidden ${
             featured
-              ? 'aspect-[16/10] lg:aspect-auto lg:flex-1 lg:min-h-[312px] border-b lg:border-b-0 lg:border-r border-champagne/14'
+              ? 'aspect-[16/10] lg:aspect-auto lg:flex-1 lg:min-h-[268px] border-b lg:border-b-0 lg:border-r border-champagne/14'
               : 'aspect-[16/10] border-b border-champagne/12'
           }`}
         >
@@ -155,7 +155,7 @@ export const ProjectVisualGridCard: React.FC<ProjectVisualGridCardProps> = ({
                       alt={project.previewCaption}
                       loading="lazy"
                       decoding="async"
-                      className="w-full h-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.045] motion-reduce:transform-none"
+                      className="w-full h-full object-contain bg-[#16100D] p-1 transition-transform duration-700 ease-out group-hover:scale-[1.03] motion-reduce:transform-none"
                     />
                     <div
                       aria-hidden="true"
@@ -260,8 +260,8 @@ export const ProjectVisualGridCard: React.FC<ProjectVisualGridCardProps> = ({
             </p>
           )}
 
-          {/* Clean 1-Line Stack Metadata (No Boxed Tags) */}
-          <p className="mt-auto pt-1 font-mono text-[10px] tracking-[0.14em] uppercase text-taupe/90 truncate">
+          {/* Clean Wrapping Stack Metadata (Zero Ellipsis Truncation) */}
+          <p className="mt-auto pt-1 font-mono text-[10px] tracking-[0.13em] uppercase text-taupe/90 leading-relaxed">
             {project.stack.slice(0, 3).join(' · ')}
           </p>
         </div>

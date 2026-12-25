@@ -292,9 +292,9 @@ export const CustomCursor: React.FC = () => {
         ringEl.style.transform = `translate3d(${ringX.toFixed(2)}px, ${ringY.toFixed(2)}px, 0)`;
       }
       if (bodyEl && !activeLabel && baseState !== 'text') {
-        const baseScale = isPressed ? 0.84 : baseState === 'hover' ? 1.15 : 1;
-        const sx = baseScale * (1 + smoothStretch * 0.18);
-        const sy = baseScale * (1 - smoothStretch * 0.12);
+        const baseScale = isPressed ? 0.86 : baseState === 'hover' ? 1.12 : 1;
+        const sx = baseScale * (1 + smoothStretch * 0.11);
+        const sy = baseScale * (1 - smoothStretch * 0.08);
         bodyEl.style.transform = `translate(-50%, -50%) rotate(${smoothAngleDeg.toFixed(1)}deg) scale(${sx.toFixed(3)}, ${sy.toFixed(3)})`;
       }
 
@@ -312,7 +312,7 @@ export const CustomCursor: React.FC = () => {
           ringEl.style.transform = `translate3d(${ringX}px, ${ringY}px, 0)`;
         }
         if (bodyEl && !activeLabel && baseState !== 'text') {
-          const baseScale = isPressed ? 0.84 : baseState === 'hover' ? 1.15 : 1;
+          const baseScale = isPressed ? 0.86 : baseState === 'hover' ? 1.12 : 1;
           bodyEl.style.transform = `translate(-50%, -50%) scale(${baseScale})`;
         }
         lastTs = 0;
@@ -429,10 +429,36 @@ export const CustomCursor: React.FC = () => {
       if (document.hidden) handleLeave();
     };
 
+    const handleFocusIn = (e: FocusEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === 'INPUT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.isContentEditable)
+      ) {
+        activeLabel = '';
+        baseState = 'text';
+        lastCheckedTarget = null;
+        syncDomState();
+      }
+    };
+
+    const handleEscapeReset = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      activeLabel = '';
+      isPressed = false;
+      baseState = 'default';
+      lastCheckedTarget = null;
+      syncDomState();
+    };
+
     window.addEventListener('pointermove', handlePointerMove, { passive: true });
     window.addEventListener('pointerdown', handlePointerDown, { passive: true });
     window.addEventListener('pointerup', handlePointerUp, { passive: true });
     window.addEventListener('blur', handleLeave);
+    window.addEventListener('focusin', handleFocusIn, { passive: true });
+    window.addEventListener('keydown', handleEscapeReset, { passive: true });
     document.addEventListener('pointerleave', handleLeave);
     document.addEventListener('mouseout', handleMouseOut);
     document.addEventListener('visibilitychange', handleVisibility);
@@ -444,6 +470,8 @@ export const CustomCursor: React.FC = () => {
       window.removeEventListener('pointerdown', handlePointerDown);
       window.removeEventListener('pointerup', handlePointerUp);
       window.removeEventListener('blur', handleLeave);
+      window.removeEventListener('focusin', handleFocusIn);
+      window.removeEventListener('keydown', handleEscapeReset);
       document.removeEventListener('pointerleave', handleLeave);
       document.removeEventListener('mouseout', handleMouseOut);
       document.removeEventListener('visibilitychange', handleVisibility);

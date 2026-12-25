@@ -322,7 +322,10 @@ export const GamesPage: React.FC = () => {
   return (
     <div className="w-full overflow-x-clip">
       {/* Modern Atelier Arcade Showcase Header */}
-      <section className="relative bg-[#241914] text-[#FAF6F0] pt-24 sm:pt-28 lg:pt-30 pb-8 sm:pb-10 px-5 sm:px-8 lg:px-10 2xl:px-12 overflow-hidden">
+      <section
+        data-cursor-tone="dark"
+        className="relative bg-[#241914] text-[#FAF6F0] pt-24 sm:pt-28 lg:pt-30 pb-8 sm:pb-10 px-5 sm:px-8 lg:px-10 2xl:px-12 overflow-hidden"
+      >
         <CalmBackdrop variant="topo-horizon" tone="dark" opacity={0.42} maxFps={60} />
         <div className="relative z-10 max-w-[1280px] 2xl:max-w-[1400px] mx-auto space-y-4">
           <div className="flex items-center justify-between gap-4">
@@ -459,7 +462,10 @@ export const GamesPage: React.FC = () => {
       )}
 
       {/* Clean Studio Arena Frame + Unified 44px Fullscreen Top Bar */}
-      <section className="relative bg-[#302119] text-[#FAF6F0] pt-6 sm:pt-8 pb-[calc(6rem+env(safe-area-inset-bottom))] xl:pb-14 px-5 sm:px-8 lg:px-10 2xl:px-12 min-h-[70svh] overflow-hidden">
+      <section
+        data-cursor-tone="dark"
+        className="relative bg-[#302119] text-[#FAF6F0] pt-6 sm:pt-8 pb-[calc(6rem+env(safe-area-inset-bottom))] xl:pb-14 px-5 sm:px-8 lg:px-10 2xl:px-12 min-h-[70svh] overflow-hidden"
+      >
         <div
           ref={stageRef}
           data-lenis-prevent={isExpanded ? true : undefined}

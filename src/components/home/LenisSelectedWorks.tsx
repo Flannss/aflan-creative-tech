@@ -157,8 +157,8 @@ const ProjectCardInterior: React.FC<CardContentProps> = ({
   if (spec.layout === 'browser-split') {
     return (
       <div className="grid grid-cols-1 lg:grid-cols-12 h-full">
-        <div className="lg:col-span-7 bg-[#1F1612] border-b lg:border-b-0 lg:border-r border-[#DFC8A6]/14 p-4 sm:p-6 flex flex-col justify-center">
-          <div className="rounded-xl overflow-hidden border border-[#E5D0AE]/22 bg-[#16100D] shadow-md">
+        <div className="lg:col-span-7 bg-[#1F1612] border-b lg:border-b-0 lg:border-r border-[#DFC8A6]/14 p-4 sm:p-5 flex flex-col justify-center">
+          <div className="rounded-xl overflow-hidden border border-[#E5D0AE]/22 bg-[#16100D] shadow-md max-h-[340px] flex flex-col">
             <BezelChromeHeader slug={spec.chromeSlug} tag="QA · 1.950" />
             <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#1A120E]">
               <motion.div
@@ -179,7 +179,7 @@ const ProjectCardInterior: React.FC<CardContentProps> = ({
 
         <SpotlightCard
           tone="dark"
-          className="lg:col-span-5 p-5 sm:p-7 lg:p-8 flex flex-col justify-between gap-5"
+          className="lg:col-span-5 p-5 sm:p-6 lg:p-7 flex flex-col justify-between gap-4"
         >
           <div className="relative z-10 space-y-3.5">
             <p className="font-mono text-[10px] sm:text-[11px] tracking-[0.2em] uppercase text-[#DFC8A6] tabular-nums">
@@ -208,28 +208,28 @@ const ProjectCardInterior: React.FC<CardContentProps> = ({
       <div className="grid grid-cols-1 lg:grid-cols-12 h-full">
         <SpotlightCard
           tone="dark"
-          className="order-2 lg:order-1 lg:col-span-5 p-5 sm:p-7 lg:p-8 flex flex-col justify-between gap-5 border-t lg:border-t-0 lg:border-r border-[#DFC8A6]/14"
+          className="order-2 lg:order-1 lg:col-span-5 p-5 sm:p-6 lg:p-7 flex flex-col justify-between gap-4 border-t lg:border-t-0 lg:border-r border-[#DFC8A6]/14"
         >
-          <div className="relative z-10 space-y-3.5">
+          <div className="relative z-10 space-y-3">
             <p className="font-mono text-[10px] sm:text-[11px] tracking-[0.2em] uppercase text-[#DFC8A6] tabular-nums">
               {indexLabel} · {project.category}
             </p>
-            <h3 className="font-serif text-2xl sm:text-3xl lg:text-[2rem] font-light leading-[1.14] text-[#F6F1E9]">
+            <h3 className="font-serif text-2xl sm:text-3xl font-light leading-[1.14] text-[#F6F1E9]">
               {project.title}
             </h3>
-            <p className="font-sans text-sm text-[#EAE0D0]/82 leading-[1.68]">
+            <p className="font-sans text-sm text-[#EAE0D0]/82 leading-[1.66]">
               {project.summary}
             </p>
           </div>
 
-          <div className="relative z-10 space-y-4 pt-4 border-t border-[#DFC8A6]/16">
+          <div className="relative z-10 space-y-3.5 pt-3.5 border-t border-[#DFC8A6]/16">
             {renderFactStrip()}
             {renderActions()}
           </div>
         </SpotlightCard>
 
-        <div className="order-1 lg:order-2 lg:col-span-7 relative bg-[#1B120E] p-5 sm:p-7 lg:p-8 flex items-center justify-center overflow-hidden">
-          <div className="relative z-10 w-full max-w-[480px] rounded-xl overflow-hidden border border-[#E5D0AE]/20 bg-[#241914] shadow-md">
+        <div className="order-1 lg:order-2 lg:col-span-7 relative bg-[#1B120E] p-4 sm:p-6 flex items-center justify-center overflow-hidden">
+          <div className="relative z-10 w-full max-w-[420px] rounded-xl overflow-hidden border border-[#E5D0AE]/20 bg-[#241914] shadow-md">
             <BezelChromeHeader slug={spec.chromeSlug} tag="STUDIO" />
             <motion.div
               style={imgY ? { y: imgY, scale: 1.04 } : undefined}
@@ -240,7 +240,7 @@ const ProjectCardInterior: React.FC<CardContentProps> = ({
                 alt={project.previewCaption}
                 loading="lazy"
                 decoding="async"
-                className="w-full h-full object-contain p-5 sm:p-7"
+                className="w-full h-full object-contain p-5 sm:p-6"
               />
             </motion.div>
           </div>
@@ -253,12 +253,12 @@ const ProjectCardInterior: React.FC<CardContentProps> = ({
   if (spec.layout === 'mobile-framed') {
     return (
       <div className="grid grid-cols-1 lg:grid-cols-12 h-full">
-        <div className="lg:col-span-6 bg-[#16100D] border-b lg:border-b-0 lg:border-r border-[#DFC8A6]/14 p-6 sm:p-8 lg:p-9 flex items-center justify-center overflow-hidden">
-          <div className="relative w-full max-w-[400px] rounded-xl overflow-hidden bg-[#241A15] border border-[#E5D0AE]/24 shadow-md">
+        <div className="lg:col-span-6 bg-[#16100D] border-b lg:border-b-0 lg:border-r border-[#DFC8A6]/14 p-5 sm:p-6 flex items-center justify-center overflow-hidden">
+          <div className="relative w-full max-w-[360px] rounded-xl overflow-hidden bg-[#241A15] border border-[#E5D0AE]/24 shadow-md">
             <BezelChromeHeader slug={spec.chromeSlug} tag="MOBILE" />
             <div className="relative aspect-[16/10] overflow-hidden bg-[#1A120E]">
               <motion.div
-                style={imgY ? { y: imgY, scale: 1.05 } : undefined}
+                style={imgY ? { y: imgY, scale: 1.04 } : undefined}
                 className="w-full h-full will-change-transform"
               >
                 <SmoothImage
@@ -266,13 +266,13 @@ const ProjectCardInterior: React.FC<CardContentProps> = ({
                   alt={project.previewCaption}
                   loading="lazy"
                   decoding="async"
-                  className="w-full h-full object-cover object-center"
+                  className="w-full h-full object-contain bg-[#16100D] p-1"
                 />
               </motion.div>
               {/* Subtle Warm Espresso Matte Rim Tint harmonizing bright app screen */}
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-0 bg-linear-to-t from-[#1A120E]/45 via-transparent to-[#1A120E]/20"
+                className="pointer-events-none absolute inset-0 bg-linear-to-t from-[#1A120E]/36 via-transparent to-[#1A120E]/16"
               />
             </div>
           </div>
@@ -280,7 +280,7 @@ const ProjectCardInterior: React.FC<CardContentProps> = ({
 
         <SpotlightCard
           tone="dark"
-          className="lg:col-span-6 p-5 sm:p-7 lg:p-9 flex flex-col justify-between gap-5"
+          className="lg:col-span-6 p-5 sm:p-6 lg:p-7 flex flex-col justify-between gap-4"
         >
           <div className="relative z-10 space-y-3.5">
             <p className="font-mono text-[10px] sm:text-[11px] tracking-[0.2em] uppercase text-[#DFC8A6] tabular-nums">
@@ -407,7 +407,7 @@ const StickyFoldingSlot: React.FC<StickyFoldingSlotProps> = ({
       <motion.article
         {...specularProps}
         style={{ scale: cardScale, y: cardY }}
-        className={`specular-card relative rounded-2xl border overflow-hidden min-h-[460px] lg:h-[min(74vh,590px)] shadow-md origin-top will-change-transform ${spec.surfaceClass}`}
+        className={`specular-card relative rounded-2xl border overflow-hidden min-h-[400px] lg:h-[min(64vh,490px)] shadow-md origin-top will-change-transform ${spec.surfaceClass}`}
       >
         <ProjectCardInterior
           project={project}

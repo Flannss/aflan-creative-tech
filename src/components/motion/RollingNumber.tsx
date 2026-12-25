@@ -1,6 +1,5 @@
 import React, { useMemo, useRef } from 'react';
-import { motion, useInView, useReducedMotion } from 'framer-motion';
-import { EASE_LUXURY } from '@/utils/motion';
+import { useInView, useReducedMotion } from 'framer-motion';
 
 interface RollingNumberProps {
   value: number | string;
@@ -18,21 +17,22 @@ interface DigitRollerProps {
 
 const DigitRoller: React.FC<DigitRollerProps> = ({ digit, active, index }) => {
   const targetDigit = active ? digit : 0;
+  const delayMs = Math.min(index * 28, 112);
 
   return (
     <span
       aria-hidden="true"
       className="relative inline-block h-[1.08em] w-[0.64em] overflow-hidden align-baseline"
     >
-      <motion.span
-        initial={false}
-        animate={{ y: `${-targetDigit * 10}%` }}
-        transition={{
-          duration: 0.48,
-          delay: Math.min(index * 0.035, 0.14),
-          ease: EASE_LUXURY,
-        }}
-        className="flex flex-col items-center will-change-transform"
+      <span
+        style={
+          {
+            '--digit': targetDigit,
+            transform: 'translate3d(0, calc(var(--digit, 0) * -10%), 0)',
+            transitionDelay: `${delayMs}ms`,
+          } as React.CSSProperties
+        }
+        className="flex flex-col items-center transition-transform duration-[380ms] ease-[cubic-bezier(0.22,1,0.36,1)]"
       >
         {DIGITS.map((d) => (
           <span
@@ -42,16 +42,16 @@ const DigitRoller: React.FC<DigitRollerProps> = ({ digit, active, index }) => {
             {d}
           </span>
         ))}
-      </motion.span>
+      </span>
     </span>
   );
 };
 
 /**
- * Lightweight zero-dependency GPU Odometer Rolling Digit display:
- * - Animates only compositor `transform` (`translateY`) inside masked `1.08em` slots.
- * - Keeps screen readers clean via `sr-only` formatted string + `aria-hidden` digit strips.
- * - Falls back instantaneously to static tabular text under `prefers-reduced-motion`.
+ * Zero-Runtime Pure-CSS GPU Odometer Rolling Digit Display:
+ * - Zero per-digit Framer Motion runtime nodes (uses pure CSS `translate3d` with `--digit`).
+ * - Screen-reader safe via `sr-only` formatted string + `aria-hidden` digit strips.
+ * - Renders static tabular text immediately when `prefers-reduced-motion: reduce` is active.
  */
 export const RollingNumber: React.FC<RollingNumberProps> = ({
   value,

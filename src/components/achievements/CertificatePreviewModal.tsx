@@ -101,8 +101,9 @@ export const CertificatePreviewModal: React.FC<CertificatePreviewModalProps> = (
               duration: prefersReducedMotion ? 0.12 : 0.22,
               ease: EASE_LUXURY,
             }}
+            data-cursor-tone="dark"
             onClick={(e) => e.stopPropagation()}
-            className="glass-atelier-sheet relative w-full max-w-4xl max-h-[90dvh] flex flex-col overflow-hidden rounded-2xl text-ivory will-change-[transform,opacity]"
+            className="glass-atelier-sheet relative w-full max-w-4xl max-h-[88dvh] flex flex-col overflow-hidden rounded-2xl text-ivory will-change-[transform,opacity]"
           >
             {/* Pinned Zero-Blur Specular Header */}
             <div className="glass-inner-rim border-x-0 border-t-0 shrink-0 flex flex-wrap items-center justify-between gap-3 px-4 sm:px-6 py-3.5 border-b border-champagne/20">

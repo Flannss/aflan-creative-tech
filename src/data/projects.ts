@@ -322,13 +322,13 @@ export const projectsData: ProjectEntry[] = [
     contributionScope:
       'Sebagai bagian dari tim di PT Puskomedia Indonesia Kreatif, saya ikut merancang alur penerapan templat (profil, kabar, kontak, halaman lembaga), mengembangkan pengisian data otomatis dari akun lembaga, dan mengaudit 1.950 komponen Builder lengkap dengan tangkapan layar bukti.',
     notableWork:
-      'Audit 1.950 komponen Builder: 769 lolos standar (39.4%) & 1.181 catatan perbaikan dengan bukti visual.',
+      'Audit 1.950 komponen Builder: 769 lolos standar (39,4%) & 1.181 catatan perbaikan dengan bukti visual.',
     summary:
       'Generator halaman templat tanpa ngoding untuk sekolah & yayasan—mencakup alur templat, isi otomatis data akun lembaga, dan audit QA 1.950 komponen (769 lolos, 1.181 catatan).',
     overview: [
       'Banyak sekolah dan yayasan butuh website yang rapi tanpa harus menyentuh kode. Selama Magang Kampus Berdampak sebagai Programmer Intern di PT Puskomedia Indonesia Kreatif (Purwokerto), saya ikut mendukung tim pengembang ASIS Builder—sistem berbasis Laravel, PHP, Tailwind CSS, dan Alpine.js untuk membantu kebutuhan tersebut.',
       'Di sisi fitur, saya ikut menyusun alur penerapan templat (halaman profil, kabar, kontak, dan halaman lembaga lainnya) serta pengisian data otomatis dari akun lembaga supaya nama, kontak, dan statistik langsung terpasang rapi di desktop, tablet, dan ponsel.',
-      'Bagian yang paling banyak mengasah ketelitian saya ada di pengujian QA: saya memeriksa 1.950 komponen Builder satu per satu. Hasilnya, 769 komponen dinyatakan sesuai standar (39.4%), sementara 1.181 komponen sisanya saya catat sebagai laporan perbaikan lengkap dengan bukti visual dan saran tindak lanjut agar mudah diperbaiki tim developer.',
+      'Bagian yang paling banyak mengasah ketelitian saya ada di pengujian QA: saya memeriksa 1.950 komponen Builder satu per satu. Hasilnya, 769 komponen dinyatakan sesuai standar (39,4%), sementara 1.181 komponen sisanya saya catat sebagai laporan perbaikan lengkap dengan bukti visual dan saran tindak lanjut agar mudah diperbaiki tim developer.',
     ],
     stack: [
       'Laravel & PHP',
@@ -350,7 +350,7 @@ export const projectsData: ProjectEntry[] = [
       {
         label: 'Audit QA 1.950 Komponen Berbasis Bukti',
         detail:
-          'Memeriksa 1.950 komponen satu per satu: 769 lolos standar (39.4%), dan 1.181 temuan didokumentasikan beserta tangkapan layar serta saran perbaikan untuk tim developer.',
+          'Memeriksa 1.950 komponen satu per satu: 769 lolos standar (39,4%), dan 1.181 temuan didokumentasikan beserta tangkapan layar serta saran perbaikan untuk tim developer.',
       },
     ],
     blueprintStages: [
@@ -376,13 +376,13 @@ export const projectsData: ProjectEntry[] = [
         step: '04 · EVIDENCE',
         stage: '769 Lolos · 1.181 Catatan',
         detail:
-          '769 komponen terverifikasi sesuai standar (39.4%) dan 1.181 catatan perbaikan bergambar diserahkan ke tim pengembang (NDA).',
+          '769 komponen terverifikasi sesuai standar (39,4%) dan 1.181 catatan perbaikan bergambar diserahkan ke tim pengembang (NDA).',
       },
     ],
     outcomes: [
       'Alur penerapan templat (profil, kabar, kontak, halaman lembaga) membantu operator sekolah menyusun situs tanpa menyentuh kode.',
       'Pengisian otomatis dari akun lembaga membuat identitas, kontak, dan statistik langsung tampil rapi lintas desktop, tablet, dan ponsel.',
-      'Audit 1.950 komponen selesai terdokumentasi: 769 lolos standar (39.4%) dan 1.181 catatan perbaikan bergambar untuk tim developer.',
+      'Audit 1.950 komponen selesai terdokumentasi: 769 lolos standar (39,4%) dan 1.181 catatan perbaikan bergambar untuk tim developer.',
       'Pratinjau di halaman ini memakai demo publik "Yayasan Contoh ASIS" sesuai kepatuhan NDA PT Puskomedia.',
     ],
     previewImage: '/images/asis-builder.jpg',
@@ -414,7 +414,7 @@ export const projectsData: ProjectEntry[] = [
     summary:
       'Situs personal di aflandossier.vercel.app tempat saya merangkum karya, 5 alat harian Studio Lab, 5 game browser, dan eksperimen antarmuka 60–120 FPS.',
     overview: [
-      'Situs ini saya buat bukan sekadar sebagai daftar tautan, melainkan ruang praktik langsung untuk menguji semua hal yang saya pelajari di tampilan web dan QA—mulai dari keterbacaan tipografi, palet cokelat hangat yang tenang, sampai kelancaran gulir 60–120 FPS.',
+      'Situs ini saya jadikan ruang praktik langsung untuk menguji semua hal yang saya pelajari di tampilan web dan QA—mulai dari keterbacaan tipografi, palet cokelat hangat yang tenang, sampai kelancaran gulir 60–120 FPS.',
       'Seluruh datanya dipisahkan rapi ke file TypeScript supaya mudah dicek ulang faktanya, dilengkapi form kontak langsung ke inbox, pratinjau CV PDF, 5 alat nyata di Studio Lab, serta 5 game ringan yang ikut menguji performa interaksi browser.',
     ],
     stack: ['React', 'TypeScript', 'Tailwind CSS', 'Framer Motion'],

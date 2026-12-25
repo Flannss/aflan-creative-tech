@@ -73,7 +73,7 @@ export const NextChapterStrip: React.FC<NextChapterStripProps> = ({
           </div>
 
           <span
-            className={`self-start sm:self-center shrink-0 inline-flex items-center gap-2 min-h-[44px] font-mono text-[10.5px] tracking-[0.16em] uppercase transition-colors ${
+            className={`self-start sm:self-center shrink-0 xl:pr-14 inline-flex items-center gap-2 min-h-[44px] font-mono text-[10.5px] tracking-[0.16em] uppercase transition-colors ${
               isLight
                 ? 'text-[#211814] group-hover:text-[#8A6D4B]'
                 : 'text-[#DFC8A6] group-hover:text-[#F6F1E9]'
@@ -89,7 +89,7 @@ export const NextChapterStrip: React.FC<NextChapterStripProps> = ({
               Buka Halaman
             </span>
             <ArrowRight
-              className="size-3.5 transition-transform duration-300 group-hover:translate-x-1"
+              className="size-3.5 transition-transform duration-250 group-hover:translate-x-[3px]"
               aria-hidden="true"
             />
           </span>

@@ -176,8 +176,9 @@ export const CvModal: React.FC<CvModalProps> = ({ open, onClose }) => {
               ease: EASE_LUXURY,
             }}
             style={{ transformOrigin: 'center top' }}
+            data-cursor-tone="dark"
             onClick={(e) => e.stopPropagation()}
-            className="glass-atelier-sheet cv-modal-shell w-full max-w-[1000px] max-h-[90dvh] rounded-2xl text-ivory overflow-hidden flex flex-col"
+            className="glass-atelier-sheet cv-modal-shell w-full max-w-[960px] max-h-[88dvh] rounded-2xl text-ivory overflow-hidden flex flex-col"
           >
             {/* Sticky Modal Action Bar (Hidden in @media print) */}
             <div className="cv-modal-chrome glass-inner-rim border-x-0 border-t-0 px-3.5 sm:px-6 py-3 border-b border-champagne/18 flex flex-wrap items-center justify-between gap-2.5 shrink-0">

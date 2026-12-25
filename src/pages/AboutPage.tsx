@@ -309,9 +309,9 @@ export const AboutPage: React.FC = () => {
             ref={narrativeTrackRef}
             className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 mt-12 sm:mt-16 lg:mt-20 items-start"
           >
-            {/* Commanding Balanced Sticky Portrait Column (350px–385px, 4:5 Ratio) */}
+            {/* Commanding Balanced Sticky Portrait Column (320px–355px, 4:5 Ratio) */}
             <div className="lg:col-span-5 lg:sticky lg:top-28 self-start flex flex-col items-center lg:items-start space-y-4">
-              <div className="w-full max-w-[350px] lg:max-w-[385px] space-y-4">
+              <div className="w-full max-w-[320px] lg:max-w-[355px] space-y-4">
                 <Reveal variant="clip">
                   <figure className="group relative bg-[#241914] p-4 sm:p-5 rounded-2xl border border-[#8A6D4B]/35 shadow-[0_24px_56px_rgba(27,18,14,0.2)]">
                     <span

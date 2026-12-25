@@ -184,7 +184,7 @@ export const skillDomains: SkillDomain[] = [
         name: 'Software Evaluation & Functional Testing',
         tier: 'Hands-on Experience',
         context:
-          'Memeriksa 1.950 komponen ASIS Builder satu per satu untuk memastikan fungsi templat berjalan sesuai harapan di semua layar.',
+          'Memeriksa 1.950 komponen ASIS Builder satu per satu supaya fungsi templat berjalan sesuai harapan di semua layar.',
         proofProjects: [
           { slug: 'asis-builder-page-generator', label: 'ASIS Builder (NDA)' },
         ],

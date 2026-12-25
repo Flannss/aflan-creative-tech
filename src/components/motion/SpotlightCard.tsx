@@ -1,6 +1,11 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useCallback, useEffect, useRef } from 'react';
 import { useReducedMotion } from 'framer-motion';
 import { useCanHoverFine } from '@/hooks/useMediaQuery';
+import {
+  getSharedLayoutEpoch,
+  isScrollActiveNow,
+  subscribeSharedScrollGuard,
+} from '@/hooks/useSpecularBorder';
 
 interface SpotlightCardProps {
   children: React.ReactNode;
@@ -10,9 +15,9 @@ interface SpotlightCardProps {
 }
 
 /**
- * Zero-Reflow, rAF-Throttled Spotlight Hover Wrapper (60–144 FPS):
- * - Caches card DOMRect on `pointerenter` (invalidated passively on scroll/resize).
- * - Writes `--spot-x` / `--spot-y` at most once per animation frame (0 React re-renders).
+ * Zero-Reflow, Scroll-Paused, rAF-Throttled Spotlight Hover Wrapper (60–144 FPS):
+ * - Shares the single global scroll/resize guard from `useSpecularBorder` (zero duplicate listeners).
+ * - Pauses `--spot-x` / `--spot-y` writes during active scroll (`120ms` settle) for glassy scrolling.
  */
 export const SpotlightCard: React.FC<SpotlightCardProps> = ({
   children,
@@ -21,7 +26,7 @@ export const SpotlightCard: React.FC<SpotlightCardProps> = ({
   as = 'div',
 }) => {
   const hostRef = useRef<HTMLDivElement | null>(null);
-  const rectRef = useRef<DOMRect | null>(null);
+  const rectRef = useRef<{ rect: DOMRect; epoch: number } | null>(null);
   const rafRef = useRef<number | null>(null);
   const pendingCoordsRef = useRef<{ x: number; y: number } | null>(null);
 
@@ -29,41 +34,52 @@ export const SpotlightCard: React.FC<SpotlightCardProps> = ({
   const prefersReducedMotion = useReducedMotion();
   const active = canHoverFine && !prefersReducedMotion;
 
+  const cancelPending = useCallback(() => {
+    if (rafRef.current !== null) {
+      window.cancelAnimationFrame(rafRef.current);
+      rafRef.current = null;
+    }
+    pendingCoordsRef.current = null;
+    rectRef.current = null;
+  }, []);
+
   useEffect(() => {
-    if (!active || typeof window === 'undefined') return;
-    const invalidate = () => {
-      rectRef.current = null;
-    };
-    window.addEventListener('scroll', invalidate, { passive: true });
-    window.addEventListener('resize', invalidate, { passive: true });
+    if (!active) return;
+    const unsubscribe = subscribeSharedScrollGuard(cancelPending);
     return () => {
-      window.removeEventListener('scroll', invalidate);
-      window.removeEventListener('resize', invalidate);
-      if (rafRef.current !== null) {
-        window.cancelAnimationFrame(rafRef.current);
-        rafRef.current = null;
-      }
-      pendingCoordsRef.current = null;
+      unsubscribe();
+      cancelPending();
     };
-  }, [active]);
+  }, [active, cancelPending]);
 
   const handlePointerEnter = () => {
-    if (!active || !hostRef.current) return;
-    rectRef.current = hostRef.current.getBoundingClientRect();
+    if (!active || !hostRef.current || isScrollActiveNow()) return;
+    rectRef.current = {
+      rect: hostRef.current.getBoundingClientRect(),
+      epoch: getSharedLayoutEpoch(),
+    };
   };
 
   const handlePointerMove = (e: React.PointerEvent<HTMLElement>) => {
-    if (!active || !hostRef.current) return;
-    if (!rectRef.current) {
-      rectRef.current = hostRef.current.getBoundingClientRect();
+    if (!active || !hostRef.current || isScrollActiveNow()) return;
+    const epoch = getSharedLayoutEpoch();
+    if (!rectRef.current || rectRef.current.epoch !== epoch) {
+      rectRef.current = {
+        rect: hostRef.current.getBoundingClientRect(),
+        epoch,
+      };
     }
     pendingCoordsRef.current = {
-      x: e.clientX - rectRef.current.left,
-      y: e.clientY - rectRef.current.top,
+      x: e.clientX - rectRef.current.rect.left,
+      y: e.clientY - rectRef.current.rect.top,
     };
     if (rafRef.current === null) {
       rafRef.current = window.requestAnimationFrame(() => {
         rafRef.current = null;
+        if (isScrollActiveNow()) {
+          pendingCoordsRef.current = null;
+          return;
+        }
         const el = hostRef.current;
         const coords = pendingCoordsRef.current;
         pendingCoordsRef.current = null;
@@ -72,14 +88,6 @@ export const SpotlightCard: React.FC<SpotlightCardProps> = ({
         el.style.setProperty('--spot-y', `${coords.y.toFixed(1)}px`);
       });
     }
-  };
-
-  const handlePointerLeave = () => {
-    if (rafRef.current !== null) {
-      window.cancelAnimationFrame(rafRef.current);
-      rafRef.current = null;
-    }
-    pendingCoordsRef.current = null;
   };
 
   const sheenBg =
@@ -99,7 +107,7 @@ export const SpotlightCard: React.FC<SpotlightCardProps> = ({
       ref={hostRef}
       onPointerEnter={active ? handlePointerEnter : undefined}
       onPointerMove={active ? handlePointerMove : undefined}
-      onPointerLeave={active ? handlePointerLeave : undefined}
+      onPointerLeave={active ? cancelPending : undefined}
       className={`group/spot relative overflow-hidden ${className}`}
     >
       {active && (

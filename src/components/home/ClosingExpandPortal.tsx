@@ -48,7 +48,7 @@ export const ClosingExpandPortal: React.FC = () => {
     <section
       data-cursor-tone="dark"
       aria-label="Ajakan kolaborasi dan kontak"
-      className="cv-section relative bg-[#241914] text-[#FAF6F0] py-12 sm:py-16 lg:py-20 px-5 sm:px-8 lg:px-10 2xl:px-12 overflow-hidden"
+      className="cv-section relative bg-[#241914] text-[#FAF6F0] py-12 sm:py-14 lg:py-16 px-5 sm:px-8 lg:px-10 2xl:px-12 overflow-hidden"
     >
       <CalmBackdrop variant="silk-caustic" tone="dark" />
 
@@ -62,7 +62,7 @@ export const ClosingExpandPortal: React.FC = () => {
       >
         <SpotlightCard
           tone="dark"
-          className="surface-atelier-bevel specular-card rounded-2xl p-5 sm:px-10 sm:py-14 lg:py-18 text-center"
+          className="surface-atelier-bevel specular-card rounded-2xl p-6 sm:px-9 sm:py-11 lg:py-13 text-center"
         >
           {/* Subtle Static Warm Bronze Radial Glow */}
           <div

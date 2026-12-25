@@ -78,9 +78,9 @@ const VIEWPORT_OPTIONS: ReadonlyArray<{
 const QA_STATS = {
   total: 1950,
   verified: 769,
-  verifiedPct: '39.4%',
+  verifiedPct: '39,4%',
   documented: 1181,
-  documentedPct: '60.6%',
+  documentedPct: '60,6%',
 } as const;
 
 /**

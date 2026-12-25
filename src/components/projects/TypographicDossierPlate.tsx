@@ -197,7 +197,7 @@ export const TypographicDossierPlate: React.FC<TypographicDossierPlateProps> = (
           <div className={`max-w-md ${compact ? 'pt-1 space-y-1.5' : 'pt-3 space-y-2'}`}>
             <div className="flex items-center justify-between font-mono text-[9px] sm:text-[10px] tracking-[0.14em] uppercase tabular-nums">
               <span className="text-ivory/90">1.950 KOMPONEN DIAUDIT</span>
-              <span className="text-champagne">769 STANDAR · 39.4%</span>
+              <span className="text-champagne">769 STANDAR · 39,4%</span>
             </div>
             <div
               aria-hidden="true"

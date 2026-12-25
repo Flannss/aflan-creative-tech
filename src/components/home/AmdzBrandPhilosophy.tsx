@@ -121,7 +121,7 @@ export const AmdzBrandPhilosophy: React.FC = () => {
               onMouseEnter={() => setPlateHovered(true)}
               onMouseLeave={() => setPlateHovered(false)}
               aria-label="Ganti sorotan geometri monogram AMDZ"
-              className="surface-atelier-bevel group relative w-full text-left text-ivory rounded-2xl p-5 sm:p-7 overflow-hidden cursor-pointer focus-visible:outline-2 focus-visible:outline-champagne"
+              className="surface-atelier-bevel group relative w-full text-left text-ivory rounded-2xl p-5 sm:p-6 overflow-hidden cursor-pointer focus-visible:outline-2 focus-visible:outline-champagne"
             >
               {enableSpotlight && (
                 <motion.div
@@ -141,7 +141,7 @@ export const AmdzBrandPhilosophy: React.FC = () => {
               </div>
 
               {/* Bespoke 4-Letter Geometric Dissection SVG inside Recessed Architectural Well */}
-              <div className="surface-inset-well relative z-20 my-5 aspect-[16/11] rounded-xl flex items-center justify-center overflow-hidden">
+              <div className="surface-inset-well relative z-20 my-4 aspect-[16/10] max-h-[320px] rounded-xl flex items-center justify-center overflow-hidden">
                 <svg
                   viewBox="0 0 360 220"
                   className="w-full h-full"
