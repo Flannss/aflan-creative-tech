@@ -101,6 +101,7 @@ export const AmdzBrandPhilosophy: React.FC = () => {
 
   return (
     <section
+      data-cursor-tone="dark"
       aria-label="Filosofi Logo Brand AMDZ"
       className="cv-section relative bg-[#241914] text-ivory py-12 sm:py-16 lg:py-20 px-5 sm:px-8 lg:px-10 2xl:px-12 overflow-x-clip"
     >
@@ -139,13 +140,19 @@ export const AmdzBrandPhilosophy: React.FC = () => {
                 </span>
               </div>
 
-              {/* Bespoke 4-Letter Geometric Dissection SVG */}
-              <div className="relative z-20 my-6 aspect-[16/11] rounded-xl flex items-center justify-center border border-champagne/20 bg-[#1B130F]/80 overflow-hidden">
+              {/* Bespoke 4-Letter Geometric Dissection SVG inside Recessed Architectural Well */}
+              <div className="surface-inset-well relative z-20 my-5 aspect-[16/11] rounded-xl flex items-center justify-center overflow-hidden">
                 <svg
                   viewBox="0 0 360 220"
                   className="w-full h-full"
                   aria-hidden="true"
                 >
+                  {/* Etched Axis Coordinate Labels */}
+                  <g fill="#C4AB90" fillOpacity="0.45" fontSize="7" fontFamily="IBM Plex Mono, monospace">
+                    <text x="26" y="34">Y+60</text>
+                    <text x="26" y="164">Y-00</text>
+                    <text x="314" y="34" textAnchor="end">X:360</text>
+                  </g>
                   {/* Drafting Grid & Horizontal Guide Hairlines */}
                   <g stroke="#DFC8A6" strokeOpacity="0.11" strokeWidth="0.75">
                     <line x1="20" y1="60" x2="340" y2="60" strokeDasharray="3 5" />
@@ -314,8 +321,13 @@ export const AmdzBrandPhilosophy: React.FC = () => {
                 </svg>
               </div>
 
-              <div className="relative z-20 flex items-center justify-between gap-4 pt-3 border-t border-champagne/20 font-mono text-[10px] tracking-[0.16em] uppercase">
-                <span className="text-ivory/90 truncate">{activePillar.coordLabel}</span>
+              <div className="surface-inset-well relative z-20 rounded-xl px-3.5 py-2.5 flex items-center justify-between gap-4 font-mono text-[10px] tracking-[0.16em] uppercase">
+                <span className="inline-flex items-center gap-2 text-ivory/90 truncate">
+                  <span className="inline-flex items-center justify-center size-5 rounded bg-[#302119] border border-[#E5D0AE]/35 text-[9.5px] text-champagne font-medium shrink-0">
+                    {activePillar.id}
+                  </span>
+                  <span className="truncate">{activePillar.coordLabel}</span>
+                </span>
                 <span className="text-champagne shrink-0">{activePillar.tag}</span>
               </div>
             </button>

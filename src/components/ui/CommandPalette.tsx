@@ -361,6 +361,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
 
   const safeActiveIndex =
     filteredItems.length > 0 ? Math.min(activeIndex, filteredItems.length - 1) : 0;
+  const activeItem = filteredItems[safeActiveIndex] ?? null;
 
   const groupedSections = useMemo(() => {
     let runningIndex = 0;
@@ -520,7 +521,8 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
                 : { type: 'spring', stiffness: 380, damping: 32, mass: 0.65 }
             }
             onClick={(e) => e.stopPropagation()}
-            className="glass-atelier-sheet w-full max-w-xl rounded-2xl text-ivory overflow-hidden flex flex-col max-h-[78dvh]"
+            data-cursor-tone="dark"
+            className="glass-atelier-sheet w-full max-w-3xl rounded-2xl text-ivory overflow-hidden flex flex-col max-h-[82dvh]"
           >
             {/* Search Input Header */}
             <div className="glass-inner-rim border-x-0 border-t-0 flex items-center gap-3 px-4 sm:px-5 py-3.5 border-b border-champagne/18 focus-within:border-champagne/40 transition-colors shrink-0">
@@ -573,138 +575,222 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
               </button>
             </div>
 
-            {/* Results Listbox */}
-            <div
-              id="aflan-command-listbox"
-              role="listbox"
-              aria-label="Hasil indeks cepat"
-              data-lenis-prevent
-              className="flex-1 overflow-y-auto overscroll-contain py-2"
-            >
-              {groupedSections.length > 0 ? (
-                groupedSections.map((section) => (
-                  <div key={section.group} className="pb-1">
-                    <p className="px-4 sm:px-5 pt-2.5 pb-1.5 text-[10px] md:text-xs font-mono uppercase tracking-[0.15em] text-champagne/80">
-                      {section.group}
-                    </p>
-                    <div className="space-y-0.5">
-                      {section.entries.map(({ item, flatIndex }) => {
-                        const isSelected = flatIndex === safeActiveIndex;
-                        return (
-                          <button
-                            key={item.id}
-                            id={`cmd-opt-${item.id}`}
-                            ref={(el) => {
-                              itemRefs.current[item.id] = el;
-                            }}
-                            type="button"
-                            role="option"
-                            aria-selected={isSelected}
-                            onMouseEnter={() => {
-                              setActiveIndex(flatIndex);
-                              if (item.prefetchPath) prefetchRoute(item.prefetchPath);
-                            }}
-                            onFocus={() => {
-                              setActiveIndex(flatIndex);
-                              if (item.prefetchPath) prefetchRoute(item.prefetchPath);
-                            }}
-                            onClick={() => item.onSelect()}
-                            className={`relative isolate w-full text-left px-4 sm:px-5 py-2.5 flex items-center justify-between gap-3 transition-colors cursor-pointer ${
-                              isSelected ? 'text-ivory' : 'text-ivory/80 hover:text-ivory'
-                            }`}
-                          >
-                            {isSelected && (
-                              <motion.span
-                                layoutId="cmd-active-row"
-                                aria-hidden="true"
-                                transition={
-                                  prefersReducedMotion ? { duration: 0 } : SPRING_SILK
-                                }
-                                className="pointer-events-none absolute inset-0 z-0 bg-[#2A1E18] border-l-2 border-champagne"
-                              />
-                            )}
-                            <div className="relative z-10 flex items-baseline gap-3 min-w-0 flex-1">
-                              {item.index && (
-                                <span
-                                  className={`shrink-0 font-mono text-[10px] tracking-[0.18em] uppercase tabular-nums ${
-                                    isSelected ? 'text-champagne' : 'text-taupe'
-                                  }`}
-                                >
-                                  {item.index}
-                                </span>
+            {/* 2-Column Split Inspector (Desktop md+: 60/40 List + Live Preview Plate; Mobile: Single List) */}
+            <div className="flex-1 min-h-0 grid grid-cols-1 md:grid-cols-12 overflow-hidden">
+              {/* Left Column: Searchable Results Listbox */}
+              <div
+                id="aflan-command-listbox"
+                role="listbox"
+                aria-label="Hasil indeks cepat"
+                data-lenis-prevent
+                className="md:col-span-7 overflow-y-auto overscroll-contain py-2 md:border-r md:border-champagne/14"
+              >
+                {groupedSections.length > 0 ? (
+                  groupedSections.map((section) => (
+                    <div key={section.group} className="pb-1">
+                      <p className="px-4 sm:px-5 pt-2.5 pb-1.5 text-[10px] font-mono uppercase tracking-[0.16em] text-champagne/80">
+                        {section.group}
+                      </p>
+                      <div className="space-y-0.5">
+                        {section.entries.map(({ item, flatIndex }) => {
+                          const isSelected = flatIndex === safeActiveIndex;
+                          return (
+                            <button
+                              key={item.id}
+                              id={`cmd-opt-${item.id}`}
+                              ref={(el) => {
+                                itemRefs.current[item.id] = el;
+                              }}
+                              type="button"
+                              role="option"
+                              aria-selected={isSelected}
+                              onMouseEnter={() => {
+                                setActiveIndex(flatIndex);
+                                if (item.prefetchPath) prefetchRoute(item.prefetchPath);
+                              }}
+                              onFocus={() => {
+                                setActiveIndex(flatIndex);
+                                if (item.prefetchPath) prefetchRoute(item.prefetchPath);
+                              }}
+                              onClick={() => item.onSelect()}
+                              className={`relative isolate w-full text-left px-4 sm:px-5 py-2.5 flex items-center justify-between gap-3 transition-colors cursor-pointer ${
+                                isSelected ? 'text-ivory' : 'text-ivory/80 hover:text-ivory'
+                              }`}
+                            >
+                              {isSelected && (
+                                <motion.span
+                                  layoutId="cmd-active-row"
+                                  aria-hidden="true"
+                                  transition={
+                                    prefersReducedMotion ? { duration: 0 } : SPRING_SILK
+                                  }
+                                  className="pointer-events-none absolute inset-0 z-0 bg-[#2A1E18] border-l-2 border-champagne"
+                                />
                               )}
-                              <div className="min-w-0 flex-1">
-                                <span
-                                  className={`block font-serif text-lg sm:text-xl font-light leading-snug truncate ${
-                                    isSelected ? 'text-ivory' : 'text-ivory/90'
-                                  }`}
-                                >
-                                  {item.title}
-                                </span>
-                                <span className="block font-sans text-xs text-taupe truncate mt-0.5">
-                                  {item.subtitle}
-                                </span>
+                              <div className="relative z-10 flex items-baseline gap-3 min-w-0 flex-1">
+                                {item.index && (
+                                  <span
+                                    className={`shrink-0 font-mono text-[10px] tracking-[0.18em] uppercase tabular-nums ${
+                                      isSelected ? 'text-champagne' : 'text-taupe'
+                                    }`}
+                                  >
+                                    {item.index}
+                                  </span>
+                                )}
+                                <div className="min-w-0 flex-1">
+                                  <span
+                                    className={`block font-serif text-lg font-light leading-snug truncate ${
+                                      isSelected ? 'text-ivory' : 'text-ivory/90'
+                                    }`}
+                                  >
+                                    {item.title}
+                                  </span>
+                                  <span className="block font-sans text-xs text-taupe truncate mt-0.5">
+                                    {item.subtitle}
+                                  </span>
+                                </div>
                               </div>
-                            </div>
 
-                            <div className="relative z-10 flex items-center gap-2 shrink-0">
-                              {item.badge && (
-                                <span
-                                  className={`hidden sm:inline-block px-2 py-0.5 rounded-full border text-[10px] font-mono uppercase tracking-[0.14em] ${
-                                    item.isCurrent
-                                      ? 'border-champagne/60 bg-champagne/15 text-champagne'
-                                      : 'border-champagne/20 text-taupe'
-                                  }`}
-                                >
-                                  {item.badge}
-                                </span>
-                              )}
-                              {item.external ? (
-                                <ExternalLink
-                                  className={`size-3.5 ${
-                                    isSelected ? 'text-champagne' : 'text-taupe/70'
-                                  }`}
-                                  aria-hidden="true"
-                                />
-                              ) : isSelected ? (
-                                <CornerDownLeft
-                                  className="size-3.5 text-champagne"
-                                  aria-hidden="true"
-                                />
-                              ) : (
-                                <ArrowUpRight
-                                  className="size-3.5 text-taupe/60"
-                                  aria-hidden="true"
-                                />
-                              )}
-                            </div>
-                          </button>
-                        );
-                      })}
+                              <div className="relative z-10 flex items-center gap-2 shrink-0">
+                                {item.badge && (
+                                  <span
+                                    className={`hidden sm:inline-block px-2 py-0.5 rounded-full border text-[9.5px] font-mono uppercase tracking-[0.14em] ${
+                                      item.isCurrent
+                                        ? 'border-champagne/60 bg-champagne/15 text-champagne'
+                                        : 'border-champagne/20 text-taupe'
+                                    }`}
+                                  >
+                                    {item.badge}
+                                  </span>
+                                )}
+                                {item.external ? (
+                                  <ExternalLink
+                                    className={`size-3.5 ${
+                                      isSelected ? 'text-champagne' : 'text-taupe/70'
+                                    }`}
+                                    aria-hidden="true"
+                                  />
+                                ) : isSelected ? (
+                                  <CornerDownLeft
+                                    className="size-3.5 text-champagne"
+                                    aria-hidden="true"
+                                  />
+                                ) : (
+                                  <ArrowUpRight
+                                    className="size-3.5 text-taupe/60"
+                                    aria-hidden="true"
+                                  />
+                                )}
+                              </div>
+                            </button>
+                          );
+                        })}
+                      </div>
                     </div>
+                  ))
+                ) : (
+                  <div className="px-5 py-10 text-center space-y-3">
+                    <p className="font-serif text-xl font-light text-ivory/90">
+                      Tidak ada hasil untuk &ldquo;{query.trim()}&rdquo;
+                    </p>
+                    <p className="font-sans text-xs text-taupe">
+                      Coba ketik Home, Projects, Kompresor Media, SOMASII, ASIS Builder, Lab, atau Email.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setQuery('');
+                        setActiveIndex(0);
+                        inputRef.current?.focus();
+                      }}
+                      className="inline-flex items-center min-h-[44px] sm:min-h-0 px-4 py-2 rounded-full border border-champagne/30 text-[10px] font-mono uppercase tracking-[0.15em] text-champagne hover:bg-champagne hover:text-obsidian transition-colors cursor-pointer"
+                    >
+                      Atur Ulang Pencarian
+                    </button>
                   </div>
-                ))
-              ) : (
-                <div className="px-5 py-10 text-center space-y-3">
-                  <p className="font-serif text-xl font-light text-ivory/90">
-                    Tidak ada hasil untuk &ldquo;{query.trim()}&rdquo;
-                  </p>
-                  <p className="font-sans text-xs text-taupe">
-                    Coba ketik Home, Projects, Kompresor Media, SOMASII, ASIS Builder, Lab, atau Email.
-                  </p>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setQuery('');
-                      setActiveIndex(0);
-                      inputRef.current?.focus();
-                    }}
-                    className="inline-flex items-center min-h-[44px] sm:min-h-0 px-4 py-2 rounded-full border border-champagne/30 text-[10px] font-mono uppercase tracking-[0.15em] text-champagne hover:bg-champagne hover:text-obsidian transition-colors cursor-pointer"
-                  >
-                    Atur Ulang Pencarian
-                  </button>
+                )}
+              </div>
+
+              {/* Right Column (Desktop md+): Recessed Live Preview Plate */}
+              <aside
+                aria-label="Pratinjau item terpilih"
+                className="hidden md:flex md:col-span-5 flex-col justify-between p-4 bg-[#18100C]/65"
+              >
+                {activeItem ? (
+                  <div className="surface-inset-well rounded-xl p-4 flex-1 flex flex-col justify-between gap-4">
+                    <div className="space-y-3">
+                      <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-[#E5D0AE]/14 font-mono text-[9.5px] tracking-[0.18em] uppercase">
+                        <span className="text-[#E5D0AE] truncate">{activeItem.group}</span>
+                        {activeItem.index && (
+                          <span className="text-[#C4AB90] tabular-nums shrink-0">
+                            {activeItem.index}
+                          </span>
+                        )}
+                      </div>
+
+                      <div className="space-y-2">
+                        {activeItem.badge && (
+                          <span className="inline-block px-2.5 py-0.5 rounded-full border border-[#E5D0AE]/32 bg-[#241914] font-mono text-[9px] tracking-[0.15em] uppercase text-[#E5D0AE]">
+                            {activeItem.badge}
+                          </span>
+                        )}
+                        <h3 className="font-serif text-2xl font-light leading-snug text-[#FAF6F0]">
+                          {activeItem.title}
+                        </h3>
+                        <p className="font-sans text-xs text-[#EFE6D8]/78 leading-relaxed">
+                          {activeItem.subtitle}
+                        </p>
+                      </div>
+
+                      <div className="pt-2 border-t border-[#E5D0AE]/12 space-y-1.5 font-mono text-[9.5px] tracking-[0.14em] uppercase">
+                        <span className="block text-[#C4AB90]/75">
+                          {activeItem.external
+                            ? 'TAUTAN EKSTERNAL'
+                            : activeItem.prefetchPath
+                              ? 'RUTE PORTOFOLIO'
+                              : 'AKSI CEPAT'}
+                        </span>
+                        <span className="block text-[#E5D0AE]/90 truncate">
+                          {activeItem.prefetchPath ?? (activeItem.external ? 'Tab Baru' : 'Eksekusi Langsung')}
+                        </span>
+                      </div>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => activeItem.onSelect()}
+                      className="btn-atelier-primary w-full inline-flex items-center justify-between gap-2 px-4 py-2.5 rounded-xl bg-[#E5D0AE] text-[#241914] font-mono text-[10px] tracking-[0.16em] uppercase font-medium hover:bg-[#FAF6F0] transition-colors cursor-pointer"
+                    >
+                      <span>{activeItem.external ? 'Buka Tautan' : 'Buka Sekarang'}</span>
+                      <CornerDownLeft className="size-3.5 shrink-0" aria-hidden="true" />
+                    </button>
+                  </div>
+                ) : (
+                  <div className="surface-inset-well rounded-xl p-5 flex-1 flex flex-col items-center justify-center text-center gap-2">
+                    <span className="font-mono text-[10px] tracking-[0.2em] uppercase text-[#E5D0AE]/75">
+                      PRATINJAU KOSONG
+                    </span>
+                    <p className="font-sans text-xs text-[#C4AB90]/80">
+                      Ketik kata kunci lain untuk melihat detail halaman atau aksi cepat.
+                    </p>
+                  </div>
+                )}
+
+                <div className="pt-3 flex items-center justify-between gap-2 font-mono text-[9px] tracking-[0.16em] uppercase text-[#C4AB90]/80">
+                  <span className="inline-flex items-center gap-1.5">
+                    <kbd className="px-1.5 py-0.5 rounded border border-[#E5D0AE]/22 bg-[#241914] text-[#E5D0AE]">↑↓</kbd>
+                    <span>Pilih</span>
+                  </span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <kbd className="px-1.5 py-0.5 rounded border border-[#E5D0AE]/22 bg-[#241914] text-[#E5D0AE]">↵</kbd>
+                    <span>Buka</span>
+                  </span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <kbd className="px-1.5 py-0.5 rounded border border-[#E5D0AE]/22 bg-[#241914] text-[#E5D0AE]">Esc</kbd>
+                    <span>Tutup</span>
+                  </span>
                 </div>
-              )}
+              </aside>
             </div>
 
             {/* Footer Keybind Legend */}

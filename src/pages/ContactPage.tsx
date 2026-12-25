@@ -387,7 +387,10 @@ export const ContactPage: React.FC = () => {
 
   return (
     <div className="w-full overflow-x-clip">
-      <section className="relative bg-[#FAF6F0] text-espresso pt-24 sm:pt-28 lg:pt-32 pb-10 sm:pb-14 px-5 sm:px-8 lg:px-10 2xl:px-12 overflow-hidden">
+      <section
+        data-cursor-tone="light"
+        className="relative bg-[#FAF6F0] text-espresso pt-24 sm:pt-28 lg:pt-32 pb-10 sm:pb-14 px-5 sm:px-8 lg:px-10 2xl:px-12 overflow-hidden"
+      >
         <CalmBackdrop variant="silk-caustic" tone="light" />
         <div className="relative z-10 max-w-[1280px] 2xl:max-w-[1400px] mx-auto">
           <Reveal
@@ -437,6 +440,7 @@ export const ContactPage: React.FC = () => {
 
       <section
         data-nav-surface="dark"
+        data-cursor-tone="dark"
         className="relative bg-[#241914] text-ivory py-12 sm:py-16 lg:py-20 px-5 sm:px-8 lg:px-10 2xl:px-12 overflow-hidden"
       >
         <div className="relative z-10 max-w-[1280px] 2xl:max-w-[1400px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 2xl:gap-14 items-start">
@@ -686,7 +690,10 @@ export const ContactPage: React.FC = () => {
 
           {/* KOLOM KANAN: FORM PESAN LANGSUNG KE INBOX (Focal Block 4/4: surface-paper-stack) */}
           <Reveal variant="up" delay={0.1} className="lg:col-span-7 min-w-0">
-            <div className="surface-warm-stationery surface-paper-stack surface-paper-stack-on-dark w-full max-w-full min-w-0 rounded-2xl text-espresso p-5 sm:p-8 lg:p-10 2xl:p-12">
+            <div
+              data-cursor-tone="light"
+              className="surface-warm-stationery surface-paper-stack surface-paper-stack-on-dark w-full max-w-full min-w-0 rounded-2xl text-espresso p-5 sm:p-8 lg:p-10 2xl:p-12"
+            >
               <div className="pb-6 mb-6 border-b border-espresso/15 space-y-4">
                 <div className="space-y-2">
                   <div className="flex items-center justify-between gap-3">
@@ -705,11 +712,11 @@ export const ContactPage: React.FC = () => {
                   </p>
                 </div>
 
-                {/* 4 Tactile Quick-Topic Chips with Tab Bar Slide Indicator */}
+                {/* 4 Recessed Tactile Switch Tiles with Active Champagne Indicator Dot */}
                 <div
                   role="group"
                   aria-label="Pilih topik cepat pesan"
-                  className="inline-flex max-w-full flex-wrap items-center gap-1.5 rounded-2xl bg-[#EAE0D0]/75 border border-[#8A6D4B]/22 p-1.5"
+                  className="surface-inset-well-light grid grid-cols-2 sm:grid-cols-4 gap-1.5 rounded-2xl p-1.5"
                 >
                   {QUICK_TOPICS.map((topic) => {
                     const active = activeTopicId === topic.id;
@@ -719,20 +726,26 @@ export const ContactPage: React.FC = () => {
                         type="button"
                         onClick={() => handleSelectQuickTopic(topic)}
                         aria-pressed={active}
-                        className={`relative isolate min-h-[38px] px-3.5 py-1.5 rounded-xl font-mono text-[10px] tracking-[0.14em] uppercase transition-colors cursor-pointer ${
+                        className={`relative isolate min-h-[42px] px-3 py-2 rounded-xl font-mono text-[10px] tracking-[0.13em] uppercase transition-colors cursor-pointer flex items-center justify-center gap-1.5 ${
                           active
-                            ? 'text-[#F6F1E9] font-medium'
-                            : 'text-[#33241C]/80 hover:text-[#211814]'
+                            ? 'text-[#FAF6F0] font-medium'
+                            : 'text-[#33241C]/82 hover:text-[#241914]'
                         }`}
                       >
                         {active && (
                           <motion.span
                             layoutId="contact-quick-topic"
-                            transition={{ type: 'spring', stiffness: 360, damping: 32 }}
-                            className="absolute inset-0 z-0 rounded-xl bg-[#211814]"
+                            transition={{ type: 'spring', stiffness: 340, damping: 34, mass: 0.8 }}
+                            className="absolute inset-0 z-0 rounded-xl bg-[#241914] shadow-[inset_0_1px_0_rgba(229,208,174,0.22)]"
                           />
                         )}
-                        <span className="relative z-10 whitespace-nowrap">{topic.label}</span>
+                        <span
+                          aria-hidden="true"
+                          className={`relative z-10 size-1.5 rounded-full shrink-0 transition-colors ${
+                            active ? 'bg-[#E5D0AE]' : 'bg-[#8A6D4B]/40'
+                          }`}
+                        />
+                        <span className="relative z-10 truncate">{topic.label}</span>
                       </button>
                     );
                   })}
@@ -1002,11 +1015,32 @@ export const ContactPage: React.FC = () => {
                   </span>
                 </div>
 
-                {/* Dual-Delivery Composer Strip: WhatsApp, Mailto, & Copy Draft */}
-                <div className="pt-5 border-t border-espresso/14 space-y-2.5">
-                  <p className="font-mono text-[9.5px] tracking-[0.18em] uppercase text-cognac">
-                    ATAU KIRIM DRAF INI LEWAT JALUR CEPAT
-                  </p>
+                {/* Dual-Delivery Composer Strip: Live Draft Readiness + WhatsApp, Mailto, & Copy Draft */}
+                <div className="pt-5 border-t border-espresso/14 space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <p className="font-mono text-[9.5px] tracking-[0.18em] uppercase text-cognac">
+                      ATAU KIRIM DRAF INI LEWAT JALUR CEPAT
+                    </p>
+                    <span
+                      className={`inline-flex items-center gap-1.5 font-mono text-[9.5px] tracking-[0.14em] uppercase ${
+                        values.message.trim().length >= 5
+                          ? 'text-espresso font-medium'
+                          : 'text-bronze/80'
+                      }`}
+                    >
+                      <span
+                        aria-hidden="true"
+                        className={`size-1.5 rounded-full ${
+                          values.message.trim().length >= 5 ? 'bg-[#8A6D4B]' : 'bg-[#C4AB90]'
+                        }`}
+                      />
+                      <span>
+                        {values.message.trim().length >= 5
+                          ? 'Siap dikirim via WA / Email'
+                          : 'Isi pesan singkat terlebih dulu'}
+                      </span>
+                    </span>
+                  </div>
                   <div className="flex flex-wrap items-center gap-2.5">
                     <button
                       type="button"

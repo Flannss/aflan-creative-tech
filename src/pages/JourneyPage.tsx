@@ -139,6 +139,16 @@ const JourneyMilestoneCard: React.FC<JourneyMilestoneCardProps> = ({
         }`}
       />
 
+      {/* Crisp Hairline Horizontal Tick Connector into Vertical Timeline Spine */}
+      <span
+        aria-hidden="true"
+        className={`hidden md:block pointer-events-none absolute -left-[22px] top-[40px] w-[22px] h-px transition-colors duration-300 ${
+          isNodeActive
+            ? 'bg-linear-to-r from-[#C29868] to-[#8A6D4B]'
+            : 'bg-[#8A6D4B]/32'
+        }`}
+      />
+
       {/* Milestone Phase Dot on Vertical Rail */}
       <span
         aria-hidden="true"
@@ -456,7 +466,10 @@ export const JourneyPage: React.FC = () => {
   return (
     <div className="w-full overflow-x-clip">
       {/* Semi-Dark Roasted Chocolate Header with Interactive Topographic Spotlight */}
-      <section className="relative bg-[#241914] text-ivory pt-24 sm:pt-28 lg:pt-32 pb-10 sm:pb-14 px-5 sm:px-8 lg:px-10 2xl:px-12 overflow-hidden">
+      <section
+        data-cursor-tone="dark"
+        className="relative bg-[#241914] text-ivory pt-24 sm:pt-28 lg:pt-32 pb-10 sm:pb-14 px-5 sm:px-8 lg:px-10 2xl:px-12 overflow-hidden"
+      >
         <CalmBackdrop variant="topo-horizon" tone="dark" />
         <div className="relative z-10 max-w-[1280px] 2xl:max-w-[1400px] mx-auto">
           <Reveal variant="up">
@@ -490,7 +503,7 @@ export const JourneyPage: React.FC = () => {
           <nav
             aria-label="Filter linimasa berdasarkan kategori"
             onMouseLeave={() => setHoveredTab(null)}
-            className="mt-8 lg:mt-10 inline-flex max-w-full items-center gap-1 rounded-full bg-[#302119]/90 border border-[#4B3529] p-1 overflow-x-auto scrollbar-hide"
+            className="surface-inset-well mt-8 lg:mt-10 inline-flex max-w-full items-center gap-1 rounded-full p-1.5 overflow-x-auto scrollbar-hide"
           >
             {JOURNEY_BUBBLE_TABS.map((tab) => {
               const isActive = selectedTab === tab.id;
@@ -548,7 +561,10 @@ export const JourneyPage: React.FC = () => {
       />
 
       {/* Spotless Warm Almond Sand Timeline Body — 0% Clipping */}
-      <section className="relative bg-[#EFE6D8] text-[#241914] py-12 sm:py-16 lg:py-20 px-5 sm:px-8 lg:px-10 2xl:px-12">
+      <section
+        data-cursor-tone="light"
+        className="relative bg-[#EFE6D8] text-[#241914] py-12 sm:py-16 lg:py-20 px-5 sm:px-8 lg:px-10 2xl:px-12"
+      >
         <div className="relative z-10 max-w-[1280px] 2xl:max-w-[1400px] mx-auto grid grid-cols-1 lg:grid-cols-[290px_minmax(0,1fr)] 2xl:grid-cols-[320px_minmax(0,1fr)] gap-8 lg:gap-12 items-start">
           {/* LEFT PINNED CHAPTER COLUMN (Desktop Sticky Only; Live Documentary Era Watermark) */}
           <aside className="hidden lg:block lg:sticky lg:top-28 self-start space-y-6">

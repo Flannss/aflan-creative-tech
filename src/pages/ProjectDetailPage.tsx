@@ -39,6 +39,7 @@ import {
   type EditorialAccordionItem,
 } from '@/components/ui/EditorialAccordion';
 import { SmoothImage } from '@/components/ui/SmoothImage';
+import { AuditRadialChart } from '@/components/viz/AuditRadialChart';
 import { useSmoothScroll } from '@/hooks/useSmoothScroll';
 import { EASE_LUXURY } from '@/utils/motion';
 import { prefetchRoute } from '@/utils/routePrefetch';
@@ -240,7 +241,10 @@ const ProjectCaseStudyContent: React.FC<ProjectCaseStudyContentProps> = ({
 
   return (
     <div ref={articleRef} className="w-full overflow-x-clip">
-      <section className="relative bg-[#241914] text-ivory pt-24 sm:pt-28 lg:pt-32 pb-12 sm:pb-16 px-5 sm:px-8 lg:px-10 2xl:px-12 overflow-hidden">
+      <section
+        data-cursor-tone="dark"
+        className="relative bg-[#241914] text-ivory pt-24 sm:pt-28 lg:pt-32 pb-12 sm:pb-16 px-5 sm:px-8 lg:px-10 2xl:px-12 overflow-hidden"
+      >
         <div className="relative z-10 max-w-[1280px] 2xl:max-w-[1400px] mx-auto">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <Link
@@ -365,7 +369,10 @@ const ProjectCaseStudyContent: React.FC<ProjectCaseStudyContentProps> = ({
         tone="light"
       />
 
-      <section className="relative bg-[#FAF6F0] text-espresso py-12 sm:py-16 lg:py-20 px-5 sm:px-8 lg:px-10 2xl:px-12">
+      <section
+        data-cursor-tone="light"
+        className="relative bg-[#FAF6F0] text-espresso py-12 sm:py-16 lg:py-20 px-5 sm:px-8 lg:px-10 2xl:px-12"
+      >
         <div className="relative z-10 max-w-[1280px] 2xl:max-w-[1400px] mx-auto space-y-12 sm:space-y-16">
           <figure className="group rounded-2xl border border-bronze/22 bg-obsidian overflow-hidden shadow-md">
             <button
@@ -561,7 +568,10 @@ const ProjectCaseStudyContent: React.FC<ProjectCaseStudyContentProps> = ({
                   02 · ALUR &amp; PENDEKATAN
                 </p>
                 {project.slug === 'asis-builder-page-generator' && (
-                  <AsisArchitectureExhibit />
+                  <div className="space-y-5">
+                    <AuditRadialChart variant="full" />
+                    <AsisArchitectureExhibit />
+                  </div>
                 )}
                 {project.blueprintStages && project.blueprintStages.length > 0 && (
                   <ArchitectureBlueprint
@@ -643,6 +653,7 @@ const ProjectCaseStudyContent: React.FC<ProjectCaseStudyContentProps> = ({
       />
 
       <nav
+        data-cursor-tone="dark"
         aria-label="Navigasi antar studi kasus proyek"
         className="cv-section relative bg-[#302119] text-ivory overflow-hidden"
       >

@@ -23,6 +23,14 @@ interface ProjectVisualGridCardProps {
   onOpenPreview: (project: ProjectEntry) => void;
 }
 
+const PROJECT_CHROME_SLUGS: Record<string, string> = {
+  'asis-builder-page-generator': 'NDA · PT Puskomedia',
+  'kompresor-media': 'kompresor-media.vercel.app',
+  'satu-ruang-creative': 'SatuRuang Creative',
+  'somasii-lost-and-found': 'Flutter · Firebase',
+  'aflan-digital-identity': 'aflandossier.vercel.app',
+};
+
 /**
  * Uncluttered Editorial Visual Grid Card:
  * - Unobstructed project preview/typographic wireframe thumbnail (zero overlapping badges).
@@ -106,21 +114,34 @@ export const ProjectVisualGridCard: React.FC<ProjectVisualGridCardProps> = ({
         />
       )}
 
-      {/* Unobstructed Project Media Preview */}
+      {/* Unobstructed Project Media Preview Framed Inside Architectural Window Chrome */}
       <Link
         to={`/projects/${project.slug}`}
-        data-cursor="view"
+        data-cursor-label="Lihat ↗"
         aria-label={`Pratinjau ${project.title}`}
         onClick={openModalOnPrimaryClick}
-        className={`relative z-10 block focus-visible:outline-2 focus-visible:outline-champagne ${
+        className={`relative z-10 flex flex-col focus-visible:outline-2 focus-visible:outline-champagne ${
           featured ? 'lg:col-span-7 h-full' : ''
         }`}
       >
+        <div className="bezel-window-bar shrink-0">
+          <div className="flex items-center gap-1.5 shrink-0" aria-hidden="true">
+            <span className="size-2 rounded-full bg-[#E5D0AE]/75" />
+            <span className="size-2 rounded-full bg-[#C29868]/65" />
+            <span className="size-2 rounded-full bg-[#8A6D4B]/60" />
+          </div>
+          <span className="font-mono text-[9px] tracking-[0.14em] uppercase text-[#E5D0AE]/85 truncate">
+            {PROJECT_CHROME_SLUGS[project.slug] ?? project.platform}
+          </span>
+          <span className="font-mono text-[8.5px] tracking-[0.14em] uppercase text-[#C4AB90]/80 shrink-0">
+            {compactStatus}
+          </span>
+        </div>
         <div
           data-project-preview
           className={`relative overflow-hidden ${
             featured
-              ? 'aspect-[16/10] lg:aspect-auto lg:h-full lg:min-h-[340px] border-b lg:border-b-0 lg:border-r border-champagne/14'
+              ? 'aspect-[16/10] lg:aspect-auto lg:flex-1 lg:min-h-[312px] border-b lg:border-b-0 lg:border-r border-champagne/14'
               : 'aspect-[16/10] border-b border-champagne/12'
           }`}
         >

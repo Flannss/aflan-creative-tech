@@ -26,6 +26,61 @@ const COMPACT_ACHIEVEMENT_LABELS: Record<'Semua' | AchievementCategory, string> 
   Akademik: 'Akademik',
 };
 
+const ARCHIVAL_SEAL_LABELS: Record<string, { top: string; bottom: string }> = {
+  'cisco-ccna-intro-networks': { top: 'CCNA', bottom: 'JUL 2026' },
+  'publikasi-pengabdian-garuda': { top: 'JPMBA', bottom: '2026' },
+  'puskomedia-internship': { top: 'PUSKO', bottom: '1.950 QA' },
+  'hmpsti-kaderisasi': { top: 'HMPSTI', bottom: '2025–NOW' },
+  'gt-computer-pkl': { top: 'PKL SMK', bottom: 'GT COMP' },
+  'amikom-ti-study': { top: 'AMIKOM', bottom: 'TI24A' },
+};
+
+const ArchivalBrassSeal: React.FC<{ entryId: string }> = ({ entryId }) => {
+  const seal = ARCHIVAL_SEAL_LABELS[entryId] ?? { top: 'AMDZ', bottom: 'VERIFIED' };
+  return (
+    <div
+      aria-hidden="true"
+      className="surface-inset-well shrink-0 size-12 rounded-full flex items-center justify-center p-1"
+    >
+      <svg viewBox="0 0 44 44" className="size-10 overflow-visible" fill="none">
+        <circle cx="22" cy="22" r="20" stroke="#E5D0AE" strokeOpacity="0.6" strokeWidth="0.9" />
+        <circle
+          cx="22"
+          cy="22"
+          r="16.5"
+          stroke="#C29868"
+          strokeOpacity="0.55"
+          strokeWidth="0.75"
+          strokeDasharray="2 2"
+        />
+        <text
+          x="22"
+          y="19.5"
+          textAnchor="middle"
+          fill="#E5D0AE"
+          fontSize="6.5"
+          fontFamily="IBM Plex Mono, monospace"
+          fontWeight="600"
+          letterSpacing="0.08em"
+        >
+          {seal.top}
+        </text>
+        <text
+          x="22"
+          y="27.5"
+          textAnchor="middle"
+          fill="#C4AB90"
+          fontSize="5.2"
+          fontFamily="IBM Plex Mono, monospace"
+          letterSpacing="0.06em"
+        >
+          {seal.bottom}
+        </text>
+      </svg>
+    </div>
+  );
+};
+
 export const AchievementsPage: React.FC = () => {
   const prefersReducedMotion = useReducedMotion();
   const specularProps = useSpecularBorder();
@@ -69,7 +124,10 @@ export const AchievementsPage: React.FC = () => {
 
   return (
     <div className="w-full overflow-x-clip">
-      <section className="relative bg-[#241914] text-ivory pt-24 sm:pt-28 lg:pt-32 pb-10 sm:pb-14 px-5 sm:px-8 lg:px-10 2xl:px-12 overflow-hidden">
+      <section
+        data-cursor-tone="dark"
+        className="relative bg-[#241914] text-ivory pt-24 sm:pt-28 lg:pt-32 pb-10 sm:pb-14 px-5 sm:px-8 lg:px-10 2xl:px-12 overflow-hidden"
+      >
         <CalmBackdrop variant="topo-horizon" tone="dark" />
         <div className="relative z-10 max-w-[1280px] 2xl:max-w-[1400px] mx-auto">
           <Reveal variant="up">
@@ -123,6 +181,7 @@ export const AchievementsPage: React.FC = () => {
       />
 
       <section
+        data-cursor-tone="light"
         aria-labelledby="achievements-list-heading"
         className="relative bg-[#EFE6D8] text-espresso py-12 sm:py-16 lg:py-20 px-5 sm:px-8 lg:px-10 2xl:px-12"
       >
@@ -273,6 +332,7 @@ export const AchievementsPage: React.FC = () => {
             /* Active Document Preview Desk (Focal Block 3/4: surface-paper-stack + specular-card) */
             <aside
               {...specularProps}
+              data-cursor-tone="dark"
               className="surface-dossier-folio surface-paper-stack specular-card hidden md:block lg:col-span-5 lg:sticky lg:top-24 rounded-2xl text-ivory p-7 sm:p-9"
             >
               <AnimatePresence mode="wait">
@@ -291,13 +351,16 @@ export const AchievementsPage: React.FC = () => {
                   }}
                   className="space-y-6"
                 >
-                  <div className="flex items-center justify-between pb-5 border-b border-champagne/15 tabular-nums">
-                    <span className="text-[10px] md:text-xs font-mono uppercase tracking-[0.15em] whitespace-nowrap text-champagne">
-                      ARSIP CATATAN · {activeEntry.code}
-                    </span>
-                    <span className="text-[10px] md:text-xs font-mono uppercase tracking-[0.15em] whitespace-nowrap text-taupe">
-                      {activeEntry.dateLabel}
-                    </span>
+                  <div className="flex items-center justify-between gap-3 pb-5 border-b border-champagne/15 tabular-nums">
+                    <div className="min-w-0 space-y-1">
+                      <span className="block text-[10px] md:text-xs font-mono uppercase tracking-[0.15em] whitespace-nowrap text-champagne">
+                        ARSIP CATATAN · {activeEntry.code}
+                      </span>
+                      <span className="block text-[10px] font-mono uppercase tracking-[0.15em] whitespace-nowrap text-taupe">
+                        {activeEntry.dateLabel}
+                      </span>
+                    </div>
+                    <ArchivalBrassSeal entryId={activeEntry.id} />
                   </div>
 
                   <div className="space-y-3">
@@ -316,7 +379,7 @@ export const AchievementsPage: React.FC = () => {
                   {(activeEntry.certificateUrl || activeEntry.externalUrl) && (
                     <button
                       type="button"
-                      data-cursor-label="Buka"
+                      data-cursor-label="Buka ↗"
                       onClick={() => {
                         if (activeEntry.certificateUrl) {
                           setPreviewCertEntry(activeEntry);
@@ -392,7 +455,7 @@ export const AchievementsPage: React.FC = () => {
                       {activeEntry.certificateUrl && (
                         <button
                           type="button"
-                          data-cursor="zoom"
+                          data-cursor-label="Buka ↗"
                           onClick={() => setPreviewCertEntry(activeEntry)}
                           className="btn-atelier-primary inline-flex items-center gap-2 min-h-[44px] px-5 py-2.5 rounded-full bg-champagne text-obsidian font-mono text-[11px] tracking-[0.16em] uppercase font-medium hover:bg-ivory transition-all cursor-pointer"
                         >

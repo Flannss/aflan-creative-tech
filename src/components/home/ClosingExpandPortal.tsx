@@ -46,6 +46,7 @@ export const ClosingExpandPortal: React.FC = () => {
 
   return (
     <section
+      data-cursor-tone="dark"
       aria-label="Ajakan kolaborasi dan kontak"
       className="cv-section relative bg-[#241914] text-[#FAF6F0] py-12 sm:py-16 lg:py-20 px-5 sm:px-8 lg:px-10 2xl:px-12 overflow-hidden"
     >

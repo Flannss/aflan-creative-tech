@@ -50,9 +50,9 @@ const HERO_CRAFT_ROLES = [
 ] as const;
 
 const HERO_QUICK_LINKS = [
-  { label: 'PRODI', value: 'TI24A · Amikom Purwokerto', to: '/about' },
-  { label: 'MAGANG', value: 'PT Puskomedia', to: '/projects/asis-builder-page-generator' },
-  { label: 'STUDIO', value: 'SatuRuang Creative', to: '/journey' },
+  { index: '01', label: 'PRODI', value: 'TI24A · Amikom Purwokerto', to: '/about' },
+  { index: '02', label: 'MAGANG', value: 'PT Puskomedia', to: '/projects/asis-builder-page-generator' },
+  { index: '03', label: 'STUDIO', value: 'SatuRuang Creative', to: '/journey' },
 ] as const;
 
 function getPurwokertoWibClock(): string {
@@ -158,6 +158,7 @@ export const HomePage: React.FC<HomePageProps> = ({ introReady = true }) => {
       <section
         id="home-hero"
         ref={heroRef}
+        data-cursor-tone="dark"
         className="bg-warm-atelier relative min-h-[100svh] text-ivory flex flex-col justify-between pt-[76px] sm:pt-[86px] lg:pt-[90px] pb-6 sm:pb-7 px-5 sm:px-8 lg:px-10 2xl:px-12 overflow-hidden"
       >
         <div
@@ -281,32 +282,52 @@ export const HomePage: React.FC<HomePageProps> = ({ introReady = true }) => {
                 }}
                 className="col-span-1 lg:col-span-1 order-3 lg:order-3 lg:-mt-4 flex flex-col items-center sm:items-end text-center sm:text-right gap-5 will-change-transform"
               >
-                {/* Interactive Quick-Preview Dossier Card (surface-atelier-bevel + specular-card) */}
+                {/* Interactive Quick-Preview Dossier Card (Recessed Index Numerals + Live Purwokerto Status) */}
                 <div
                   {...specularProps}
-                  className="surface-atelier-bevel specular-card w-full max-w-[340px] 2xl:max-w-[380px] rounded-xl divide-y divide-champagne/12 overflow-hidden text-left"
+                  className="surface-atelier-bevel specular-card w-full max-w-[340px] 2xl:max-w-[380px] rounded-xl overflow-hidden text-left"
                 >
-                  {HERO_QUICK_LINKS.map((item) => (
-                    <Link
-                      key={item.label}
-                      to={item.to}
-                      onMouseEnter={() => prefetchRoute(item.to)}
-                      onFocus={() => prefetchRoute(item.to)}
-                      onTouchStart={() => prefetchRoute(item.to)}
-                      className="group/row flex items-center justify-between gap-3 px-3.5 py-2.5 hover:bg-[#33241C]/85 transition-colors"
-                    >
-                      <div className="min-w-0 flex items-center gap-2.5 font-mono text-[10px] xl:text-[10.5px] tracking-[0.13em] uppercase">
-                        <span className="text-taupe shrink-0 w-14">{item.label}</span>
-                        <span className="text-ivory group-hover/row:text-champagne truncate transition-colors">
-                          {item.value}
-                        </span>
-                      </div>
-                      <ArrowUpRight
-                        className="size-3.5 shrink-0 text-champagne/55 group-hover/row:text-champagne group-hover/row:translate-x-0.5 group-hover/row:-translate-y-0.5 transition-transform"
+                  <div className="px-3.5 py-2 bg-[#1B120E]/85 border-b border-champagne/14 flex items-center justify-between gap-2 font-mono text-[9px] tracking-[0.18em] uppercase">
+                    <span className="inline-flex items-center gap-1.5 text-champagne">
+                      <span
                         aria-hidden="true"
+                        className="size-1.5 rounded-full bg-[#E5D0AE] animate-pulse motion-reduce:animate-none"
                       />
-                    </Link>
-                  ))}
+                      <span>AKTIF · PURWOKERTO</span>
+                    </span>
+                    <span className="text-taupe tabular-nums">DOSSIER</span>
+                  </div>
+                  <div className="divide-y divide-champagne/12">
+                    {HERO_QUICK_LINKS.map((item) => (
+                      <Link
+                        key={item.label}
+                        to={item.to}
+                        data-cursor-label="Buka ↗"
+                        onMouseEnter={() => prefetchRoute(item.to)}
+                        onFocus={() => prefetchRoute(item.to)}
+                        onTouchStart={() => prefetchRoute(item.to)}
+                        className="group/row flex items-center justify-between gap-3 px-3.5 py-2.5 hover:bg-[#33241C]/85 transition-colors"
+                      >
+                        <div className="min-w-0 flex items-center gap-2.5 font-mono text-[10px] xl:text-[10.5px] tracking-[0.12em] uppercase">
+                          <span className="surface-inset-well inline-flex items-center justify-center size-6 rounded-md text-[9px] text-champagne tabular-nums shrink-0">
+                            {item.index}
+                          </span>
+                          <div className="min-w-0">
+                            <span className="block text-[8.5px] tracking-[0.16em] text-taupe leading-none">
+                              {item.label}
+                            </span>
+                            <span className="block text-ivory group-hover/row:text-champagne truncate transition-colors mt-0.5 leading-tight">
+                              {item.value}
+                            </span>
+                          </div>
+                        </div>
+                        <ArrowUpRight
+                          className="size-3.5 shrink-0 text-champagne/55 group-hover/row:text-champagne group-hover/row:translate-x-0.5 group-hover/row:-translate-y-0.5 transition-transform"
+                          aria-hidden="true"
+                        />
+                      </Link>
+                    ))}
+                  </div>
                 </div>
 
                 <div className="flex flex-wrap items-center justify-center sm:justify-end gap-2.5">
@@ -378,6 +399,7 @@ export const HomePage: React.FC<HomePageProps> = ({ introReady = true }) => {
       ====================================================================== */}
       <section
         id="home-works"
+        data-cursor-tone="dark"
         className="relative bg-[#302119] text-[#FAF6F0] py-12 sm:py-16 lg:py-20 px-5 sm:px-8 lg:px-10 2xl:px-12 overflow-x-clip"
       >
         <div className="relative z-10 max-w-[1280px] 2xl:max-w-[1400px] mx-auto space-y-10 sm:space-y-12">

@@ -174,7 +174,10 @@ export const ProjectsPage: React.FC = () => {
 
   return (
     <div className="w-full overflow-x-clip">
-      <section className="relative bg-[#241914] text-ivory pt-24 sm:pt-28 lg:pt-32 pb-10 sm:pb-14 px-5 sm:px-8 lg:px-10 2xl:px-12 overflow-hidden">
+      <section
+        data-cursor-tone="dark"
+        className="relative bg-[#241914] text-ivory pt-24 sm:pt-28 lg:pt-32 pb-10 sm:pb-14 px-5 sm:px-8 lg:px-10 2xl:px-12 overflow-hidden"
+      >
         <CalmBackdrop variant="topo-horizon" tone="dark" />
         <div className="relative z-10 max-w-[1280px] 2xl:max-w-[1400px] mx-auto">
           <Reveal variant="up">
@@ -300,7 +303,10 @@ export const ProjectsPage: React.FC = () => {
         tone="dark"
       />
 
-      <section className="relative bg-[#302119] text-ivory py-12 sm:py-16 lg:py-20 px-5 sm:px-8 lg:px-10 2xl:px-12 min-h-[55svh] overflow-hidden">
+      <section
+        data-cursor-tone="dark"
+        className="relative bg-[#302119] text-ivory py-12 sm:py-16 lg:py-20 px-5 sm:px-8 lg:px-10 2xl:px-12 min-h-[55svh] overflow-hidden"
+      >
         <div className="relative z-10 max-w-[1280px] 2xl:max-w-[1400px] mx-auto">
           {filteredProjects.length === 0 ? (
             <div className="surface-atelier-bevel max-w-xl mx-auto my-8 p-8 sm:p-10 rounded-2xl text-center space-y-5">

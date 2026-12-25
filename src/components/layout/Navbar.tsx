@@ -139,6 +139,7 @@ const NavbarComponent: React.FC<NavbarProps> = ({ onOpenCommandPalette, onOpenCv
   const { pauseScroll, resumeScroll } = useSmoothScroll();
   const triggerRef = useRef<HTMLButtonElement | null>(null);
   const navPillRectRef = useRef<DOMRect | null>(null);
+  const navProgressRef = useRef<HTMLSpanElement | null>(null);
 
   const navX = useMotionValue(0);
   const navY = useMotionValue(0);
@@ -186,6 +187,12 @@ const NavbarComponent: React.FC<NavbarProps> = ({ onOpenCommandPalette, onOpenCv
       }
 
       const docHeight = document.documentElement.scrollHeight;
+      const scrollable = Math.max(1, docHeight - window.innerHeight);
+      const scrollRatio = Math.min(1, Math.max(0, currentY / scrollable));
+      if (navProgressRef.current) {
+        navProgressRef.current.style.transform = `scaleX(${scrollRatio.toFixed(4)})`;
+      }
+
       const distFromBottom = docHeight - (currentY + window.innerHeight);
       const nearEdges = currentY <= 180 || distFromBottom <= 160;
       const cooldownElapsed = now - lastToggleTs >= 240;
@@ -317,9 +324,13 @@ const NavbarComponent: React.FC<NavbarProps> = ({ onOpenCommandPalette, onOpenCv
           <Link
             to="/"
             aria-label="AFLAN Home"
-            data-cursor="HOME"
+            data-cursor-label="Beranda"
             onMouseEnter={() => prefetchRoute('/')}
-            className="shrink-0 focus-visible:outline-2 focus-visible:outline-champagne rounded-sm"
+            className={`shrink-0 px-2 py-1 -ml-2 rounded-lg border border-transparent transition-colors duration-250 focus-visible:outline-2 focus-visible:outline-champagne ${
+              isLightHeaderRoute
+                ? 'hover:border-[#8A6D4B]/30 hover:bg-[#EFE6D8]/45'
+                : 'hover:border-[#E5D0AE]/28 hover:bg-[#302119]/65'
+            }`}
           >
             <BrandSignature
               compact={scrolled}
@@ -447,6 +458,21 @@ const NavbarComponent: React.FC<NavbarProps> = ({ onOpenCommandPalette, onOpenCv
                 </NavLink>
               );
             })}
+            {/* Razor-Thin 1.5px Integrated Scroll-Progress Filament (Direct DOM-ref scaleX, 0 setState) */}
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-4 bottom-0 z-20 h-[1.5px] overflow-hidden rounded-full bg-transparent"
+            >
+              <span
+                ref={navProgressRef}
+                style={{ transform: 'scaleX(0)' }}
+                className={`block h-full w-full origin-left will-change-transform ${
+                  isLightHeaderRoute
+                    ? 'bg-linear-to-r from-[#8A6D4B] via-[#654B39] to-[#241914]'
+                    : 'bg-linear-to-r from-[#C29868] via-[#E5D0AE] to-[#FAF6F0]'
+                }`}
+              />
+            </span>
           </nav>
 
           <div className="flex items-center gap-2">

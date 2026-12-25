@@ -30,6 +30,7 @@ import { TextReveal } from '@/components/motion/TextReveal';
 import { ParallaxFrame } from '@/components/motion/ParallaxFrame';
 import { MonogramMark } from '@/components/brand/Monogram';
 import { SmoothImage } from '@/components/ui/SmoothImage';
+import { AuditRadialChart } from '@/components/viz/AuditRadialChart';
 import { cvData, openCvModal } from '@/data/cv';
 import {
   EditorialAccordion,
@@ -188,7 +189,10 @@ export const AboutPage: React.FC = () => {
 
   return (
     <div className="w-full overflow-x-clip">
-      <section className="relative bg-[#FAF6F0] text-espresso pt-24 sm:pt-28 lg:pt-32 pb-12 sm:pb-16 lg:pb-20 px-5 sm:px-8 lg:px-10 2xl:px-12">
+      <section
+        data-cursor-tone="light"
+        className="relative bg-[#FAF6F0] text-espresso pt-24 sm:pt-28 lg:pt-32 pb-12 sm:pb-16 lg:pb-20 px-5 sm:px-8 lg:px-10 2xl:px-12"
+      >
         {/* Isolated Crisp Architectural Backdrop (Top Header Area Only — Keeps Portrait Sticky Safe) */}
         <div
           aria-hidden="true"
@@ -473,6 +477,8 @@ export const AboutPage: React.FC = () => {
                     </div>
                   </div>
 
+                  <AuditRadialChart variant="compact" />
+
                   <div className="pt-4 border-t border-[#DFC8A6]/15 flex flex-wrap items-center justify-between gap-3">
                     <span className="font-sans text-xs sm:text-sm text-[#EAE0D0]/78">
                       Cerita lengkap soal magang PT Puskomedia, PKL GT Computer, HMPSTI, dan TECH4FEST ada di halaman perjalanan.
@@ -508,6 +514,7 @@ export const AboutPage: React.FC = () => {
       {/* Prinsip Kerja — Natural Clear Indonesian */}
       <section
         data-nav-surface="dark"
+        data-cursor-tone="dark"
         className="cv-section relative bg-[#302119] text-ivory py-12 sm:py-16 lg:py-20 px-5 sm:px-8 lg:px-10 2xl:px-12 overflow-hidden"
       >
         <div className="relative z-10 max-w-[1280px] 2xl:max-w-[1400px] mx-auto">
@@ -574,7 +581,10 @@ export const AboutPage: React.FC = () => {
       />
 
       {/* Biodata & Latar Belakang (Collapsed by Default) + Ringkasan Bukti Belajar */}
-      <section className="cv-section relative bg-[#EFE6D8] text-espresso py-12 sm:py-16 lg:py-20 px-5 sm:px-8 lg:px-10 2xl:px-12">
+      <section
+        data-cursor-tone="light"
+        className="cv-section relative bg-[#EFE6D8] text-espresso py-12 sm:py-16 lg:py-20 px-5 sm:px-8 lg:px-10 2xl:px-12"
+      >
         <div className="relative z-10 max-w-[1280px] 2xl:max-w-[1400px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
           <Reveal variant="up" className="lg:col-span-7 space-y-6">
             <div>

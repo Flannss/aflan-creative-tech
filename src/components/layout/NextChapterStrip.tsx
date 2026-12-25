@@ -27,6 +27,7 @@ export const NextChapterStrip: React.FC<NextChapterStripProps> = ({
 
   return (
     <section
+      data-cursor-tone={isLight ? 'light' : 'dark'}
       aria-label={`Lanjut ke ${label}`}
       className={`border-t px-5 sm:px-8 lg:px-10 2xl:px-12 py-8 sm:py-10 ${
         isLight

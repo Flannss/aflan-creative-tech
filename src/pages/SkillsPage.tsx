@@ -10,6 +10,7 @@ import { SectionSeam } from '@/components/motion/SectionSeam';
 import { SpotlightCard } from '@/components/motion/SpotlightCard';
 import { TextReveal } from '@/components/motion/TextReveal';
 import { SmoothImage } from '@/components/ui/SmoothImage';
+import { SkillDomainRadar } from '@/components/viz/SkillDomainRadar';
 import { EASE_LUXURY, SPRING_SILK } from '@/utils/motion';
 import { prefetchRoute } from '@/utils/routePrefetch';
 
@@ -158,7 +159,10 @@ export const SkillsPage: React.FC = () => {
   return (
     <div className="w-full overflow-x-clip">
       {/* Uncluttered Header — Max 1 Control Row (Single-Row Tab Bar Slide) */}
-      <section className="relative bg-[#241914] text-[#FAF6F0] pt-24 sm:pt-28 lg:pt-32 pb-10 sm:pb-14 px-5 sm:px-8 lg:px-10 2xl:px-12 overflow-hidden">
+      <section
+        data-cursor-tone="dark"
+        className="relative bg-[#241914] text-[#FAF6F0] pt-24 sm:pt-28 lg:pt-32 pb-10 sm:pb-14 px-5 sm:px-8 lg:px-10 2xl:px-12 overflow-hidden"
+      >
         <CalmBackdrop variant="drafting-nodes" tone="dark" />
         <div className="relative z-10 max-w-[1280px] 2xl:max-w-[1400px] mx-auto">
           <Reveal variant="up">
@@ -221,6 +225,15 @@ export const SkillsPage: React.FC = () => {
               );
             })}
           </nav>
+
+          {/* Interactive 6-Domain Polar Coverage Wheel (Synced Live with Filter Tabs) */}
+          <div className="mt-6">
+            <SkillDomainRadar
+              domains={skillDomains}
+              selectedDomain={selectedDomain}
+              onSelectDomain={setSelectedDomain}
+            />
+          </div>
 
           {/* Compact Proof Spotlight Strip */}
           <div className="mt-6">
@@ -301,6 +314,7 @@ export const SkillsPage: React.FC = () => {
                 />
               )}
               <section
+                data-cursor-tone={isLight ? 'light' : 'dark'}
                 className={`relative py-12 sm:py-16 lg:py-20 px-5 sm:px-8 lg:px-10 2xl:px-12 ${
                   isLight
                     ? 'bg-[#FAF6F0] text-[#241914]'

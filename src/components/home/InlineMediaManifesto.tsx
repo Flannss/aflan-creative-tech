@@ -53,6 +53,7 @@ export const InlineMediaManifesto: React.FC = () => {
   return (
     <section
       ref={sectionRef}
+      data-cursor-tone="light"
       aria-label="Ringkasan cara kerja Aflan"
       style={{ contain: 'layout paint' }}
       className="relative bg-[#FAF6F0] text-[#241914] py-12 sm:py-16 lg:py-20 px-5 sm:px-8 lg:px-10 2xl:px-12 overflow-x-clip"

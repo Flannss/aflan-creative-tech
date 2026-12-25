@@ -23,6 +23,7 @@ interface LenisSelectedWorksProps {
 interface CardVisualSpec {
   surfaceClass: string;
   facts: readonly string[];
+  chromeSlug: string;
   layout: 'browser-split' | 'studio-top' | 'brand-reverse' | 'mobile-framed';
 }
 
@@ -30,21 +31,25 @@ const CARD_SPECS: Record<string, CardVisualSpec> = {
   'asis-builder-page-generator': {
     surfaceClass: 'bg-[#2E2018] border-[#E5D0AE]/24 shadow-[inset_0_1px_0_rgba(229,208,174,0.22)]',
     facts: ['1.950 Komponen Diaudit', '769 Lolos Standar', 'NDA PT Puskomedia'],
+    chromeSlug: 'NDA · PT Puskomedia',
     layout: 'browser-split',
   },
   'kompresor-media': {
     surfaceClass: 'bg-[#261A14] border-[#E5D0AE]/20 shadow-[inset_0_1px_0_rgba(229,208,174,0.20)]',
     facts: ['Foto 2K–8K', 'Video 1080p', '100% Lokal Browser'],
+    chromeSlug: 'kompresor-media.vercel.app',
     layout: 'studio-top',
   },
   'satu-ruang-creative': {
     surfaceClass: 'bg-[#34241B] border-[#E5D0AE]/26 shadow-[inset_0_1px_0_rgba(229,208,174,0.24)]',
     facts: ['Web Showcase', 'Desain & Pra-Cetak End-to-End', 'Co-Founder Studio'],
+    chromeSlug: 'SatuRuang Creative',
     layout: 'brand-reverse',
   },
   'somasii-lost-and-found': {
     surfaceClass: 'bg-[#211712] border-[#E5D0AE]/20 shadow-[inset_0_1px_0_rgba(229,208,174,0.20)]',
     facts: ['Flutter & Dart', 'Cloud Firestore', 'Firebase Storage'],
+    chromeSlug: 'Flutter · Firebase',
     layout: 'mobile-framed',
   },
 };
@@ -54,10 +59,31 @@ function getCardSpec(slug: string): CardVisualSpec {
     CARD_SPECS[slug] ?? {
       surfaceClass: 'bg-[#33241C] border-[#453227]',
       facts: ['Web Architecture', 'Responsive UI'],
+      chromeSlug: 'AFLAN DOSSIER',
       layout: 'studio-top',
     }
   );
 }
+
+const BezelChromeHeader: React.FC<{ slug: string; tag?: string }> = ({ slug, tag }) => (
+  <div className="bezel-window-bar shrink-0">
+    <div className="flex items-center gap-1.5 shrink-0" aria-hidden="true">
+      <span className="size-2 rounded-full bg-[#E5D0AE]/75" />
+      <span className="size-2 rounded-full bg-[#C29868]/65" />
+      <span className="size-2 rounded-full bg-[#8A6D4B]/60" />
+    </div>
+    <span className="font-mono text-[9.5px] tracking-[0.14em] uppercase text-[#E5D0AE]/85 truncate">
+      {slug}
+    </span>
+    {tag ? (
+      <span className="hidden sm:inline font-mono text-[8.5px] tracking-[0.16em] uppercase text-[#C4AB90]/75 shrink-0">
+        {tag}
+      </span>
+    ) : (
+      <span aria-hidden="true" className="w-6 shrink-0" />
+    )}
+  </div>
+);
 
 interface CardContentProps {
   project: ProjectEntry;
@@ -83,7 +109,7 @@ const ProjectCardInterior: React.FC<CardContentProps> = ({
       <MagneticButton maxPull={3}>
         <Link
           to={detailPath}
-          data-cursor-label="Lihat"
+          data-cursor-label="Lihat ↗"
           onMouseEnter={() => prefetchRoute(detailPath)}
           onFocus={() => prefetchRoute(detailPath)}
           onTouchStart={() => prefetchRoute(detailPath)}
@@ -132,17 +158,8 @@ const ProjectCardInterior: React.FC<CardContentProps> = ({
     return (
       <div className="grid grid-cols-1 lg:grid-cols-12 h-full">
         <div className="lg:col-span-7 bg-[#1F1612] border-b lg:border-b-0 lg:border-r border-[#DFC8A6]/14 p-4 sm:p-6 flex flex-col justify-center">
-          <div className="rounded-xl overflow-hidden border border-[#DFC8A6]/22 bg-[#16100D] shadow-md">
-            <div className="px-3.5 py-2 bg-[#2A1F1A] border-b border-[#DFC8A6]/14 flex items-center justify-between gap-2">
-              <div className="flex items-center gap-1.5">
-                <span className="size-2 rounded-full bg-[#B08960]/70" />
-                <span className="size-2 rounded-full bg-[#8A6D4B]/70" />
-                <span className="size-2 rounded-full bg-[#654B39]/70" />
-              </div>
-              <span className="font-mono text-[9.5px] tracking-[0.14em] uppercase text-[#C2AA91]/85 truncate">
-                asis-builder · preview lembaga
-              </span>
-            </div>
+          <div className="rounded-xl overflow-hidden border border-[#E5D0AE]/22 bg-[#16100D] shadow-md">
+            <BezelChromeHeader slug={spec.chromeSlug} tag="QA · 1.950" />
             <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#1A120E]">
               <motion.div
                 style={imgY ? { y: imgY, scale: 1.05 } : undefined}
@@ -211,23 +228,22 @@ const ProjectCardInterior: React.FC<CardContentProps> = ({
           </div>
         </SpotlightCard>
 
-        <div className="order-1 lg:order-2 lg:col-span-7 relative bg-[#211814] p-6 sm:p-8 lg:p-10 flex items-center justify-center overflow-hidden">
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-4 sm:inset-6 rounded-xl border border-[#DFC8A6]/14"
-          />
-          <motion.div
-            style={imgY ? { y: imgY, scale: 1.04 } : undefined}
-            className="relative z-10 w-full max-w-[440px] aspect-[16/10] flex items-center justify-center will-change-transform"
-          >
-            <SmoothImage
-              src={project.previewImage ?? '/images/satu-ruang-creative.png'}
-              alt={project.previewCaption}
-              loading="lazy"
-              decoding="async"
-              className="w-full h-full object-contain p-3 sm:p-5"
-            />
-          </motion.div>
+        <div className="order-1 lg:order-2 lg:col-span-7 relative bg-[#1B120E] p-5 sm:p-7 lg:p-8 flex items-center justify-center overflow-hidden">
+          <div className="relative z-10 w-full max-w-[480px] rounded-xl overflow-hidden border border-[#E5D0AE]/20 bg-[#241914] shadow-md">
+            <BezelChromeHeader slug={spec.chromeSlug} tag="STUDIO" />
+            <motion.div
+              style={imgY ? { y: imgY, scale: 1.04 } : undefined}
+              className="w-full aspect-[16/10] flex items-center justify-center will-change-transform"
+            >
+              <SmoothImage
+                src={project.previewImage ?? '/images/satu-ruang-creative.png'}
+                alt={project.previewCaption}
+                loading="lazy"
+                decoding="async"
+                className="w-full h-full object-contain p-5 sm:p-7"
+              />
+            </motion.div>
+          </div>
         </div>
       </div>
     );
@@ -238,12 +254,9 @@ const ProjectCardInterior: React.FC<CardContentProps> = ({
     return (
       <div className="grid grid-cols-1 lg:grid-cols-12 h-full">
         <div className="lg:col-span-6 bg-[#16100D] border-b lg:border-b-0 lg:border-r border-[#DFC8A6]/14 p-6 sm:p-8 lg:p-9 flex items-center justify-center overflow-hidden">
-          <div className="relative w-full max-w-[380px] rounded-2xl bg-[#241A15] border border-[#DFC8A6]/24 p-3 sm:p-3.5 shadow-md">
-            <div className="flex items-center justify-between pb-2.5 px-1 font-mono text-[9px] tracking-[0.18em] uppercase text-[#C2AA91]/80">
-              <span>FLUTTER MOBILE APP</span>
-              <span>SOMASII</span>
-            </div>
-            <div className="relative aspect-[16/10] rounded-xl overflow-hidden border border-[#DFC8A6]/16 bg-[#1A120E]">
+          <div className="relative w-full max-w-[400px] rounded-xl overflow-hidden bg-[#241A15] border border-[#E5D0AE]/24 shadow-md">
+            <BezelChromeHeader slug={spec.chromeSlug} tag="MOBILE" />
+            <div className="relative aspect-[16/10] overflow-hidden bg-[#1A120E]">
               <motion.div
                 style={imgY ? { y: imgY, scale: 1.05 } : undefined}
                 className="w-full h-full will-change-transform"
@@ -293,6 +306,7 @@ const ProjectCardInterior: React.FC<CardContentProps> = ({
   // ARCHETYPE 02: Studio Widescreen Top Feature (Kompresor Media · BY AMDZ)
   return (
     <div className="flex flex-col h-full">
+      <BezelChromeHeader slug={spec.chromeSlug} tag="LIVE APP" />
       <div
         className={`relative w-full overflow-hidden border-b border-[#DFC8A6]/14 bg-[#19120E] ${
           isDesktopDeck ? 'flex-1 min-h-0' : 'aspect-[16/10]'

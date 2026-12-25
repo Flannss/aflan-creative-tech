@@ -9,6 +9,7 @@ interface FullscreenDocument extends Document {
 }
 
 type CursorVisualState = 'default' | 'hover' | 'click' | 'active' | 'text';
+type CursorSurfaceTone = 'dark' | 'light';
 
 function getActiveFullscreenElement(): HTMLElement | null {
   if (typeof document === 'undefined') return null;
@@ -28,28 +29,34 @@ const TEXT_SELECT_SELECTOR =
   'p, blockquote, figcaption, textarea, input[type="text"], input[type="email"], input[type="search"]';
 
 const CURSOR_LABEL_MAP: Record<string, string> = {
-  view: 'Lihat',
-  lihat: 'Lihat',
-  archive: 'Lihat',
-  dossier: 'Lihat',
-  about: 'Lihat',
-  skills: 'Lihat',
-  open: 'Buka',
-  buka: 'Buka',
-  cv: 'Buka',
-  pdf: 'Buka',
+  view: 'Lihat ↗',
+  lihat: 'Lihat ↗',
+  archive: 'Lihat ↗',
+  dossier: 'Lihat ↗',
+  about: 'Lihat ↗',
+  skills: 'Lihat ↗',
+  detail: 'Detail ↗',
+  open: 'Buka ↗',
+  buka: 'Buka ↗',
+  cv: 'Buka ↗',
+  pdf: 'Buka ↗',
   print: 'Cetak',
-  talk: 'Buka',
-  contact: 'Buka',
+  talk: 'Buka ↗',
+  contact: 'Buka ↗',
   index: 'Cari',
   home: 'Beranda',
-  top: 'Atas',
-  play: 'Main',
-  main: 'Main',
+  top: 'Atas ↑',
+  play: 'Main ▸',
+  main: 'Main ▸',
   copy: 'Salin',
   salin: 'Salin',
   zoom: 'Perbesar',
 };
+
+const LIGHT_CLASS_REGEX =
+  /\b(bg-\[#FAF6F0\]|bg-\[#EFE6D8\]|bg-\[#FAF7F1\]|bg-\[#FDFBF7\]|bg-\[#F3ECE0\]|bg-ivory|bg-offwhite|bg-warm-almond|bg-warm-paper|surface-warm-stationery|surface-inset-well-light|glass-liquid-lens-light)\b/;
+const DARK_CLASS_REGEX =
+  /\b(bg-\[#241914\]|bg-\[#302119\]|bg-\[#1B120E\]|bg-\[#211814\]|bg-\[#33241C\]|bg-\[#2A1D16\]|bg-obsidian|bg-espresso|bg-warm-atelier|surface-atelier-bevel|surface-dossier-folio|surface-inset-well|glass-atelier-sheet|glass-liquid-lens)\b/;
 
 function resolveCursorLabel(target: HTMLElement | null): string {
   if (!target) return '';
@@ -68,13 +75,40 @@ function resolveCursorLabel(target: HTMLElement | null): string {
 }
 
 /**
- * Quiet-Luxury Architectural "Precision Loupe" Cursor (Desktop Fine-Pointer Only, Single rAF, 0 React Re-Renders):
- * - Precision Loupe crosshair at exact `(11, 11)` hotspot.
- * - `Lag Ring`: 34px 1px Brushed Champagne ring trailing with `dt`-normalized `0.15` damping.
- * - `View Label`: Smoothly morphs the trailing ring into a sleek Roasted-Chocolate/Champagne
- *   micro-pill on `[data-cursor-label]` / focal targets ("Lihat", "Buka", "Main", "Salin").
- * - `Click Ripple`: 1 pooled DOM ring firing a calm 280ms Champagne hairline ripple on pointerdown.
- * - `Text Select`: Transitions the loupe into a slender Champagne vertical hairline on text & inputs.
+ * Zero-reflow O(1) DOM polarity detection (walks data attributes & class tokens,
+ * NEVER invokes getComputedStyle or getBoundingClientRect).
+ */
+function resolveSurfaceTone(target: HTMLElement | null): CursorSurfaceTone {
+  let node: HTMLElement | null = target;
+  let depth = 0;
+
+  while (node && depth < 12) {
+    const explicitTone = node.dataset?.cursorTone;
+    if (explicitTone === 'light' || explicitTone === 'dark') {
+      return explicitTone;
+    }
+    if (node.dataset?.navSurface === 'dark') {
+      return 'dark';
+    }
+    const cls = typeof node.className === 'string' ? node.className : '';
+    if (cls) {
+      if (LIGHT_CLASS_REGEX.test(cls)) return 'light';
+      if (DARK_CLASS_REGEX.test(cls)) return 'dark';
+    }
+    node = node.parentElement;
+    depth += 1;
+  }
+  return 'dark';
+}
+
+/**
+ * Next-Level Architectural "Precision Loupe" Cursor (Desktop Fine-Pointer Only, Single rAF, 0 React Re-Renders):
+ * - Velocity-Sensitive `Lag Ring`: 34px hairline ring stretching smoothly (`1.0->1.18` X, `1.0->0.88` Y)
+ *   along movement angle and settling cleanly to 1:1 when idle.
+ * - Adaptive Dark/Light Polarity (`data-cursor-tone`): Champagne on dark Roasted Chocolate,
+ *   Espresso/Antique Bronze on light Porcelain Ivory / Almond Sand.
+ * - Directional `View Label` Micro-Pill (`Lihat ↗`, `Buka ↗`, `Main ▸`, `Salin`, `Detail ↗`).
+ * - Hold-to-Calibrate feedback + 1 pooled DOM `Click Ripple` + `Text Select` hairline.
  */
 export const CustomCursor: React.FC = () => {
   const { pathname } = useLocation();
@@ -87,6 +121,7 @@ export const CustomCursor: React.FC = () => {
 
   const cursorRef = useRef<HTMLDivElement | null>(null);
   const lagRingRef = useRef<HTMLDivElement | null>(null);
+  const lagRingBodyRef = useRef<HTMLDivElement | null>(null);
   const labelTextRef = useRef<HTMLSpanElement | null>(null);
   const rippleRef = useRef<HTMLDivElement | null>(null);
 
@@ -123,10 +158,12 @@ export const CustomCursor: React.FC = () => {
     const el = cursorRef.current;
     if (el) {
       el.dataset.cursorState = 'default';
+      el.dataset.cursorTone = 'dark';
     }
     const ringEl = lagRingRef.current;
     if (ringEl) {
       ringEl.dataset.ringMode = 'idle';
+      ringEl.dataset.cursorTone = 'dark';
     }
     if (labelTextRef.current) {
       labelTextRef.current.textContent = '';
@@ -144,11 +181,15 @@ export const CustomCursor: React.FC = () => {
     let isVisible = false;
     let isPressed = false;
     let baseState: Exclude<CursorVisualState, 'click'> = 'default';
+    let surfaceTone: CursorSurfaceTone = 'dark';
     let activeLabel = '';
+    let lastCheckedTarget: EventTarget | null = null;
     let targetX = -120;
     let targetY = -120;
     let ringX = -120;
     let ringY = -120;
+    let smoothStretch = 0;
+    let smoothAngleDeg = 0;
     let lastTs = 0;
     let rafId = 0;
     let rippleFlip = false;
@@ -161,6 +202,8 @@ export const CustomCursor: React.FC = () => {
     const syncDomState = () => {
       const el = cursorRef.current;
       const ringEl = lagRingRef.current;
+      const bodyEl = lagRingBodyRef.current;
+      const rippleEl = rippleRef.current;
       const labelEl = labelTextRef.current;
       const nextState: CursorVisualState = isPressed ? 'click' : baseState;
 
@@ -169,6 +212,13 @@ export const CustomCursor: React.FC = () => {
         if (el.dataset.cursorState !== nextState) {
           el.dataset.cursorState = nextState;
         }
+        if (el.dataset.cursorTone !== surfaceTone) {
+          el.dataset.cursorTone = surfaceTone;
+        }
+      }
+
+      if (rippleEl && rippleEl.dataset.cursorTone !== surfaceTone) {
+        rippleEl.dataset.cursorTone = surfaceTone;
       }
 
       if (ringEl) {
@@ -185,6 +235,12 @@ export const CustomCursor: React.FC = () => {
                 : 'default';
         if (ringEl.dataset.ringMode !== nextRingMode) {
           ringEl.dataset.ringMode = nextRingMode;
+          if (nextRingMode === 'label' && bodyEl) {
+            bodyEl.style.removeProperty('transform');
+          }
+        }
+        if (ringEl.dataset.cursorTone !== surfaceTone) {
+          ringEl.dataset.cursorTone = surfaceTone;
         }
       }
 
@@ -216,21 +272,48 @@ export const CustomCursor: React.FC = () => {
 
       // Smooth dt-normalized Lag Ring (~0.15 per 60Hz frame, rate-independent 60-165Hz)
       const alpha = 1 - Math.exp(-9.8 * dt);
-      ringX += (targetX - ringX) * alpha;
-      ringY += (targetY - ringY) * alpha;
+      const dx = targetX - ringX;
+      const dy = targetY - ringY;
+      ringX += dx * alpha;
+      ringY += dy * alpha;
+
+      const speed = Math.hypot(dx, dy);
+      const targetStretch = activeLabel || isPressed ? 0 : Math.min(1, speed / 54);
+      const stretchAlpha = 1 - Math.exp(-12 * dt);
+      smoothStretch += (targetStretch - smoothStretch) * stretchAlpha;
+
+      if (speed > 1.4) {
+        smoothAngleDeg = (Math.atan2(dy, dx) * 180) / Math.PI;
+      }
 
       const ringEl = lagRingRef.current;
+      const bodyEl = lagRingBodyRef.current;
       if (ringEl) {
         ringEl.style.transform = `translate3d(${ringX.toFixed(2)}px, ${ringY.toFixed(2)}px, 0)`;
       }
+      if (bodyEl && !activeLabel && baseState !== 'text') {
+        const baseScale = isPressed ? 0.84 : baseState === 'hover' ? 1.15 : 1;
+        const sx = baseScale * (1 + smoothStretch * 0.18);
+        const sy = baseScale * (1 - smoothStretch * 0.12);
+        bodyEl.style.transform = `translate(-50%, -50%) rotate(${smoothAngleDeg.toFixed(1)}deg) scale(${sx.toFixed(3)}, ${sy.toFixed(3)})`;
+      }
 
-      if (Math.abs(targetX - ringX) > 0.18 || Math.abs(targetY - ringY) > 0.18) {
+      if (
+        Math.abs(targetX - ringX) > 0.18 ||
+        Math.abs(targetY - ringY) > 0.18 ||
+        smoothStretch > 0.008
+      ) {
         rafId = window.requestAnimationFrame(stepFrame);
       } else {
         ringX = targetX;
         ringY = targetY;
+        smoothStretch = 0;
         if (ringEl) {
           ringEl.style.transform = `translate3d(${ringX}px, ${ringY}px, 0)`;
+        }
+        if (bodyEl && !activeLabel && baseState !== 'text') {
+          const baseScale = isPressed ? 0.84 : baseState === 'hover' ? 1.15 : 1;
+          bodyEl.style.transform = `translate(-50%, -50%) scale(${baseScale})`;
         }
         lastTs = 0;
       }
@@ -262,6 +345,7 @@ export const CustomCursor: React.FC = () => {
         isPressed = false;
         baseState = 'default';
         activeLabel = '';
+        lastCheckedTarget = null;
         stopLoop();
         syncDomState();
         return;
@@ -275,19 +359,26 @@ export const CustomCursor: React.FC = () => {
       if (wasHidden) {
         ringX = targetX;
         ringY = targetY;
+        smoothStretch = 0;
       }
       ensureLoop();
 
-      const nextBase = resolveBaseState(target);
-      const nextLabel = nextBase === 'hover' ? resolveCursorLabel(target) : '';
-      if (
-        nextBase !== baseState ||
-        nextLabel !== activeLabel ||
-        cursorRef.current?.style.opacity !== '1'
-      ) {
-        baseState = nextBase;
-        activeLabel = nextLabel;
-        syncDomState();
+      if (target !== lastCheckedTarget || wasHidden) {
+        lastCheckedTarget = target;
+        const nextBase = resolveBaseState(target);
+        const nextLabel = nextBase === 'hover' ? resolveCursorLabel(target) : '';
+        const nextTone = resolveSurfaceTone(target);
+        if (
+          nextBase !== baseState ||
+          nextLabel !== activeLabel ||
+          nextTone !== surfaceTone ||
+          cursorRef.current?.style.opacity !== '1'
+        ) {
+          baseState = nextBase;
+          activeLabel = nextLabel;
+          surfaceTone = nextTone;
+          syncDomState();
+        }
       }
     };
 
@@ -300,6 +391,7 @@ export const CustomCursor: React.FC = () => {
 
       isPressed = true;
       syncDomState();
+      ensureLoop();
 
       // Trigger pooled Click Ripple without layout reflow (alternates 2 identical CSS keyframes)
       const rippleEl = rippleRef.current;
@@ -314,6 +406,7 @@ export const CustomCursor: React.FC = () => {
       if (!isPressed) return;
       isPressed = false;
       syncDomState();
+      ensureLoop();
     };
 
     const handleLeave = () => {
@@ -322,6 +415,8 @@ export const CustomCursor: React.FC = () => {
       isPressed = false;
       baseState = 'default';
       activeLabel = '';
+      lastCheckedTarget = null;
+      smoothStretch = 0;
       stopLoop();
       syncDomState();
     };
@@ -361,32 +456,37 @@ export const CustomCursor: React.FC = () => {
 
   return createPortal(
     <>
-      {/* Pooled Single-Element Click Ripple (280ms Champagne Hairline Ring, Zero DOM Churn) */}
+      {/* Pooled Single-Element Click Ripple (280ms Hairline Ring, Zero DOM Churn) */}
       <div
         ref={rippleRef}
         aria-hidden="true"
         data-ripple-pulse="idle"
+        data-cursor-tone="dark"
         style={{ transform: 'translate3d(-120px, -120px, 0)' }}
         className="atelier-click-ripple-host pointer-events-none fixed top-0 left-0 z-[9998] will-change-transform"
       >
-        <span className="atelier-click-ripple-ring block rounded-full border border-[#E5D0AE]" />
+        <span className="atelier-click-ripple-ring block rounded-full border" />
       </div>
 
-      {/* Trailing Lag Ring & Morphed View-Label Micro-Pill */}
+      {/* Velocity-Sensitive Trailing Lag Ring & Morphed View-Label Micro-Pill */}
       <div
         ref={lagRingRef}
         aria-hidden="true"
         data-ring-mode="idle"
+        data-cursor-tone="dark"
         style={{
           opacity: 0,
           transform: 'translate3d(-120px, -120px, 0)',
         }}
         className="atelier-lag-ring-host pointer-events-none fixed top-0 left-0 z-[9999] will-change-transform"
       >
-        <div className="atelier-lag-ring-body flex items-center justify-center rounded-full">
+        <div
+          ref={lagRingBodyRef}
+          className="atelier-lag-ring-body flex items-center justify-center rounded-full"
+        >
           <span
             ref={labelTextRef}
-            className="atelier-lag-ring-label font-mono text-[9.5px] tracking-[0.18em] uppercase font-medium whitespace-nowrap text-[#FAF6F0]"
+            className="atelier-lag-ring-label font-mono text-[9.5px] tracking-[0.16em] uppercase font-medium whitespace-nowrap text-[#FAF6F0]"
           />
         </div>
       </div>
@@ -396,13 +496,14 @@ export const CustomCursor: React.FC = () => {
         ref={cursorRef}
         aria-hidden="true"
         data-cursor-state="default"
+        data-cursor-tone="dark"
         style={{
           opacity: 0,
           transform: 'translate3d(-120px, -120px, 0)',
         }}
         className="atelier-loupe-root pointer-events-none fixed top-0 left-0 z-[10000] will-change-transform"
       >
-        {/* Text Select Mode: Slender Champagne Vertical Hairline */}
+        {/* Text Select Mode: Adaptive Slender Vertical Hairline */}
         <span className="atelier-text-caret" />
 
         {/* Loupe Mode: Architectural Watchmaker Magnifier */}
@@ -415,50 +516,35 @@ export const CustomCursor: React.FC = () => {
             xmlns="http://www.w3.org/2000/svg"
             className="overflow-visible"
           >
-            <defs>
-              <linearGradient
-                id="precisionLoupeRim"
-                x1="3"
-                y1="3"
-                x2="19"
-                y2="19"
-                gradientUnits="userSpaceOnUse"
-              >
-                <stop offset="0%" stopColor="#E5D0AE" />
-                <stop offset="55%" stopColor="#C5A27B" />
-                <stop offset="100%" stopColor="#B08960" />
-              </linearGradient>
-            </defs>
-
             {/* State 4 (Active): Slow Hairline Outer Calibration Ring */}
             <g className="atelier-loupe-active-halo">
               <circle
                 cx="11"
                 cy="11"
                 r="11.4"
-                stroke="#E5D0AE"
-                strokeOpacity="0.62"
+                stroke="var(--loupe-primary, #E5D0AE)"
+                strokeOpacity="0.68"
                 strokeWidth="0.75"
                 strokeDasharray="2.5 3.2"
               />
             </g>
 
-            {/* State 3 (Click): Subtle Burgundy Impact Pulse Ring */}
+            {/* State 3 (Click / Hold-to-Calibrate): Subtle Burgundy Impact Pulse Ring */}
             <circle
               cx="11"
               cy="11"
               r="9.8"
               stroke="#8C2430"
-              strokeWidth="1.5"
+              strokeWidth="1.6"
               className="atelier-loupe-click-flash"
             />
 
             {/* Slender Chamfered Architectural Handle (45deg Lower-Right) */}
             <polygon
               points="17.1,16.4 18.6,17.9 28.4,26.8 26.8,28.4 16.4,18.6"
-              fill="#241914"
-              stroke="#E5D0AE"
-              strokeOpacity="0.78"
+              fill="var(--loupe-handle-fill, #241914)"
+              stroke="var(--loupe-primary, #E5D0AE)"
+              strokeOpacity="0.82"
               strokeWidth="0.85"
               strokeLinejoin="round"
             />
@@ -467,41 +553,40 @@ export const CustomCursor: React.FC = () => {
             <circle
               cx="18.6"
               cy="18.6"
-              r="1.3"
+              r="1.35"
               fill="#8C2430"
-              stroke="#E5D0AE"
+              stroke="var(--loupe-primary, #E5D0AE)"
               strokeWidth="0.45"
             />
 
-            {/* Subtle Dark Smoked Optical Glass Interior (100% Legible Underneath) */}
-            <circle cx="11" cy="11" r="8.2" fill="rgba(27, 18, 14, 0.18)" />
+            {/* Subtle Optical Glass Interior (100% Legible Underneath) */}
+            <circle cx="11" cy="11" r="8.2" fill="var(--loupe-glass, rgba(27, 18, 14, 0.16))" />
 
-            {/* Crisp Outer Contrast Halo (Ensures Visibility on Both Light & Dark Surfaces) */}
+            {/* Crisp Outer Contrast Halo (Ensures Visibility Across All Contrast Transitions) */}
             <circle
               cx="11"
               cy="11"
               r="8.8"
-              stroke="#241914"
-              strokeOpacity="0.48"
-              strokeWidth="0.8"
+              stroke="var(--loupe-halo, rgba(36, 25, 20, 0.52))"
+              strokeWidth="0.85"
             />
 
-            {/* Thin Precision Champagne-Bronze Ring */}
+            {/* Thin Precision Adaptive Rim */}
             <circle
               cx="11"
               cy="11"
               r="8.2"
-              stroke="url(#precisionLoupeRim)"
+              stroke="var(--loupe-primary, #E5D0AE)"
               strokeWidth="1.35"
               className="atelier-loupe-rim"
             />
 
-            {/* State 2 (Hover): Pure Champagne Rim Brightening */}
+            {/* State 2 (Hover): Brightened Rim Accent */}
             <circle
               cx="11"
               cy="11"
               r="8.2"
-              stroke="#E5D0AE"
+              stroke="var(--loupe-accent, #FAF6F0)"
               strokeWidth="1.45"
               className="atelier-loupe-hover-glow"
             />
@@ -509,8 +594,7 @@ export const CustomCursor: React.FC = () => {
             {/* Delicate Inner Optical Arc Highlight */}
             <path
               d="M6.4 8.6 A5.2 5.2 0 0 1 8.8 6.2"
-              stroke="#FAF6F0"
-              strokeOpacity="0.72"
+              stroke="var(--loupe-spec, rgba(250, 246, 240, 0.72))"
               strokeWidth="0.85"
               strokeLinecap="round"
             />
@@ -518,9 +602,9 @@ export const CustomCursor: React.FC = () => {
             {/* 4 Whisper-Thin 2px Drafting Crosshair Ticks (N / S / E / W) */}
             <g
               className="atelier-loupe-ticks"
-              stroke="#E5D0AE"
-              strokeOpacity="0.85"
-              strokeWidth="0.9"
+              stroke="var(--loupe-tick, #E5D0AE)"
+              strokeOpacity="0.88"
+              strokeWidth="0.95"
               strokeLinecap="round"
             >
               <line x1="11" y1="3.4" x2="11" y2="5.4" />
@@ -533,10 +617,11 @@ export const CustomCursor: React.FC = () => {
             <circle
               cx="11"
               cy="11"
-              r="1.35"
-              fill="#E5D0AE"
-              stroke="#241914"
+              r="1.4"
+              fill="var(--loupe-dot, #E5D0AE)"
+              stroke="var(--loupe-halo, #241914)"
               strokeWidth="0.55"
+              className="atelier-loupe-hotspot"
             />
           </svg>
         </div>
