@@ -27,8 +27,8 @@ export const MarkerHighlight: React.FC<MarkerHighlightProps> = ({
         aria-hidden="true"
         initial={prefersReducedMotion ? { scaleX: 1 } : { scaleX: 0 }}
         whileInView={{ scaleX: 1 }}
-        viewport={{ once: true, amount: 0.6 }}
-        transition={{ duration: prefersReducedMotion ? 0 : 0.72, delay: 0.14, ease: EASE_LUXURY }}
+        viewport={{ once: true, amount: 'some' }}
+        transition={{ duration: prefersReducedMotion ? 0 : 0.52, delay: 0.08, ease: EASE_LUXURY }}
         className={`pointer-events-none absolute inset-x-0 bottom-[0.06em] h-[0.42em] origin-left rounded-[3px] will-change-transform ${
           tone === 'light'
             ? 'bg-linear-to-r from-[#DFC8A6]/75 via-[#C5A27B]/55 to-[#DFC8A6]/65'
@@ -58,7 +58,7 @@ export const CountUpNumber: React.FC<CountUpNumberProps> = ({
   suffix = '',
 }) => {
   const spanRef = useRef<HTMLSpanElement | null>(null);
-  const isInView = useInView(spanRef, { once: true, amount: 0.5 });
+  const isInView = useInView(spanRef, { once: true, amount: 'some' });
   const prefersReducedMotion = useReducedMotion();
   const hasRunRef = useRef(false);
 

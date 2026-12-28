@@ -11,6 +11,7 @@ interface RevealProps {
   duration?: number;
   className?: string;
   once?: boolean;
+  immediate?: boolean;
 }
 
 export const Reveal: React.FC<RevealProps> = ({
@@ -20,6 +21,7 @@ export const Reveal: React.FC<RevealProps> = ({
   duration = MOTION_DURATION,
   className = '',
   once = true,
+  immediate = false,
 }) => {
   const prefersReducedMotion = useReducedMotion();
 
@@ -28,11 +30,11 @@ export const Reveal: React.FC<RevealProps> = ({
   }
 
   const initialMap = {
-    up: { opacity: 0, y: 14 },
-    left: { opacity: 0, x: -14 },
-    right: { opacity: 0, x: 14 },
+    up: { opacity: 0, y: 10 },
+    left: { opacity: 0, x: -10 },
+    right: { opacity: 0, x: 10 },
     fade: { opacity: 0 },
-    clip: { opacity: 0, y: 14, scale: 0.99 },
+    clip: { opacity: 0, y: 10 },
   };
 
   const visibleMap = {
@@ -40,14 +42,18 @@ export const Reveal: React.FC<RevealProps> = ({
     left: { opacity: 1, x: 0 },
     right: { opacity: 1, x: 0 },
     fade: { opacity: 1 },
-    clip: { opacity: 1, y: 0, scale: 1 },
+    clip: { opacity: 1, y: 0 },
   };
 
   return (
     <motion.div
       initial={initialMap[variant]}
-      whileInView={visibleMap[variant]}
-      viewport={{ once, amount: 0.12 }}
+      {...(immediate
+        ? { animate: visibleMap[variant] }
+        : {
+            whileInView: visibleMap[variant],
+            viewport: { once, amount: 'some' },
+          })}
       transition={{
         duration,
         delay,
@@ -73,7 +79,7 @@ interface StaggerGroupProps {
 export const StaggerGroup: React.FC<StaggerGroupProps> = ({
   children,
   className = '',
-  stagger = 0.05,
+  stagger = 0.04,
   delayChildren = 0.02,
 }) => {
   const prefersReducedMotion = useReducedMotion();
@@ -86,7 +92,7 @@ export const StaggerGroup: React.FC<StaggerGroupProps> = ({
     <motion.div
       initial="hidden"
       whileInView="visible"
-      viewport={{ once: true, amount: 0.12 }}
+      viewport={{ once: true, amount: 'some' }}
       variants={{
         hidden: {},
         visible: {
@@ -121,11 +127,10 @@ export const StaggerItem: React.FC<StaggerItemProps> = ({
   return (
     <motion.div
       variants={{
-        hidden: { opacity: 0, y: 12, scale: 0.992 },
+        hidden: { opacity: 0, y: 10 },
         visible: {
           opacity: 1,
           y: 0,
-          scale: 1,
           transition: {
             duration: MOTION_DURATION,
             ease: EASE_LUXURY,
@@ -178,9 +183,9 @@ export const HairlineRule: React.FC<HairlineRuleProps> = ({
         ? { animate: { scaleX: 1 } }
         : {
             whileInView: { scaleX: 1 },
-            viewport: { once: true, amount: 0.12 },
+            viewport: { once: true, amount: 'some' },
           })}
-      transition={{ duration: 0.56, delay, ease: EASE_LUXURY }}
+      transition={{ duration: 0.44, delay, ease: EASE_LUXURY }}
       className={`h-px w-full will-change-transform ${originClass} ${colorClass} ${className}`}
     />
   );

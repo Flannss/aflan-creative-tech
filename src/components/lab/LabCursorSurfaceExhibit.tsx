@@ -27,8 +27,8 @@ const CURSOR_ZONES = [
   {
     id: 'input',
     label: 'Input Teks',
-    cursorLabel: 'Tulis',
-    caption: 'Form kontak & pencarian cepat',
+    cursorLabel: '',
+    caption: 'Kursor loupe memudar agar kursor I-beam asli aktif',
     icon: Type,
   },
 ] as const;
@@ -96,7 +96,8 @@ export const LabCursorSurfaceExhibit: React.FC = () => {
                 <button
                   key={zone.id}
                   type="button"
-                  data-cursor-label={zone.cursorLabel}
+                  data-cursor-label={zone.cursorLabel || undefined}
+                  data-cursor-native={zone.id === 'input' ? 'true' : undefined}
                   onClick={() => setLastTapped(zone.label)}
                   onMouseEnter={() => setLastTapped(zone.label)}
                   className={`group text-left rounded-xl p-4 border transition-colors cursor-pointer min-h-[112px] flex flex-col justify-between gap-3 ${
@@ -170,14 +171,14 @@ export const LabCursorSurfaceExhibit: React.FC = () => {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             {/* Naive Card Pattern (Visual Demonstration) */}
-            <div className="rounded-xl border border-[#8C2430]/55 bg-[#241914] p-4 space-y-2.5">
-              <span className="inline-block px-2 py-0.5 rounded-full bg-[#8C2430]/25 border border-[#8C2430]/60 font-mono text-[9px] tracking-[0.12em] uppercase text-[#FAF6F0]">
+            <div className="rounded-xl border border-[#654B39]/55 bg-[#241914] p-4 space-y-2.5">
+              <span className="inline-block px-2 py-0.5 rounded-full bg-[#302119] border border-[#C29868]/40 font-mono text-[9px] tracking-[0.12em] uppercase text-[#C4AB90]">
                 Hitbox Bergeser (Getar)
               </span>
               <p className="font-serif text-base text-[#FAF6F0]">
                 Parent ikut melompat saat hover
               </p>
-              <div className="h-10 rounded-lg border border-dashed border-[#8C2430]/55 bg-[#1B120E] flex items-center justify-center px-3">
+              <div className="h-10 rounded-lg border border-dashed border-[#8A6D4B]/55 bg-[#1B120E] flex items-center justify-center px-3">
                 <span className="font-mono text-[9.5px] text-[#E5D0AE]/80 animate-bounce motion-reduce:animate-none">
                   ↑↓ Tepi hitbox keluar-masuk kursor
                 </span>

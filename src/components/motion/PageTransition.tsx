@@ -18,10 +18,10 @@ interface PageTransitionProps {
 const SWEEP_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
 /**
- * Editorial Page Settle (`280ms`, GPU transform/opacity only):
- * - Clears CSS `transform` to `none` once settled via `transformTemplate` so `position: sticky`
- *   children inside routes (`AboutPage`, `JourneyPage`, `SkillsPage`, etc.) stay rock-solid.
- * - Clean `100ms` opacity fade under `prefers-reduced-motion: reduce`.
+ * Direction-Aware Editorial Page Settle (`340ms`, 100% GPU `transform` + `opacity`):
+ * - Forward (`direction = 1`): glides upward (`y: 14 -> 0`) smoothly as Silk Veil lifts.
+ * - Backward (`direction = -1`): settles gently from above (`y: -12 -> 0`) as Silk Veil reverses.
+ * - Clears CSS `transform` to `none` once settled so `position: sticky` inside routes stays intact.
  */
 export const PageTransition: React.FC<PageTransitionProps> = ({
   children,
@@ -68,10 +68,10 @@ interface RouteSweepIndicatorProps {
 }
 
 /**
- * Signature Atelier Curtain / Silk Veil Sweep (`300ms` total, 100% GPU `transform` + `opacity`):
- * - Sweeps a sleek Roasted Chocolate (`#241914`) veil edged with a crisp Champagne (`#E5D0AE`)
- *   hairline & fleeting editorial route whisper (`03 · JOURNEY`, `06 · CREATIVE LAB`, etc.).
- * - Always `pointer-events-none` so clicks are never blocked; disabled under reduced motion.
+ * Direction-Aware Atelier Silk Veil Sweep (`340ms`, 100% GPU, always `pointer-events-none`):
+ * - Forward (`direction = 1`): sweeps upward with bottom Champagne leading edge + left->right hairline.
+ * - Backward (`direction = -1`): sweeps downward with top Champagne leading edge + right->left hairline.
+ * - Eliminates white flash on mobile/desktop route swaps while scroll resets cleanly beneath the veil.
  */
 export const RouteSweepIndicator: React.FC<RouteSweepIndicatorProps> = ({
   transitionId,
@@ -87,17 +87,17 @@ export const RouteSweepIndicator: React.FC<RouteSweepIndicatorProps> = ({
     return null;
   }
 
-  const originClass = direction === 1 ? 'origin-left' : 'origin-right';
+  const isForward = direction === 1;
+  const originClass = isForward ? 'origin-left' : 'origin-right';
   const ribbonGradient =
     targetTone === 'light'
       ? 'linear-gradient(90deg, #8A6D4B 0%, #C29868 50%, #654B39 100%)'
       : 'linear-gradient(90deg, #C29868 0%, #E5D0AE 55%, #FAF6F0 100%)';
 
-  const exitTargetY = direction === 1 ? '-104%' : '104%';
+  const exitTargetY = isForward ? '-104%' : '104%';
 
   return (
     <>
-      {/* 1. Atelier Silk Veil Sweep (`300ms`, pure GPU transform + Champagne edge rule) */}
       <motion.div
         key={`atelier-veil-${transitionId}`}
         aria-hidden="true"
@@ -105,37 +105,38 @@ export const RouteSweepIndicator: React.FC<RouteSweepIndicatorProps> = ({
         initial={{ y: '0%', opacity: 0.98 }}
         animate={{
           y: ['0%', '0%', exitTargetY],
-          opacity: [0.98, 0.98, 0.9],
+          opacity: [0.98, 0.98, 0.92],
         }}
         transition={{
-          duration: 0.31,
-          times: [0, 0.24, 1],
+          duration: 0.34,
+          times: [0, 0.26, 1],
           ease: SWEEP_EASE,
         }}
         className="pointer-events-none fixed inset-0 z-[78] bg-[#241914] flex flex-col items-center justify-center will-change-[transform,opacity]"
       >
-        {/* Crisp Champagne Leading Edge Rule */}
+        {/* Crisp Champagne Leading Edge Hairline */}
         <span
-          className={`absolute inset-x-0 h-[1.5px] bg-linear-to-r from-transparent via-[#E5D0AE]/80 to-transparent ${
-            direction === 1 ? 'bottom-0' : 'top-0'
+          className={`absolute inset-x-0 h-[1.5px] bg-linear-to-r from-transparent via-[#E5D0AE]/85 to-transparent ${
+            isForward ? 'bottom-0' : 'top-0'
           }`}
         />
 
-        {/* Fleeting Editorial Route Whisper */}
+        {/* Fleeting Direction-Aware Editorial Route Whisper */}
         <motion.div
           initial={{ opacity: 0.95, y: 0 }}
-          animate={{ opacity: [0.95, 1, 0], y: [0, 0, direction === 1 ? -8 : 8] }}
-          transition={{ duration: 0.24, times: [0, 0.45, 1], ease: SWEEP_EASE }}
+          animate={{ opacity: [0.95, 1, 0], y: [0, 0, isForward ? -10 : 10] }}
+          transition={{ duration: 0.26, times: [0, 0.45, 1], ease: SWEEP_EASE }}
           className="flex flex-col items-center gap-2 px-6 text-center select-none"
         >
-          <span className="font-mono text-[10px] sm:text-[11px] tracking-[0.28em] uppercase text-[#E5D0AE] tabular-nums pl-[0.28em]">
+          <span className="font-mono text-[10px] sm:text-[11px] tracking-[0.26em] uppercase text-[#E5D0AE] tabular-nums pl-[0.26em]">
+            {isForward ? '' : '← '}
             {routeCode} · {routeLabel}
           </span>
           <span className="w-16 h-px bg-linear-to-r from-transparent via-[#C29868] to-transparent" />
         </motion.div>
       </motion.div>
 
-      {/* 2. Top Brushed-Champagne Progress Ribbon (`2px`, `320ms`) */}
+      {/* Top Brushed-Champagne Progress Ribbon (`2px`, directional origin) */}
       <div
         aria-hidden="true"
         data-global-chrome="true"
@@ -145,7 +146,7 @@ export const RouteSweepIndicator: React.FC<RouteSweepIndicatorProps> = ({
           key={`silk-ribbon-${transitionId}`}
           initial={{ scaleX: 0, opacity: 0.95 }}
           animate={{ scaleX: 1, opacity: [0.95, 1, 0] }}
-          transition={{ duration: 0.32, ease: SWEEP_EASE }}
+          transition={{ duration: 0.34, ease: SWEEP_EASE }}
           style={{ background: ribbonGradient }}
           className={`block w-full h-full ${originClass} will-change-transform`}
         />

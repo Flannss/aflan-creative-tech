@@ -154,9 +154,9 @@ export const ProjectsPage: React.FC = () => {
       >
         <CalmBackdrop variant="topo-horizon" tone="dark" />
         <div className="relative z-10 max-w-[1280px] 2xl:max-w-[1400px] mx-auto">
-          <Reveal variant="up">
+          <Reveal variant="up" immediate>
             <span className="text-[10px] md:text-xs font-mono uppercase tracking-[0.18em] whitespace-nowrap font-medium text-[#E5D0AE]">
-              PROJECTS · EDITORIAL SHOWCASE
+              PROJECTS
             </span>
           </Reveal>
           <HairlineRule tone="champagne" immediate className="mt-5" />
@@ -176,70 +176,68 @@ export const ProjectsPage: React.FC = () => {
               />
             </div>
 
-            <Reveal variant="up" delay={0.12} className="lg:col-span-5">
+            <Reveal variant="up" immediate delay={0.08} className="lg:col-span-5">
               <p className="font-sans text-sm md:text-base text-[#EFE6D8]/82 prose-editorial">
-                Arsip pilihan produk web, studio kreatif Satu Ruang Creative, sistem QA ASIS Builder (NDA), dan aplikasi mobile kampus—lengkap dengan peran nyata dan hasil kerjanya.
+                Pilihan karya web, studio Satu Ruang Creative, audit QA ASIS Builder (NDA), dan aplikasi mobile kampus—lengkap dengan peran dan hasil nyatanya.
               </p>
             </Reveal>
           </div>
 
-          {/* Filter Strip: Bubble Tab Spring + RollingNumber Live Counter */}
-          <div className="mt-8 lg:mt-10 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-            <div className="-mx-5 px-5 sm:mx-0 sm:px-0 overflow-x-auto no-scrollbar">
-              <nav
-                aria-label="Filter proyek berdasarkan kategori"
-                onMouseLeave={() => setHoveredGroup(null)}
-                className="surface-inset-well inline-flex items-center gap-1 rounded-full p-1.5"
-              >
-                {SHOWCASE_TABS.map((tab) => {
-                  const isActive = selectedGroup === tab.id;
-                  const isGhost = !isActive && hoveredGroup === tab.id;
-                  return (
-                    <button
-                      key={tab.id}
-                      type="button"
-                      onClick={() => setSelectedGroup(tab.id)}
-                      onMouseEnter={() => setHoveredGroup(tab.id)}
-                      onFocus={() => setHoveredGroup(tab.id)}
-                      aria-pressed={isActive}
-                      className={`relative isolate shrink-0 inline-flex items-center gap-2 min-h-[42px] px-4 py-1.5 rounded-full font-mono text-[10.5px] sm:text-[11px] tracking-[0.13em] uppercase transition-colors cursor-pointer ${
-                        isActive
-                          ? 'text-[#241914] font-medium'
-                          : 'text-[#EFE6D8]/80 hover:text-[#E5D0AE]'
+          {/* Filter Strip: Zero-Crop 2-Col Grid on Mobile + Inline Bubble Pill on Desktop, Full-Width Search */}
+          <div className="mt-8 lg:mt-10 space-y-3.5 lg:space-y-0 lg:flex lg:items-center lg:justify-between lg:gap-4">
+            <nav
+              aria-label="Filter proyek berdasarkan kategori"
+              onMouseLeave={() => setHoveredGroup(null)}
+              className="surface-inset-well grid grid-cols-2 sm:inline-flex sm:flex-wrap items-center gap-1.5 sm:gap-1 rounded-2xl sm:rounded-full p-1.5 w-full sm:w-auto"
+            >
+              {SHOWCASE_TABS.map((tab) => {
+                const isActive = selectedGroup === tab.id;
+                const isGhost = !isActive && hoveredGroup === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => setSelectedGroup(tab.id)}
+                    onMouseEnter={() => setHoveredGroup(tab.id)}
+                    onFocus={() => setHoveredGroup(tab.id)}
+                    aria-pressed={isActive}
+                    className={`relative isolate inline-flex items-center justify-center gap-1.5 min-h-[42px] px-3 sm:px-4 py-1.5 rounded-xl sm:rounded-full font-mono text-[10.5px] sm:text-[11px] tracking-[0.11em] sm:tracking-[0.13em] uppercase transition-colors cursor-pointer ${
+                      isActive
+                        ? 'text-[#241914] font-medium'
+                        : 'text-[#EFE6D8]/82 hover:text-[#E5D0AE]'
+                    }`}
+                  >
+                    {isGhost && (
+                      <motion.span
+                        layoutId="projects-bubble-hover"
+                        aria-hidden="true"
+                        transition={prefersReducedMotion ? { duration: 0 } : BUBBLE_SPRING}
+                        className="pointer-events-none absolute inset-0 z-0 rounded-xl sm:rounded-full bg-[#E5D0AE]/12 border border-[#E5D0AE]/20"
+                      />
+                    )}
+                    {isActive && (
+                      <motion.span
+                        layoutId="projects-editorial-tab"
+                        aria-hidden="true"
+                        transition={prefersReducedMotion ? { duration: 0 } : BUBBLE_SPRING}
+                        className="pointer-events-none absolute inset-0 z-0 rounded-xl sm:rounded-full bg-[#E5D0AE]"
+                      />
+                    )}
+                    <span className="relative z-10 whitespace-nowrap">{tab.label}</span>
+                    <span
+                      className={`relative z-10 font-mono text-[9.5px] tabular-nums ${
+                        isActive ? 'text-[#241914]/75' : 'text-[#C4AB90]/80'
                       }`}
                     >
-                      {isGhost && (
-                        <motion.span
-                          layoutId="projects-bubble-hover"
-                          aria-hidden="true"
-                          transition={prefersReducedMotion ? { duration: 0 } : BUBBLE_SPRING}
-                          className="pointer-events-none absolute inset-0 z-0 rounded-full bg-[#E5D0AE]/12 border border-[#E5D0AE]/20"
-                        />
-                      )}
-                      {isActive && (
-                        <motion.span
-                          layoutId="projects-editorial-tab"
-                          aria-hidden="true"
-                          transition={prefersReducedMotion ? { duration: 0 } : BUBBLE_SPRING}
-                          className="pointer-events-none absolute inset-0 z-0 rounded-full bg-[#E5D0AE]"
-                        />
-                      )}
-                      <span className="relative z-10 whitespace-nowrap">{tab.label}</span>
-                      <span
-                        className={`relative z-10 font-mono text-[9.5px] tabular-nums ${
-                          isActive ? 'text-[#241914]/75' : 'text-[#C4AB90]/80'
-                        }`}
-                      >
-                        {groupCounts[tab.id]}
-                      </span>
-                    </button>
-                  );
-                })}
-              </nav>
-            </div>
+                      {groupCounts[tab.id]}
+                    </span>
+                  </button>
+                );
+              })}
+            </nav>
 
-            <div className="flex flex-wrap items-center gap-2.5">
-              <div className="relative flex-1 sm:flex-initial sm:w-64">
+            <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 w-full lg:w-auto">
+              <div className="relative w-full sm:w-64">
                 <Search
                   className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 size-4 text-[#E5D0AE]/65"
                   aria-hidden="true"
@@ -250,7 +248,7 @@ export const ProjectsPage: React.FC = () => {
                   onChange={(e) => setSearchQuery(e.target.value)}
                   aria-label="Cari proyek berdasarkan nama, peran, atau stack"
                   placeholder="Cari karya atau stack..."
-                  className="w-full min-h-[42px] pl-10 pr-9 py-2 rounded-full bg-[#302119]/90 border border-[#E5D0AE]/20 text-sm text-[#FAF6F0] placeholder:text-[#C4AB90]/70 focus:border-[#E5D0AE]/65 focus:outline-hidden transition-colors"
+                  className="w-full min-h-[44px] pl-10 pr-9 py-2 rounded-full bg-[#302119]/90 border border-[#E5D0AE]/20 text-sm text-[#FAF6F0] placeholder:text-[#C4AB90]/70 focus:border-[#E5D0AE]/65 focus:outline-hidden transition-colors"
                 />
                 {searchQuery.length > 0 && (
                   <button
@@ -264,29 +262,31 @@ export const ProjectsPage: React.FC = () => {
                 )}
               </div>
 
-              <button
-                type="button"
-                onClick={() => setOnlySaved((prev) => !prev)}
-                aria-pressed={onlySaved}
-                className={`inline-flex items-center gap-1.5 min-h-[42px] px-3.5 py-2 rounded-full border font-mono text-[10px] tracking-[0.13em] uppercase transition-colors cursor-pointer shrink-0 ${
-                  onlySaved
-                    ? 'bg-[#E5D0AE] text-[#241914] border-[#E5D0AE] font-medium'
-                    : 'bg-[#302119]/75 text-[#EFE6D8]/82 border-[#4B3529] hover:border-[#E5D0AE]/45 hover:text-[#E5D0AE]'
-                }`}
-              >
-                <Bookmark className="size-3.5" aria-hidden="true" />
-                <span>Tersimpan</span>
-                <span className="tabular-nums opacity-80">{bookmarkedCount}</span>
-              </button>
+              <div className="flex items-center justify-between sm:justify-end gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => setOnlySaved((prev) => !prev)}
+                  aria-pressed={onlySaved}
+                  className={`inline-flex items-center gap-1.5 min-h-[42px] px-3.5 py-2 rounded-full border font-mono text-[10px] tracking-[0.13em] uppercase transition-colors cursor-pointer shrink-0 ${
+                    onlySaved
+                      ? 'bg-[#E5D0AE] text-[#241914] border-[#E5D0AE] font-medium'
+                      : 'bg-[#302119]/75 text-[#EFE6D8]/82 border-[#4B3529] hover:border-[#E5D0AE]/45 hover:text-[#E5D0AE]'
+                  }`}
+                >
+                  <Bookmark className="size-3.5" aria-hidden="true" />
+                  <span>Tersimpan</span>
+                  <span className="tabular-nums opacity-80">{bookmarkedCount}</span>
+                </button>
 
-              <span className="font-mono text-[10px] tracking-[0.16em] uppercase text-[#C4AB90] tabular-nums inline-flex items-baseline gap-1 shrink-0">
-                <RollingNumber
-                  value={String(filteredProjects.length).padStart(2, '0')}
-                  className="text-[#E5D0AE] font-medium"
-                />
-                <span>/</span>
-                <span>{String(projectsData.length).padStart(2, '0')}</span>
-              </span>
+                <span className="font-mono text-[10.5px] tracking-[0.16em] uppercase text-[#C4AB90] tabular-nums inline-flex items-baseline gap-1 shrink-0">
+                  <RollingNumber
+                    value={String(filteredProjects.length).padStart(2, '0')}
+                    className="text-[#E5D0AE] font-medium"
+                  />
+                  <span>/</span>
+                  <span>{String(projectsData.length).padStart(2, '0')}</span>
+                </span>
+              </div>
             </div>
           </div>
         </div>

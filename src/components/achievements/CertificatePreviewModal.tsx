@@ -1,7 +1,7 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { Download, ExternalLink, FileText, Globe, X } from 'lucide-react';
+import { Download, ExternalLink, FileText, Globe, Loader2, X } from 'lucide-react';
 import type { AchievementEntry } from '@/data/achievements';
 import { useSmoothScroll } from '@/hooks/useSmoothScroll';
 import { EASE_LUXURY } from '@/utils/motion';
@@ -24,6 +24,8 @@ export const CertificatePreviewModal: React.FC<CertificatePreviewModalProps> = (
   const { pauseScroll, resumeScroll } = useSmoothScroll();
   const closeButtonRef = useRef<HTMLButtonElement | null>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
+  const [loadedUrl, setLoadedUrl] = useState<string | null>(null);
+  const isPdfReady = Boolean(entry?.certificateUrl && loadedUrl === entry.certificateUrl);
 
   useEffect(() => {
     if (!entry?.certificateUrl) return;
@@ -155,12 +157,30 @@ export const CertificatePreviewModal: React.FC<CertificatePreviewModalProps> = (
               )}
             </div>
 
-            {/* Responsive Inline PDF Viewer */}
-            <div data-lenis-prevent className="flex-1 min-h-0 bg-[#1B120E]">
+            {/* Responsive Inline PDF Viewer with Smooth Warm-Espresso Loading State */}
+            <div data-lenis-prevent className="relative flex-1 min-h-0 bg-[#1B120E]">
+              {!isPdfReady && (
+                <div
+                  aria-live="polite"
+                  className="pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 bg-[#1B120E] px-6 text-center"
+                >
+                  <Loader2
+                    className="size-5 text-[#E5D0AE] animate-spin motion-reduce:animate-none"
+                    aria-hidden="true"
+                  />
+                  <span className="font-mono text-[10px] tracking-[0.2em] uppercase text-[#E5D0AE]/85">
+                    Memuat dokumen PDF...
+                  </span>
+                </div>
+              )}
               <iframe
+                key={entry.certificateUrl}
                 src={`${entry.certificateUrl}#view=FitH`}
                 title={`Dokumen PDF ${entry.title}`}
-                className="w-full h-[48dvh] sm:h-[60dvh] border-0 bg-[#1B120E]"
+                onLoad={() => setLoadedUrl(entry.certificateUrl ?? null)}
+                className={`w-full h-[48dvh] sm:h-[60dvh] border-0 bg-[#1B120E] transition-opacity duration-300 ${
+                  isPdfReady ? 'opacity-100' : 'opacity-0'
+                }`}
               />
             </div>
 

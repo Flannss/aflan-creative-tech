@@ -36,6 +36,8 @@ export interface KaderisasiProker {
   activities: readonly string[];
   aflanRoleTitle: string;
   aflanRoleNote: string;
+  extraLabel: string;
+  extraNote: string;
   photos: ReadonlyArray<ProkerPhoto>;
 }
 
@@ -98,18 +100,21 @@ export const kaderisasiDossier: KaderisasiDossier = {
       tabLabel: '01 · Bonding & Upgrading',
       eventType: 'Internal Pengurus',
       title: 'Bonding & Upgrading HMPSTI 2026',
-      dateLocation: '12 April 2026 · Vila Gudel Baturraden',
+      dateLocation: '12 April 2026, 08.00–15.00 WIB · Vila Gudel Baturraden',
       participants: '±22 Pengurus HMPSTI',
       purpose:
-        'Mempererat kekompakan internal pengurus sekaligus menyegarkan pemahaman kepemimpinan dan tata kelola organisasi di awal kepengurusan.',
+        'Mempererat kekompakan pengurus dan menyegarkan dasar kepemimpinan serta tata kelola organisasi.',
       activities: [
-        'Sesi materi keorganisasian',
-        'Diskusi refleksi antar bidang',
-        'Fun games kolaboratif',
+        'Materi leadership & keorganisasian',
+        'Refleksi antar bidang pengurus',
+        'Fun games kolaboratif (tebak gaya, segitiga, eja kata, estafet powder)',
       ],
       aflanRoleTitle: 'Peran Aflan (Di Balik Layar)',
       aflanRoleNote:
         'Ikut membantu menyusun alur dasar acara, briefing lokasi bersama tim, serta mendampingi persiapan agar panitia pelaksana bisa bekerja tenang.',
+      extraLabel: 'Catatan Evaluasi Jujur',
+      extraNote:
+        'Suasana fun games sukses mencairkan keakraban, sementara partisipasi di sesi materi menjadi catatan agar forum berikutnya lebih interaktif.',
       photos: [
         {
           src: '/images/journey/bonding-upgrading-1.jpg',
@@ -132,15 +137,18 @@ export const kaderisasiDossier: KaderisasiDossier = {
       dateLocation: 'Periode 2026/2027 · Sekretariat HMPSTI / Ruang Kelas',
       participants: 'Seluruh Pengurus HMPSTI',
       purpose:
-        'Menjadi ruang terbuka bagi setiap bidang untuk meninjau capaian proker, memetakan kendala, dan menyepakati perbaikan kinerja secara objektif.',
+        'Ruang evaluasi terbuka untuk meninjau capaian program kerja tiap bidang secara objektif dan konstruktif.',
       activities: [
-        'Pemaparan progres per bidang',
-        'Sesi umpan balik terarah',
-        'Perumusan catatan tindak lanjut',
+        'Diskusi terarah tanpa menyerang pribadi (no personal attack)',
+        'Izin bicara teratur lewat moderator forum',
+        'Alokasi waktu terukur (±2 menit per tanggapan) berfokus pada perbaikan kinerja',
       ],
       aflanRoleTitle: 'Peran Aflan (Di Balik Layar)',
       aflanRoleNote:
-        'Membantu menyusun tata tertib forum—termasuk aturan diskusi objektif tanpa menyerang pribadi—supaya evaluasi tetap kondusif.',
+        'Membantu menyusun tata tertib forum—termasuk aturan diskusi objektif tanpa menyerang pribadi dan batas waktu tanggapan—supaya evaluasi tetap kondusif.',
+      extraLabel: 'Tata Tertib Kunci',
+      extraNote:
+        'Masukan difokuskan ke alur kerja dan solusi perbaikan proker sehingga tiap bidang nyaman menyampaikan kendala lapangan.',
       photos: [
         {
           src: '/images/journey/forum-evaluasi-1.jpg',
@@ -156,17 +164,21 @@ export const kaderisasiDossier: KaderisasiDossier = {
       eventType: 'Penyambutan Maba TI',
       title: 'Malam Keakraban (Makrab) TI 2026 — "ITERATION"',
       dateLocation: '17–18 Oktober 2026 · Villa Symphony Baturraden',
-      participants: 'Mahasiswa Baru TI 2026, Pengurus, Dosen & Kaprodi',
+      participants:
+        'Mahasiswa Baru TI 2026, Pengurus HMPSTI, Kaprodi TI (Dr. Rujianto Eko Saputro, M.Kom), Pembina HMPSTI (Ilham Albanna, S.Kom., M.MSI), perwakilan HMPS FIK & SEMA',
       purpose:
         'Menyambut mahasiswa baru Program Studi Teknologi Informasi agar lebih cepat mengenal lingkungan akademik, dosen, kakak tingkat, dan budaya kolaborasi prodi.',
       activities: [
-        'Pengenalan prodi bersama Kaprodi & dosen',
-        'Pentas seni mahasiswa',
-        'Malam api unggun & fun games keakraban',
+        'Pengenalan Prodi TI bersama Kaprodi & dosen serta sesi ice breaking',
+        'Pentas seni & penilaian, malam api unggun, dan senam pagi',
+        'Fun games keakraban hingga penutupan tukar kado',
       ],
       aflanRoleTitle: 'Peran Aflan (Di Balik Layar)',
       aflanRoleNote:
-        'Menjadi Penanggung Jawab Acara di balik layar—membantu konsep awal, penyusunan struktur panitia, dan pengawasan persiapan, sementara eksekusi lapangan dipimpin langsung oleh Ketua Pelaksana (Daffa Maulana) beserta seluruh divisi.',
+        'Bertugas sebagai Penanggung Jawab Acara di balik layar—membantu konsep awal, penyusunan kepanitiaan, dan pengawasan persiapan. Eksekusi lapangan dipimpin Ketua Pelaksana (Daffa Maulana Akhmad Muzakki) & Wakil (Dzikri Kridantama) bersama seluruh divisi.',
+      extraLabel: 'Struktur Eksekusi · 7 Divisi Aktif',
+      extraNote:
+        'Didukung 7 divisi aktif: Sekretaris, Bendahara, Acara, Korlap/Perkap, Keamanan, Konsumsi, dan PDD.',
       photos: [
         {
           src: '/images/journey/makrab-iteration-1.jpg',

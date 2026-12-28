@@ -181,7 +181,7 @@ const FooterComponent: React.FC<FooterProps> = ({
           <motion.div
             initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.2 }}
+            viewport={{ once: true, amount: 'some' }}
             transition={staircaseTransition(0)}
             className="grid grid-cols-1 lg:grid-cols-12 gap-6 pb-9 sm:pb-11 border-b border-champagne/15 items-end"
           >
@@ -286,7 +286,7 @@ const FooterComponent: React.FC<FooterProps> = ({
           <motion.div
             initial={prefersReducedMotion ? false : { opacity: 0, y: 18 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.18 }}
+            viewport={{ once: true, amount: 'some' }}
             transition={staircaseTransition(0)}
             className="md:col-span-2 lg:col-span-4 space-y-5"
           >
@@ -359,7 +359,7 @@ const FooterComponent: React.FC<FooterProps> = ({
           <motion.div
             initial={prefersReducedMotion ? false : { opacity: 0, y: 18 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.18 }}
+            viewport={{ once: true, amount: 'some' }}
             transition={staircaseTransition(1)}
             className="md:col-span-1 lg:col-span-4"
           >
@@ -396,7 +396,7 @@ const FooterComponent: React.FC<FooterProps> = ({
           <motion.div
             initial={prefersReducedMotion ? false : { opacity: 0, y: 18 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.18 }}
+            viewport={{ once: true, amount: 'some' }}
             transition={staircaseTransition(2)}
             className="md:col-span-1 lg:col-span-4"
           >

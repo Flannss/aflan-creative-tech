@@ -204,7 +204,7 @@ export const AboutPage: React.FC = () => {
         </div>
 
         <div className="relative z-10 max-w-[1280px] 2xl:max-w-[1400px] mx-auto">
-          <Reveal variant="up">
+          <Reveal variant="up" immediate>
             <span className="text-[10px] md:text-xs font-mono uppercase tracking-[0.18em] font-medium text-bronze">
               TENTANG SAYA
             </span>
@@ -226,7 +226,7 @@ export const AboutPage: React.FC = () => {
               />
             </div>
 
-            <Reveal variant="up" delay={0.12} className="lg:col-span-4 lg:pt-1 space-y-5">
+            <Reveal variant="up" immediate delay={0.08} className="lg:col-span-4 lg:pt-1 space-y-5">
               <p className="font-sans text-sm md:text-base prose-editorial text-espresso/82">
                 Mahasiswa Semester 5 Teknologi Informasi di Universitas Amikom Purwokerto yang sehari-hari fokus di pembuatan tampilan web dan pengujian kualitas aplikasi.
               </p>
@@ -278,7 +278,7 @@ export const AboutPage: React.FC = () => {
           </div>
 
           {/* Live Status & Ketersediaan Indicator Bar paired with Direct Contact Action */}
-          <Reveal variant="up" delay={0.14} className="mt-8">
+          <Reveal variant="up" immediate delay={0.12} className="mt-8">
             <div className="surface-warm-stationery rounded-2xl p-5 sm:px-6 sm:py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5">
               <div className="flex items-start sm:items-center gap-3 min-w-0">
                 <span

@@ -247,6 +247,28 @@ export const SatuRuangStudioModule: React.FC<SatuRuangStudioModuleProps> = ({
         </div>
       </div>
 
+      {/* Makna 3 Elemen Identitas Logo Micro-Strip */}
+      <div className="space-y-2">
+        <p className="font-mono text-[10px] tracking-[0.18em] uppercase text-[#654B39] font-medium">
+          MAKNA 3 ELEMEN IDENTITAS LOGO
+        </p>
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          {satuRuangStudioProfile.logoElements.map((item, idx) => (
+            <div
+              key={item.name}
+              className="rounded-xl bg-[#FAF6F0] border border-[#8A6D4B]/20 px-3.5 py-2.5 space-y-0.5"
+            >
+              <span className="font-mono text-[9.5px] tracking-[0.14em] uppercase text-[#8A6D4B] tabular-nums">
+                0{idx + 1} · {item.name}
+              </span>
+              <p className="font-sans text-xs text-[#302119]/88 leading-relaxed">
+                {item.meaning}
+              </p>
+            </div>
+          ))}
+        </div>
+      </div>
+
       {/* 4-Step Workflow Strip */}
       <div className="space-y-2.5">
         <p className="font-mono text-[10px] tracking-[0.18em] uppercase text-[#654B39] font-medium">
@@ -299,7 +321,7 @@ export const SatuRuangStudioModule: React.FC<SatuRuangStudioModuleProps> = ({
                   {work.description}
                 </p>
                 {work.disclaimer && (
-                  <p className="font-mono text-[9.5px] tracking-[0.06em] text-[#8C2430] pt-0.5">
+                  <p className="font-mono text-[9.5px] tracking-[0.06em] text-[#654B39] pt-0.5">
                     Catatan: {work.disclaimer}
                   </p>
                 )}

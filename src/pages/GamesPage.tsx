@@ -424,27 +424,28 @@ export const GamesPage: React.FC = () => {
             })}
           </nav>
 
-          {/* Mobile & Tablet Clean Chip Scroller (Icon + Title Only) */}
+          {/* Mobile & Tablet Zero-Crop 2-Col Game Selector Grid */}
           <nav
             aria-label="Pilih game"
-            className="lg:hidden -mx-5 px-5 flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5 pt-1"
+            className="lg:hidden grid grid-cols-2 sm:grid-cols-3 gap-2 pt-1"
           >
-            {GAME_CATALOG.map((item) => {
+            {GAME_CATALOG.map((item, idx) => {
               const isSelected = activeGame === item.value;
+              const isLastOdd = idx === GAME_CATALOG.length - 1;
               return (
                 <button
                   key={item.value}
                   type="button"
                   onClick={() => handleSelectGame(item.value)}
                   aria-pressed={isSelected}
-                  className={`shrink-0 inline-flex items-center gap-2 min-h-[44px] px-3.5 py-1.5 rounded-full border font-mono text-[10.5px] tracking-[0.12em] uppercase transition-colors cursor-pointer ${
+                  className={`${isLastOdd ? 'col-span-2 sm:col-span-1' : ''} inline-flex items-center gap-2 min-h-[44px] px-3.5 py-2 rounded-xl border font-mono text-[10px] tracking-[0.11em] uppercase transition-colors cursor-pointer min-w-0 ${
                     isSelected
                       ? 'bg-[#E5D0AE] text-[#241914] border-[#E5D0AE] font-medium'
                       : 'bg-[#302119]/85 text-[#EFE6D8]/85 border-[#4B3529] hover:border-[#E5D0AE]/45'
                   }`}
                 >
                   <GameMiniGlyph id={item.value} />
-                  <span className="whitespace-nowrap">{item.label}</span>
+                  <span className="truncate">{item.label}</span>
                 </button>
               );
             })}

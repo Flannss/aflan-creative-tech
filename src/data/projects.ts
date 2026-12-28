@@ -525,6 +525,11 @@ export interface SatuRuangHighlight {
   externalLabel?: string;
 }
 
+export interface SatuRuangLogoElement {
+  name: string;
+  meaning: string;
+}
+
 export interface SatuRuangStudioProfile {
   name: string;
   tagline: string;
@@ -536,6 +541,7 @@ export interface SatuRuangStudioProfile {
   companyProfileFileName: string;
   teamBannerImage: string;
   teamBannerCaption: string;
+  logoElements: ReadonlyArray<SatuRuangLogoElement>;
   services: readonly string[];
   workflow: ReadonlyArray<SatuRuangWorkflowStep>;
   team: ReadonlyArray<SatuRuangMember>;
@@ -553,6 +559,11 @@ export const satuRuangStudioProfile: SatuRuangStudioProfile = {
   companyProfileFileName: 'company-profile-satu-ruang-creative.pdf',
   teamBannerImage: '/images/studio/satu-ruang-team.jpg',
   teamBannerCaption: 'Tim inti Satu Ruang Creative — "Meet the Minds Behind the Creativity"',
+  logoElements: [
+    { name: 'Archways', meaning: 'Ruang kolaborasi terbuka bagi beragam gagasan.' },
+    { name: 'Staircase', meaning: 'Pertumbuhan proses dan kualitas karya yang berkelanjutan.' },
+    { name: 'Creative Sparks', meaning: 'Gagasan segar yang lahir dari diskusi tim.' },
+  ],
   services: ['Web & UI/UX Design', 'Graphic Design & Visual Branding'],
   workflow: [
     { code: '01', shortLabel: 'Brief', label: 'Diskusi & Brief' },

@@ -183,7 +183,7 @@ export const AmdzBrandPhilosophy: React.FC = () => {
                       strokeLinejoin="round"
                       initial={prefersReducedMotion ? false : { pathLength: 0 }}
                       whileInView={{ pathLength: 1 }}
-                      viewport={{ once: true, amount: 0.3 }}
+                      viewport={{ once: true, amount: 'some' }}
                       transition={{ duration: 0.72, delay: 0.04, ease: EASE_LUXURY }}
                     />
                     {activeId === 'A' && (
@@ -220,7 +220,7 @@ export const AmdzBrandPhilosophy: React.FC = () => {
                       strokeLinejoin="round"
                       initial={prefersReducedMotion ? false : { pathLength: 0 }}
                       whileInView={{ pathLength: 1 }}
-                      viewport={{ once: true, amount: 0.3 }}
+                      viewport={{ once: true, amount: 'some' }}
                       transition={{ duration: 0.72, delay: 0.12, ease: EASE_LUXURY }}
                     />
                     {activeId === 'M' && (
@@ -257,7 +257,7 @@ export const AmdzBrandPhilosophy: React.FC = () => {
                       strokeLinejoin="round"
                       initial={prefersReducedMotion ? false : { pathLength: 0 }}
                       whileInView={{ pathLength: 1 }}
-                      viewport={{ once: true, amount: 0.3 }}
+                      viewport={{ once: true, amount: 'some' }}
                       transition={{ duration: 0.72, delay: 0.2, ease: EASE_LUXURY }}
                     />
                     {activeId === 'D' && (
@@ -294,7 +294,7 @@ export const AmdzBrandPhilosophy: React.FC = () => {
                       strokeLinejoin="round"
                       initial={prefersReducedMotion ? false : { pathLength: 0 }}
                       whileInView={{ pathLength: 1 }}
-                      viewport={{ once: true, amount: 0.3 }}
+                      viewport={{ once: true, amount: 'some' }}
                       transition={{ duration: 0.72, delay: 0.28, ease: EASE_LUXURY }}
                     />
                     {activeId === 'Z' && (

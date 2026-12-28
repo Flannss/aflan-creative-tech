@@ -73,15 +73,15 @@ export const TextReveal: React.FC<TextRevealProps> = ({
           >
             <motion.span
               className={`block will-change-transform ${lineClassName}`}
-              initial={{ y: 16, opacity: 0 }}
+              initial={{ y: 12, opacity: 0 }}
               {...(immediate
                 ? { animate: { y: 0, opacity: 1 } }
                 : {
                     whileInView: { y: 0, opacity: 1 },
-                    viewport: { once: true, amount: 0.12 },
+                    viewport: { once: true, amount: 'some' },
                   })}
               transition={{
-                duration: 0.56,
+                duration: 0.42,
                 delay: delay + index * stagger,
                 ease: EASE_LUXURY,
               }}

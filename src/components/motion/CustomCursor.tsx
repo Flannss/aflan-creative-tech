@@ -8,7 +8,7 @@ interface FullscreenDocument extends Document {
   webkitFullscreenElement?: Element | null;
 }
 
-type CursorVisualState = 'default' | 'hover' | 'click' | 'active' | 'text';
+type CursorVisualState = 'default' | 'hover' | 'label' | 'click';
 type CursorSurfaceTone = 'dark' | 'light';
 
 function getActiveFullscreenElement(): HTMLElement | null {
@@ -20,13 +20,9 @@ function getActiveFullscreenElement(): HTMLElement | null {
 
 const CURSOR_CLASS = 'aflan-cursor-active';
 const NATIVE_CURSOR_SELECTOR =
-  'select, [contenteditable="true"], [data-cursor-native="true"], iframe, object, embed, input[type="file"], input[type="color"]';
-const ACTIVE_STAGE_SELECTOR =
-  '[data-cursor="active"], [data-cursor-interactive="true"], [role="slider"], input[type="range"], canvas';
+  'input[type="text"], input[type="email"], input[type="search"], input[type="password"], input[type="url"], input[type="tel"], input[type="number"], textarea, select, [contenteditable="true"], [data-cursor-native="true"], iframe, object, embed, input[type="file"], input[type="color"]';
 const HOVER_TARGET_SELECTOR =
   'a, button, [role="button"], label[for], [tabindex]:not([tabindex="-1"]), [data-cursor], [data-cursor-label], article[role="button"]';
-const TEXT_SELECT_SELECTOR =
-  'p, blockquote, figcaption, textarea, input[type="text"], input[type="email"], input[type="search"]';
 
 const CURSOR_LABEL_MAP: Record<string, string> = {
   view: 'Lihat ↗',
@@ -38,8 +34,8 @@ const CURSOR_LABEL_MAP: Record<string, string> = {
   detail: 'Detail ↗',
   open: 'Buka ↗',
   buka: 'Buka ↗',
-  cv: 'Buka ↗',
-  pdf: 'Buka ↗',
+  cv: 'CV',
+  pdf: 'Buka PDF',
   print: 'Cetak',
   talk: 'Buka ↗',
   contact: 'Buka ↗',
@@ -54,7 +50,7 @@ const CURSOR_LABEL_MAP: Record<string, string> = {
 };
 
 const LIGHT_CLASS_REGEX =
-  /\b(bg-\[#FAF6F0\]|bg-\[#EFE6D8\]|bg-\[#FAF7F1\]|bg-\[#FDFBF7\]|bg-\[#F3ECE0\]|bg-ivory|bg-offwhite|bg-warm-almond|bg-warm-paper|surface-warm-stationery|surface-inset-well-light|glass-liquid-lens-light)\b/;
+  /\b(bg-\[#FAF6F0\]|bg-\[#EFE6D8\]|bg-\[#F4EDE2\]|bg-\[#FAF7F1\]|bg-\[#FDFBF7\]|bg-\[#F3ECE0\]|bg-ivory|bg-offwhite|bg-warm-almond|bg-warm-paper|surface-warm-stationery|surface-inset-well-light|glass-liquid-lens-light)\b/;
 const DARK_CLASS_REGEX =
   /\b(bg-\[#241914\]|bg-\[#302119\]|bg-\[#1B120E\]|bg-\[#211814\]|bg-\[#33241C\]|bg-\[#2A1D16\]|bg-obsidian|bg-espresso|bg-warm-atelier|surface-atelier-bevel|surface-dossier-folio|surface-inset-well|glass-atelier-sheet|glass-liquid-lens)\b/;
 
@@ -65,8 +61,7 @@ function resolveCursorLabel(target: HTMLElement | null): string {
 
   const explicit = labeledEl.dataset.cursorLabel?.trim();
   if (explicit) {
-    const mapped = CURSOR_LABEL_MAP[explicit.toLowerCase()];
-    return mapped ?? explicit;
+    return CURSOR_LABEL_MAP[explicit.toLowerCase()] ?? explicit;
   }
 
   const fallback = labeledEl.dataset.cursor?.trim();
@@ -74,10 +69,6 @@ function resolveCursorLabel(target: HTMLElement | null): string {
   return CURSOR_LABEL_MAP[fallback.toLowerCase()] ?? '';
 }
 
-/**
- * Zero-reflow O(1) DOM polarity detection (walks data attributes & class tokens,
- * NEVER invokes getComputedStyle or getBoundingClientRect).
- */
 function resolveSurfaceTone(target: HTMLElement | null): CursorSurfaceTone {
   let node: HTMLElement | null = target;
   let depth = 0;
@@ -102,28 +93,28 @@ function resolveSurfaceTone(target: HTMLElement | null): CursorSurfaceTone {
 }
 
 /**
- * Next-Level Architectural "Precision Loupe" Cursor (Desktop Fine-Pointer Only, Single rAF, 0 React Re-Renders):
- * - Velocity-Sensitive `Lag Ring`: 34px hairline ring stretching smoothly (`1.0->1.18` X, `1.0->0.88` Y)
- *   along movement angle and settling cleanly to 1:1 when idle.
- * - Adaptive Dark/Light Polarity (`data-cursor-tone`): Champagne on dark Roasted Chocolate,
- *   Espresso/Antique Bronze on light Porcelain Ivory / Almond Sand.
- * - Directional `View Label` Micro-Pill (`Lihat ↗`, `Buka ↗`, `Main ▸`, `Salin`, `Detail ↗`).
- * - Hold-to-Calibrate feedback + 1 pooled DOM `Click Ripple` + `Text Select` hairline.
+ * Unified Single-Layer 120 FPS Precision Loupe Cursor (Desktop Fine-Pointer Only):
+ * - Zero trailing circles, zero duplicate halos, zero click-ripple rings.
+ * - Cleanly morphs in-place (`180ms`, GPU transform/opacity) into a compact label pill
+ *   when `[data-cursor-label]` is hovered, or scales `1.12` on standard interactive targets.
+ * - Fades out cleanly over text inputs so the native I-beam cursor takes over seamlessly.
  */
 export const CustomCursor: React.FC = () => {
   const { pathname } = useLocation();
   const canHoverFine = useCanHoverFine();
   const prefersReducedMotion = useReducedMotion();
-  const enabled = canHoverFine && !prefersReducedMotion;
+  const isTouchPrimary =
+    typeof window !== 'undefined' &&
+    (window.matchMedia('(pointer: coarse)').matches ||
+      !window.matchMedia('(hover: hover) and (pointer: fine)').matches);
+  const enabled = canHoverFine && !isTouchPrimary && !prefersReducedMotion;
+
   const [fullscreenContainer, setFullscreenContainer] = useState<HTMLElement | null>(
     () => getActiveFullscreenElement(),
   );
 
   const cursorRef = useRef<HTMLDivElement | null>(null);
-  const lagRingRef = useRef<HTMLDivElement | null>(null);
-  const lagRingBodyRef = useRef<HTMLDivElement | null>(null);
   const labelTextRef = useRef<HTMLSpanElement | null>(null);
-  const rippleRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     if (typeof document === 'undefined') return;
@@ -160,11 +151,6 @@ export const CustomCursor: React.FC = () => {
       el.dataset.cursorState = 'default';
       el.dataset.cursorTone = 'dark';
     }
-    const ringEl = lagRingRef.current;
-    if (ringEl) {
-      ringEl.dataset.ringMode = 'idle';
-      ringEl.dataset.cursorTone = 'dark';
-    }
     if (labelTextRef.current) {
       labelTextRef.current.textContent = '';
     }
@@ -186,13 +172,7 @@ export const CustomCursor: React.FC = () => {
     let lastCheckedTarget: EventTarget | null = null;
     let targetX = -120;
     let targetY = -120;
-    let ringX = -120;
-    let ringY = -120;
-    let smoothStretch = 0;
-    let smoothAngleDeg = 0;
-    let lastTs = 0;
     let rafId = 0;
-    let rippleFlip = false;
 
     const setCursorActiveClass = (active: boolean) => {
       if (active) rootEl.classList.add(CURSOR_CLASS);
@@ -201,9 +181,6 @@ export const CustomCursor: React.FC = () => {
 
     const syncDomState = () => {
       const el = cursorRef.current;
-      const ringEl = lagRingRef.current;
-      const bodyEl = lagRingBodyRef.current;
-      const rippleEl = rippleRef.current;
       const labelEl = labelTextRef.current;
       const nextState: CursorVisualState = isPressed ? 'click' : baseState;
 
@@ -217,35 +194,22 @@ export const CustomCursor: React.FC = () => {
         }
       }
 
-      if (rippleEl && rippleEl.dataset.cursorTone !== surfaceTone) {
-        rippleEl.dataset.cursorTone = surfaceTone;
-      }
-
-      if (ringEl) {
-        const showRing = isVisible && baseState !== 'text';
-        ringEl.style.opacity = showRing ? '1' : '0';
-        const nextRingMode = !showRing
-          ? 'idle'
-          : activeLabel
-            ? 'label'
-            : nextState === 'click'
-              ? 'click'
-              : nextState === 'hover'
-                ? 'hover'
-                : 'default';
-        if (ringEl.dataset.ringMode !== nextRingMode) {
-          ringEl.dataset.ringMode = nextRingMode;
-          if (nextRingMode === 'label' && bodyEl) {
-            bodyEl.style.removeProperty('transform');
-          }
-        }
-        if (ringEl.dataset.cursorTone !== surfaceTone) {
-          ringEl.dataset.cursorTone = surfaceTone;
-        }
-      }
-
       if (labelEl && labelEl.textContent !== activeLabel) {
         labelEl.textContent = activeLabel;
+      }
+    };
+
+    const flushPosition = () => {
+      rafId = 0;
+      const el = cursorRef.current;
+      if (el && isVisible) {
+        el.style.transform = `translate3d(${targetX}px, ${targetY}px, 0)`;
+      }
+    };
+
+    const schedulePosition = () => {
+      if (!rafId && isVisible && !document.hidden) {
+        rafId = window.requestAnimationFrame(flushPosition);
       }
     };
 
@@ -254,83 +218,6 @@ export const CustomCursor: React.FC = () => {
         window.cancelAnimationFrame(rafId);
         rafId = 0;
       }
-      lastTs = 0;
-    };
-
-    const stepFrame = (now: number) => {
-      rafId = 0;
-      if (document.hidden || !isVisible) return;
-
-      const dt = lastTs ? Math.min((now - lastTs) / 1000, 0.05) : 1 / 60;
-      lastTs = now;
-
-      // Exact hotspot loupe
-      const el = cursorRef.current;
-      if (el) {
-        el.style.transform = `translate3d(${targetX}px, ${targetY}px, 0)`;
-      }
-
-      // Smooth dt-normalized Lag Ring (~0.15 per 60Hz frame, rate-independent 60-165Hz)
-      const alpha = 1 - Math.exp(-9.8 * dt);
-      const dx = targetX - ringX;
-      const dy = targetY - ringY;
-      ringX += dx * alpha;
-      ringY += dy * alpha;
-
-      const speed = Math.hypot(dx, dy);
-      const targetStretch = activeLabel || isPressed ? 0 : Math.min(1, speed / 54);
-      const stretchAlpha = 1 - Math.exp(-12 * dt);
-      smoothStretch += (targetStretch - smoothStretch) * stretchAlpha;
-
-      if (speed > 1.4) {
-        smoothAngleDeg = (Math.atan2(dy, dx) * 180) / Math.PI;
-      }
-
-      const ringEl = lagRingRef.current;
-      const bodyEl = lagRingBodyRef.current;
-      if (ringEl) {
-        ringEl.style.transform = `translate3d(${ringX.toFixed(2)}px, ${ringY.toFixed(2)}px, 0)`;
-      }
-      if (bodyEl && !activeLabel && baseState !== 'text') {
-        const baseScale = isPressed ? 0.86 : baseState === 'hover' ? 1.12 : 1;
-        const sx = baseScale * (1 + smoothStretch * 0.11);
-        const sy = baseScale * (1 - smoothStretch * 0.08);
-        bodyEl.style.transform = `translate(-50%, -50%) rotate(${smoothAngleDeg.toFixed(1)}deg) scale(${sx.toFixed(3)}, ${sy.toFixed(3)})`;
-      }
-
-      if (
-        Math.abs(targetX - ringX) > 0.18 ||
-        Math.abs(targetY - ringY) > 0.18 ||
-        smoothStretch > 0.008
-      ) {
-        rafId = window.requestAnimationFrame(stepFrame);
-      } else {
-        ringX = targetX;
-        ringY = targetY;
-        smoothStretch = 0;
-        if (ringEl) {
-          ringEl.style.transform = `translate3d(${ringX}px, ${ringY}px, 0)`;
-        }
-        if (bodyEl && !activeLabel && baseState !== 'text') {
-          const baseScale = isPressed ? 0.86 : baseState === 'hover' ? 1.12 : 1;
-          bodyEl.style.transform = `translate(-50%, -50%) scale(${baseScale})`;
-        }
-        lastTs = 0;
-      }
-    };
-
-    const ensureLoop = () => {
-      if (!rafId && isVisible && !document.hidden) {
-        rafId = window.requestAnimationFrame(stepFrame);
-      }
-    };
-
-    const resolveBaseState = (target: HTMLElement | null): Exclude<CursorVisualState, 'click'> => {
-      if (!target) return 'default';
-      if (target.closest(ACTIVE_STAGE_SELECTOR)) return 'active';
-      if (target.closest(HOVER_TARGET_SELECTOR)) return 'hover';
-      if (target.closest(TEXT_SELECT_SELECTOR)) return 'text';
-      return 'default';
     };
 
     const handlePointerMove = (e: PointerEvent) => {
@@ -341,13 +228,15 @@ export const CustomCursor: React.FC = () => {
       const target = e.target as HTMLElement | null;
       if (target?.closest(NATIVE_CURSOR_SELECTOR)) {
         setCursorActiveClass(false);
-        isVisible = false;
-        isPressed = false;
-        baseState = 'default';
-        activeLabel = '';
-        lastCheckedTarget = null;
-        stopLoop();
-        syncDomState();
+        if (isVisible) {
+          isVisible = false;
+          isPressed = false;
+          baseState = 'default';
+          activeLabel = '';
+          lastCheckedTarget = null;
+          stopLoop();
+          syncDomState();
+        }
         return;
       }
 
@@ -356,23 +245,24 @@ export const CustomCursor: React.FC = () => {
       isVisible = true;
       targetX = e.clientX;
       targetY = e.clientY;
-      if (wasHidden) {
-        ringX = targetX;
-        ringY = targetY;
-        smoothStretch = 0;
-      }
-      ensureLoop();
+      schedulePosition();
 
       if (target !== lastCheckedTarget || wasHidden) {
         lastCheckedTarget = target;
-        const nextBase = resolveBaseState(target);
-        const nextLabel = nextBase === 'hover' ? resolveCursorLabel(target) : '';
+        const isInteractive = Boolean(target?.closest(HOVER_TARGET_SELECTOR));
+        const nextLabel = isInteractive ? resolveCursorLabel(target) : '';
+        const nextBase: Exclude<CursorVisualState, 'click'> = nextLabel
+          ? 'label'
+          : isInteractive
+            ? 'hover'
+            : 'default';
         const nextTone = resolveSurfaceTone(target);
+
         if (
           nextBase !== baseState ||
           nextLabel !== activeLabel ||
           nextTone !== surfaceTone ||
-          cursorRef.current?.style.opacity !== '1'
+          wasHidden
         ) {
           baseState = nextBase;
           activeLabel = nextLabel;
@@ -383,30 +273,17 @@ export const CustomCursor: React.FC = () => {
     };
 
     const handlePointerDown = (e: PointerEvent) => {
-      if (e.pointerType && e.pointerType !== 'mouse' && e.pointerType !== 'pen') {
-        return;
-      }
+      if (e.pointerType && e.pointerType !== 'mouse' && e.pointerType !== 'pen') return;
       const target = e.target as HTMLElement | null;
       if (target?.closest(NATIVE_CURSOR_SELECTOR)) return;
-
       isPressed = true;
       syncDomState();
-      ensureLoop();
-
-      // Trigger pooled Click Ripple without layout reflow (alternates 2 identical CSS keyframes)
-      const rippleEl = rippleRef.current;
-      if (rippleEl && isVisible) {
-        rippleFlip = !rippleFlip;
-        rippleEl.style.transform = `translate3d(${e.clientX}px, ${e.clientY}px, 0)`;
-        rippleEl.dataset.ripplePulse = rippleFlip ? 'a' : 'b';
-      }
     };
 
     const handlePointerUp = () => {
       if (!isPressed) return;
       isPressed = false;
       syncDomState();
-      ensureLoop();
     };
 
     const handleLeave = () => {
@@ -416,7 +293,6 @@ export const CustomCursor: React.FC = () => {
       baseState = 'default';
       activeLabel = '';
       lastCheckedTarget = null;
-      smoothStretch = 0;
       stopLoop();
       syncDomState();
     };
@@ -431,16 +307,8 @@ export const CustomCursor: React.FC = () => {
 
     const handleFocusIn = (e: FocusEvent) => {
       const target = e.target as HTMLElement | null;
-      if (
-        target &&
-        (target.tagName === 'INPUT' ||
-          target.tagName === 'TEXTAREA' ||
-          target.isContentEditable)
-      ) {
-        activeLabel = '';
-        baseState = 'text';
-        lastCheckedTarget = null;
-        syncDomState();
+      if (target?.closest(NATIVE_CURSOR_SELECTOR)) {
+        handleLeave();
       }
     };
 
@@ -483,178 +351,72 @@ export const CustomCursor: React.FC = () => {
   }
 
   return createPortal(
-    <>
-      {/* Pooled Single-Element Click Ripple (280ms Hairline Ring, Zero DOM Churn) */}
-      <div
-        ref={rippleRef}
-        aria-hidden="true"
-        data-ripple-pulse="idle"
-        data-cursor-tone="dark"
-        style={{ transform: 'translate3d(-120px, -120px, 0)' }}
-        className="atelier-click-ripple-host pointer-events-none fixed top-0 left-0 z-[9998] will-change-transform"
-      >
-        <span className="atelier-click-ripple-ring block rounded-full border" />
-      </div>
-
-      {/* Velocity-Sensitive Trailing Lag Ring & Morphed View-Label Micro-Pill */}
-      <div
-        ref={lagRingRef}
-        aria-hidden="true"
-        data-ring-mode="idle"
-        data-cursor-tone="dark"
-        style={{
-          opacity: 0,
-          transform: 'translate3d(-120px, -120px, 0)',
-        }}
-        className="atelier-lag-ring-host pointer-events-none fixed top-0 left-0 z-[9999] will-change-transform"
-      >
-        <div
-          ref={lagRingBodyRef}
-          className="atelier-lag-ring-body flex items-center justify-center rounded-full"
+    <div
+      ref={cursorRef}
+      aria-hidden="true"
+      data-cursor-state="default"
+      data-cursor-tone="dark"
+      style={{
+        opacity: 0,
+        transform: 'translate3d(-120px, -120px, 0)',
+      }}
+      className="atelier-loupe-root pointer-events-none fixed top-0 left-0 z-[10000] will-change-transform"
+    >
+      {/* Single Unified Precision Loupe (Clean Hollow Glass + Slender Handle — Zero Extra Circles) */}
+      <div className="atelier-loupe-shell">
+        <svg
+          width="24"
+          height="24"
+          viewBox="0 0 24 24"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+          className="overflow-visible"
         >
-          <span
-            ref={labelTextRef}
-            className="atelier-lag-ring-label font-mono text-[9.5px] tracking-[0.16em] uppercase font-medium whitespace-nowrap text-[#FAF6F0]"
+          {/* Slender Chamfered Handle (45deg Lower-Right) */}
+          <line
+            x1="15.2"
+            y1="15.2"
+            x2="21.6"
+            y2="21.6"
+            stroke="var(--loupe-primary, #E5D0AE)"
+            strokeWidth="2"
+            strokeLinecap="round"
           />
-        </div>
+          {/* Subtle Contrast Backing Ring for Crisp Visibility Over Images */}
+          <circle
+            cx="9.5"
+            cy="9.5"
+            r="7.4"
+            stroke="var(--loupe-halo, rgba(36, 25, 20, 0.48))"
+            strokeWidth="1"
+          />
+          {/* Clean Hollow Loupe Glass Rim */}
+          <circle
+            cx="9.5"
+            cy="9.5"
+            r="6.8"
+            fill="var(--loupe-glass, rgba(27, 18, 14, 0.08))"
+            stroke="var(--loupe-primary, #E5D0AE)"
+            strokeWidth="1.45"
+          />
+          {/* Whisper Optical Specular Arc */}
+          <path
+            d="M5.9 7.6 A4.2 4.2 0 0 1 7.8 5.7"
+            stroke="var(--loupe-spec, rgba(250, 246, 240, 0.65))"
+            strokeWidth="0.85"
+            strokeLinecap="round"
+          />
+        </svg>
       </div>
 
-      {/* Exact-Hotspot Architectural Precision Loupe + Text-Select Hairline */}
-      <div
-        ref={cursorRef}
-        aria-hidden="true"
-        data-cursor-state="default"
-        data-cursor-tone="dark"
-        style={{
-          opacity: 0,
-          transform: 'translate3d(-120px, -120px, 0)',
-        }}
-        className="atelier-loupe-root pointer-events-none fixed top-0 left-0 z-[10000] will-change-transform"
-      >
-        {/* Text Select Mode: Adaptive Slender Vertical Hairline */}
-        <span className="atelier-text-caret" />
-
-        {/* Loupe Mode: Architectural Watchmaker Magnifier */}
-        <div className="atelier-loupe-shell relative size-[30px]">
-          <svg
-            width="30"
-            height="30"
-            viewBox="0 0 30 30"
-            fill="none"
-            xmlns="http://www.w3.org/2000/svg"
-            className="overflow-visible"
-          >
-            {/* State 4 (Active): Slow Hairline Outer Calibration Ring */}
-            <g className="atelier-loupe-active-halo">
-              <circle
-                cx="11"
-                cy="11"
-                r="11.4"
-                stroke="var(--loupe-primary, #E5D0AE)"
-                strokeOpacity="0.68"
-                strokeWidth="0.75"
-                strokeDasharray="2.5 3.2"
-              />
-            </g>
-
-            {/* State 3 (Click / Hold-to-Calibrate): Subtle Burgundy Impact Pulse Ring */}
-            <circle
-              cx="11"
-              cy="11"
-              r="9.8"
-              stroke="#8C2430"
-              strokeWidth="1.6"
-              className="atelier-loupe-click-flash"
-            />
-
-            {/* Slender Chamfered Architectural Handle (45deg Lower-Right) */}
-            <polygon
-              points="17.1,16.4 18.6,17.9 28.4,26.8 26.8,28.4 16.4,18.6"
-              fill="var(--loupe-handle-fill, #241914)"
-              stroke="var(--loupe-primary, #E5D0AE)"
-              strokeOpacity="0.82"
-              strokeWidth="0.85"
-              strokeLinejoin="round"
-            />
-
-            {/* Micro-Burgundy Precision Jewel Rivet at Collar (#8C2430) */}
-            <circle
-              cx="18.6"
-              cy="18.6"
-              r="1.35"
-              fill="#8C2430"
-              stroke="var(--loupe-primary, #E5D0AE)"
-              strokeWidth="0.45"
-            />
-
-            {/* Subtle Optical Glass Interior (100% Legible Underneath) */}
-            <circle cx="11" cy="11" r="8.2" fill="var(--loupe-glass, rgba(27, 18, 14, 0.16))" />
-
-            {/* Crisp Outer Contrast Halo (Ensures Visibility Across All Contrast Transitions) */}
-            <circle
-              cx="11"
-              cy="11"
-              r="8.8"
-              stroke="var(--loupe-halo, rgba(36, 25, 20, 0.52))"
-              strokeWidth="0.85"
-            />
-
-            {/* Thin Precision Adaptive Rim */}
-            <circle
-              cx="11"
-              cy="11"
-              r="8.2"
-              stroke="var(--loupe-primary, #E5D0AE)"
-              strokeWidth="1.35"
-              className="atelier-loupe-rim"
-            />
-
-            {/* State 2 (Hover): Brightened Rim Accent */}
-            <circle
-              cx="11"
-              cy="11"
-              r="8.2"
-              stroke="var(--loupe-accent, #FAF6F0)"
-              strokeWidth="1.45"
-              className="atelier-loupe-hover-glow"
-            />
-
-            {/* Delicate Inner Optical Arc Highlight */}
-            <path
-              d="M6.4 8.6 A5.2 5.2 0 0 1 8.8 6.2"
-              stroke="var(--loupe-spec, rgba(250, 246, 240, 0.72))"
-              strokeWidth="0.85"
-              strokeLinecap="round"
-            />
-
-            {/* 4 Whisper-Thin 2px Drafting Crosshair Ticks (N / S / E / W) */}
-            <g
-              className="atelier-loupe-ticks"
-              stroke="var(--loupe-tick, #E5D0AE)"
-              strokeOpacity="0.88"
-              strokeWidth="0.95"
-              strokeLinecap="round"
-            >
-              <line x1="11" y1="3.4" x2="11" y2="5.4" />
-              <line x1="11" y1="16.6" x2="11" y2="18.6" />
-              <line x1="3.4" y1="11" x2="5.4" y2="11" />
-              <line x1="16.6" y1="11" x2="18.6" y2="11" />
-            </g>
-
-            {/* Exact Surgical Click Hotspot Dot Centered at (11, 11) */}
-            <circle
-              cx="11"
-              cy="11"
-              r="1.4"
-              fill="var(--loupe-dot, #E5D0AE)"
-              stroke="var(--loupe-halo, #241914)"
-              strokeWidth="0.55"
-              className="atelier-loupe-hotspot"
-            />
-          </svg>
-        </div>
+      {/* In-Place Morphed Compact Pill (Appears ONLY when loupe morphs into a labeled target) */}
+      <div className="atelier-loupe-pill">
+        <span
+          ref={labelTextRef}
+          className="font-mono text-[9.5px] tracking-[0.15em] uppercase font-medium whitespace-nowrap"
+        />
       </div>
-    </>,
+    </div>,
     fullscreenContainer ?? document.body,
   );
 };

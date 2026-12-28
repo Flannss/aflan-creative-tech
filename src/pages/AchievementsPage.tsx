@@ -169,7 +169,7 @@ export const AchievementsPage: React.FC = () => {
       >
         <CalmBackdrop variant="topo-horizon" tone="dark" />
         <div className="relative z-10 max-w-[1280px] 2xl:max-w-[1400px] mx-auto">
-          <Reveal variant="up">
+          <Reveal variant="up" immediate>
             <span className="inline-flex items-center gap-2 text-[10px] md:text-xs font-mono uppercase tracking-[0.18em] whitespace-nowrap font-medium text-champagne">
               <Award className="size-4" aria-hidden="true" />
               HONORS
@@ -192,9 +192,9 @@ export const AchievementsPage: React.FC = () => {
               />
             </div>
 
-            <Reveal variant="up" delay={0.14} className="lg:col-span-5">
+            <Reveal variant="up" immediate delay={0.08} className="lg:col-span-5">
               <p className="font-sans text-sm md:text-base text-ivory/80 prose-editorial">
-                Arsip sertifikasi CCNA Cisco, sertifikat magang PT Puskomedia, sertifikat kegiatan HMPSTI, publikasi jurnal JPMBA (Garuda), serta catatan kuliah. Pilih salah satu entri untuk melihat detail atau membuka PDF aslinya.
+                Arsip sertifikat CCNA Cisco, magang PT Puskomedia, kegiatan HMPSTI, dan publikasi jurnal JPMBA (Garuda). Pilih satu entri untuk membuka PDF aslinya.
               </p>
             </Reveal>
           </div>

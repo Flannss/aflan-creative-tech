@@ -139,7 +139,7 @@ export const achievementsData: AchievementEntry[] = [
     summary:
       'Dipercaya mengoordinasi Bidang Kaderisasi HMPSTI bersama 3 staff dan 4 anggota aktif, dengan peran utama di balik layar untuk penyusunan struktur tim, konsep dasar, dan pendampingan persiapan proker.',
     details:
-      'Tiga program kerja resmi bidang berjalan bersama rekan panitia: Bonding & Upgrading HMPSTI 2026 (12 April 2026 · Vila Gudel Baturraden) untuk kekompakan pengurus, Forum Evaluasi Kinerja HMPSTI sebagai ruang tinjauan proker secara objektif, dan Malam Keakraban TI 2026 "ITERATION" (17–18 Oktober 2026 · Villa Symphony Baturraden) yang eksekusi lapangannya dipimpin Ketua Pelaksana Daffa Maulana bersama seluruh divisi.',
+      'Tiga program kerja resmi bidang berjalan bersama panitia: Bonding & Upgrading HMPSTI 2026 (12 April 2026 · Vila Gudel Baturraden) untuk kekompakan pengurus, Forum Evaluasi Kinerja HMPSTI dengan tata tertib diskusi objektif tanpa menyerang pribadi, dan Malam Keakraban TI 2026 "ITERATION" (17–18 Oktober 2026 · Villa Symphony Baturraden) bersama Kaprodi TI, Pembina HMPSTI, serta 7 divisi aktif di bawah Ketua Pelaksana Daffa Maulana & Wakil Dzikri Kridantama.',
     certificateUrl: '/docs/sertifikat-bonding-upgrading-hmpsti-2026.pdf',
     certificateFileName: 'sertifikat-bonding-upgrading-hmpsti-2026.pdf',
     documents: [

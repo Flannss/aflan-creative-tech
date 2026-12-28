@@ -1,6 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
-import { FlutedGlassBackdrop } from '@/components/motion/FlutedGlassBackdrop';
 import { useSmoothScroll } from '@/hooks/useSmoothScroll';
 
 export type SplashExitKind = 'auto' | 'skip';
@@ -9,17 +8,15 @@ interface SplashIntroProps {
   onEnter: (exitKind: SplashExitKind, targetPath?: string) => void;
 }
 
-const WORDMARK_LETTERS = ['A', 'F', 'L', 'A', 'N'] as const;
-const EASE_CURTAIN: [number, number, number, number] = [0.76, 0, 0.24, 1];
-const EASE_RISE: [number, number, number, number] = [0.16, 1, 0.3, 1];
+const EASE_VEIL: [number, number, number, number] = [0.76, 0, 0.24, 1];
+const EASE_SETTLE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
 /**
- * Full-Canvas Dual-Layer Editorial Curtain Opening (~1.65s total):
- * - Plays reliably on every fresh visit or full browser reload at `/`, skipped on internal SPA routes.
- * - Beat 1 (0.00s–0.85s): Geometric `AMDZ` hairline monogram draws in above `A F L A N` Mask Rise,
- *   expanding 1px Champagne rule, and calm Indonesian role line (`Web · UI/UX · Software QA`).
- * - Beat 2 (0.95s–1.65s): Center lockup lifts while Espresso curtain + trailing Walnut curtain (85ms)
- *   glide cleanly off-screen using pure GPU `translate3d` (0 clip-path slicing on Hero).
+ * Architectural Atelier Splash Reveal (~1.7s total, 60–120 FPS GPU-only, zero white flash):
+ * - Beat 1 (0–550ms): Two concentric Champagne meridian arcs draw smoothly around crisp `A` Crest.
+ * - Beat 2 (550–1250ms): `AFLAN DOSSIER` Playfair tracking settle + `PURWOKERTO · CREATIVE TECHNOLOGIST`
+ *   + ultra-thin Champagne progress hairline & synchronized tabular counter (`00` -> `100`).
+ * - Beat 3 (1250–1750ms): Silky upward veil glide (`translate3d(0, -100%, 0)`) revealing mounted Home Hero.
  */
 export const SplashIntro: React.FC<SplashIntroProps> = ({ onEnter }) => {
   const prefersReducedMotion = useReducedMotion();
@@ -52,8 +49,8 @@ export const SplashIntro: React.FC<SplashIntroProps> = ({ onEnter }) => {
   useEffect(() => {
     pauseScroll();
 
-    const counterDurationMs = prefersReducedMotion ? 100 : 840;
-    const autoEnterDelayMs = prefersReducedMotion ? 160 : 950;
+    const counterDurationMs = prefersReducedMotion ? 120 : 1120;
+    const autoEnterDelayMs = prefersReducedMotion ? 260 : 1250;
     const startAt = performance.now();
     let rafId = 0;
 
@@ -63,7 +60,7 @@ export const SplashIntro: React.FC<SplashIntroProps> = ({ onEnter }) => {
       const progress = Math.min(1, elapsed / counterDurationMs);
       const eased = 1 - (1 - progress) ** 3;
       if (counterRef.current) {
-        counterRef.current.textContent = `${String(Math.round(eased * 100)).padStart(2, '0')}%`;
+        counterRef.current.textContent = String(Math.round(eased * 100)).padStart(2, '0');
       }
       if (progress < 1) {
         rafId = window.requestAnimationFrame(tickCounter);
@@ -71,7 +68,7 @@ export const SplashIntro: React.FC<SplashIntroProps> = ({ onEnter }) => {
     };
 
     if (prefersReducedMotion) {
-      if (counterRef.current) counterRef.current.textContent = '100%';
+      if (counterRef.current) counterRef.current.textContent = '100';
     } else {
       rafId = window.requestAnimationFrame(tickCounter);
     }
@@ -85,8 +82,8 @@ export const SplashIntro: React.FC<SplashIntroProps> = ({ onEnter }) => {
       if (e.metaKey || e.ctrlKey || e.altKey) return;
       if (e.key === ' ' || e.key === 'Enter' || e.key === 'Escape') {
         e.preventDefault();
+        triggerEnter('skip');
       }
-      triggerEnter('skip');
     };
 
     window.addEventListener('keydown', handleKeyDown);
@@ -102,7 +99,7 @@ export const SplashIntro: React.FC<SplashIntroProps> = ({ onEnter }) => {
     <motion.div
       role="dialog"
       aria-modal="true"
-      aria-label="Pembuka Portofolio AFLAN"
+      aria-label="Pembuka Portofolio AFLAN DOSSIER"
       onClick={() => triggerEnter('skip')}
       initial="initial"
       animate="animate"
@@ -113,222 +110,209 @@ export const SplashIntro: React.FC<SplashIntroProps> = ({ onEnter }) => {
         exit: (kind: SplashExitKind = 'auto') => ({
           opacity: 1,
           transition: {
-            duration: prefersReducedMotion ? 0.14 : kind === 'skip' ? 0.44 : 0.7,
+            duration: prefersReducedMotion ? 0.3 : kind === 'skip' ? 0.38 : 0.5,
           },
         }),
       }}
-      className={`fixed inset-0 h-dvh z-[100] text-[#F6F1E9] overflow-hidden select-none cursor-pointer ${
+      className={`fixed inset-0 h-dvh z-[100] text-[#FAF6F0] overflow-hidden select-none cursor-pointer ${
         isExiting ? 'pointer-events-none' : ''
       }`}
     >
-      {/* Layer 2 (Trailing 85ms Behind): Warm Walnut Accent Curtain with Luminous Champagne Lower Rim */}
+      {/* Beat 3: Single Clean Architectural Veil Glide (`translate3d(0, -100%, 0)`) */}
       <motion.div
-        aria-hidden="true"
         variants={{
-          initial: { transform: 'translate3d(0, 0%, 0)' },
-          animate: { transform: 'translate3d(0, 0%, 0)' },
+          initial: { transform: 'translate3d(0, 0%, 0)', opacity: 1 },
+          animate: { transform: 'translate3d(0, 0%, 0)', opacity: 1 },
           exit: (kind: SplashExitKind = 'auto') =>
             prefersReducedMotion
-              ? { opacity: 0, transition: { duration: 0.14 } }
+              ? { opacity: 0, transition: { duration: 0.3, ease: 'easeOut' } }
               : {
                   transform: 'translate3d(0, -102%, 0)',
                   transition: {
-                    delay: kind === 'skip' ? 0.06 : 0.155,
-                    duration: kind === 'skip' ? 0.36 : 0.54,
-                    ease: EASE_CURTAIN,
+                    duration: kind === 'skip' ? 0.36 : 0.5,
+                    ease: EASE_VEIL,
                   },
                 },
         }}
-        className="absolute inset-0 bg-[#2B1F18] border-b border-[#DFC8A6]/48 will-change-transform"
-      />
-
-      {/* Layer 1 (Primary): Warm Espresso Architectural Editorial Curtain */}
-      <motion.div
-        variants={{
-          initial: { transform: 'translate3d(0, 0%, 0)' },
-          animate: { transform: 'translate3d(0, 0%, 0)' },
-          exit: (kind: SplashExitKind = 'auto') =>
-            prefersReducedMotion
-              ? { opacity: 0, transition: { duration: 0.14 } }
-              : {
-                  transform: 'translate3d(0, -102%, 0)',
-                  transition: {
-                    delay: kind === 'skip' ? 0.0 : 0.07,
-                    duration: kind === 'skip' ? 0.34 : 0.54,
-                    ease: EASE_CURTAIN,
-                  },
-                },
-        }}
-        className="relative w-full h-full bg-[#1A120E] border-b border-[#DFC8A6]/24 overflow-hidden flex flex-col justify-between p-7 sm:p-11 will-change-transform"
+        className="relative w-full h-full bg-[#241914] border-b border-[#E5D0AE]/35 overflow-hidden flex flex-col justify-between p-6 sm:p-10 will-change-transform"
       >
-        {/* Ultra-Subtle Static Fluted Vertical Sheen + Clean Soft Center Radial Glow */}
-        <FlutedGlassBackdrop withLightRays={false} className="opacity-[0.06]" />
+        {/* Subtle Warm Center Atelier Halo */}
         <div
           aria-hidden="true"
           style={{
             background:
-              'radial-gradient(ellipse 56% 48% at 50% 48%, rgba(223,200,166,0.09) 0%, rgba(176,137,96,0.03) 48%, transparent 78%)',
+              'radial-gradient(ellipse 52% 44% at 50% 48%, rgba(229,208,174,0.08) 0%, rgba(194,152,104,0.025) 52%, transparent 78%)',
           }}
           className="pointer-events-none absolute inset-0"
         />
 
-        {/* Crisp Architectural Outer Inset Frame + 4 Champagne L-Corner Registration Ticks (10px) */}
+        {/* Delicate Architectural Hairline Perimeter Frame */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-4 sm:inset-7 border border-[#DFC8A6]/16 rounded-xl"
-        >
-          <span className="absolute -top-px -left-px size-[10px] border-t border-l border-[#DFC8A6]/75 rounded-tl-[2px]" />
-          <span className="absolute -top-px -right-px size-[10px] border-t border-r border-[#DFC8A6]/75 rounded-tr-[2px]" />
-          <span className="absolute -bottom-px -left-px size-[10px] border-b border-l border-[#DFC8A6]/75 rounded-bl-[2px]" />
-          <span className="absolute -bottom-px -right-px size-[10px] border-b border-r border-[#DFC8A6]/75 rounded-br-[2px]" />
-        </div>
+          className="pointer-events-none absolute inset-4 sm:inset-7 border border-[#E5D0AE]/14 rounded-xl"
+        />
 
-        {/* Top Editorial Corner Index (AMDZ · PURWOKERTO + Smooth 00%->100% DOM-Ref Counter) */}
+        {/* Top Bar: Brand Index & Instant Skip Button */}
         <motion.div
-          variants={{
-            initial: { opacity: 0 },
-            animate: {
-              opacity: 1,
-              transition: { duration: 0.4, ease: EASE_RISE },
-            },
-            exit: {
-              opacity: 0,
-              transition: { duration: 0.16, ease: EASE_RISE },
-            },
-          }}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.35, ease: EASE_SETTLE }}
           className="relative z-10 flex items-center justify-between gap-4 font-mono text-[10px] sm:text-[11px] tracking-[0.22em] uppercase"
         >
-          <span className="text-[#DFC8A6]/85 tabular-nums">AMDZ · PURWOKERTO</span>
-          <span
-            ref={counterRef}
-            className="text-[#DFC8A6] tabular-nums"
+          <span className="text-[#E5D0AE]/80">AMDZ · EDITION</span>
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              triggerEnter('skip');
+            }}
+            className="min-h-[36px] px-3 py-1 rounded-full border border-[#E5D0AE]/24 text-[#E5D0AE]/85 hover:border-[#E5D0AE] hover:text-[#FAF6F0] transition-colors cursor-pointer"
           >
-            00%
-          </span>
+            LEWATI
+          </button>
         </motion.div>
 
-        {/* Center Composed Lockup: AMDZ Hairline Monogram + A F L A N Mask Rise + Hairline + Role */}
+        {/* Center Architectural Composition: Beat 1 (Arcs + A Crest) & Beat 2 (Wordmark + Progress) */}
         <motion.div
           variants={{
             initial: { opacity: 1, y: 0 },
             animate: { opacity: 1, y: 0 },
-            exit: (kind: SplashExitKind = 'auto') => ({
-              opacity: 0,
-              y: prefersReducedMotion ? 0 : -32,
-              transition: {
-                duration: prefersReducedMotion ? 0.1 : kind === 'skip' ? 0.14 : 0.24,
-                ease: EASE_RISE,
-              },
-            }),
-          }}
-          className="relative z-10 w-full max-w-3xl mx-auto flex flex-col items-center gap-4 sm:gap-5 will-change-[transform,opacity]"
-        >
-          {/* Minimal Geometric AMDZ Hairline Monogram Drawing In (0.55s) */}
-          <svg
-            viewBox="0 0 184 36"
-            aria-hidden="true"
-            className="w-[108px] sm:w-[126px] h-auto overflow-visible"
-          >
-            <g
-              fill="none"
-              stroke="#DFC8A6"
-              strokeWidth="1.25"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <motion.path
-                d="M10 30 L21 6 L32 30 M14 22 H28"
-                initial={prefersReducedMotion ? { pathLength: 1, opacity: 0.85 } : { pathLength: 0, opacity: 0.3 }}
-                animate={{ pathLength: 1, opacity: 0.9 }}
-                transition={{ duration: prefersReducedMotion ? 0 : 0.55, ease: EASE_RISE }}
-              />
-              <motion.path
-                d="M52 30 V6 L64 21 L76 6 V30"
-                initial={prefersReducedMotion ? { pathLength: 1, opacity: 0.85 } : { pathLength: 0, opacity: 0.3 }}
-                animate={{ pathLength: 1, opacity: 0.9 }}
-                transition={{ duration: prefersReducedMotion ? 0 : 0.55, delay: prefersReducedMotion ? 0 : 0.06, ease: EASE_RISE }}
-              />
-              <motion.path
-                d="M98 6 V30 H108 C119 30 123 24 123 18 C123 12 119 6 108 6 Z"
-                initial={prefersReducedMotion ? { pathLength: 1, opacity: 0.85 } : { pathLength: 0, opacity: 0.3 }}
-                animate={{ pathLength: 1, opacity: 0.9 }}
-                transition={{ duration: prefersReducedMotion ? 0 : 0.55, delay: prefersReducedMotion ? 0 : 0.12, ease: EASE_RISE }}
-              />
-              <motion.path
-                d="M144 6 H172 L144 30 H172"
-                initial={prefersReducedMotion ? { pathLength: 1, opacity: 0.85 } : { pathLength: 0, opacity: 0.3 }}
-                animate={{ pathLength: 1, opacity: 0.9 }}
-                transition={{ duration: prefersReducedMotion ? 0 : 0.55, delay: prefersReducedMotion ? 0 : 0.18, ease: EASE_RISE }}
-              />
-            </g>
-          </svg>
-
-          {/* Oversized Playfair Display A F L A N Mask Rise */}
-          <div className="overflow-hidden py-1.5">
-            <div className="flex items-baseline justify-center gap-3 sm:gap-6 font-masthead font-semibold text-5xl sm:text-7xl md:text-8xl tracking-[0.14em] pl-[0.14em] leading-none">
-              {WORDMARK_LETTERS.map((char, idx) => (
-                <motion.span
-                  key={`${char}-${idx}`}
-                  initial={prefersReducedMotion ? false : { y: '105%', opacity: 0 }}
-                  animate={{ y: '0%', opacity: 1 }}
-                  transition={{
-                    duration: prefersReducedMotion ? 0 : 0.52,
-                    delay: prefersReducedMotion ? 0 : 0.08 + idx * 0.035,
-                    ease: EASE_RISE,
-                  }}
-                  className="inline-block bg-linear-to-b from-[#DFC8A6] via-[#F6F1E9] to-[#B08960] bg-clip-text text-transparent will-change-[transform,opacity]"
-                >
-                  {char}
-                </motion.span>
-              ))}
-            </div>
-          </div>
-
-          {/* Center-Out Expanding 1px Champagne Architectural Rule */}
-          <motion.span
-            aria-hidden="true"
-            initial={prefersReducedMotion ? { scaleX: 1 } : { scaleX: 0 }}
-            animate={{ scaleX: 1 }}
-            transition={{
-              duration: prefersReducedMotion ? 0 : 0.65,
-              delay: prefersReducedMotion ? 0 : 0.12,
-              ease: EASE_RISE,
-            }}
-            className="block h-px w-full origin-center bg-linear-to-r from-transparent via-[#DFC8A6]/52 to-transparent will-change-transform"
-          />
-
-          {/* Calm Indonesian Role Line */}
-          <motion.p
-            initial={prefersReducedMotion ? false : { opacity: 0, y: 8 }}
-            animate={{ opacity: 0.88, y: 0 }}
-            transition={{
-              duration: prefersReducedMotion ? 0 : 0.44,
-              delay: prefersReducedMotion ? 0 : 0.26,
-              ease: EASE_RISE,
-            }}
-            className="font-mono text-[10px] sm:text-xs tracking-[0.26em] uppercase text-[#DFC8A6]/90 text-center"
-          >
-            Web · UI/UX · Software QA
-          </motion.p>
-        </motion.div>
-
-        {/* Bottom Subtle Skip Hint & Edition Mark */}
-        <motion.div
-          variants={{
-            initial: { opacity: 0 },
-            animate: {
-              opacity: 1,
-              transition: { duration: 0.4, ease: EASE_RISE },
-            },
             exit: {
               opacity: 0,
-              transition: { duration: 0.16, ease: EASE_RISE },
+              y: prefersReducedMotion ? 0 : -18,
+              transition: { duration: prefersReducedMotion ? 0.2 : 0.24, ease: EASE_SETTLE },
             },
           }}
-          className="relative z-10 flex items-center justify-between gap-4 font-mono text-[10px] sm:text-[11px] tracking-[0.2em] uppercase text-[#C2AA91]/72"
+          className="relative z-10 w-full max-w-xl mx-auto flex flex-col items-center gap-5 sm:gap-6 text-center px-4"
         >
-          <span>KLIK UNTUK LEWATI</span>
-          <span className="tabular-nums text-[#DFC8A6]/75">AFLAN DOSSIER</span>
+          {/* Beat 1 (0–550ms): Two Concentric Champagne Meridian Arcs + Geometric `A` Crest */}
+          <div className="relative size-[104px] sm:size-[120px] flex items-center justify-center">
+            <svg
+              viewBox="0 0 120 120"
+              aria-hidden="true"
+              className="absolute inset-0 w-full h-full overflow-visible"
+            >
+              <motion.circle
+                cx="60"
+                cy="60"
+                r="54"
+                fill="none"
+                stroke="#E5D0AE"
+                strokeOpacity="0.45"
+                strokeWidth="0.95"
+                strokeLinecap="round"
+                initial={prefersReducedMotion ? { pathLength: 1 } : { pathLength: 0 }}
+                animate={{ pathLength: 1 }}
+                transition={{ duration: prefersReducedMotion ? 0 : 0.55, ease: EASE_SETTLE }}
+                transform="rotate(-90 60 60)"
+              />
+              <motion.circle
+                cx="60"
+                cy="60"
+                r="44"
+                fill="none"
+                stroke="#C29868"
+                strokeOpacity="0.58"
+                strokeWidth="0.8"
+                strokeDasharray="190 90"
+                strokeLinecap="round"
+                initial={prefersReducedMotion ? { pathLength: 1 } : { pathLength: 0 }}
+                animate={{ pathLength: 1 }}
+                transition={{
+                  duration: prefersReducedMotion ? 0 : 0.55,
+                  delay: prefersReducedMotion ? 0 : 0.08,
+                  ease: EASE_SETTLE,
+                }}
+                transform="rotate(90 60 60)"
+              />
+            </svg>
+
+            <motion.svg
+              viewBox="0 0 48 48"
+              aria-hidden="true"
+              initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.94 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ duration: prefersReducedMotion ? 0 : 0.48, ease: EASE_SETTLE }}
+              className="relative z-10 size-11 sm:size-12"
+            >
+              <path
+                d="M11 38 L24 9 L37 38 M16.5 28 H31.5"
+                fill="none"
+                stroke="#E5D0AE"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+              <circle cx="24" cy="9" r="1.6" fill="#FAF6F0" />
+            </motion.svg>
+          </div>
+
+          {/* Beat 2 (550–1250ms): Playfair Display `AFLAN DOSSIER` Tracking Settle + Subtitle */}
+          <div className="space-y-2.5">
+            <motion.h1
+              initial={
+                prefersReducedMotion
+                  ? false
+                  : { opacity: 0, y: 10, letterSpacing: '0.24em' }
+              }
+              animate={{ opacity: 1, y: 0, letterSpacing: '0.14em' }}
+              transition={{
+                duration: prefersReducedMotion ? 0 : 0.56,
+                delay: prefersReducedMotion ? 0 : 0.42,
+                ease: EASE_SETTLE,
+              }}
+              className="font-masthead font-normal text-2xl sm:text-4xl md:text-[2.65rem] leading-none text-[#FAF6F0] pl-[0.14em]"
+            >
+              AFLAN DOSSIER
+            </motion.h1>
+
+            <motion.p
+              initial={prefersReducedMotion ? false : { opacity: 0, y: 6 }}
+              animate={{ opacity: 0.88, y: 0 }}
+              transition={{
+                duration: prefersReducedMotion ? 0 : 0.42,
+                delay: prefersReducedMotion ? 0 : 0.58,
+                ease: EASE_SETTLE,
+              }}
+              className="font-mono text-[10px] sm:text-[11px] tracking-[0.24em] uppercase text-[#E5D0AE]"
+            >
+              PURWOKERTO · CREATIVE TECHNOLOGIST
+            </motion.p>
+          </div>
+
+          {/* Synchronized Ultra-Thin Champagne Progress Hairline + Tabular Counter (00 -> 100) */}
+          <div className="w-full max-w-[260px] space-y-2 pt-1">
+            <div className="h-[1.5px] w-full bg-[#E5D0AE]/16 overflow-hidden rounded-full">
+              <motion.span
+                aria-hidden="true"
+                initial={prefersReducedMotion ? { scaleX: 1 } : { scaleX: 0 }}
+                animate={{ scaleX: 1 }}
+                transition={{
+                  duration: prefersReducedMotion ? 0 : 1.08,
+                  delay: prefersReducedMotion ? 0 : 0.12,
+                  ease: EASE_SETTLE,
+                }}
+                className="block h-full w-full origin-left bg-linear-to-r from-[#C29868] via-[#E5D0AE] to-[#FAF6F0] will-change-transform"
+              />
+            </div>
+            <div className="flex items-center justify-between font-mono text-[9.5px] tracking-[0.2em] uppercase text-[#C4AB90] tabular-nums">
+              <span>MENYIAPKAN HALAMAN</span>
+              <span ref={counterRef} className="text-[#E5D0AE]">
+                00
+              </span>
+            </div>
+          </div>
+        </motion.div>
+
+        {/* Bottom Quiet Cue */}
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 0.72 }}
+          transition={{ duration: 0.35, ease: EASE_SETTLE }}
+          className="relative z-10 flex items-center justify-between gap-4 font-mono text-[9.5px] tracking-[0.2em] uppercase text-[#C4AB90]"
+        >
+          <span>ESC / KLIK UNTUK LEWATI</span>
+          <span className="tabular-nums text-[#E5D0AE]/80">2026</span>
         </motion.div>
       </motion.div>
     </motion.div>

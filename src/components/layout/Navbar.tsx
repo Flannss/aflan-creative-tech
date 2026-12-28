@@ -570,7 +570,7 @@ const NavbarComponent: React.FC<NavbarProps> = ({ onOpenCommandPalette, onOpenCv
         </div>
       </nav>
 
-      {/* Tactile Bottom Sheet Menu (Warm Espresso rounded-t-3xl Drawer for Mobile & Tablet) */}
+      {/* Tactile Floating Sheet Menu Positioned Cleanly ABOVE the Bottom Pill Dock (0 Overlap) */}
       <AnimatePresence>
         {menuOpen && (
           <motion.div
@@ -578,26 +578,26 @@ const NavbarComponent: React.FC<NavbarProps> = ({ onOpenCommandPalette, onOpenCv
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: prefersReducedMotion ? 0.12 : 0.24, ease: EASE_LUXURY }}
+            transition={{ duration: prefersReducedMotion ? 0.12 : 0.22, ease: EASE_LUXURY }}
             onClick={closeMenu}
-            className="xl:hidden fixed inset-0 z-65 bg-[#16100D]/86 flex items-end justify-center"
+            className="xl:hidden fixed inset-0 z-65 bg-[#16100D]/86 px-3 sm:px-5 pt-4 pb-[calc(5.75rem+env(safe-area-inset-bottom))] flex items-end justify-center"
           >
             <motion.div
               id="aflan-bottom-sheet-menu"
               role="dialog"
               aria-modal="true"
               aria-label="Navigasi lengkap situs"
-              initial={prefersReducedMotion ? { opacity: 0 } : { y: '100%' }}
-              animate={{ y: 0, opacity: 1 }}
+              initial={prefersReducedMotion ? { opacity: 0 } : { y: 24, opacity: 0, scale: 0.97 }}
+              animate={{ y: 0, opacity: 1, scale: 1 }}
               exit={
                 prefersReducedMotion
                   ? { opacity: 0 }
-                  : { y: '100%', transition: { duration: 0.26, ease: EASE_LUXURY } }
+                  : { y: 18, opacity: 0, scale: 0.98, transition: { duration: 0.2, ease: EASE_LUXURY } }
               }
-              transition={{ duration: prefersReducedMotion ? 0.14 : 0.36, ease: EASE_LUXURY }}
+              transition={{ duration: prefersReducedMotion ? 0.14 : 0.28, ease: EASE_LUXURY }}
               onClick={(e) => e.stopPropagation()}
               data-lenis-prevent
-              className="w-full max-w-2xl max-h-[90dvh] rounded-t-3xl bg-[#241914] text-ivory border-t border-x border-[#E5D0AE]/22 overflow-y-auto overscroll-contain pb-[calc(6rem+env(safe-area-inset-bottom))] shadow-lg"
+              className="w-full max-w-2xl max-h-[calc(100dvh-8.25rem)] rounded-2xl bg-[#241914] text-ivory border border-[#E5D0AE]/24 overflow-y-auto overscroll-contain pb-5 shadow-lg"
             >
               {/* Tactile Drag Handle */}
               <div className="sticky top-0 z-10 bg-[#211814]/96 pt-3 pb-3.5 px-6 border-b border-champagne/12">

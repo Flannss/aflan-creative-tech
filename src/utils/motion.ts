@@ -1,10 +1,10 @@
 import type { Variants } from 'framer-motion';
 
 /**
- * Fluid editorial deceleration curve (`[0.16, 1, 0.3, 1]`) & tactile zero-stiffness springs.
+ * Fluid editorial deceleration curve (`[0.22, 1, 0.36, 1]`) & tactile zero-overshoot springs.
  */
-export const EASE_LUXURY: [number, number, number, number] = [0.16, 1, 0.3, 1];
-export const EASE_PAGE_ENTER: [number, number, number, number] = [0.16, 1, 0.3, 1];
+export const EASE_LUXURY: [number, number, number, number] = [0.22, 1, 0.36, 1];
+export const EASE_PAGE_ENTER: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
 /**
  * Crisp deceleration exit easing curve: cubic-bezier(0.4, 0, 0.2, 1).
@@ -17,8 +17,8 @@ export const EASE_PAGE_EXIT: [number, number, number, number] = [0.4, 0, 0.2, 1]
 export const SPRING_NAV_PILL = {
   type: 'spring' as const,
   stiffness: 340,
-  damping: 26,
-  mass: 0.6,
+  damping: 32,
+  mass: 0.75,
 };
 
 /**
@@ -27,8 +27,8 @@ export const SPRING_NAV_PILL = {
 export const SPRING_SILK = {
   type: 'spring' as const,
   stiffness: 340,
-  damping: 26,
-  mass: 0.6,
+  damping: 32,
+  mass: 0.75,
 };
 
 /**
@@ -37,14 +37,14 @@ export const SPRING_SILK = {
 export const SPRING_TACTILE = {
   type: 'spring' as const,
   stiffness: 340,
-  damping: 26,
-  mass: 0.6,
+  damping: 32,
+  mass: 0.75,
 };
 
 /**
  * Calibrated editorial reveal duration matching 60-120Hz cadence.
  */
-export const MOTION_DURATION = 0.44;
+export const MOTION_DURATION = 0.38;
 
 export type RouteTransitionKind = 'editorial' | 'showcase';
 
@@ -54,16 +54,16 @@ export interface PageTransitionCustom {
 }
 
 export const biDirectionalPageVariants: Variants = {
-  initial: {
+  initial: (custom?: PageTransitionCustom) => ({
     opacity: 0,
-    y: 12,
-  },
+    y: custom?.direction === -1 ? -12 : 14,
+  }),
   animate: {
     opacity: 1,
     y: 0,
     transition: {
-      duration: 0.28,
-      delay: 0.06,
+      duration: 0.34,
+      delay: 0.08,
       ease: [0.22, 1, 0.36, 1],
     },
   },

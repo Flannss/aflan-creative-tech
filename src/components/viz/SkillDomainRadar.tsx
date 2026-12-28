@@ -116,10 +116,9 @@ export const SkillDomainRadar: React.FC<SkillDomainRadarProps> = ({
     >
       {/* Polar Horology Wheel SVG */}
       <motion.div
-        initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.95 }}
-        whileInView={{ opacity: 1, scale: 1 }}
-        viewport={{ once: true, amount: 0.15 }}
-        transition={{ duration: 0.44, ease: EASE_LUXURY }}
+        initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.96 }}
+        animate={{ opacity: 1, scale: 1 }}
+        transition={{ duration: 0.36, ease: EASE_LUXURY }}
         className="lg:col-span-5 relative w-full max-w-[230px] mx-auto aspect-square"
       >
         <svg
@@ -262,9 +261,9 @@ export const SkillDomainRadar: React.FC<SkillDomainRadarProps> = ({
             <button
               type="button"
               onClick={() => onSelectDomain('all')}
-              className="font-mono text-[9.5px] tracking-[0.16em] uppercase text-[#E5D0AE] hover:text-[#FAF6F0] border-b border-[#E5D0AE]/45 pb-0.5 cursor-pointer shrink-0"
+              className="min-h-[36px] px-3.5 py-1 rounded-full border border-[#E5D0AE]/40 bg-[#241914] font-mono text-[9.5px] tracking-[0.15em] uppercase text-[#E5D0AE] hover:border-[#E5D0AE] hover:bg-[#E5D0AE] hover:text-[#241914] transition-colors cursor-pointer shrink-0"
             >
-              Reset Filter
+              Semua Bidang · Reset
             </button>
           )}
         </div>

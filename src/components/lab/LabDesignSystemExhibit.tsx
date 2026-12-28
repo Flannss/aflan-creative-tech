@@ -12,7 +12,7 @@ const PALETTE_DECK = [
   { name: 'Warm Almond', hex: '#EFE6D8', role: 'Latar Editorial Hangat', textDark: true },
   { name: 'Brushed Champagne', hex: '#E5D0AE', role: 'Aksen & Sorotan Utama', textDark: true },
   { name: 'Warm Brass', hex: '#C29868', role: 'Garis & Detail Logam', textDark: true },
-  { name: 'Burgundy Seal', hex: '#8C2430', role: 'Aksen Penekanan Terukur', textDark: false },
+  { name: 'Burgundy Micro', hex: '#8C2430', role: 'Aksen Mikro Terbatas', textDark: false },
 ] as const;
 
 const MATERIAL_SURFACES = [

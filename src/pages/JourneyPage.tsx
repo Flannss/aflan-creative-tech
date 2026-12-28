@@ -122,7 +122,7 @@ function getMilestoneTone(item: JourneyMilestone): {
   if (item.category === 'Organisasi') {
     return {
       surface: 'ivory',
-      barClass: 'bg-[#8C2430]',
+      barClass: 'bg-[#654B39]',
       trackLabel: 'Organisasi',
     };
   }
@@ -300,11 +300,11 @@ const KaderisasiDossierCard: React.FC<KaderisasiDossierCardProps> = ({
         </span>
       </div>
 
-      {/* Recessed 3-Tab Proker Switcher */}
+      {/* Zero-Crop 3-Tab Proker Switcher */}
       <div
         role="tablist"
         aria-label="Pilih program kerja Bidang Kaderisasi HMPSTI"
-        className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"
+        className="grid grid-cols-1 sm:flex sm:flex-wrap items-stretch gap-2"
       >
         {kaderisasiDossier.prokers.map((proker) => {
           const isSelected = proker.id === activeProker.id;
@@ -315,7 +315,7 @@ const KaderisasiDossierCard: React.FC<KaderisasiDossierCardProps> = ({
               role="tab"
               aria-selected={isSelected}
               onClick={() => setActiveProkerId(proker.id)}
-              className={`shrink-0 min-h-[42px] px-3.5 py-2 rounded-xl font-mono text-[10px] sm:text-[10.5px] tracking-[0.12em] uppercase transition-colors cursor-pointer border ${
+              className={`min-h-[42px] px-3.5 py-2 rounded-xl font-mono text-[10px] sm:text-[10.5px] tracking-[0.12em] uppercase transition-colors cursor-pointer border text-left sm:text-center ${
                 isSelected
                   ? 'bg-[#241914] text-[#E5D0AE] border-[#241914] font-medium'
                   : 'bg-[#FAF6F0] text-[#654B39] border-[#8A6D4B]/22 hover:text-[#241914] hover:border-[#8A6D4B]/45'
@@ -388,7 +388,7 @@ const KaderisasiDossierCard: React.FC<KaderisasiDossierCardProps> = ({
                 </ul>
               </div>
 
-              <div className="rounded-xl bg-[#241914] text-[#FAF6F0] border border-[#C29868]/30 p-3.5 sm:p-4 flex flex-col justify-between gap-2.5">
+              <div className="rounded-xl bg-[#241914] text-[#FAF6F0] border border-[#C29868]/30 p-3.5 sm:p-4 flex flex-col justify-between gap-3">
                 <div className="space-y-2">
                   <p className="inline-flex items-center gap-1.5 font-mono text-[9.5px] tracking-[0.16em] uppercase text-[#E5D0AE]">
                     <Compass className="size-3.5 text-[#C29868]" aria-hidden="true" />
@@ -398,9 +398,14 @@ const KaderisasiDossierCard: React.FC<KaderisasiDossierCardProps> = ({
                     {activeProker.aflanRoleNote}
                   </p>
                 </div>
-                <p className="pt-2 border-t border-[#E5D0AE]/14 font-mono text-[9px] tracking-[0.15em] uppercase text-[#C4AB90]">
-                  EKSEKUSI LAPANGAN BERSAMA PANITIA &amp; DIVISI
-                </p>
+                <div className="pt-2.5 border-t border-[#E5D0AE]/14 space-y-1">
+                  <p className="font-mono text-[9px] tracking-[0.15em] uppercase text-[#E5D0AE]">
+                    {activeProker.extraLabel}
+                  </p>
+                  <p className="font-sans text-xs text-[#EFE6D8]/78 leading-relaxed">
+                    {activeProker.extraNote}
+                  </p>
+                </div>
               </div>
             </div>
 
@@ -578,12 +583,12 @@ const JourneyMilestoneCard: React.FC<JourneyMilestoneCardProps> = ({
     <motion.article
       id={`journey-card-${item.id}`}
       ref={registerRef}
-      initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
+      initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.12 }}
+      viewport={{ once: true, amount: 'some' }}
       transition={{
-        duration: prefersReducedMotion ? 0 : 0.44,
-        delay: prefersReducedMotion ? 0 : Math.min(index * 0.04, 0.14),
+        duration: prefersReducedMotion ? 0 : 0.36,
+        delay: prefersReducedMotion ? 0 : Math.min(index * 0.03, 0.1),
         ease: EASE_LUXURY,
       }}
       className={`relative rounded-2xl border p-5 sm:p-7 md:p-8 transition-[border-color,box-shadow] duration-300 will-change-[transform,opacity] ${surfaceClass}`}
@@ -987,7 +992,7 @@ export const JourneyPage: React.FC = () => {
       >
         <CalmBackdrop variant="topo-horizon" tone="dark" />
         <div className="relative z-10 max-w-[1280px] 2xl:max-w-[1400px] mx-auto">
-          <Reveal variant="up">
+          <Reveal variant="up" immediate>
             <span className="text-[10px] md:text-xs font-mono uppercase tracking-[0.18em] whitespace-nowrap font-medium text-[#E5D0AE]">
               JOURNEY
             </span>
@@ -1008,9 +1013,9 @@ export const JourneyPage: React.FC = () => {
                 ]}
               />
             </div>
-            <Reveal variant="up" delay={0.12} className="lg:col-span-5">
+            <Reveal variant="up" immediate delay={0.08} className="lg:col-span-5">
               <p className="font-sans text-sm md:text-base text-[#EFE6D8]/82 prose-editorial">
-                Urutan kuliah, magang PT Puskomedia, studio kreatif Satu Ruang Creative, 3 program kerja Kaderisasi HMPSTI, dan PKL SMK.
+                Urutan kuliah, magang PT Puskomedia, studio Satu Ruang Creative, 3 program kerja Kaderisasi HMPSTI, dan PKL SMK.
               </p>
             </Reveal>
           </div>
@@ -1045,59 +1050,57 @@ export const JourneyPage: React.FC = () => {
             })}
           </div>
 
-          <div className="mt-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div className="-mx-5 px-5 sm:mx-0 sm:px-0 overflow-x-auto no-scrollbar">
-              <nav
-                aria-label="Filter linimasa berdasarkan kategori"
-                onMouseLeave={() => setHoveredTab(null)}
-                className="surface-inset-well inline-flex items-center gap-1 rounded-full p-1.5"
-              >
-                {JOURNEY_BUBBLE_TABS.map((tab) => {
-                  const isActive = selectedTab === tab.id;
-                  const isGhost = !isActive && hoveredTab === tab.id;
-                  return (
-                    <button
-                      key={tab.id}
-                      type="button"
-                      onClick={() => handleSelectTab(tab.id)}
-                      onMouseEnter={() => setHoveredTab(tab.id)}
-                      onFocus={() => setHoveredTab(tab.id)}
-                      aria-pressed={isActive}
-                      className={`relative isolate shrink-0 inline-flex items-center gap-2 min-h-[42px] px-4 py-1.5 rounded-full font-mono text-[10.5px] sm:text-[11px] tracking-[0.14em] uppercase transition-colors cursor-pointer ${
-                        isActive
-                          ? 'text-[#241914] font-medium'
-                          : 'text-[#EFE6D8]/80 hover:text-[#E5D0AE]'
+          <div className="mt-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5">
+            <nav
+              aria-label="Filter linimasa berdasarkan kategori"
+              onMouseLeave={() => setHoveredTab(null)}
+              className="surface-inset-well flex flex-wrap items-center gap-1 rounded-2xl sm:rounded-full p-1.5"
+            >
+              {JOURNEY_BUBBLE_TABS.map((tab) => {
+                const isActive = selectedTab === tab.id;
+                const isGhost = !isActive && hoveredTab === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => handleSelectTab(tab.id)}
+                    onMouseEnter={() => setHoveredTab(tab.id)}
+                    onFocus={() => setHoveredTab(tab.id)}
+                    aria-pressed={isActive}
+                    className={`relative isolate inline-flex items-center gap-1.5 min-h-[40px] px-3.5 sm:px-4 py-1.5 rounded-xl sm:rounded-full font-mono text-[10px] sm:text-[11px] tracking-[0.13em] uppercase transition-colors cursor-pointer ${
+                      isActive
+                        ? 'text-[#241914] font-medium'
+                        : 'text-[#EFE6D8]/82 hover:text-[#E5D0AE]'
+                    }`}
+                  >
+                    {isGhost && (
+                      <motion.span
+                        layoutId="journey-bubble-hover"
+                        aria-hidden="true"
+                        transition={prefersReducedMotion ? { duration: 0 } : JOURNEY_BUBBLE_SPRING}
+                        className="pointer-events-none absolute inset-0 z-0 rounded-xl sm:rounded-full bg-[#E5D0AE]/12 border border-[#E5D0AE]/20"
+                      />
+                    )}
+                    {isActive && (
+                      <motion.span
+                        layoutId="journey-bubble-tab"
+                        aria-hidden="true"
+                        transition={prefersReducedMotion ? { duration: 0 } : JOURNEY_BUBBLE_SPRING}
+                        className="pointer-events-none absolute inset-0 z-0 rounded-xl sm:rounded-full bg-[#E5D0AE]"
+                      />
+                    )}
+                    <span className="relative z-10 whitespace-nowrap">{tab.label}</span>
+                    <span
+                      className={`relative z-10 font-mono text-[9.5px] tabular-nums ${
+                        isActive ? 'text-[#241914]/75' : 'text-[#C4AB90]/80'
                       }`}
                     >
-                      {isGhost && (
-                        <motion.span
-                          layoutId="journey-bubble-hover"
-                          aria-hidden="true"
-                          transition={prefersReducedMotion ? { duration: 0 } : JOURNEY_BUBBLE_SPRING}
-                          className="pointer-events-none absolute inset-0 z-0 rounded-full bg-[#E5D0AE]/12 border border-[#E5D0AE]/20"
-                        />
-                      )}
-                      {isActive && (
-                        <motion.span
-                          layoutId="journey-bubble-tab"
-                          aria-hidden="true"
-                          transition={prefersReducedMotion ? { duration: 0 } : JOURNEY_BUBBLE_SPRING}
-                          className="pointer-events-none absolute inset-0 z-0 rounded-full bg-[#E5D0AE]"
-                        />
-                      )}
-                      <span className="relative z-10 whitespace-nowrap">{tab.label}</span>
-                      <span
-                        className={`relative z-10 font-mono text-[9.5px] tabular-nums ${
-                          isActive ? 'text-[#241914]/75' : 'text-[#C4AB90]/80'
-                        }`}
-                      >
-                        {tabCounts[tab.id]}
-                      </span>
-                    </button>
-                  );
-                })}
-              </nav>
-            </div>
+                      {tabCounts[tab.id]}
+                    </span>
+                  </button>
+                );
+              })}
+            </nav>
 
             <div className="inline-flex items-center gap-2 font-mono text-[10.5px] tracking-[0.16em] uppercase text-[#C4AB90] tabular-nums shrink-0">
               <span>MENAMPILKAN</span>

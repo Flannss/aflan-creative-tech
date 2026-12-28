@@ -173,15 +173,15 @@ export const LabMotionScrollExhibit: React.FC = () => {
                 </motion.div>
               </div>
 
-              <div className="rounded-lg bg-[#1B120E] border border-[#8C2430]/35 p-3 min-h-[82px] flex items-center justify-center overflow-hidden">
+              <div className="rounded-lg bg-[#1B120E] border border-[#654B39]/40 p-3 min-h-[82px] flex items-center justify-center overflow-hidden">
                 <motion.div
                   key={`pop-0-${popNonce}`}
                   initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0 }}
                   animate={{ opacity: 1, scale: 1 }}
                   transition={{ duration: 0.28, ease: EASE_LUXURY }}
-                  className="w-full rounded-lg bg-[#302119] border border-[#8C2430]/55 px-3 py-2 text-center"
+                  className="w-full rounded-lg bg-[#302119] border border-[#8A6D4B]/45 px-3 py-2 text-center"
                 >
-                  <p className="font-mono text-[9.5px] text-[#FAF6F0] uppercase">scale: 0 → 1</p>
+                  <p className="font-mono text-[9.5px] text-[#C4AB90] uppercase">scale: 0 → 1</p>
                   <p className="font-sans text-[11px] text-[#C4AB90] mt-0.5">Terlalu kaget</p>
                 </motion.div>
               </div>

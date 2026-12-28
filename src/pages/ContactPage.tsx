@@ -394,6 +394,7 @@ export const ContactPage: React.FC = () => {
         <div className="relative z-10 max-w-[1280px] 2xl:max-w-[1400px] mx-auto">
           <Reveal
             variant="up"
+            immediate
             className="flex flex-wrap items-center justify-between gap-4"
           >
             <span className="text-[10px] md:text-xs font-mono uppercase tracking-[0.18em] whitespace-nowrap font-medium text-cognac">
@@ -421,7 +422,7 @@ export const ContactPage: React.FC = () => {
               />
             </div>
 
-            <Reveal variant="up" delay={0.12} className="lg:col-span-5">
+            <Reveal variant="up" immediate delay={0.08} className="lg:col-span-5">
               <p className="font-sans text-sm md:text-base text-espresso/80 prose-editorial">
                 {contactData.availabilityNote}
               </p>

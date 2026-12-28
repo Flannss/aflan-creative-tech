@@ -284,7 +284,7 @@ const ProjectCaseStudyContent: React.FC<ProjectCaseStudyContentProps> = ({
               </p>
             </div>
 
-            <Reveal variant="up" delay={0.1} className="lg:col-span-5 min-w-0 lg:text-right space-y-4">
+            <Reveal variant="up" immediate delay={0.08} className="lg:col-span-5 min-w-0 lg:text-right space-y-4">
               <p className="text-[10px] md:text-xs font-mono uppercase tracking-[0.15em] font-medium text-taupe">
                 STATUS PROYEK
               </p>
@@ -350,7 +350,7 @@ const ProjectCaseStudyContent: React.FC<ProjectCaseStudyContentProps> = ({
           </div>
 
           {project.verificationNotice && (
-            <Reveal variant="up" delay={0.14} className="mt-10 lg:mt-12">
+            <Reveal variant="up" immediate delay={0.12} className="mt-10 lg:mt-12">
               <div className="surface-atelier-bevel flex items-start gap-3 p-5 rounded-2xl text-[15px] sm:text-base lg:text-sm text-champagne">
                 <AlertCircle className="size-5 shrink-0 mt-0.5" aria-hidden="true" />
                 <div>

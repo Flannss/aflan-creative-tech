@@ -11,7 +11,7 @@ import { SpotlightCard } from '@/components/motion/SpotlightCard';
 import { TextReveal } from '@/components/motion/TextReveal';
 import { SmoothImage } from '@/components/ui/SmoothImage';
 import { SkillDomainRadar } from '@/components/viz/SkillDomainRadar';
-import { EASE_LUXURY, SPRING_SILK } from '@/utils/motion';
+import { EASE_LUXURY } from '@/utils/motion';
 import { prefetchRoute } from '@/utils/routePrefetch';
 
 const SHORT_TIER_LABELS: Record<SkillTier, string> = {
@@ -19,16 +19,6 @@ const SHORT_TIER_LABELS: Record<SkillTier, string> = {
   'Working Knowledge': 'Terbiasa',
   'Currently Learning': 'Sedang Dalami',
 };
-
-const CLEAN_DOMAIN_TABS: ReadonlyArray<{ id: string; label: string }> = [
-  { id: 'all', label: 'Semua' },
-  { id: 'web-development', label: 'Web' },
-  { id: 'mobile-development', label: 'Mobile' },
-  { id: 'software-testing-qa', label: 'QA' },
-  { id: 'ui-ux-design', label: 'UI/UX' },
-  { id: 'network-security-tools', label: 'Jaringan' },
-  { id: 'ai-augmented-dev', label: 'AI' },
-];
 
 interface DomainProofSpotlight {
   title: string;
@@ -165,8 +155,8 @@ export const SkillsPage: React.FC = () => {
       >
         <CalmBackdrop variant="drafting-nodes" tone="dark" />
         <div className="relative z-10 max-w-[1280px] 2xl:max-w-[1400px] mx-auto">
-          <Reveal variant="up">
-            <span className="text-[10px] md:text-xs font-mono uppercase tracking-[0.2em] font-medium text-[#DFC8A6]">
+          <Reveal variant="up" immediate>
+            <span className="text-[10px] md:text-xs font-mono uppercase tracking-[0.2em] font-medium text-[#E5D0AE]">
               SKILLS
             </span>
           </Reveal>
@@ -177,59 +167,25 @@ export const SkillsPage: React.FC = () => {
               <TextReveal
                 as="h1"
                 immediate
-                className="font-serif text-3xl sm:text-4xl md:text-5xl leading-[1.08] font-light tracking-tight text-[#F6F1E9]"
+                className="font-serif text-3xl sm:text-4xl md:text-5xl leading-[1.08] font-light tracking-tight text-[#FAF6F0]"
                 lines={[
                   <>Keahlian Teknis,</>,
                   <>
-                    <span className="italic text-[#DFC8A6]">Ditulis Apa Adanya</span>
+                    <span className="italic text-[#E5D0AE]">Ditulis Apa Adanya</span>
                   </>,
                 ]}
               />
             </div>
 
-            <Reveal variant="up" delay={0.1} className="lg:col-span-5">
-              <p className="font-sans text-sm md:text-base text-[#EAE0D0]/82 prose-editorial">
-                Alat dan bahasa yang benar-benar saya pakai di proyek web, aplikasi mobile, audit QA, dasar jaringan, dan alur kerja AI.
+            <Reveal variant="up" immediate delay={0.08} className="lg:col-span-5">
+              <p className="font-sans text-sm md:text-base text-[#EFE6D8]/82 prose-editorial">
+                Alat dan bahasa yang benar-benar saya pakai di proyek web, aplikasi mobile, audit QA, jaringan dasar, dan alur kerja AI.
               </p>
             </Reveal>
           </div>
 
-          {/* Single Clean Control Row: Tab Bar Slide */}
-          <div className="mt-7 -mx-5 px-5 sm:mx-0 sm:px-0 overflow-x-auto no-scrollbar">
-            <nav
-              aria-label="Filter bidang keahlian"
-              className="inline-flex items-center gap-1 rounded-full bg-[#33241C]/85 border border-[#453227] p-1"
-            >
-              {CLEAN_DOMAIN_TABS.map((tab) => {
-                const isActive = selectedDomain === tab.id;
-                return (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    onClick={() => setSelectedDomain(tab.id)}
-                    aria-pressed={isActive}
-                    className={`relative isolate shrink-0 min-h-[44px] sm:min-h-[40px] px-4 py-1.5 rounded-full font-mono text-[11px] tracking-[0.14em] uppercase transition-colors cursor-pointer ${
-                      isActive
-                        ? 'text-[#211814] font-medium'
-                        : 'text-[#EAE0D0]/78 hover:text-[#DFC8A6]'
-                    }`}
-                  >
-                    {isActive && (
-                      <motion.span
-                        layoutId="skills-single-tab"
-                        transition={SPRING_SILK}
-                        className="absolute inset-0 z-0 rounded-full bg-[#DFC8A6]"
-                      />
-                    )}
-                    <span className="relative z-10 whitespace-nowrap">{tab.label}</span>
-                  </button>
-                );
-              })}
-            </nav>
-          </div>
-
-          {/* Interactive 6-Domain Polar Coverage Wheel (Synced Live with Filter Tabs) */}
-          <div className="mt-6">
+          {/* Unified Interactive 6-Domain Polar Coverage Wheel (Single Source of Domain Filtering) */}
+          <div className="mt-8">
             <SkillDomainRadar
               domains={skillDomains}
               selectedDomain={selectedDomain}

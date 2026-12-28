@@ -158,9 +158,9 @@ export const CreativeLabPage: React.FC = () => {
         <CalmBackdrop variant="drafting-nodes" tone="dark" />
         <div className="relative z-10 max-w-[1280px] 2xl:max-w-[1400px] mx-auto space-y-6">
           <div className="flex items-center justify-between gap-4">
-            <Reveal variant="up">
+            <Reveal variant="up" immediate>
               <span className="font-mono text-[10px] sm:text-xs tracking-[0.2em] uppercase text-[#E5D0AE]">
-                CREATIVE LAB · DI BALIK LAYAR AFLAN DOSSIER
+                CREATIVE LAB · DI BALIK LAYAR
               </span>
             </Reveal>
 
@@ -199,9 +199,9 @@ export const CreativeLabPage: React.FC = () => {
                 ]}
               />
             </div>
-            <Reveal variant="up" delay={0.08} className="lg:col-span-5">
+            <Reveal variant="up" immediate delay={0.08} className="lg:col-span-5">
               <p className="font-sans text-sm sm:text-base text-[#EFE6D8]/84 prose-editorial">
-                Ruang coba langsung untuk seluruh sistem desain, transisi menu, kursor, mikro-interaksi, dan kanvas 120 FPS yang benar-benar dipakai di situs ini.
+                Ruang coba langsung untuk navigasi, kursor, sistem warna, mikro-interaksi, dan kanvas 120 FPS yang bekerja di situs ini.
               </p>
             </Reveal>
           </div>
@@ -264,28 +264,29 @@ export const CreativeLabPage: React.FC = () => {
             })}
           </nav>
 
-          {/* Mobile & Tablet Horizontal Scroll Strip (`-mx-5 px-5 overflow-x-auto no-scrollbar`) */}
+          {/* Mobile & Tablet Zero-Crop 2-Col Compact Selector Grid (All 5 Exhibits Visible) */}
           <nav
             aria-label="Pilih panggung Creative Lab"
-            className="lg:hidden -mx-5 px-5 flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5 pt-1"
+            className="lg:hidden grid grid-cols-2 sm:grid-cols-3 gap-2 pt-1"
           >
-            {LAB_EXHIBITS.map((tab) => {
+            {LAB_EXHIBITS.map((tab, idx) => {
               const Icon = tab.icon;
               const isActive = tab.id === activeId;
+              const isLastOdd = idx === LAB_EXHIBITS.length - 1;
               return (
                 <button
                   key={tab.id}
                   type="button"
                   onClick={() => handleSelectExhibit(tab.id)}
                   aria-current={isActive ? 'page' : undefined}
-                  className={`shrink-0 inline-flex items-center gap-2 min-h-[44px] px-3.5 py-1.5 rounded-full border font-mono text-[10.5px] tracking-[0.12em] uppercase transition-colors cursor-pointer ${
+                  className={`${isLastOdd ? 'col-span-2 sm:col-span-1' : ''} inline-flex items-center gap-2 min-h-[46px] px-3.5 py-2 rounded-xl border text-left transition-colors cursor-pointer min-w-0 ${
                     isActive
                       ? 'bg-[#E5D0AE] text-[#241914] border-[#E5D0AE] font-medium'
-                      : 'bg-[#302119]/85 text-[#EFE6D8]/85 border-[#4B3529] hover:border-[#E5D0AE]/45'
+                      : 'bg-[#302119]/85 text-[#EFE6D8]/88 border-[#4B3529] hover:border-[#E5D0AE]/45'
                   }`}
                 >
                   <Icon className="size-3.5 shrink-0" />
-                  <span className="whitespace-nowrap">
+                  <span className="font-mono text-[10px] tracking-[0.1em] uppercase truncate">
                     {tab.code} · {tab.shortTitle}
                   </span>
                 </button>

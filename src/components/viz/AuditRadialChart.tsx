@@ -159,7 +159,7 @@ export const AuditRadialChart: React.FC<AuditRadialChartProps> = ({
                   : { strokeDashoffset: VERIFIED_ARC }
               }
               whileInView={{ strokeDashoffset: 0 }}
-              viewport={{ once: true, amount: 0.2 }}
+              viewport={{ once: true, amount: 'some' }}
               transition={{ duration: 0.85, ease: EASE_LUXURY }}
               opacity={selected === 'documented' ? 0.34 : 1}
               onMouseEnter={() => setSelected('verified')}
@@ -186,7 +186,7 @@ export const AuditRadialChart: React.FC<AuditRadialChartProps> = ({
                   : { strokeDashoffset: DOCUMENTED_ARC }
               }
               whileInView={{ strokeDashoffset: 0 }}
-              viewport={{ once: true, amount: 0.2 }}
+              viewport={{ once: true, amount: 'some' }}
               transition={{ duration: 0.95, delay: 0.14, ease: EASE_LUXURY }}
               opacity={selected === 'verified' ? 0.34 : 0.92}
               onMouseEnter={() => setSelected('documented')}

@@ -37,9 +37,9 @@ export const SmoothScrollProvider: React.FC<SmoothScrollProviderProps> = ({
     }
 
     const lenis = new Lenis({
-      duration: 0.85,
-      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-      wheelMultiplier: 1.0,
+      lerp: 0.11,
+      wheelMultiplier: 0.92,
+      touchMultiplier: 1,
       smoothWheel: true,
       syncTouch: false,
       autoRaf: false,
@@ -97,7 +97,7 @@ export const SmoothScrollProvider: React.FC<SmoothScrollProviderProps> = ({
     lockCountRef.current = Math.max(0, lockCountRef.current - 1);
     if (lockCountRef.current === 0) {
       if (typeof document !== 'undefined') {
-        document.body.style.overflow = prevBodyOverflowRef.current;
+        document.body.style.overflow = prevBodyOverflowRef.current || '';
       }
       lenisRef.current?.start();
     }

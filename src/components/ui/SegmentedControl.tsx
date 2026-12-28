@@ -73,21 +73,19 @@ export function SegmentedControl<T extends string>({
   };
 
   if (variant === 'hairline') {
-    const gapClass = size === 'sm' ? 'gap-4 sm:gap-5' : 'gap-5 sm:gap-7';
+    const gapClass = size === 'sm' ? 'gap-x-4 gap-y-1 sm:gap-x-5' : 'gap-x-4 gap-y-1 sm:gap-x-7';
     const textClass =
       size === 'sm'
-        ? 'min-h-[44px] py-2 px-0.5 text-[10px] sm:text-[11px] tracking-[0.14em]'
-        : 'min-h-[44px] py-2.5 px-0.5 text-[11px] sm:text-xs tracking-[0.14em]';
+        ? 'min-h-[42px] py-2 px-0.5 text-[10px] sm:text-[11px] tracking-[0.13em]'
+        : 'min-h-[44px] py-2 px-0.5 text-[10.5px] sm:text-xs tracking-[0.13em]';
 
     return (
-      <div
-        className={`w-full max-w-full min-w-0 overflow-x-auto scrollbar-hide snap-x snap-mandatory scroll-px-2 ${className}`}
-      >
+      <div className={`w-full max-w-full min-w-0 ${className}`}>
         <div
           role={roleMode}
           aria-label={ariaLabel}
           onKeyDown={handleKeyDown}
-          className={`relative isolate inline-flex flex-nowrap items-center ${gapClass} min-w-full pr-4 sm:pr-0 border-b whitespace-nowrap ${
+          className={`relative isolate flex flex-wrap items-center ${gapClass} w-full border-b pb-0.5 ${
             isLight ? 'border-[#8E6B4B]/20' : 'border-[#DFC8A6]/15'
           }`}
         >
