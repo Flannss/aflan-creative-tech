@@ -12,7 +12,7 @@ import type { ProjectEntry } from '@/data/projects';
 import { MagneticButton } from '@/components/motion/MagneticButton';
 import { SpotlightCard } from '@/components/motion/SpotlightCard';
 import { SmoothImage } from '@/components/ui/SmoothImage';
-import { useMediaQuery } from '@/hooks/useMediaQuery';
+import { useCanHoverFine, useMediaQuery } from '@/hooks/useMediaQuery';
 import { useSpecularBorder } from '@/hooks/useSpecularBorder';
 import { prefetchRoute } from '@/utils/routePrefetch';
 
@@ -84,6 +84,58 @@ const BezelChromeHeader: React.FC<{ slug: string; tag?: string }> = ({ slug, tag
     )}
   </div>
 );
+
+/**
+ * Subtle Desktop 3D Perspective Tilt Media Frame (`max 3deg`, stationary outer hitbox, zero layout shift).
+ */
+const TiltMediaFrame: React.FC<{ children: React.ReactNode; className?: string }> = ({
+  children,
+  className = '',
+}) => {
+  const canHoverFine = useCanHoverFine();
+  const prefersReducedMotion = useReducedMotion();
+  const enabled = canHoverFine && !prefersReducedMotion;
+  const innerRef = useRef<HTMLDivElement | null>(null);
+  const rectRef = useRef<DOMRect | null>(null);
+
+  const handleMouseEnter = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (!enabled) return;
+    rectRef.current = e.currentTarget.getBoundingClientRect();
+  };
+
+  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (!enabled || !innerRef.current) return;
+    const rect = rectRef.current ?? e.currentTarget.getBoundingClientRect();
+    rectRef.current = rect;
+    const rx = ((e.clientX - rect.left) / Math.max(1, rect.width) - 0.5) * 2;
+    const ry = ((e.clientY - rect.top) / Math.max(1, rect.height) - 0.5) * 2;
+    const rotY = Math.max(-3, Math.min(3, rx * 3));
+    const rotX = Math.max(-3, Math.min(3, -ry * 3));
+    innerRef.current.style.transform = `perspective(960px) rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg)`;
+  };
+
+  const handleMouseLeave = () => {
+    rectRef.current = null;
+    if (!innerRef.current) return;
+    innerRef.current.style.transform = 'perspective(960px) rotateX(0deg) rotateY(0deg)';
+  };
+
+  return (
+    <div
+      onMouseEnter={enabled ? handleMouseEnter : undefined}
+      onMouseMove={enabled ? handleMouseMove : undefined}
+      onMouseLeave={enabled ? handleMouseLeave : undefined}
+      className={className}
+    >
+      <div
+        ref={innerRef}
+        className="w-full h-full transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform motion-reduce:transform-none"
+      >
+        {children}
+      </div>
+    </div>
+  );
+};
 
 interface CardContentProps {
   project: ProjectEntry;
@@ -158,23 +210,25 @@ const ProjectCardInterior: React.FC<CardContentProps> = ({
     return (
       <div className="grid grid-cols-1 lg:grid-cols-12 h-full">
         <div className="lg:col-span-7 bg-[#1F1612] border-b lg:border-b-0 lg:border-r border-[#DFC8A6]/14 p-4 sm:p-5 flex flex-col justify-center">
-          <div className="rounded-xl overflow-hidden border border-[#E5D0AE]/22 bg-[#16100D] shadow-md max-h-[340px] flex flex-col">
-            <BezelChromeHeader slug={spec.chromeSlug} tag="QA · 1.950" />
-            <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#1A120E]">
-              <motion.div
-                style={imgY ? { y: imgY, scale: 1.05 } : undefined}
-                className="w-full h-full will-change-transform"
-              >
-                <SmoothImage
-                  src={project.previewImage ?? '/images/asis-builder.jpg'}
-                  alt={project.previewCaption}
-                  loading={index === 0 ? 'eager' : 'lazy'}
-                  decoding="async"
-                  className="w-full h-full object-cover object-top"
-                />
-              </motion.div>
+          <TiltMediaFrame className="w-full">
+            <div className="rounded-xl overflow-hidden border border-[#E5D0AE]/22 bg-[#16100D] shadow-md max-h-[340px] flex flex-col">
+              <BezelChromeHeader slug={spec.chromeSlug} tag="QA · 1.950" />
+              <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#1A120E]">
+                <motion.div
+                  style={imgY ? { y: imgY, scale: 1.05 } : undefined}
+                  className="w-full h-full will-change-transform"
+                >
+                  <SmoothImage
+                    src={project.previewImage ?? '/images/asis-builder.jpg'}
+                    alt={project.previewCaption}
+                    loading={index === 0 ? 'eager' : 'lazy'}
+                    decoding="async"
+                    className="w-full h-full object-cover object-top"
+                  />
+                </motion.div>
+              </div>
             </div>
-          </div>
+          </TiltMediaFrame>
         </div>
 
         <SpotlightCard
@@ -229,21 +283,23 @@ const ProjectCardInterior: React.FC<CardContentProps> = ({
         </SpotlightCard>
 
         <div className="order-1 lg:order-2 lg:col-span-7 relative bg-[#1B120E] p-4 sm:p-6 flex items-center justify-center overflow-hidden">
-          <div className="relative z-10 w-full max-w-[420px] rounded-xl overflow-hidden border border-[#E5D0AE]/20 bg-[#241914] shadow-md">
-            <BezelChromeHeader slug={spec.chromeSlug} tag="STUDIO" />
-            <motion.div
-              style={imgY ? { y: imgY, scale: 1.04 } : undefined}
-              className="w-full aspect-[16/10] flex items-center justify-center will-change-transform"
-            >
-              <SmoothImage
-                src={project.previewImage ?? '/images/satu-ruang-creative.png'}
-                alt={project.previewCaption}
-                loading="lazy"
-                decoding="async"
-                className="w-full h-full object-contain p-5 sm:p-6"
-              />
-            </motion.div>
-          </div>
+          <TiltMediaFrame className="relative z-10 w-full max-w-[420px]">
+            <div className="w-full rounded-xl overflow-hidden border border-[#E5D0AE]/20 bg-[#241914] shadow-md">
+              <BezelChromeHeader slug={spec.chromeSlug} tag="STUDIO" />
+              <motion.div
+                style={imgY ? { y: imgY, scale: 1.04 } : undefined}
+                className="w-full aspect-[16/10] flex items-center justify-center will-change-transform"
+              >
+                <SmoothImage
+                  src={project.previewImage ?? '/images/satu-ruang-creative.png'}
+                  alt={project.previewCaption}
+                  loading="lazy"
+                  decoding="async"
+                  className="w-full h-full object-contain p-5 sm:p-6"
+                />
+              </motion.div>
+            </div>
+          </TiltMediaFrame>
         </div>
       </div>
     );
@@ -254,28 +310,30 @@ const ProjectCardInterior: React.FC<CardContentProps> = ({
     return (
       <div className="grid grid-cols-1 lg:grid-cols-12 h-full">
         <div className="lg:col-span-6 bg-[#16100D] border-b lg:border-b-0 lg:border-r border-[#DFC8A6]/14 p-5 sm:p-6 flex items-center justify-center overflow-hidden">
-          <div className="relative w-full max-w-[360px] rounded-xl overflow-hidden bg-[#241A15] border border-[#E5D0AE]/24 shadow-md">
-            <BezelChromeHeader slug={spec.chromeSlug} tag="MOBILE" />
-            <div className="relative aspect-[16/10] overflow-hidden bg-[#1A120E]">
-              <motion.div
-                style={imgY ? { y: imgY, scale: 1.04 } : undefined}
-                className="w-full h-full will-change-transform"
-              >
-                <SmoothImage
-                  src={project.previewImage ?? '/images/somasii.jpg'}
-                  alt={project.previewCaption}
-                  loading="lazy"
-                  decoding="async"
-                  className="w-full h-full object-contain bg-[#16100D] p-1"
+          <TiltMediaFrame className="relative w-full max-w-[360px]">
+            <div className="w-full rounded-xl overflow-hidden bg-[#241A15] border border-[#E5D0AE]/24 shadow-md">
+              <BezelChromeHeader slug={spec.chromeSlug} tag="MOBILE" />
+              <div className="relative aspect-[16/10] overflow-hidden bg-[#1A120E]">
+                <motion.div
+                  style={imgY ? { y: imgY, scale: 1.04 } : undefined}
+                  className="w-full h-full will-change-transform"
+                >
+                  <SmoothImage
+                    src={project.previewImage ?? '/images/somasii.jpg'}
+                    alt={project.previewCaption}
+                    loading="lazy"
+                    decoding="async"
+                    className="w-full h-full object-contain bg-[#16100D] p-1"
+                  />
+                </motion.div>
+                {/* Subtle Warm Espresso Matte Rim Tint harmonizing bright app screen */}
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 bg-linear-to-t from-[#1A120E]/36 via-transparent to-[#1A120E]/16"
                 />
-              </motion.div>
-              {/* Subtle Warm Espresso Matte Rim Tint harmonizing bright app screen */}
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-0 bg-linear-to-t from-[#1A120E]/36 via-transparent to-[#1A120E]/16"
-              />
+              </div>
             </div>
-          </div>
+          </TiltMediaFrame>
         </div>
 
         <SpotlightCard

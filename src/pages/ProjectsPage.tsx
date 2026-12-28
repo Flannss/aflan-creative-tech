@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useCallback, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import {
@@ -8,6 +8,8 @@ import {
   Eye,
   ExternalLink,
   FileText,
+  LayoutGrid,
+  List,
   Search,
   X,
 } from 'lucide-react';
@@ -31,16 +33,27 @@ import { TypographicDossierPlate } from '@/components/projects/TypographicDossie
 import { BookmarkButton } from '@/components/ui/BookmarkButton';
 import { SmoothImage } from '@/components/ui/SmoothImage';
 import { useBookmarkedProjects } from '@/hooks/useBookmarkedProjects';
+import { useCanHoverFine } from '@/hooks/useMediaQuery';
 import { EASE_LUXURY } from '@/utils/motion';
 import { prefetchRoute } from '@/utils/routePrefetch';
 
 type ShowcaseFilter = 'Semua' | ProjectShowcaseGroup;
+type ProjectsViewMode = 'gallery' | 'list';
 
 const SHOWCASE_TABS: ReadonlyArray<{ id: ShowcaseFilter; label: string }> = [
   { id: 'Semua', label: 'Semua' },
   { id: 'Produk Web', label: 'Produk Web' },
   { id: 'Studio & Brand', label: 'Studio & Brand' },
   { id: 'Sistem & Riset', label: 'Sistem & Riset' },
+] as const;
+
+const VIEW_MODE_TABS: ReadonlyArray<{
+  id: ProjectsViewMode;
+  label: string;
+  icon: typeof LayoutGrid;
+}> = [
+  { id: 'gallery', label: 'Galeri', icon: LayoutGrid },
+  { id: 'list', label: 'Daftar', icon: List },
 ] as const;
 
 const BUBBLE_SPRING = {
@@ -66,15 +79,70 @@ const SATU_RUANG_PDF_ENTRY: AchievementEntry = {
   certificateFileName: satuRuangStudioProfile.companyProfileFileName,
 };
 
+/**
+ * Subtle Desktop 3D Perspective Tilt Wrapper for Media Frames (`max 3deg`, zero layout shift).
+ */
+const ProjectTiltFrame: React.FC<{ children: React.ReactNode; className?: string }> = ({
+  children,
+  className = '',
+}) => {
+  const canHoverFine = useCanHoverFine();
+  const prefersReducedMotion = useReducedMotion();
+  const active = canHoverFine && !prefersReducedMotion;
+  const innerRef = useRef<HTMLDivElement | null>(null);
+  const rectRef = useRef<DOMRect | null>(null);
+
+  const handleEnter = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (!active) return;
+    rectRef.current = e.currentTarget.getBoundingClientRect();
+  };
+
+  const handleMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (!active || !innerRef.current) return;
+    const rect = rectRef.current ?? e.currentTarget.getBoundingClientRect();
+    rectRef.current = rect;
+    const rx = ((e.clientX - rect.left) / Math.max(1, rect.width) - 0.5) * 2;
+    const ry = ((e.clientY - rect.top) / Math.max(1, rect.height) - 0.5) * 2;
+    const rotY = Math.max(-3, Math.min(3, rx * 3));
+    const rotX = Math.max(-3, Math.min(3, -ry * 3));
+    innerRef.current.style.transform = `perspective(960px) rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg)`;
+  };
+
+  const handleLeave = () => {
+    rectRef.current = null;
+    if (!innerRef.current) return;
+    innerRef.current.style.transform = 'perspective(960px) rotateX(0deg) rotateY(0deg)';
+  };
+
+  return (
+    <div
+      onMouseEnter={active ? handleEnter : undefined}
+      onMouseMove={active ? handleMove : undefined}
+      onMouseLeave={active ? handleLeave : undefined}
+      className={className}
+    >
+      <div
+        ref={innerRef}
+        className="w-full h-full transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform motion-reduce:transform-none"
+      >
+        {children}
+      </div>
+    </div>
+  );
+};
+
 export const ProjectsPage: React.FC = () => {
   const [selectedGroup, setSelectedGroup] = useState<ShowcaseFilter>('Semua');
   const [hoveredGroup, setHoveredGroup] = useState<ShowcaseFilter | null>(null);
+  const [viewMode, setViewMode] = useState<ProjectsViewMode>('gallery');
   const [onlySaved, setOnlySaved] = useState<boolean>(false);
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [previewProject, setPreviewProject] = useState<ProjectEntry | null>(null);
+  const [hoveredListProject, setHoveredListProject] = useState<ProjectEntry | null>(null);
   const [satuRuangPdfOpen, setSatuRuangPdfOpen] = useState<boolean>(false);
 
   const prefersReducedMotion = useReducedMotion();
+  const canHoverFine = useCanHoverFine();
   const { bookmarkedSlugs, count: bookmarkedCount } = useBookmarkedProjects();
 
   const normalizedQuery = searchQuery.trim().toLowerCase();
@@ -107,7 +175,6 @@ export const ProjectsPage: React.FC = () => {
       return true;
     });
 
-    // Prioritize ASIS Builder as spotlight when viewing all projects
     if (selectedGroup === 'Semua' && !onlySaved && normalizedQuery.length === 0) {
       return [...matched].sort((a, b) =>
         a.slug === 'asis-builder-page-generator'
@@ -135,6 +202,25 @@ export const ProjectsPage: React.FC = () => {
 
   const spotlightProject = filteredProjects[0] ?? null;
   const remainingProjects = filteredProjects.slice(1);
+  const activePreviewIndex = useMemo(
+    () =>
+      previewProject
+        ? filteredProjects.findIndex((p) => p.slug === previewProject.slug)
+        : -1,
+    [filteredProjects, previewProject],
+  );
+
+  const handlePreviewPrev = useCallback(() => {
+    if (filteredProjects.length <= 1 || activePreviewIndex < 0) return;
+    const prevIdx = (activePreviewIndex - 1 + filteredProjects.length) % filteredProjects.length;
+    setPreviewProject(filteredProjects[prevIdx]);
+  }, [activePreviewIndex, filteredProjects]);
+
+  const handlePreviewNext = useCallback(() => {
+    if (filteredProjects.length <= 1 || activePreviewIndex < 0) return;
+    const nextIdx = (activePreviewIndex + 1) % filteredProjects.length;
+    setPreviewProject(filteredProjects[nextIdx]);
+  }, [activePreviewIndex, filteredProjects]);
 
   const hasActiveFilters =
     selectedGroup !== 'Semua' || onlySaved || normalizedQuery.length > 0;
@@ -147,7 +233,7 @@ export const ProjectsPage: React.FC = () => {
 
   return (
     <div className="w-full overflow-x-clip">
-      {/* Dark Editorial Header + Bubble Tab Filter + Search */}
+      {/* Dark Editorial Header + Category Filter + GALERI/DAFTAR Switcher + Search */}
       <section
         data-cursor-tone="dark"
         className="relative bg-[#241914] text-[#FAF6F0] pt-24 sm:pt-28 lg:pt-32 pb-10 sm:pb-14 px-5 sm:px-8 lg:px-10 2xl:px-12 overflow-hidden"
@@ -183,61 +269,101 @@ export const ProjectsPage: React.FC = () => {
             </Reveal>
           </div>
 
-          {/* Filter Strip: Zero-Crop 2-Col Grid on Mobile + Inline Bubble Pill on Desktop, Full-Width Search */}
-          <div className="mt-8 lg:mt-10 space-y-3.5 lg:space-y-0 lg:flex lg:items-center lg:justify-between lg:gap-4">
-            <nav
-              aria-label="Filter proyek berdasarkan kategori"
-              onMouseLeave={() => setHoveredGroup(null)}
-              className="surface-inset-well grid grid-cols-2 sm:inline-flex sm:flex-wrap items-center gap-1.5 sm:gap-1 rounded-2xl sm:rounded-full p-1.5 w-full sm:w-auto"
-            >
-              {SHOWCASE_TABS.map((tab) => {
-                const isActive = selectedGroup === tab.id;
-                const isGhost = !isActive && hoveredGroup === tab.id;
-                return (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    onClick={() => setSelectedGroup(tab.id)}
-                    onMouseEnter={() => setHoveredGroup(tab.id)}
-                    onFocus={() => setHoveredGroup(tab.id)}
-                    aria-pressed={isActive}
-                    className={`relative isolate inline-flex items-center justify-center gap-1.5 min-h-[42px] px-3 sm:px-4 py-1.5 rounded-xl sm:rounded-full font-mono text-[10.5px] sm:text-[11px] tracking-[0.11em] sm:tracking-[0.13em] uppercase transition-colors cursor-pointer ${
-                      isActive
-                        ? 'text-[#241914] font-medium'
-                        : 'text-[#EFE6D8]/82 hover:text-[#E5D0AE]'
-                    }`}
-                  >
-                    {isGhost && (
-                      <motion.span
-                        layoutId="projects-bubble-hover"
-                        aria-hidden="true"
-                        transition={prefersReducedMotion ? { duration: 0 } : BUBBLE_SPRING}
-                        className="pointer-events-none absolute inset-0 z-0 rounded-xl sm:rounded-full bg-[#E5D0AE]/12 border border-[#E5D0AE]/20"
-                      />
-                    )}
-                    {isActive && (
-                      <motion.span
-                        layoutId="projects-editorial-tab"
-                        aria-hidden="true"
-                        transition={prefersReducedMotion ? { duration: 0 } : BUBBLE_SPRING}
-                        className="pointer-events-none absolute inset-0 z-0 rounded-xl sm:rounded-full bg-[#E5D0AE]"
-                      />
-                    )}
-                    <span className="relative z-10 whitespace-nowrap">{tab.label}</span>
-                    <span
-                      className={`relative z-10 font-mono text-[9.5px] tabular-nums ${
-                        isActive ? 'text-[#241914]/75' : 'text-[#C4AB90]/80'
+          {/* Filter Strip + GALERI / DAFTAR Bubble Switcher + Search */}
+          <div className="mt-8 lg:mt-10 space-y-3.5">
+            <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3.5">
+              <nav
+                aria-label="Filter proyek berdasarkan kategori"
+                onMouseLeave={() => setHoveredGroup(null)}
+                className="surface-inset-well grid grid-cols-2 sm:inline-flex sm:flex-wrap items-center gap-1.5 sm:gap-1 rounded-2xl sm:rounded-full p-1.5 w-full sm:w-auto"
+              >
+                {SHOWCASE_TABS.map((tab) => {
+                  const isActive = selectedGroup === tab.id;
+                  const isGhost = !isActive && hoveredGroup === tab.id;
+                  return (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      onClick={() => setSelectedGroup(tab.id)}
+                      onMouseEnter={() => setHoveredGroup(tab.id)}
+                      onFocus={() => setHoveredGroup(tab.id)}
+                      aria-pressed={isActive}
+                      className={`relative isolate inline-flex items-center justify-center gap-1.5 min-h-[42px] px-3 sm:px-4 py-1.5 rounded-xl sm:rounded-full font-mono text-[10.5px] sm:text-[11px] tracking-[0.11em] sm:tracking-[0.13em] uppercase transition-colors cursor-pointer ${
+                        isActive
+                          ? 'text-[#241914] font-medium'
+                          : 'text-[#EFE6D8]/82 hover:text-[#E5D0AE]'
                       }`}
                     >
-                      {groupCounts[tab.id]}
-                    </span>
-                  </button>
-                );
-              })}
-            </nav>
+                      {isGhost && (
+                        <motion.span
+                          layoutId="projects-bubble-hover"
+                          aria-hidden="true"
+                          transition={prefersReducedMotion ? { duration: 0 } : BUBBLE_SPRING}
+                          className="pointer-events-none absolute inset-0 z-0 rounded-xl sm:rounded-full bg-[#E5D0AE]/12 border border-[#E5D0AE]/20"
+                        />
+                      )}
+                      {isActive && (
+                        <motion.span
+                          layoutId="projects-editorial-tab"
+                          aria-hidden="true"
+                          transition={prefersReducedMotion ? { duration: 0 } : BUBBLE_SPRING}
+                          className="pointer-events-none absolute inset-0 z-0 rounded-xl sm:rounded-full bg-[#E5D0AE]"
+                        />
+                      )}
+                      <span className="relative z-10 whitespace-nowrap">{tab.label}</span>
+                      <span
+                        className={`relative z-10 font-mono text-[9.5px] tabular-nums ${
+                          isActive ? 'text-[#241914]/75' : 'text-[#C4AB90]/80'
+                        }`}
+                      >
+                        {groupCounts[tab.id]}
+                      </span>
+                    </button>
+                  );
+                })}
+              </nav>
 
-            <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 w-full lg:w-auto">
-              <div className="relative w-full sm:w-64">
+              {/* GALERI / DAFTAR View Switcher */}
+              <div
+                role="group"
+                aria-label="Mode tampilan daftar karya"
+                className="surface-inset-well grid grid-cols-2 sm:inline-flex items-center gap-1 rounded-2xl sm:rounded-full p-1.5 w-full sm:w-auto shrink-0"
+              >
+                {VIEW_MODE_TABS.map(({ id, label, icon: Icon }) => {
+                  const isActive = viewMode === id;
+                  return (
+                    <button
+                      key={id}
+                      type="button"
+                      onClick={() => {
+                        setViewMode(id);
+                        setHoveredListProject(null);
+                      }}
+                      aria-pressed={isActive}
+                      className={`relative isolate inline-flex items-center justify-center gap-1.5 min-h-[40px] px-4 py-1.5 rounded-xl sm:rounded-full font-mono text-[10.5px] tracking-[0.14em] uppercase transition-colors cursor-pointer ${
+                        isActive
+                          ? 'text-[#241914] font-medium'
+                          : 'text-[#EFE6D8]/82 hover:text-[#E5D0AE]'
+                      }`}
+                    >
+                      {isActive && (
+                        <motion.span
+                          layoutId="projects-view-mode-pill"
+                          aria-hidden="true"
+                          transition={prefersReducedMotion ? { duration: 0 } : BUBBLE_SPRING}
+                          className="pointer-events-none absolute inset-0 z-0 rounded-xl sm:rounded-full bg-[#E5D0AE]"
+                        />
+                      )}
+                      <Icon className="relative z-10 size-3.5 shrink-0" aria-hidden="true" />
+                      <span className="relative z-10 whitespace-nowrap">{label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+              <div className="relative w-full sm:w-72">
                 <Search
                   className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 size-4 text-[#E5D0AE]/65"
                   aria-hidden="true"
@@ -299,7 +425,7 @@ export const ProjectsPage: React.FC = () => {
         tone="dark"
       />
 
-      {/* Modern Quiet-Luxury Editorial Showcase Body (Zero Book Style) */}
+      {/* Modern Quiet-Luxury Editorial Showcase Body (GALERI & DAFTAR Modes) */}
       <section
         data-cursor-tone="dark"
         className="relative bg-[#302119] text-[#FAF6F0] py-12 sm:py-16 lg:py-20 px-5 sm:px-8 lg:px-10 2xl:px-12 min-h-[55svh] overflow-hidden"
@@ -341,277 +467,130 @@ export const ProjectsPage: React.FC = () => {
             </div>
           ) : (
             <AnimatePresence mode="wait">
-              <motion.div
-                key={`${selectedGroup}-${onlySaved}-${normalizedQuery}`}
-                initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -6 }}
-                transition={{ duration: 0.24, ease: EASE_LUXURY }}
-                className="space-y-8 lg:space-y-10"
-              >
-                {/* 1. FEATURED SPOTLIGHT CARD — Wide Editorial 2-Column Split */}
-                {spotlightProject && (
-                  <article className="group rounded-2xl border border-[#E5D0AE]/24 bg-[#241914] overflow-hidden shadow-[0_18px_42px_-16px_rgba(10,6,4,0.6)]">
-                    <div className="grid grid-cols-1 lg:grid-cols-12 items-stretch">
-                      {/* Left Media Stage */}
-                      <div className="lg:col-span-6 relative bg-[#1B120E] border-b lg:border-b-0 lg:border-r border-[#E5D0AE]/14 flex flex-col">
-                        <div className="bezel-window-bar">
-                          <span className="font-mono text-[9.5px] tracking-[0.16em] uppercase text-[#E5D0AE] tabular-nums">
-                            SOROTAN UTAMA · {spotlightProject.index}
-                          </span>
-                          <span className="font-mono text-[9px] tracking-[0.14em] uppercase text-[#C4AB90]">
-                            {spotlightProject.statusBadge}
-                          </span>
-                        </div>
-
-                        <button
-                          type="button"
-                          onClick={() => setPreviewProject(spotlightProject)}
-                          data-cursor="ZOOM"
-                          aria-label={`Pratinjau cepat ${spotlightProject.title}`}
-                          className="relative flex-1 min-h-[230px] aspect-[16/10] w-full overflow-hidden text-left cursor-zoom-in"
-                          style={{ backgroundColor: spotlightProject.previewBg ?? '#241914' }}
-                        >
-                          {spotlightProject.previewImage ? (
-                            <SmoothImage
-                              src={spotlightProject.previewImage}
-                              alt={spotlightProject.previewCaption}
-                              decoding="async"
-                              style={{
-                                objectPosition: spotlightProject.previewObjectPosition ?? 'center',
-                              }}
-                              className={`w-full h-full transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.02] motion-reduce:transform-none ${
-                                spotlightProject.previewImageFit === 'contain'
-                                  ? 'object-contain p-8 sm:p-12'
-                                  : 'object-cover'
-                              }`}
-                            />
-                          ) : (
-                            <TypographicDossierPlate
-                              project={spotlightProject}
-                              compact
-                              className="w-full h-full border-0"
-                            />
-                          )}
-                          <span
-                            aria-hidden="true"
-                            className="pointer-events-none absolute bottom-3 right-3 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#241914]/88 border border-[#E5D0AE]/32 font-mono text-[9.5px] tracking-[0.14em] uppercase text-[#E5D0AE]"
-                          >
-                            <Eye className="size-3" />
-                            <span>Pratinjau</span>
-                          </span>
-                        </button>
-                      </div>
-
-                      {/* Right Structured Dossier */}
-                      <div className="lg:col-span-6 p-6 sm:p-8 flex flex-col justify-between gap-6 min-w-0">
-                        <div className="space-y-4 min-w-0">
-                          <div className="flex flex-wrap items-center justify-between gap-2">
-                            <span className="inline-block px-3 py-1 rounded-full bg-[#302119] border border-[#E5D0AE]/30 font-mono text-[9.5px] tracking-[0.14em] uppercase text-[#E5D0AE]">
-                              {spotlightProject.statusBadge}
-                            </span>
-                            <div className="flex items-center gap-2">
-                              <span className="font-mono text-[10px] tracking-[0.14em] uppercase text-[#C4AB90]">
-                                {spotlightProject.yearLabel}
+              {viewMode === 'gallery' ? (
+                <motion.div
+                  key={`gallery-${selectedGroup}-${onlySaved}-${normalizedQuery}`}
+                  initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -6 }}
+                  transition={{ duration: 0.24, ease: EASE_LUXURY }}
+                  className="space-y-8 lg:space-y-10"
+                >
+                  {/* 1. FEATURED SPOTLIGHT CARD — Wide Editorial 2-Column Split */}
+                  {spotlightProject && (
+                    <Reveal variant="scale-settle">
+                      <article className="group rounded-2xl border border-[#E5D0AE]/24 bg-[#241914] overflow-hidden shadow-[0_18px_42px_-16px_rgba(10,6,4,0.6)]">
+                        <div className="grid grid-cols-1 lg:grid-cols-12 items-stretch">
+                          {/* Left Media Stage with Subtle 3D Perspective Tilt */}
+                          <div className="lg:col-span-6 relative bg-[#1B120E] border-b lg:border-b-0 lg:border-r border-[#E5D0AE]/14 flex flex-col">
+                            <div className="bezel-window-bar">
+                              <span className="font-mono text-[9.5px] tracking-[0.16em] uppercase text-[#E5D0AE] tabular-nums">
+                                SOROTAN UTAMA · {spotlightProject.index}
                               </span>
-                              <BookmarkButton
-                                slug={spotlightProject.slug}
-                                projectTitle={spotlightProject.title}
-                                variant="icon"
-                                surface="dark"
-                                noBlur
-                              />
-                            </div>
-                          </div>
-
-                          <div className="space-y-2">
-                            <p className="font-mono text-[10px] tracking-[0.15em] uppercase text-[#C29868]">
-                              {spotlightProject.role}
-                            </p>
-                            <h2 className="font-serif text-2xl sm:text-3xl font-light leading-tight text-[#FAF6F0]">
-                              {spotlightProject.title}
-                            </h2>
-                            <p className="font-sans text-sm text-[#EFE6D8]/84 leading-relaxed line-clamp-2">
-                              {spotlightProject.summary}
-                            </p>
-                          </div>
-
-                          {/* Problem Context + Primary Outcome Strip */}
-                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-                            <div className="surface-inset-well rounded-xl p-3.5 space-y-1">
-                              <span className="block font-mono text-[9px] tracking-[0.16em] uppercase text-[#C29868]">
-                                KONTEKS &amp; MASALAH
+                              <span className="font-mono text-[9px] tracking-[0.14em] uppercase text-[#C4AB90]">
+                                {spotlightProject.statusBadge}
                               </span>
-                              <p className="font-sans text-xs text-[#EFE6D8]/82 leading-relaxed">
-                                {spotlightProject.problemContext}
-                              </p>
                             </div>
-                            <div className="surface-inset-well rounded-xl p-3.5 space-y-1">
-                              <span className="block font-mono text-[9px] tracking-[0.16em] uppercase text-[#E5D0AE]">
-                                HASIL NYATA
-                              </span>
-                              <p className="font-sans text-xs text-[#FAF6F0]/88 leading-relaxed">
-                                {spotlightProject.notableWork ?? spotlightProject.outcomes[0]}
-                              </p>
-                            </div>
-                          </div>
 
-                          <div className="flex flex-wrap gap-1.5 pt-1">
-                            {spotlightProject.stack.map((tech) => (
-                              <span
-                                key={tech}
-                                className="px-2.5 py-1 rounded-full bg-[#302119] border border-[#E5D0AE]/20 font-mono text-[9.5px] tracking-[0.12em] uppercase text-[#EFE6D8]/90"
+                            <ProjectTiltFrame className="flex-1 flex">
+                              <button
+                                type="button"
+                                onClick={() => setPreviewProject(spotlightProject)}
+                                data-cursor-label="closer"
+                                aria-label={`Lihat lebih dekat ${spotlightProject.title}`}
+                                className="relative flex-1 min-h-[230px] aspect-[16/10] w-full overflow-hidden text-left cursor-zoom-in"
+                                style={{ backgroundColor: spotlightProject.previewBg ?? '#241914' }}
                               >
-                                {tech}
-                              </span>
-                            ))}
+                                {spotlightProject.previewImage ? (
+                                  <SmoothImage
+                                    src={spotlightProject.previewImage}
+                                    alt={spotlightProject.previewCaption}
+                                    decoding="async"
+                                    style={{
+                                      objectPosition: spotlightProject.previewObjectPosition ?? 'center',
+                                    }}
+                                    className={`w-full h-full transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.02] motion-reduce:transform-none ${
+                                      spotlightProject.previewImageFit === 'contain'
+                                        ? 'object-contain p-8 sm:p-12'
+                                        : 'object-cover'
+                                    }`}
+                                  />
+                                ) : (
+                                  <TypographicDossierPlate
+                                    project={spotlightProject}
+                                    compact
+                                    className="w-full h-full border-0"
+                                  />
+                                )}
+                                <span
+                                  aria-hidden="true"
+                                  className="pointer-events-none absolute bottom-3 right-3 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#241914]/90 border border-[#E5D0AE]/34 font-mono text-[9.5px] tracking-[0.14em] uppercase text-[#E5D0AE]"
+                                >
+                                  <Eye className="size-3" />
+                                  <span>Lihat Lebih Dekat</span>
+                                </span>
+                              </button>
+                            </ProjectTiltFrame>
                           </div>
-                        </div>
 
-                        <div className="pt-4 border-t border-[#E5D0AE]/14 flex flex-wrap items-center gap-2.5">
-                          <Link
-                            to={`/projects/${spotlightProject.slug}`}
-                            data-cursor-label="Buka ↗"
-                            onMouseEnter={() => prefetchRoute(`/projects/${spotlightProject.slug}`)}
-                            className="btn-atelier-primary inline-flex items-center gap-2 min-h-[44px] px-5 py-2.5 rounded-full bg-[#E5D0AE] text-[#241914] hover:bg-[#FAF6F0] font-mono text-[10.5px] tracking-[0.15em] uppercase font-medium transition-colors"
-                          >
-                            <KineticLabel>Buka Studi Kasus</KineticLabel>
-                            <ArrowUpRight className="size-3.5 shrink-0" aria-hidden="true" />
-                          </Link>
-
-                          {spotlightProject.slug === 'satu-ruang-creative' && (
-                            <button
-                              type="button"
-                              onClick={() => setSatuRuangPdfOpen(true)}
-                              data-cursor-label="Buka PDF"
-                              className="btn-atelier-ghost inline-flex items-center gap-1.5 min-h-[44px] px-4 py-2.5 rounded-full border border-[#E5D0AE]/35 text-[#E5D0AE] hover:border-[#E5D0AE] hover:text-[#FAF6F0] font-mono text-[10px] tracking-[0.14em] uppercase transition-colors cursor-pointer"
-                            >
-                              <FileText className="size-3.5 shrink-0" aria-hidden="true" />
-                              <span>Company Profile (PDF)</span>
-                            </button>
-                          )}
-
-                          {spotlightProject.liveUrl && (
-                            <a
-                              href={spotlightProject.liveUrl}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              data-cursor="open"
-                              className="btn-atelier-ghost inline-flex items-center gap-1.5 min-h-[44px] px-4 py-2.5 rounded-full border border-[#E5D0AE]/28 text-[#EFE6D8] hover:border-[#E5D0AE] hover:text-[#E5D0AE] font-mono text-[10px] tracking-[0.14em] uppercase transition-colors"
-                            >
-                              <span>{spotlightProject.liveUrlLabel ?? 'Live App'}</span>
-                              <ExternalLink className="size-3 shrink-0" aria-hidden="true" />
-                            </a>
-                          )}
-                        </div>
-                      </div>
-                    </div>
-                  </article>
-                )}
-
-                {/* 2. ASYMMETRIC EDITORIAL GRID FOR REMAINING PROJECTS */}
-                {remainingProjects.length > 0 && (
-                  <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-stretch">
-                    {remainingProjects.map((project, idx) => {
-                      const isWideSlot = idx % 4 === 0 || idx % 4 === 3;
-                      const colSpanClass =
-                        remainingProjects.length === 1
-                          ? 'lg:col-span-12'
-                          : isWideSlot
-                            ? 'lg:col-span-7'
-                            : 'lg:col-span-5';
-                      const isSatuRuang = project.slug === 'satu-ruang-creative';
-
-                      return (
-                        <article
-                          key={project.slug}
-                          className={`${colSpanClass} group rounded-2xl border border-[#E5D0AE]/18 bg-[#241914] hover:border-[#E5D0AE]/42 transition-colors overflow-hidden flex flex-col min-w-0`}
-                        >
-                          {/* Crisp 16:10 Media Frame */}
-                          <button
-                            type="button"
-                            onClick={() => setPreviewProject(project)}
-                            data-cursor="ZOOM"
-                            aria-label={`Pratinjau cepat ${project.title}`}
-                            className="relative block w-full aspect-[16/10] overflow-hidden border-b border-[#E5D0AE]/14 cursor-zoom-in"
-                            style={{ backgroundColor: project.previewBg ?? '#1B120E' }}
-                          >
-                            {project.previewImage ? (
-                              <SmoothImage
-                                src={project.previewImage}
-                                alt={project.previewCaption}
-                                loading="lazy"
-                                decoding="async"
-                                style={{
-                                  objectPosition: project.previewObjectPosition ?? 'center',
-                                }}
-                                className={`w-full h-full transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.025] motion-reduce:transform-none ${
-                                  project.previewImageFit === 'contain'
-                                    ? 'object-contain p-7 sm:p-10'
-                                    : 'object-cover'
-                                }`}
-                              />
-                            ) : (
-                              <TypographicDossierPlate
-                                project={project}
-                                compact
-                                className="w-full h-full border-0"
-                              />
-                            )}
-
-                            <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-[#241914]/90 border border-[#E5D0AE]/28 font-mono text-[9px] tracking-[0.14em] uppercase text-[#E5D0AE]">
-                              {project.statusBadge}
-                            </span>
-
-                            <span
-                              aria-hidden="true"
-                              className="pointer-events-none absolute top-3 right-3 px-2.5 py-1 rounded-full bg-[#241914]/86 border border-[#E5D0AE]/24 font-mono text-[9px] tracking-[0.16em] uppercase text-[#C4AB90] tabular-nums"
-                            >
-                              {project.index}
-                            </span>
-                          </button>
-
-                          {/* Card Body */}
-                          <div className="p-5 sm:p-6 flex-1 flex flex-col justify-between gap-5 min-w-0">
-                            <div className="space-y-3 min-w-0">
-                              <div className="flex items-start justify-between gap-2">
-                                <div className="min-w-0 space-y-1">
-                                  <p className="font-mono text-[9.5px] tracking-[0.14em] uppercase text-[#C29868] truncate">
-                                    {project.role}
-                                  </p>
-                                  <h3 className="font-serif text-xl sm:text-2xl font-light leading-snug text-[#FAF6F0]">
-                                    {project.title}
-                                  </h3>
+                          {/* Right Structured Dossier */}
+                          <div className="lg:col-span-6 p-6 sm:p-8 flex flex-col justify-between gap-6 min-w-0">
+                            <div className="space-y-4 min-w-0">
+                              <div className="flex flex-wrap items-center justify-between gap-2">
+                                <span className="inline-block px-3 py-1 rounded-full bg-[#302119] border border-[#E5D0AE]/30 font-mono text-[9.5px] tracking-[0.14em] uppercase text-[#E5D0AE]">
+                                  {spotlightProject.statusBadge}
+                                </span>
+                                <div className="flex items-center gap-2">
+                                  <span className="font-mono text-[10px] tracking-[0.14em] uppercase text-[#C4AB90]">
+                                    {spotlightProject.yearLabel}
+                                  </span>
+                                  <BookmarkButton
+                                    slug={spotlightProject.slug}
+                                    projectTitle={spotlightProject.title}
+                                    variant="icon"
+                                    surface="dark"
+                                    noBlur
+                                  />
                                 </div>
-                                <BookmarkButton
-                                  slug={project.slug}
-                                  projectTitle={project.title}
-                                  variant="icon"
-                                  surface="dark"
-                                  noBlur
-                                />
                               </div>
 
-                              <p className="font-sans text-xs sm:text-sm text-[#EFE6D8]/82 leading-relaxed line-clamp-2">
-                                {project.summary}
-                              </p>
-
-                              {/* Verified Key Outcome Bullet */}
-                              <div className="rounded-xl bg-[#1B120E]/85 border border-[#E5D0AE]/12 px-3.5 py-2.5 flex items-start gap-2">
-                                <CheckCircle2
-                                  className="size-3.5 text-[#E5D0AE] shrink-0 mt-0.5"
-                                  aria-hidden="true"
-                                />
-                                <p className="font-sans text-xs text-[#EFE6D8]/84 leading-relaxed line-clamp-2">
-                                  {project.outcomes[0]}
+                              <div className="space-y-2">
+                                <p className="font-mono text-[10px] tracking-[0.15em] uppercase text-[#C29868]">
+                                  {spotlightProject.role}
+                                </p>
+                                <h2 className="font-serif text-2xl sm:text-3xl font-light leading-tight text-[#FAF6F0]">
+                                  {spotlightProject.title}
+                                </h2>
+                                <p className="font-sans text-sm text-[#EFE6D8]/84 leading-relaxed line-clamp-2">
+                                  {spotlightProject.summary}
                                 </p>
                               </div>
 
-                              <div className="flex flex-wrap gap-1.5">
-                                {project.stack.map((tech) => (
+                              {/* Problem Context + Primary Outcome Strip */}
+                              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                                <div className="surface-inset-well rounded-xl p-3.5 space-y-1">
+                                  <span className="block font-mono text-[9px] tracking-[0.16em] uppercase text-[#C29868]">
+                                    KONTEKS &amp; MASALAH
+                                  </span>
+                                  <p className="font-sans text-xs text-[#EFE6D8]/82 leading-relaxed">
+                                    {spotlightProject.problemContext}
+                                  </p>
+                                </div>
+                                <div className="surface-inset-well rounded-xl p-3.5 space-y-1">
+                                  <span className="block font-mono text-[9px] tracking-[0.16em] uppercase text-[#E5D0AE]">
+                                    HASIL NYATA
+                                  </span>
+                                  <p className="font-sans text-xs text-[#FAF6F0]/88 leading-relaxed">
+                                    {spotlightProject.notableWork ?? spotlightProject.outcomes[0]}
+                                  </p>
+                                </div>
+                              </div>
+
+                              <div className="flex flex-wrap gap-1.5 pt-1">
+                                {spotlightProject.stack.map((tech) => (
                                   <span
                                     key={tech}
-                                    className="px-2.5 py-0.5 rounded-full bg-[#302119] border border-[#E5D0AE]/18 font-mono text-[9px] tracking-[0.12em] uppercase text-[#C4AB90]"
+                                    className="px-2.5 py-1 rounded-full bg-[#302119] border border-[#E5D0AE]/20 font-mono text-[9.5px] tracking-[0.12em] uppercase text-[#EFE6D8]/90"
                                   >
                                     {tech}
                                   </span>
@@ -619,54 +598,410 @@ export const ProjectsPage: React.FC = () => {
                               </div>
                             </div>
 
-                            {/* Direct Action Row */}
-                            <div className="pt-3.5 border-t border-[#E5D0AE]/12 flex flex-wrap items-center justify-between gap-2.5">
+                            <div className="pt-4 border-t border-[#E5D0AE]/14 flex flex-wrap items-center gap-2.5">
                               <Link
-                                to={`/projects/${project.slug}`}
+                                to={`/projects/${spotlightProject.slug}`}
                                 data-cursor-label="Buka ↗"
-                                onMouseEnter={() => prefetchRoute(`/projects/${project.slug}`)}
-                                className="inline-flex items-center gap-1.5 min-h-[40px] font-mono text-[10.5px] tracking-[0.15em] uppercase text-[#E5D0AE] hover:text-[#FAF6F0] transition-colors"
+                                data-magnetic="true"
+                                onMouseEnter={() => prefetchRoute(`/projects/${spotlightProject.slug}`)}
+                                className="btn-atelier-primary inline-flex items-center gap-2 min-h-[44px] px-5 py-2.5 rounded-full bg-[#E5D0AE] text-[#241914] hover:bg-[#FAF6F0] font-mono text-[10.5px] tracking-[0.15em] uppercase font-medium transition-colors"
                               >
-                                <span className="border-b border-[#E5D0AE]/45 pb-0.5">
-                                  Studi Kasus
-                                </span>
+                                <KineticLabel>Buka Studi Kasus</KineticLabel>
                                 <ArrowUpRight className="size-3.5 shrink-0" aria-hidden="true" />
                               </Link>
 
-                              <div className="flex flex-wrap items-center gap-2">
+                              {spotlightProject.slug === 'satu-ruang-creative' && (
+                                <button
+                                  type="button"
+                                  onClick={() => setSatuRuangPdfOpen(true)}
+                                  data-cursor-label="Buka PDF"
+                                  className="btn-atelier-ghost inline-flex items-center gap-1.5 min-h-[44px] px-4 py-2.5 rounded-full border border-[#E5D0AE]/35 text-[#E5D0AE] hover:border-[#E5D0AE] hover:text-[#FAF6F0] font-mono text-[10px] tracking-[0.14em] uppercase transition-colors cursor-pointer"
+                                >
+                                  <FileText className="size-3.5 shrink-0" aria-hidden="true" />
+                                  <span>Company Profile (PDF)</span>
+                                </button>
+                              )}
+
+                              {spotlightProject.liveUrl && (
+                                <a
+                                  href={spotlightProject.liveUrl}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  data-cursor="open"
+                                  className="btn-atelier-ghost inline-flex items-center gap-1.5 min-h-[44px] px-4 py-2.5 rounded-full border border-[#E5D0AE]/28 text-[#EFE6D8] hover:border-[#E5D0AE] hover:text-[#E5D0AE] font-mono text-[10px] tracking-[0.14em] uppercase transition-colors"
+                                >
+                                  <span>{spotlightProject.liveUrlLabel ?? 'Live App'}</span>
+                                  <ExternalLink className="size-3 shrink-0" aria-hidden="true" />
+                                </a>
+                              )}
+                            </div>
+                          </div>
+                        </div>
+                      </article>
+                    </Reveal>
+                  )}
+
+                  {/* 2. ASYMMETRIC EDITORIAL GRID FOR REMAINING PROJECTS */}
+                  {remainingProjects.length > 0 && (
+                    <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-stretch">
+                      {remainingProjects.map((project, idx) => {
+                        const isWideSlot = idx % 4 === 0 || idx % 4 === 3;
+                        const colSpanClass =
+                          remainingProjects.length === 1
+                            ? 'lg:col-span-12'
+                            : isWideSlot
+                              ? 'lg:col-span-7'
+                              : 'lg:col-span-5';
+                        const isSatuRuang = project.slug === 'satu-ruang-creative';
+
+                        return (
+                          <Reveal
+                            key={project.slug}
+                            variant="scale-settle"
+                            delay={Math.min(idx * 0.05, 0.18)}
+                            className={`${colSpanClass} min-w-0`}
+                          >
+                            <article className="h-full group rounded-2xl border border-[#E5D0AE]/18 bg-[#241914] hover:border-[#E5D0AE]/42 transition-colors overflow-hidden flex flex-col min-w-0">
+                              {/* Crisp 16:10 Media Frame with Subtle Desktop 3D Tilt */}
+                              <ProjectTiltFrame className="w-full">
+                                <button
+                                  type="button"
+                                  onClick={() => setPreviewProject(project)}
+                                  data-cursor-label="closer"
+                                  aria-label={`Lihat lebih dekat ${project.title}`}
+                                  className="relative block w-full aspect-[16/10] overflow-hidden border-b border-[#E5D0AE]/14 cursor-zoom-in"
+                                  style={{ backgroundColor: project.previewBg ?? '#1B120E' }}
+                                >
+                                  {project.previewImage ? (
+                                    <SmoothImage
+                                      src={project.previewImage}
+                                      alt={project.previewCaption}
+                                      loading="lazy"
+                                      decoding="async"
+                                      style={{
+                                        objectPosition: project.previewObjectPosition ?? 'center',
+                                      }}
+                                      className={`w-full h-full transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.025] motion-reduce:transform-none ${
+                                        project.previewImageFit === 'contain'
+                                          ? 'object-contain p-7 sm:p-10'
+                                          : 'object-cover'
+                                      }`}
+                                    />
+                                  ) : (
+                                    <TypographicDossierPlate
+                                      project={project}
+                                      compact
+                                      className="w-full h-full border-0"
+                                    />
+                                  )}
+
+                                  <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-[#241914]/90 border border-[#E5D0AE]/28 font-mono text-[9px] tracking-[0.14em] uppercase text-[#E5D0AE]">
+                                    {project.statusBadge}
+                                  </span>
+
+                                  <span
+                                    aria-hidden="true"
+                                    className="pointer-events-none absolute top-3 right-3 px-2.5 py-1 rounded-full bg-[#241914]/86 border border-[#E5D0AE]/24 font-mono text-[9px] tracking-[0.16em] uppercase text-[#C4AB90] tabular-nums"
+                                  >
+                                    {project.index}
+                                  </span>
+                                </button>
+                              </ProjectTiltFrame>
+
+                              {/* Card Body */}
+                              <div className="p-5 sm:p-6 flex-1 flex flex-col justify-between gap-5 min-w-0">
+                                <div className="space-y-3 min-w-0">
+                                  <div className="flex items-start justify-between gap-2">
+                                    <div className="min-w-0 space-y-1">
+                                      <p className="font-mono text-[9.5px] tracking-[0.14em] uppercase text-[#C29868] truncate">
+                                        {project.role}
+                                      </p>
+                                      <h3 className="font-serif text-xl sm:text-2xl font-light leading-snug text-[#FAF6F0]">
+                                        {project.title}
+                                      </h3>
+                                    </div>
+                                    <BookmarkButton
+                                      slug={project.slug}
+                                      projectTitle={project.title}
+                                      variant="icon"
+                                      surface="dark"
+                                      noBlur
+                                    />
+                                  </div>
+
+                                  <p className="font-sans text-xs sm:text-sm text-[#EFE6D8]/82 leading-relaxed line-clamp-2">
+                                    {project.summary}
+                                  </p>
+
+                                  {/* Verified Key Outcome Bullet */}
+                                  <div className="rounded-xl bg-[#1B120E]/85 border border-[#E5D0AE]/12 px-3.5 py-2.5 flex items-start gap-2">
+                                    <CheckCircle2
+                                      className="size-3.5 text-[#E5D0AE] shrink-0 mt-0.5"
+                                      aria-hidden="true"
+                                    />
+                                    <p className="font-sans text-xs text-[#EFE6D8]/84 leading-relaxed line-clamp-2">
+                                      {project.outcomes[0]}
+                                    </p>
+                                  </div>
+
+                                  <div className="flex flex-wrap gap-1.5">
+                                    {project.stack.map((tech) => (
+                                      <span
+                                        key={tech}
+                                        className="px-2.5 py-0.5 rounded-full bg-[#302119] border border-[#E5D0AE]/18 font-mono text-[9px] tracking-[0.12em] uppercase text-[#C4AB90]"
+                                      >
+                                        {tech}
+                                      </span>
+                                    ))}
+                                  </div>
+                                </div>
+
+                                {/* Direct Action Row */}
+                                <div className="pt-3.5 border-t border-[#E5D0AE]/12 flex flex-wrap items-center justify-between gap-2.5">
+                                  <Link
+                                    to={`/projects/${project.slug}`}
+                                    data-cursor-label="Buka ↗"
+                                    onMouseEnter={() => prefetchRoute(`/projects/${project.slug}`)}
+                                    className="inline-flex items-center gap-1.5 min-h-[40px] font-mono text-[10.5px] tracking-[0.15em] uppercase text-[#E5D0AE] hover:text-[#FAF6F0] transition-colors"
+                                  >
+                                    <span className="border-b border-[#E5D0AE]/45 pb-0.5">
+                                      Studi Kasus
+                                    </span>
+                                    <ArrowUpRight className="size-3.5 shrink-0" aria-hidden="true" />
+                                  </Link>
+
+                                  <div className="flex flex-wrap items-center gap-2">
+                                    {isSatuRuang && (
+                                      <button
+                                        type="button"
+                                        onClick={() => setSatuRuangPdfOpen(true)}
+                                        data-cursor-label="Buka PDF"
+                                        className="inline-flex items-center gap-1.5 min-h-[38px] px-3 py-1 rounded-full border border-[#E5D0AE]/32 bg-[#302119] text-[#E5D0AE] hover:border-[#E5D0AE] hover:text-[#FAF6F0] font-mono text-[9.5px] tracking-[0.12em] uppercase transition-colors cursor-pointer"
+                                      >
+                                        <FileText className="size-3 shrink-0" aria-hidden="true" />
+                                        <span>PDF Compro</span>
+                                      </button>
+                                    )}
+
+                                    {project.liveUrl && (
+                                      <a
+                                        href={project.liveUrl}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        data-cursor="open"
+                                        className="inline-flex items-center gap-1 min-h-[38px] px-3 py-1 rounded-full border border-[#E5D0AE]/22 text-[#EFE6D8]/85 hover:border-[#E5D0AE] hover:text-[#E5D0AE] font-mono text-[9.5px] tracking-[0.12em] uppercase transition-colors"
+                                      >
+                                        <span>{project.liveUrlLabel ?? 'Live'}</span>
+                                        <ExternalLink className="size-3 shrink-0" aria-hidden="true" />
+                                      </a>
+                                    )}
+                                  </div>
+                                </div>
+                              </div>
+                            </article>
+                          </Reveal>
+                        );
+                      })}
+                    </div>
+                  )}
+                </motion.div>
+              ) : (
+                /* 3. DAFTAR MODE — Editorial Index Table + Desktop Hover Thumbnail Preview + Look Closer */
+                <motion.div
+                  key={`list-${selectedGroup}-${onlySaved}-${normalizedQuery}`}
+                  initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -6 }}
+                  transition={{ duration: 0.24, ease: EASE_LUXURY }}
+                  className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start"
+                >
+                  <div
+                    onMouseLeave={() => setHoveredListProject(null)}
+                    className="lg:col-span-8 rounded-2xl border border-[#E5D0AE]/20 bg-[#241914] overflow-hidden"
+                  >
+                    {/* Editorial Index Column Header */}
+                    <div className="hidden sm:grid sm:grid-cols-12 gap-3 px-5 py-3 bg-[#1B120E] border-b border-[#E5D0AE]/14 font-mono text-[9.5px] tracking-[0.18em] uppercase text-[#C4AB90]">
+                      <span className="col-span-1">No.</span>
+                      <span className="col-span-5">Nama Proyek</span>
+                      <span className="col-span-3">Kategori</span>
+                      <span className="col-span-1">Tahun</span>
+                      <span className="col-span-2 text-right">Aksi</span>
+                    </div>
+
+                    <div className="divide-y divide-[#E5D0AE]/12">
+                      {filteredProjects.map((project, idx) => {
+                        const isHovered = hoveredListProject?.slug === project.slug;
+                        const isSatuRuang = project.slug === 'satu-ruang-creative';
+                        return (
+                          <div
+                            key={project.slug}
+                            onMouseEnter={() => {
+                              if (canHoverFine) setHoveredListProject(project);
+                              prefetchRoute(`/projects/${project.slug}`);
+                            }}
+                            className={`group px-4 sm:px-5 py-4 transition-colors ${
+                              isHovered ? 'bg-[#302119]/90' : 'hover:bg-[#302119]/65'
+                            }`}
+                          >
+                            <div className="grid grid-cols-1 sm:grid-cols-12 gap-2.5 sm:gap-3 items-center">
+                              <span className="hidden sm:block sm:col-span-1 font-mono text-xs text-[#C29868] tabular-nums">
+                                {String(idx + 1).padStart(2, '0')}
+                              </span>
+
+                              <button
+                                type="button"
+                                onClick={() => setPreviewProject(project)}
+                                data-cursor-label="closer"
+                                className="sm:col-span-5 text-left min-w-0 cursor-pointer space-y-0.5"
+                              >
+                                <span className="sm:hidden inline-block mr-2 font-mono text-[10px] text-[#C29868] tabular-nums">
+                                  {String(idx + 1).padStart(2, '0')}
+                                </span>
+                                <span className="font-serif text-lg sm:text-xl font-light text-[#FAF6F0] group-hover:text-[#E5D0AE] transition-colors">
+                                  {project.title}
+                                </span>
+                                <span className="block font-mono text-[9.5px] tracking-[0.13em] uppercase text-[#C4AB90] truncate">
+                                  {project.role}
+                                </span>
+                              </button>
+
+                              <div className="sm:col-span-3 flex flex-wrap items-center gap-1.5">
+                                <span className="px-2.5 py-0.5 rounded-full bg-[#302119] border border-[#E5D0AE]/20 font-mono text-[9px] tracking-[0.12em] uppercase text-[#E5D0AE]">
+                                  {project.showcaseGroup}
+                                </span>
+                                <span className="sm:hidden font-mono text-[10px] text-[#C4AB90] tabular-nums">
+                                  · {project.yearLabel}
+                                </span>
+                              </div>
+
+                              <span className="hidden sm:block sm:col-span-1 font-mono text-[10.5px] text-[#C4AB90] tabular-nums">
+                                {project.yearLabel.slice(0, 4)}
+                              </span>
+
+                              <div className="sm:col-span-2 flex items-center sm:justify-end gap-2 pt-1 sm:pt-0">
+                                <button
+                                  type="button"
+                                  onClick={() => setPreviewProject(project)}
+                                  data-cursor-label="closer"
+                                  aria-label={`Lihat lebih dekat ${project.title}`}
+                                  className="inline-flex items-center gap-1 min-h-[36px] px-2.5 py-1 rounded-full border border-[#E5D0AE]/28 bg-[#1B120E]/80 text-[#E5D0AE] hover:border-[#E5D0AE] hover:bg-[#E5D0AE] hover:text-[#241914] font-mono text-[9px] tracking-[0.12em] uppercase transition-colors cursor-pointer"
+                                >
+                                  <Eye className="size-3 shrink-0" aria-hidden="true" />
+                                  <span className="sm:hidden lg:inline">Inspeksi</span>
+                                </button>
                                 {isSatuRuang && (
                                   <button
                                     type="button"
                                     onClick={() => setSatuRuangPdfOpen(true)}
                                     data-cursor-label="Buka PDF"
-                                    className="inline-flex items-center gap-1.5 min-h-[38px] px-3 py-1 rounded-full border border-[#E5D0AE]/32 bg-[#302119] text-[#E5D0AE] hover:border-[#E5D0AE] hover:text-[#FAF6F0] font-mono text-[9.5px] tracking-[0.12em] uppercase transition-colors cursor-pointer"
+                                    aria-label="Buka Company Profile PDF Satu Ruang Creative"
+                                    className="inline-flex items-center justify-center size-9 rounded-full border border-[#E5D0AE]/28 text-[#E5D0AE] hover:border-[#E5D0AE] hover:text-[#FAF6F0] transition-colors cursor-pointer"
                                   >
-                                    <FileText className="size-3 shrink-0" aria-hidden="true" />
-                                    <span>PDF Compro</span>
+                                    <FileText className="size-3.5" aria-hidden="true" />
                                   </button>
                                 )}
-
-                                {project.liveUrl && (
-                                  <a
-                                    href={project.liveUrl}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    data-cursor="open"
-                                    className="inline-flex items-center gap-1 min-h-[38px] px-3 py-1 rounded-full border border-[#E5D0AE]/22 text-[#EFE6D8]/85 hover:border-[#E5D0AE] hover:text-[#E5D0AE] font-mono text-[9.5px] tracking-[0.12em] uppercase transition-colors"
-                                  >
-                                    <span>{project.liveUrlLabel ?? 'Live'}</span>
-                                    <ExternalLink className="size-3 shrink-0" aria-hidden="true" />
-                                  </a>
-                                )}
+                                <Link
+                                  to={`/projects/${project.slug}`}
+                                  data-cursor-label="Buka ↗"
+                                  aria-label={`Buka studi kasus ${project.title}`}
+                                  className="inline-flex items-center justify-center size-9 rounded-full border border-[#E5D0AE]/28 text-[#FAF6F0] hover:border-[#E5D0AE] hover:bg-[#E5D0AE] hover:text-[#241914] transition-colors"
+                                >
+                                  <ArrowUpRight className="size-3.5" aria-hidden="true" />
+                                </Link>
                               </div>
                             </div>
                           </div>
-                        </article>
-                      );
-                    })}
+                        );
+                      })}
+                    </div>
                   </div>
-                )}
-              </motion.div>
+
+                  {/* Desktop Floating Sticky Framed Thumbnail Preview Stage */}
+                  <aside className="hidden lg:block lg:col-span-4 lg:sticky lg:top-24">
+                    {(() => {
+                      const activeItem = hoveredListProject ?? filteredProjects[0];
+                      if (!activeItem) return null;
+                      return (
+                        <AnimatePresence mode="wait">
+                          <motion.div
+                            key={activeItem.slug}
+                            initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, scale: 0.97, y: 6 }}
+                            animate={{ opacity: 1, scale: 1, y: 0 }}
+                            exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.98, y: -4 }}
+                            transition={{ duration: 0.18, ease: EASE_LUXURY }}
+                            className="surface-dossier-folio rounded-2xl overflow-hidden"
+                          >
+                            <div className="bezel-window-bar">
+                              <span className="font-mono text-[9px] tracking-[0.16em] uppercase text-[#E5D0AE] truncate">
+                                PRATINJAU · {activeItem.index}
+                              </span>
+                              <span className="font-mono text-[9px] tracking-[0.14em] uppercase text-[#C4AB90]">
+                                {activeItem.statusBadge}
+                              </span>
+                            </div>
+
+                            <button
+                              type="button"
+                              onClick={() => setPreviewProject(activeItem)}
+                              data-cursor-label="closer"
+                              className="relative block w-full aspect-[16/10] overflow-hidden border-b border-[#E5D0AE]/14 cursor-zoom-in"
+                              style={{ backgroundColor: activeItem.previewBg ?? '#1B120E' }}
+                            >
+                              {activeItem.previewImage ? (
+                                <SmoothImage
+                                  src={activeItem.previewImage}
+                                  alt={activeItem.previewCaption}
+                                  decoding="async"
+                                  style={{
+                                    objectPosition: activeItem.previewObjectPosition ?? 'center',
+                                  }}
+                                  className={`w-full h-full ${
+                                    activeItem.previewImageFit === 'contain'
+                                      ? 'object-contain p-6'
+                                      : 'object-cover'
+                                  }`}
+                                />
+                              ) : (
+                                <TypographicDossierPlate
+                                  project={activeItem}
+                                  compact
+                                  className="w-full h-full border-0"
+                                />
+                              )}
+                            </button>
+
+                            <div className="p-5 space-y-3">
+                              <p className="font-serif text-xl font-light text-[#FAF6F0] leading-snug">
+                                {activeItem.title}
+                              </p>
+                              <p className="font-sans text-xs text-[#EFE6D8]/80 leading-relaxed line-clamp-3">
+                                {activeItem.summary}
+                              </p>
+                              <div className="pt-2 flex items-center justify-between gap-2 border-t border-[#E5D0AE]/14">
+                                <button
+                                  type="button"
+                                  onClick={() => setPreviewProject(activeItem)}
+                                  className="inline-flex items-center gap-1.5 font-mono text-[10px] tracking-[0.15em] uppercase text-[#E5D0AE] hover:text-[#FAF6F0] transition-colors cursor-pointer"
+                                >
+                                  <Eye className="size-3.5" aria-hidden="true" />
+                                  <span>Lihat Lebih Dekat</span>
+                                </button>
+                                <Link
+                                  to={`/projects/${activeItem.slug}`}
+                                  className="inline-flex items-center gap-1 font-mono text-[10px] tracking-[0.15em] uppercase text-[#C4AB90] hover:text-[#E5D0AE] transition-colors"
+                                >
+                                  <span>Studi Kasus</span>
+                                  <ArrowUpRight className="size-3" aria-hidden="true" />
+                                </Link>
+                              </div>
+                            </div>
+                          </motion.div>
+                        </AnimatePresence>
+                      );
+                    })()}
+                  </aside>
+                </motion.div>
+              )}
             </AnimatePresence>
           )}
         </div>
@@ -675,6 +1010,13 @@ export const ProjectsPage: React.FC = () => {
       <ProjectPreviewModal
         project={previewProject}
         onClose={() => setPreviewProject(null)}
+        onPrev={filteredProjects.length > 1 ? handlePreviewPrev : undefined}
+        onNext={filteredProjects.length > 1 ? handlePreviewNext : undefined}
+        positionLabel={
+          activePreviewIndex >= 0
+            ? `${String(activePreviewIndex + 1).padStart(2, '0')} / ${String(filteredProjects.length).padStart(2, '0')}`
+            : undefined
+        }
       />
       <CertificatePreviewModal
         entry={satuRuangPdfOpen ? SATU_RUANG_PDF_ENTRY : null}
@@ -685,7 +1027,7 @@ export const ProjectsPage: React.FC = () => {
         to="/lab"
         chapterCode="06 · CREATIVE LAB"
         label="Creative Lab"
-        subtitle="Coba langsung 5 exhibit arsitektur: Navigasi & Transisi, Kursor Loupe, Warna & Material, Odometer, dan Kanvas 120 FPS."
+        subtitle="Coba langsung 5 exhibit arsitektur: Navigasi & Transisi, Kursor Reticle, Warna & Material, Odometer, dan Kanvas 120 FPS."
       />
     </div>
   );

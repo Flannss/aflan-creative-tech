@@ -455,7 +455,7 @@ export const ContactPage: React.FC = () => {
                 <span className="inline-flex items-center gap-2 text-[10px] md:text-xs font-mono uppercase tracking-[0.15em] whitespace-nowrap text-champagne">
                   <span
                     aria-hidden="true"
-                    className="size-2 rounded-full bg-champagne shadow-[0_0_10px_rgba(216,195,165,0.8)]"
+                    className="size-2 rounded-full bg-champagne shadow-[0_0_10px_rgba(216,195,165,0.8)] animate-pulse motion-reduce:animate-none"
                   />
                   KETERSEDIAAN
                 </span>
@@ -482,6 +482,7 @@ export const ContactPage: React.FC = () => {
                   type="button"
                   onClick={openCvModal}
                   data-cursor-label="CV"
+                  data-magnetic="true"
                   className="btn-atelier-ghost inline-flex items-center gap-2 min-h-[44px] px-4 py-2 rounded-full border border-champagne/40 bg-obsidian/70 text-champagne font-mono text-[10px] tracking-[0.16em] uppercase font-medium hover:border-champagne hover:bg-champagne/14 hover:text-ivory transition-all cursor-pointer"
                 >
                   <FileText className="size-3.5" aria-hidden="true" />
@@ -537,6 +538,7 @@ export const ContactPage: React.FC = () => {
                   <button
                     type="button"
                     data-cursor="copy"
+                    data-magnetic="true"
                     onClick={() =>
                       copyValue(
                         'email',
@@ -964,6 +966,7 @@ export const ContactPage: React.FC = () => {
                       type="submit"
                       disabled={submitPhase === 'loading'}
                       aria-busy={submitPhase === 'loading'}
+                      data-magnetic="true"
                       className={`btn-atelier-primary group inline-flex items-center justify-center text-center gap-2.5 w-full sm:w-auto max-w-full sm:min-w-[240px] min-h-[48px] px-5 sm:px-7 py-3.5 rounded-full text-[10px] md:text-xs font-mono uppercase tracking-[0.15em] font-medium transition-all duration-300 cursor-pointer disabled:opacity-75 disabled:cursor-wait ${
                         submitPhase === 'success'
                           ? 'bg-bronze text-ivory'

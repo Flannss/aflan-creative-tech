@@ -583,12 +583,12 @@ const JourneyMilestoneCard: React.FC<JourneyMilestoneCardProps> = ({
     <motion.article
       id={`journey-card-${item.id}`}
       ref={registerRef}
-      initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
-      whileInView={{ opacity: 1, y: 0 }}
+      initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.96, y: 10 }}
+      whileInView={{ opacity: 1, scale: 1, y: 0 }}
       viewport={{ once: true, amount: 'some' }}
       transition={{
-        duration: prefersReducedMotion ? 0 : 0.36,
-        delay: prefersReducedMotion ? 0 : Math.min(index * 0.03, 0.1),
+        duration: prefersReducedMotion ? 0 : 0.38,
+        delay: prefersReducedMotion ? 0 : Math.min(index * 0.035, 0.12),
         ease: EASE_LUXURY,
       }}
       className={`relative rounded-2xl border p-5 sm:p-7 md:p-8 transition-[border-color,box-shadow] duration-300 will-change-[transform,opacity] ${surfaceClass}`}
@@ -604,17 +604,17 @@ const JourneyMilestoneCard: React.FC<JourneyMilestoneCardProps> = ({
       {/* Crisp Hairline Horizontal Tick Connector into Vertical Timeline Spine */}
       <span
         aria-hidden="true"
-        className={`hidden md:block pointer-events-none absolute -left-[22px] top-[40px] w-[22px] h-px transition-colors duration-300 ${
+        className={`pointer-events-none absolute -left-[16px] sm:-left-[20px] md:-left-[22px] top-[34px] md:top-[40px] w-[16px] sm:w-[20px] md:w-[22px] h-px transition-colors duration-300 ${
           isNodeActive
             ? 'bg-linear-to-r from-[#C29868] to-[#8A6D4B]'
             : 'bg-[#8A6D4B]/32'
         }`}
       />
 
-      {/* Milestone Phase Dot on Vertical Rail */}
+      {/* Milestone Phase Dot on Vertical Rail (Active on Mobile, Tablet & Desktop) */}
       <span
         aria-hidden="true"
-        className={`hidden md:block pointer-events-none absolute -left-[29px] top-9 size-[9px] rounded-full border transition-all duration-300 ${
+        className={`pointer-events-none absolute -left-[22px] sm:-left-[26px] md:-left-[29px] top-[30px] md:top-9 size-[9px] rounded-full border transition-all duration-300 ${
           isNodeActive
             ? 'scale-125 border-[#8A6D4B] bg-[#E5D0AE] shadow-[0_0_10px_rgba(176,137,96,0.55)]'
             : 'border-[#8A6D4B]/55 bg-[#FAF6F0]'
@@ -847,13 +847,13 @@ function resolveEraWatermark(item: JourneyMilestone | undefined): string {
   return '2026';
 }
 
-const DesktopRailFill: React.FC<{
+const TimelineScrollFill: React.FC<{
   targetRef: React.RefObject<HTMLDivElement | null>;
   axis: 'x' | 'y';
 }> = ({ targetRef, axis }) => {
   const { scrollYProgress } = useScroll({
     target: targetRef,
-    offset: ['start 30%', 'end 82%'],
+    offset: ['start 65%', 'end 80%'],
   });
 
   if (axis === 'x') {
@@ -1200,8 +1200,8 @@ export const JourneyPage: React.FC = () => {
                 aria-hidden="true"
                 className="h-[2px] w-full bg-[#654B39]/15 overflow-hidden rounded-full"
               >
-                {isDesktop && !prefersReducedMotion ? (
-                  <DesktopRailFill targetRef={railRef} axis="x" />
+                {!prefersReducedMotion ? (
+                  <TimelineScrollFill targetRef={railRef} axis="x" />
                 ) : (
                   <div className="h-full w-full bg-linear-to-r from-[#8A6D4B] to-[#C29868]" />
                 )}
@@ -1241,14 +1241,14 @@ export const JourneyPage: React.FC = () => {
             </nav>
           </aside>
 
-          {/* RIGHT NON-OVERLAPPING TIMELINE CARDS */}
-          <div ref={railRef} className="relative min-w-0 md:pl-8">
+          {/* RIGHT NON-OVERLAPPING TIMELINE CARDS WITH REAL SCROLL-LINKED CHAMPAGNE RAIL FILL (ALL DEVICES) */}
+          <div ref={railRef} className="relative min-w-0 pl-6 sm:pl-7 md:pl-8">
             <div
               aria-hidden="true"
-              className="hidden md:block pointer-events-none absolute left-[7px] top-6 bottom-8 w-px bg-[#654B39]/18"
+              className="pointer-events-none absolute left-[6px] sm:left-[6px] md:left-[7px] top-6 bottom-8 w-[2px] rounded-full bg-[#654B39]/18 overflow-hidden"
             >
-              {isDesktop && !prefersReducedMotion ? (
-                <DesktopRailFill targetRef={railRef} axis="y" />
+              {!prefersReducedMotion ? (
+                <TimelineScrollFill targetRef={railRef} axis="y" />
               ) : (
                 <div className="w-full h-full bg-linear-to-b from-[#8A6D4B] via-[#C29868] to-[#E5D0AE]" />
               )}

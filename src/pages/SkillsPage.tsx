@@ -5,7 +5,7 @@ import { ArrowRight, ArrowUpRight, ChevronDown } from 'lucide-react';
 import { skillDomains, type SkillItem, type SkillTier } from '@/data/skills';
 import { NextChapterStrip } from '@/components/layout/NextChapterStrip';
 import { CalmBackdrop } from '@/components/motion/CalmBackdrop';
-import { HairlineRule, Reveal } from '@/components/motion/Reveal';
+import { HairlineRule, Reveal, StaggerGroup, StaggerItem } from '@/components/motion/Reveal';
 import { SectionSeam } from '@/components/motion/SectionSeam';
 import { SpotlightCard } from '@/components/motion/SpotlightCard';
 import { TextReveal } from '@/components/motion/TextReveal';
@@ -280,7 +280,7 @@ export const SkillsPage: React.FC = () => {
                 }`}
               >
               <div className="relative z-10 max-w-[1280px] 2xl:max-w-[1400px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
-                <Reveal variant="up" className="lg:col-span-4 lg:sticky lg:top-28 space-y-3">
+                <Reveal variant="clip-up" className="lg:col-span-4 lg:sticky lg:top-28 space-y-3">
                   <div className="flex items-center gap-2.5">
                     <span
                       className={`font-mono text-[10px] tracking-[0.2em] uppercase tabular-nums font-medium ${
@@ -321,7 +321,8 @@ export const SkillsPage: React.FC = () => {
                   </div>
                 </Reveal>
 
-                <div
+                <StaggerGroup
+                  stagger={0.045}
                   className={`contain-grid lg:col-span-8 grid grid-cols-1 gap-x-8 gap-y-4 items-stretch ${
                     domain.items.length >= 5 ? 'md:grid-cols-2 2xl:grid-cols-3' : 'md:grid-cols-2'
                   }`}
@@ -330,8 +331,9 @@ export const SkillsPage: React.FC = () => {
                     const proofLinks = getSkillProofLinks(item);
                     const isExpanded = activeSkillName === item.name;
                     return (
-                      <div
+                      <StaggerItem
                         key={item.name}
+                        variant="tilt-flatten"
                         className={`flex flex-col py-4 pl-4 pr-3 rounded-r-lg gap-2 transition-colors ${
                           isLight ? 'surface-editorial-ledger-light' : 'surface-editorial-ledger'
                         } ${
@@ -468,10 +470,10 @@ export const SkillsPage: React.FC = () => {
                             </div>
                           )}
                         </AnimatePresence>
-                      </div>
+                      </StaggerItem>
                     );
                   })}
-                </div>
+                </StaggerGroup>
               </div>
             </section>
             </React.Fragment>

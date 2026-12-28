@@ -2,7 +2,17 @@ import React from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { EASE_LUXURY, MOTION_DURATION } from '@/utils/motion';
 
-type RevealVariant = 'up' | 'left' | 'right' | 'fade' | 'clip';
+export type RevealVariant =
+  | 'up'
+  | 'left'
+  | 'right'
+  | 'fade'
+  | 'clip'
+  | 'clip-up'
+  | 'scale-settle'
+  | 'slide-left'
+  | 'slide-right'
+  | 'tilt-flatten';
 
 interface RevealProps {
   children: React.ReactNode;
@@ -14,6 +24,13 @@ interface RevealProps {
   immediate?: boolean;
 }
 
+/**
+ * Varied GPU-Composited Reveal Presets (Active Across Desktop, Tablet & Mobile):
+ * - `clip-up`: Masked editorial headline reveal (`clip-path` + `y: 14 -> 0`)
+ * - `scale-settle`: Subtle `scale: 0.96 -> 1` for featured cards & media frames
+ * - `slide-left` / `slide-right`: Alternating horizontal zigzag (`x: ±18 -> 0`)
+ * - `tilt-flatten`: Subtle perspective `rotateX(5deg) -> 0deg` for structured grid cards
+ */
 export const Reveal: React.FC<RevealProps> = ({
   children,
   variant = 'up',
@@ -35,6 +52,11 @@ export const Reveal: React.FC<RevealProps> = ({
     right: { opacity: 0, x: 10 },
     fade: { opacity: 0 },
     clip: { opacity: 0, y: 10 },
+    'clip-up': { opacity: 0, y: 14, clipPath: 'inset(0% 0% 100% 0%)' },
+    'scale-settle': { opacity: 0, scale: 0.96, y: 8 },
+    'slide-left': { opacity: 0, x: -18 },
+    'slide-right': { opacity: 0, x: 18 },
+    'tilt-flatten': { opacity: 0, y: 12, rotateX: 5, transformPerspective: 900 },
   };
 
   const visibleMap = {
@@ -43,6 +65,11 @@ export const Reveal: React.FC<RevealProps> = ({
     right: { opacity: 1, x: 0 },
     fade: { opacity: 1 },
     clip: { opacity: 1, y: 0 },
+    'clip-up': { opacity: 1, y: 0, clipPath: 'inset(0% 0% 0% 0%)' },
+    'scale-settle': { opacity: 1, scale: 1, y: 0 },
+    'slide-left': { opacity: 1, x: 0 },
+    'slide-right': { opacity: 1, x: 0 },
+    'tilt-flatten': { opacity: 1, y: 0, rotateX: 0, transformPerspective: 900 },
   };
 
   return (
@@ -112,11 +139,13 @@ export const StaggerGroup: React.FC<StaggerGroupProps> = ({
 interface StaggerItemProps {
   children: React.ReactNode;
   className?: string;
+  variant?: 'up' | 'scale-settle' | 'tilt-flatten';
 }
 
 export const StaggerItem: React.FC<StaggerItemProps> = ({
   children,
   className = '',
+  variant = 'up',
 }) => {
   const prefersReducedMotion = useReducedMotion();
 
@@ -124,21 +153,38 @@ export const StaggerItem: React.FC<StaggerItemProps> = ({
     return <div className={className}>{children}</div>;
   }
 
+  const variantsByType = {
+    up: {
+      hidden: { opacity: 0, y: 10 },
+      visible: {
+        opacity: 1,
+        y: 0,
+        transition: { duration: MOTION_DURATION, ease: EASE_LUXURY },
+      },
+    },
+    'scale-settle': {
+      hidden: { opacity: 0, scale: 0.96, y: 8 },
+      visible: {
+        opacity: 1,
+        scale: 1,
+        y: 0,
+        transition: { duration: MOTION_DURATION, ease: EASE_LUXURY },
+      },
+    },
+    'tilt-flatten': {
+      hidden: { opacity: 0, y: 12, rotateX: 5, transformPerspective: 900 },
+      visible: {
+        opacity: 1,
+        y: 0,
+        rotateX: 0,
+        transformPerspective: 900,
+        transition: { duration: MOTION_DURATION, ease: EASE_LUXURY },
+      },
+    },
+  };
+
   return (
-    <motion.div
-      variants={{
-        hidden: { opacity: 0, y: 10 },
-        visible: {
-          opacity: 1,
-          y: 0,
-          transition: {
-            duration: MOTION_DURATION,
-            ease: EASE_LUXURY,
-          },
-        },
-      }}
-      className={className}
-    >
+    <motion.div variants={variantsByType[variant]} className={className}>
       {children}
     </motion.div>
   );

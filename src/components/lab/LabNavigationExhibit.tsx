@@ -54,7 +54,7 @@ export const LabNavigationExhibit: React.FC = () => {
               <span className="size-2 rounded-full bg-[#E5D0AE]/25" />
             </div>
             <span className="font-mono text-[9.5px] tracking-[0.16em] uppercase text-[#C4AB90] truncate">
-              PREVIEW · PERSISTENT NAVBAR &amp; SILK VEIL
+              PREVIEW · NAVBAR KONSTAN 72PX &amp; TRANSISI PEKA-ARAH
             </span>
             <span className="font-mono text-[9px] tracking-[0.14em] text-[#E5D0AE] tabular-nums">
               {scrollPercent}%
@@ -149,7 +149,7 @@ export const LabNavigationExhibit: React.FC = () => {
                     activeRoute.tone === 'light' ? 'text-[#302119]/80' : 'text-[#EFE6D8]/80'
                   }`}
                 >
-                  Navbar tetap terlihat di puncak layar agar pindah menu tidak perlu scroll balik. Garis tipis Champagne di tepi bawah membaca progres gulir secara langsung.
+                  Tinggi Navbar dikunci konstan (72px) dengan tepat satu garis progres gulir 2px di tepi bawah agar awal gulir selalu mulus tanpa lompatan tata letak.
                 </p>
               </motion.div>
             </AnimatePresence>
@@ -181,7 +181,7 @@ export const LabNavigationExhibit: React.FC = () => {
               </label>
             </div>
 
-            {/* Simulated Atelier Silk Veil Inside Mini Viewport */}
+            {/* Simulated Direction-Aware Atelier Silk Veil Inside Mini Viewport */}
             {!prefersReducedMotion && sweepKey > 0 && (
               <motion.div
                 key={`mini-veil-${sweepKey}`}
@@ -191,13 +191,24 @@ export const LabNavigationExhibit: React.FC = () => {
                   y: ['0%', '0%', sweepDir === 1 ? '-105%' : '105%'],
                   opacity: [0.98, 0.98, 0.92],
                 }}
-                transition={{ duration: 0.34, times: [0, 0.25, 1], ease: EASE_LUXURY }}
-                className="pointer-events-none absolute inset-0 z-20 bg-[#241914] flex flex-col items-center justify-center gap-1.5"
+                transition={{ duration: 0.31, times: [0, 0.24, 1], ease: EASE_LUXURY }}
+                className="pointer-events-none absolute inset-0 z-20 bg-[#241914] overflow-hidden flex flex-col items-center justify-center gap-1.5"
               >
-                <span className="font-mono text-[10px] tracking-[0.26em] uppercase text-[#E5D0AE]">
+                <motion.span
+                  initial={{ x: sweepDir === 1 ? '-60%' : '60%', opacity: 0 }}
+                  animate={{ x: sweepDir === 1 ? '65%' : '-65%', opacity: [0, 0.55, 0] }}
+                  transition={{ duration: 0.3, ease: EASE_LUXURY }}
+                  style={{
+                    background:
+                      'linear-gradient(108deg, transparent 0%, rgba(229,208,174,0.14) 50%, transparent 100%)',
+                  }}
+                  className="pointer-events-none absolute inset-y-0 w-2/3 skew-x-[-16deg]"
+                />
+                <span className="relative z-10 font-mono text-[10px] tracking-[0.26em] uppercase text-[#E5D0AE]">
+                  {sweepDir === 1 ? '' : '← '}
                   {activeRoute.code} · {activeRoute.label}
                 </span>
-                <span className="w-12 h-px bg-[#C29868]" />
+                <span className="relative z-10 w-12 h-px bg-[#C29868]" />
                 <span
                   className={`absolute inset-x-0 h-[1.5px] bg-[#E5D0AE]/80 ${
                     sweepDir === 1 ? 'bottom-0' : 'top-0'
@@ -256,7 +267,7 @@ export const LabNavigationExhibit: React.FC = () => {
 
           <div className="rounded-2xl border border-[#E5D0AE]/16 bg-[#241914]/90 p-4 space-y-2.5">
             <div className="flex flex-wrap gap-1.5">
-              {['Always-Visible', '0 backdrop-blur', '310ms Silk Veil', 'GPU scaleX'].map(
+              {['Konstan 72px', '1 Garis Progres', '310ms Peka-Arah', '0 backdrop-blur'].map(
                 (chip) => (
                   <span
                     key={chip}
@@ -268,7 +279,7 @@ export const LabNavigationExhibit: React.FC = () => {
               )}
             </div>
             <p className="font-sans text-xs text-[#EFE6D8]/80 leading-relaxed">
-              Navbar dibuat selalu tampil tanpa auto-hide supaya pindah antar menu tetap instan, sementara transisi tirai 310ms menjaga rasa perpindahan halaman tetap tenang dan bebas kedip.
+              Navbar persisten menjaga tinggi konstan tanpa auto-hide maupun garis ganda, sementara transisi tirai 310ms membedakan arah masuk dan kembali secara halus.
             </p>
           </div>
         </div>

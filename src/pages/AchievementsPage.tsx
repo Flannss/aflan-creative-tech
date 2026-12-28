@@ -237,11 +237,14 @@ export const AchievementsPage: React.FC = () => {
               const isOrphanOnTablet =
                 filteredEntries.length % 2 === 1 && idx === filteredEntries.length - 1;
               return (
-                <div
+                <Reveal
                   key={entry.id}
-                  className={`rounded-2xl overflow-hidden ${
-                    isOrphanOnTablet ? 'md:col-span-2' : ''
-                  } ${
+                  variant="scale-settle"
+                  delay={Math.min(idx * 0.04, 0.2)}
+                  className={isOrphanOnTablet ? 'md:col-span-2' : ''}
+                >
+                <div
+                  className={`rounded-2xl overflow-hidden h-full ${
                     isSelected
                       ? 'surface-dossier-folio text-ivory'
                       : isHighlightGlass
@@ -404,6 +407,7 @@ export const AchievementsPage: React.FC = () => {
                     );
                   })()}
                 </div>
+                </Reveal>
               );
             })}
           </div>

@@ -23,6 +23,8 @@ const NATIVE_CURSOR_SELECTOR =
   'input[type="text"], input[type="email"], input[type="search"], input[type="password"], input[type="url"], input[type="tel"], input[type="number"], textarea, select, [contenteditable="true"], [data-cursor-native="true"], iframe, object, embed, input[type="file"], input[type="color"]';
 const HOVER_TARGET_SELECTOR =
   'a, button, [role="button"], label[for], [tabindex]:not([tabindex="-1"]), [data-cursor], [data-cursor-label], article[role="button"]';
+const MAGNETIC_SELECTOR = '[data-magnetic="true"]';
+const MAX_MAGNETIC_PULL = 4;
 
 const CURSOR_LABEL_MAP: Record<string, string> = {
   view: 'Lihat ↗',
@@ -47,6 +49,7 @@ const CURSOR_LABEL_MAP: Record<string, string> = {
   copy: 'Salin',
   salin: 'Salin',
   zoom: 'Perbesar',
+  closer: 'Inspeksi ↗',
 };
 
 const LIGHT_CLASS_REGEX =
@@ -93,11 +96,13 @@ function resolveSurfaceTone(target: HTMLElement | null): CursorSurfaceTone {
 }
 
 /**
- * Unified Single-Layer 120 FPS Precision Loupe Cursor (Desktop Fine-Pointer Only):
- * - Zero trailing circles, zero duplicate halos, zero click-ripple rings.
- * - Cleanly morphs in-place (`180ms`, GPU transform/opacity) into a compact label pill
- *   when `[data-cursor-label]` is hovered, or scales `1.12` on standard interactive targets.
- * - Fades out cleanly over text inputs so the native I-beam cursor takes over seamlessly.
+ * Adaptive Precision Reticle Cursor (120 FPS rAF, Desktop Fine-Pointer Only):
+ * - Single-core `22x22` architectural crosshair ring with 4 micro cardinal ticks + `3px` pinpoint
+ *   (Champagne `#E5D0AE` on dark, Espresso `#241914` on light; ZERO lagging duplicate circles).
+ * - Morphs cleanly in-place (`180ms`) into an editorial View Label Pill on `[data-cursor-label]`.
+ * - Gently pulls `[data-magnetic="true"]` buttons (max `4px` GPU translate3d, resting hitbox locked).
+ * - Triggers ONE crisp, fast-fading (`280ms`) Champagne hairline click ripple on `pointerdown`.
+ * - Fades out over native text inputs and never mounts on touch/coarse-pointer devices.
  */
 export const CustomCursor: React.FC = () => {
   const { pathname } = useLocation();
@@ -115,6 +120,7 @@ export const CustomCursor: React.FC = () => {
 
   const cursorRef = useRef<HTMLDivElement | null>(null);
   const labelTextRef = useRef<HTMLSpanElement | null>(null);
+  const rippleRef = useRef<HTMLSpanElement | null>(null);
 
   useEffect(() => {
     if (typeof document === 'undefined') return;
@@ -173,6 +179,37 @@ export const CustomCursor: React.FC = () => {
     let targetX = -120;
     let targetY = -120;
     let rafId = 0;
+    let rippleFlip = false;
+    let activeMagneticEl: HTMLElement | null = null;
+    let magneticRestRect: DOMRect | null = null;
+
+    const resetMagnetic = () => {
+      if (activeMagneticEl) {
+        activeMagneticEl.style.transform = '';
+        activeMagneticEl = null;
+        magneticRestRect = null;
+      }
+    };
+
+    const updateMagnetic = (target: HTMLElement | null, clientX: number, clientY: number) => {
+      const nextMag = target?.closest<HTMLElement>(MAGNETIC_SELECTOR) ?? null;
+      if (nextMag !== activeMagneticEl) {
+        resetMagnetic();
+        if (nextMag) {
+          activeMagneticEl = nextMag;
+          magneticRestRect = nextMag.getBoundingClientRect();
+        }
+      }
+      if (activeMagneticEl && magneticRestRect) {
+        const relX =
+          ((clientX - magneticRestRect.left) / Math.max(1, magneticRestRect.width) - 0.5) * 2;
+        const relY =
+          ((clientY - magneticRestRect.top) / Math.max(1, magneticRestRect.height) - 0.5) * 2;
+        const dx = Math.max(-MAX_MAGNETIC_PULL, Math.min(MAX_MAGNETIC_PULL, relX * MAX_MAGNETIC_PULL));
+        const dy = Math.max(-MAX_MAGNETIC_PULL, Math.min(MAX_MAGNETIC_PULL, relY * MAX_MAGNETIC_PULL));
+        activeMagneticEl.style.transform = `translate3d(${dx.toFixed(2)}px, ${dy.toFixed(2)}px, 0)`;
+      }
+    };
 
     const setCursorActiveClass = (active: boolean) => {
       if (active) rootEl.classList.add(CURSOR_CLASS);
@@ -220,6 +257,16 @@ export const CustomCursor: React.FC = () => {
       }
     };
 
+    const triggerClickRipple = (x: number, y: number, tone: CursorSurfaceTone) => {
+      const rippleEl = rippleRef.current;
+      if (!rippleEl) return;
+      rippleFlip = !rippleFlip;
+      rippleEl.style.left = `${x}px`;
+      rippleEl.style.top = `${y}px`;
+      rippleEl.dataset.cursorTone = tone;
+      rippleEl.dataset.ripple = rippleFlip ? 'a' : 'b';
+    };
+
     const handlePointerMove = (e: PointerEvent) => {
       if (e.pointerType && e.pointerType !== 'mouse' && e.pointerType !== 'pen') {
         return;
@@ -227,6 +274,7 @@ export const CustomCursor: React.FC = () => {
 
       const target = e.target as HTMLElement | null;
       if (target?.closest(NATIVE_CURSOR_SELECTOR)) {
+        resetMagnetic();
         setCursorActiveClass(false);
         if (isVisible) {
           isVisible = false;
@@ -246,6 +294,7 @@ export const CustomCursor: React.FC = () => {
       targetX = e.clientX;
       targetY = e.clientY;
       schedulePosition();
+      updateMagnetic(target, e.clientX, e.clientY);
 
       if (target !== lastCheckedTarget || wasHidden) {
         lastCheckedTarget = target;
@@ -278,6 +327,7 @@ export const CustomCursor: React.FC = () => {
       if (target?.closest(NATIVE_CURSOR_SELECTOR)) return;
       isPressed = true;
       syncDomState();
+      triggerClickRipple(e.clientX, e.clientY, surfaceTone);
     };
 
     const handlePointerUp = () => {
@@ -287,6 +337,7 @@ export const CustomCursor: React.FC = () => {
     };
 
     const handleLeave = () => {
+      resetMagnetic();
       setCursorActiveClass(false);
       isVisible = false;
       isPressed = false;
@@ -314,6 +365,7 @@ export const CustomCursor: React.FC = () => {
 
     const handleEscapeReset = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return;
+      resetMagnetic();
       activeLabel = '';
       isPressed = false;
       baseState = 'default';
@@ -324,6 +376,7 @@ export const CustomCursor: React.FC = () => {
     window.addEventListener('pointermove', handlePointerMove, { passive: true });
     window.addEventListener('pointerdown', handlePointerDown, { passive: true });
     window.addEventListener('pointerup', handlePointerUp, { passive: true });
+    window.addEventListener('scroll', resetMagnetic, { passive: true });
     window.addEventListener('blur', handleLeave);
     window.addEventListener('focusin', handleFocusIn, { passive: true });
     window.addEventListener('keydown', handleEscapeReset, { passive: true });
@@ -333,10 +386,12 @@ export const CustomCursor: React.FC = () => {
 
     return () => {
       stopLoop();
+      resetMagnetic();
       setCursorActiveClass(false);
       window.removeEventListener('pointermove', handlePointerMove);
       window.removeEventListener('pointerdown', handlePointerDown);
       window.removeEventListener('pointerup', handlePointerUp);
+      window.removeEventListener('scroll', resetMagnetic);
       window.removeEventListener('blur', handleLeave);
       window.removeEventListener('focusin', handleFocusIn);
       window.removeEventListener('keydown', handleEscapeReset);
@@ -351,72 +406,108 @@ export const CustomCursor: React.FC = () => {
   }
 
   return createPortal(
-    <div
-      ref={cursorRef}
-      aria-hidden="true"
-      data-cursor-state="default"
-      data-cursor-tone="dark"
-      style={{
-        opacity: 0,
-        transform: 'translate3d(-120px, -120px, 0)',
-      }}
-      className="atelier-loupe-root pointer-events-none fixed top-0 left-0 z-[10000] will-change-transform"
-    >
-      {/* Single Unified Precision Loupe (Clean Hollow Glass + Slender Handle — Zero Extra Circles) */}
-      <div className="atelier-loupe-shell">
-        <svg
-          width="24"
-          height="24"
-          viewBox="0 0 24 24"
-          fill="none"
-          xmlns="http://www.w3.org/2000/svg"
-          className="overflow-visible"
-        >
-          {/* Slender Chamfered Handle (45deg Lower-Right) */}
-          <line
-            x1="15.2"
-            y1="15.2"
-            x2="21.6"
-            y2="21.6"
-            stroke="var(--loupe-primary, #E5D0AE)"
-            strokeWidth="2"
-            strokeLinecap="round"
+    <>
+      <div
+        ref={cursorRef}
+        aria-hidden="true"
+        data-cursor-state="default"
+        data-cursor-tone="dark"
+        style={{
+          opacity: 0,
+          transform: 'translate3d(-120px, -120px, 0)',
+        }}
+        className="atelier-reticle-root pointer-events-none fixed top-0 left-0 z-[10000] will-change-transform"
+      >
+        {/* Single-Core 22x22 Architectural Precision Reticle (4 Cardinal Ticks + 3px Center Pinpoint) */}
+        <div className="atelier-reticle-shell">
+          <svg
+            width="22"
+            height="22"
+            viewBox="0 0 22 22"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+            className="overflow-visible"
+          >
+            {/* Subtle Contrast Backing Halo for Legibility Over Photos */}
+            <circle
+              cx="11"
+              cy="11"
+              r="7.6"
+              stroke="var(--reticle-halo, rgba(36, 25, 20, 0.45))"
+              strokeWidth="1.2"
+            />
+            {/* Crisp Primary Precision Ring */}
+            <circle
+              cx="11"
+              cy="11"
+              r="7"
+              stroke="var(--reticle-primary, #E5D0AE)"
+              strokeWidth="1.25"
+            />
+            {/* 4 Micro Cardinal Ticks */}
+            <line
+              x1="11"
+              y1="0.8"
+              x2="11"
+              y2="3.2"
+              stroke="var(--reticle-primary, #E5D0AE)"
+              strokeWidth="1.25"
+              strokeLinecap="round"
+            />
+            <line
+              x1="11"
+              y1="18.8"
+              x2="11"
+              y2="21.2"
+              stroke="var(--reticle-primary, #E5D0AE)"
+              strokeWidth="1.25"
+              strokeLinecap="round"
+            />
+            <line
+              x1="0.8"
+              y1="11"
+              x2="3.2"
+              y2="11"
+              stroke="var(--reticle-primary, #E5D0AE)"
+              strokeWidth="1.25"
+              strokeLinecap="round"
+            />
+            <line
+              x1="18.8"
+              y1="11"
+              x2="21.2"
+              y2="11"
+              stroke="var(--reticle-primary, #E5D0AE)"
+              strokeWidth="1.25"
+              strokeLinecap="round"
+            />
+            {/* Crisp 3px Center Pinpoint */}
+            <circle
+              cx="11"
+              cy="11"
+              r="1.5"
+              fill="var(--reticle-primary, #E5D0AE)"
+            />
+          </svg>
+        </div>
+
+        {/* In-Place Morphed View Label Pill (Visible ONLY on labeled hover targets) */}
+        <div className="atelier-reticle-pill">
+          <span
+            ref={labelTextRef}
+            className="font-mono text-[9.5px] tracking-[0.15em] uppercase font-medium whitespace-nowrap"
           />
-          {/* Subtle Contrast Backing Ring for Crisp Visibility Over Images */}
-          <circle
-            cx="9.5"
-            cy="9.5"
-            r="7.4"
-            stroke="var(--loupe-halo, rgba(36, 25, 20, 0.48))"
-            strokeWidth="1"
-          />
-          {/* Clean Hollow Loupe Glass Rim */}
-          <circle
-            cx="9.5"
-            cy="9.5"
-            r="6.8"
-            fill="var(--loupe-glass, rgba(27, 18, 14, 0.08))"
-            stroke="var(--loupe-primary, #E5D0AE)"
-            strokeWidth="1.45"
-          />
-          {/* Whisper Optical Specular Arc */}
-          <path
-            d="M5.9 7.6 A4.2 4.2 0 0 1 7.8 5.7"
-            stroke="var(--loupe-spec, rgba(250, 246, 240, 0.65))"
-            strokeWidth="0.85"
-            strokeLinecap="round"
-          />
-        </svg>
+        </div>
       </div>
 
-      {/* In-Place Morphed Compact Pill (Appears ONLY when loupe morphs into a labeled target) */}
-      <div className="atelier-loupe-pill">
-        <span
-          ref={labelTextRef}
-          className="font-mono text-[9.5px] tracking-[0.15em] uppercase font-medium whitespace-nowrap"
-        />
-      </div>
-    </div>,
+      {/* Single Fast-Fading (280ms) Champagne Click Ripple Ring (Auto-Fades to 0, Zero Lingering Circle) */}
+      <span
+        ref={rippleRef}
+        aria-hidden="true"
+        data-cursor-tone="dark"
+        className="atelier-reticle-ripple pointer-events-none fixed z-[9999] rounded-full will-change-[transform,opacity]"
+      />
+    </>,
     fullscreenContainer ?? document.body,
   );
 };

@@ -27,7 +27,7 @@ import { SunlitAtelierBackdrop } from '@/components/motion/SunlitAtelierBackdrop
 import { KineticLabel } from '@/components/motion/KineticLabel';
 import { KineticWaveField } from '@/components/motion/KineticWaveField';
 import { MagneticButton } from '@/components/motion/MagneticButton';
-import { HairlineRule } from '@/components/motion/Reveal';
+import { HairlineRule, Reveal } from '@/components/motion/Reveal';
 import { RollingNumber } from '@/components/motion/RollingNumber';
 import { SectionSeam } from '@/components/motion/SectionSeam';
 import { TextReveal } from '@/components/motion/TextReveal';
@@ -395,8 +395,14 @@ export const HomePage: React.FC<HomePageProps> = ({ introReady = true }) => {
         </section>
 
       {/* =====================================================================
-          SECTION 2 — SCROLL-VELOCITY DUAL-TRACK MARQUEE BRIDGE (0 EMPTY VOID)
+          HERO-TO-CONTENT ARCHED PORTAL SEAM -> SCROLL-VELOCITY MARQUEE BRIDGE
       ====================================================================== */}
+      <SectionSeam
+        variant="arched-portal"
+        fromColor="#241914"
+        toColor="#2A1D16"
+        tone="dark"
+      />
       <VelocityMarqueeBridge active={introReady} />
 
       {/* =====================================================================
@@ -410,20 +416,27 @@ export const HomePage: React.FC<HomePageProps> = ({ introReady = true }) => {
         <div className="relative z-10 max-w-[1280px] 2xl:max-w-[1400px] mx-auto space-y-10 sm:space-y-12">
           <div className="space-y-5">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-              <div className="space-y-2">
+              <Reveal variant="clip-up" className="space-y-2">
                 <p className="font-mono text-[10px] sm:text-[11px] tracking-[0.22em] uppercase text-[#DFC8A6]/85">
                   KARYA PILIHAN · 04 SOROTAN
                 </p>
-                <TextReveal
-                  as="h2"
-                  className="font-serif text-3xl sm:text-4xl md:text-5xl font-light tracking-tight leading-[1.08] text-[#F6F1E9]"
-                  lines={[
-                    <>
-                      Karya <span className="italic text-metallic-champagne">Pilihan</span>
-                    </>,
-                  ]}
-                />
-              </div>
+                <motion.div
+                  initial={disableMotion ? false : { letterSpacing: '0.07em' }}
+                  whileInView={{ letterSpacing: '-0.015em' }}
+                  viewport={{ once: true, amount: 'some' }}
+                  transition={{ duration: 0.62, ease: EASE_LUXURY }}
+                >
+                  <TextReveal
+                    as="h2"
+                    className="font-serif text-3xl sm:text-4xl md:text-5xl font-light leading-[1.08] text-[#F6F1E9]"
+                    lines={[
+                      <>
+                        Karya <span className="italic text-metallic-champagne">Pilihan</span>
+                      </>,
+                    ]}
+                  />
+                </motion.div>
+              </Reveal>
 
               <Link
                 to="/projects"

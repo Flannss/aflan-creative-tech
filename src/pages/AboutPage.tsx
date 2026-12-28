@@ -23,7 +23,7 @@ import { NextChapterStrip } from '@/components/layout/NextChapterStrip';
 import { MarkerHighlight } from '@/components/motion/EditorialText';
 import { CalmBackdrop } from '@/components/motion/CalmBackdrop';
 import { KineticLabel } from '@/components/motion/KineticLabel';
-import { HairlineRule, Reveal, StaggerGroup, StaggerItem } from '@/components/motion/Reveal';
+import { HairlineRule, Reveal } from '@/components/motion/Reveal';
 import { RollingNumber } from '@/components/motion/RollingNumber';
 import { SectionSeam } from '@/components/motion/SectionSeam';
 import { SpotlightCard } from '@/components/motion/SpotlightCard';
@@ -374,7 +374,7 @@ export const AboutPage: React.FC = () => {
             </div>
 
             <div className="lg:col-span-7 space-y-9">
-              <Reveal variant="up" delay={0.08}>
+              <Reveal variant="slide-right" delay={0.05}>
                 <p className="font-mono text-[10px] md:text-xs tracking-[0.2em] uppercase text-bronze font-medium mb-4">
                   CERITA SINGKAT
                 </p>
@@ -386,7 +386,7 @@ export const AboutPage: React.FC = () => {
               </Reveal>
 
               {/* Verbatim Personal Philosophy Archival Frame (Focal Block 2/4: surface-paper-stack) */}
-              <Reveal variant="up" delay={0.1}>
+              <Reveal variant="slide-left" delay={0.08}>
                 <blockquote className="surface-warm-stationery surface-paper-stack rounded-2xl p-6 sm:p-8 space-y-4">
                   <div className="flex items-center justify-between gap-3 font-mono text-[9.5px] tracking-[0.2em] uppercase text-[#8A6D4B]">
                     <span>PRINSIP BELAJAR</span>
@@ -407,14 +407,19 @@ export const AboutPage: React.FC = () => {
                 <span className="editorial-rule-ornament-diamond" />
               </div>
 
-              {/* 4 Fokus Sehari-hari — Tactile Stationery Cards */}
+              {/* 4 Fokus Sehari-hari — Alternating Zigzag Slide-in Stationery Cards */}
               <div>
                 <p className="font-mono text-[10px] md:text-[11px] tracking-[0.2em] uppercase text-bronze font-medium mb-4">
                   FOKUS SEHARI-HARI
                 </p>
-                <StaggerGroup className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-stretch">
-                  {DAILY_FOCUS_ITEMS.map((item) => (
-                    <StaggerItem key={item.code} className="h-full">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-stretch">
+                  {DAILY_FOCUS_ITEMS.map((item, idx) => (
+                    <Reveal
+                      key={item.code}
+                      variant={idx % 2 === 0 ? 'slide-left' : 'slide-right'}
+                      delay={idx * 0.05}
+                      className="h-full"
+                    >
                       <SpotlightCard
                         as="article"
                         tone="light"
@@ -432,13 +437,13 @@ export const AboutPage: React.FC = () => {
                           {item.body}
                         </p>
                       </SpotlightCard>
-                    </StaggerItem>
+                    </Reveal>
                   ))}
-                </StaggerGroup>
+                </div>
               </div>
 
               {/* Verified 3-Stat Snapshot Strip (surface-atelier-bevel) Linking Cleanly to /journey */}
-              <Reveal variant="up" delay={0.14}>
+              <Reveal variant="scale-settle" delay={0.1}>
                 <div className="surface-atelier-bevel rounded-2xl text-[#F6F1E9] p-5 sm:p-6 space-y-5">
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-5 divide-y sm:divide-y-0 sm:divide-x divide-[#DFC8A6]/15">
                     <div className="pt-0 sm:pr-4 space-y-1">
@@ -546,7 +551,7 @@ export const AboutPage: React.FC = () => {
             {personalData.philosophyPillars.map((pillar, idx) => (
               <Reveal
                 key={pillar.number}
-                variant="up"
+                variant={idx % 2 === 0 ? 'slide-left' : 'slide-right'}
                 delay={idx * 0.08}
                 className={`py-8 sm:py-10 md:p-7 md:border md:border-champagne/15 lg:border-0 lg:py-14 lg:px-9 first:lg:pl-0 last:lg:pr-0 flex flex-col justify-between gap-5 ${
                   idx === personalData.philosophyPillars.length - 1
@@ -587,7 +592,7 @@ export const AboutPage: React.FC = () => {
         className="cv-section relative bg-[#EFE6D8] text-espresso py-12 sm:py-16 lg:py-20 px-5 sm:px-8 lg:px-10 2xl:px-12"
       >
         <div className="relative z-10 max-w-[1280px] 2xl:max-w-[1400px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
-          <Reveal variant="up" className="lg:col-span-7 space-y-6">
+          <Reveal variant="slide-left" className="lg:col-span-7 space-y-6">
             <div>
               <p className="font-mono text-[10px] tracking-[0.2em] uppercase text-bronze font-medium mb-2">
                 BIODATA &amp; TANYA JAWAB
@@ -604,7 +609,7 @@ export const AboutPage: React.FC = () => {
             />
           </Reveal>
 
-          <Reveal variant="up" delay={0.12} className="lg:col-span-5 space-y-6">
+          <Reveal variant="slide-right" delay={0.1} className="lg:col-span-5 space-y-6">
             <aside className="bg-obsidian text-ivory rounded-2xl border border-champagne/18 p-6 sm:p-8 lg:p-10 space-y-7 sm:space-y-8 shadow-xl">
               <div className="flex items-center justify-between border-b border-champagne/15 pb-5">
                 <span className="font-mono text-[10px] tracking-[0.22em] uppercase text-champagne">

@@ -1,6 +1,10 @@
 import React from 'react';
 
-export type SectionSeamVariant = 'editorial-notch' | 'atelier-ribbon' | 'horizon-rule';
+export type SectionSeamVariant =
+  | 'editorial-notch'
+  | 'atelier-ribbon'
+  | 'horizon-rule'
+  | 'arched-portal';
 
 interface SectionSeamProps {
   variant: SectionSeamVariant;
@@ -111,6 +115,41 @@ export const SectionSeam: React.FC<SectionSeamProps> = ({
             className="h-px flex-1"
           />
         </div>
+      </div>
+    );
+  }
+
+  if (variant === 'arched-portal') {
+    return (
+      <div
+        aria-hidden="true"
+        style={{ backgroundColor: fromColor }}
+        className={`relative block w-full h-10 sm:h-12 select-none pointer-events-none overflow-hidden -my-[1px] ${className}`}
+      >
+        <svg
+          viewBox="0 0 1440 48"
+          preserveAspectRatio="none"
+          shapeRendering="geometricPrecision"
+          className="block w-full h-full"
+        >
+          {/* Sculpted Shallow Atelier Portal Arch */}
+          <path
+            d="M-2,44 Q720,-4 1442,44 L1442,50 L-2,50 Z"
+            fill={toColor}
+          />
+          {/* Razor-Thin Metallic Champagne Arch Rim */}
+          <path
+            d="M0,44 Q720,-4 1440,44"
+            fill="none"
+            stroke={accentStroke}
+            strokeWidth="1.25"
+            vectorEffect="non-scaling-stroke"
+          />
+        </svg>
+        <span
+          style={{ backgroundColor: diamondColor }}
+          className="absolute left-1/2 top-[17px] sm:top-[20px] -translate-x-1/2 size-[5px] rotate-45 opacity-85"
+        />
       </div>
     );
   }

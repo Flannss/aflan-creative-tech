@@ -28,7 +28,7 @@ const CURSOR_ZONES = [
     id: 'input',
     label: 'Input Teks',
     cursorLabel: '',
-    caption: 'Kursor loupe memudar agar kursor I-beam asli aktif',
+    caption: 'Reticle memudar otomatis agar kursor I-beam asli aktif',
     icon: Type,
   },
 ] as const;
@@ -36,6 +36,7 @@ const CURSOR_ZONES = [
 export const LabCursorSurfaceExhibit: React.FC = () => {
   const [polarity, setPolarity] = useState<'dark' | 'light'>('dark');
   const [lastTapped, setLastTapped] = useState<string>('Lihat ↗');
+  const [magneticClicks, setMagneticClicks] = useState<number>(0);
   const [specularCoords, setSpecularCoords] = useState<{ x: number; y: number }>({
     x: 120,
     y: 48,
@@ -46,12 +47,12 @@ export const LabCursorSurfaceExhibit: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      {/* Row 1: Live Dark/Light Polarity Stage for Precision Loupe */}
+      {/* Row 1: Live Dark/Light Polarity Stage for Adaptive Precision Reticle + Magnetic CTA + Click Ripple */}
       <div className="rounded-2xl border border-[#E5D0AE]/20 overflow-hidden">
         <div className="bg-[#241914] px-4 py-3 border-b border-[#E5D0AE]/14 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2 font-mono text-[10px] tracking-[0.16em] uppercase text-[#E5D0AE]">
             <MousePointerClick className="size-3.5" aria-hidden="true" />
-            <span>PANGGUNG LOUPE · ARAHKAN KURSOR ATAU KETUK ZONA</span>
+            <span>PRECISION RETICLE · MAGNETIC PULL &amp; CLICK RIPPLE 280MS</span>
           </div>
 
           <div
@@ -143,17 +144,33 @@ export const LabCursorSurfaceExhibit: React.FC = () => {
           </div>
 
           <div
-            className={`mt-4 pt-3 border-t flex flex-wrap items-center justify-between gap-2 font-mono text-[10px] tracking-[0.14em] uppercase ${
+            className={`mt-4 pt-3.5 border-t flex flex-wrap items-center justify-between gap-3 font-mono text-[10px] tracking-[0.14em] uppercase ${
               isLight ? 'border-[#8A6D4B]/18 text-[#654B39]' : 'border-[#E5D0AE]/14 text-[#C4AB90]'
             }`}
           >
-            <span>
-              LABEL LOUPE AKTIF:{' '}
-              <strong className={isLight ? 'text-[#241914]' : 'text-[#E5D0AE]'}>
-                {lastTapped}
-              </strong>
-            </span>
-            <span>POLARITAS: {isLight ? 'TERANG (TINTA ESPRESSO)' : 'GELAP (RING CHAMPAGNE)'}</span>
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
+              <span>
+                LABEL RETICLE:{' '}
+                <strong className={isLight ? 'text-[#241914]' : 'text-[#E5D0AE]'}>
+                  {lastTapped}
+                </strong>
+              </span>
+              <span>POLARITAS: {isLight ? 'TERANG (ESPRESSO)' : 'GELAP (CHAMPAGNE)'}</span>
+            </div>
+
+            <button
+              type="button"
+              data-magnetic="true"
+              onClick={() => setMagneticClicks((c) => c + 1)}
+              className={`inline-flex items-center gap-2 min-h-[38px] px-4 py-1.5 rounded-full border font-mono text-[9.5px] tracking-[0.14em] uppercase cursor-pointer ${
+                isLight
+                  ? 'bg-[#241914] text-[#FAF6F0] border-[#241914]'
+                  : 'bg-[#E5D0AE] text-[#241914] border-[#E5D0AE] font-medium'
+              }`}
+            >
+              <span>Uji Tarikan Magnetis &amp; Riak Klik</span>
+              <span className="tabular-nums opacity-80">({magneticClicks})</span>
+            </button>
           </div>
         </div>
       </div>

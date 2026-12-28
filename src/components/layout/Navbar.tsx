@@ -253,17 +253,17 @@ const NavbarComponent: React.FC<NavbarProps> = ({ onOpenCommandPalette, onOpenCv
       <header
         data-global-chrome="true"
         data-cursor-tone={isLightHeaderRoute ? 'light' : 'dark'}
-        className={`fixed top-0 inset-x-0 z-50 transition-[background-color,padding,border-color,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+        className={`fixed top-0 inset-x-0 z-50 h-[72px] flex items-center transition-[background-color,border-color,box-shadow] duration-200 ease-out ${
           isLightHeaderRoute
             ? scrolled
-              ? 'bg-[#FAF6F0]/98 border-b border-[#3A281F]/16 py-2 shadow-[inset_0_1px_0_rgba(255,255,255,0.92),0_8px_22px_-12px_rgba(36,25,20,0.16)]'
-              : 'bg-[#FAF6F0]/94 border-b border-[#3A281F]/10 py-2.5'
+              ? 'bg-[#FAF6F0]/98 border-b border-[#3A281F]/16 shadow-[inset_0_1px_0_rgba(255,255,255,0.92),0_8px_22px_-12px_rgba(36,25,20,0.16)]'
+              : 'bg-[#FAF6F0]/94 border-b border-[#3A281F]/10'
             : scrolled
-              ? 'bg-[#241914]/98 border-b border-[#E5D0AE]/20 py-2 shadow-[inset_0_1px_0_rgba(229,208,174,0.12),0_10px_24px_-12px_rgba(10,6,4,0.58)]'
-              : 'bg-[#241914]/94 border-b border-[#E5D0AE]/12 py-2.5'
+              ? 'bg-[#241914]/98 border-b border-[#E5D0AE]/20 shadow-[inset_0_1px_0_rgba(229,208,174,0.12),0_10px_24px_-12px_rgba(10,6,4,0.58)]'
+              : 'bg-[#241914]/94 border-b border-[#E5D0AE]/12'
         }`}
       >
-        <div className="max-w-[1280px] 2xl:max-w-[1400px] mx-auto px-5 sm:px-8 lg:px-10 2xl:px-12 flex items-center justify-between gap-3 sm:gap-4">
+        <div className="w-full max-w-[1280px] 2xl:max-w-[1400px] mx-auto px-5 sm:px-8 lg:px-10 2xl:px-12 flex items-center justify-between gap-3 sm:gap-4">
           <Link
             to="/"
             aria-label="AFLAN Home"
@@ -276,7 +276,7 @@ const NavbarComponent: React.FC<NavbarProps> = ({ onOpenCommandPalette, onOpenCv
             }`}
           >
             <BrandSignature
-              compact={scrolled}
+              compact={false}
               tone={isLightHeaderRoute ? 'dark' : 'light'}
             />
           </Link>
@@ -401,20 +401,6 @@ const NavbarComponent: React.FC<NavbarProps> = ({ onOpenCommandPalette, onOpenCv
                 </NavLink>
               );
             })}
-            {/* Razor-Thin 1.5px Integrated Scroll-Progress Filament (GPU scaleX via useScroll + useSpring) */}
-            <span
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-x-4 bottom-0 z-20 h-[1.5px] overflow-hidden rounded-full bg-transparent"
-            >
-              <motion.span
-                style={{ scaleX: prefersReducedMotion ? scrollYProgress : smoothScrollProgress }}
-                className={`block h-full w-full origin-left will-change-transform ${
-                  isLightHeaderRoute
-                    ? 'bg-linear-to-r from-[#8A6D4B] via-[#654B39] to-[#241914]'
-                    : 'bg-linear-to-r from-[#C29868] via-[#E5D0AE] to-[#FAF6F0]'
-                }`}
-              />
-            </span>
           </nav>
 
           <div className="flex items-center gap-2">
@@ -424,6 +410,7 @@ const NavbarComponent: React.FC<NavbarProps> = ({ onOpenCommandPalette, onOpenCv
                 onClick={onOpenCv}
                 aria-label="Lihat dan unduh CV Aflan Mu'afa Dzulfiqar"
                 data-cursor-label="CV"
+                data-magnetic="true"
                 className={`hidden sm:inline-flex items-center gap-1.5 h-10 px-3.5 rounded-full border font-mono text-[10px] tracking-[0.15em] uppercase transition-colors cursor-pointer shrink-0 ${
                   isLightHeaderRoute
                     ? 'border-[#8A6D4B]/30 bg-[#EFE6D8]/80 text-[#241914] hover:border-[#241914] hover:bg-[#241914] hover:text-[#FAF6F0]'
@@ -440,6 +427,7 @@ const NavbarComponent: React.FC<NavbarProps> = ({ onOpenCommandPalette, onOpenCv
                 onClick={onOpenCommandPalette}
                 aria-label="Buka indeks cepat Command Palette"
                 data-cursor-label="INDEX"
+                data-magnetic="true"
                 className={`inline-flex items-center gap-1.5 h-10 px-3.5 rounded-full border font-mono text-[10px] tracking-[0.16em] uppercase transition-colors cursor-pointer shrink-0 ${
                   isLightHeaderRoute
                     ? 'border-[#231A15]/18 bg-[#FAF7F1]/88 text-[#3A2A20] hover:border-[#8A6D4B] hover:text-[#231A15]'
@@ -453,17 +441,17 @@ const NavbarComponent: React.FC<NavbarProps> = ({ onOpenCommandPalette, onOpenCv
           </div>
         </div>
 
-        {/* Full-Width 1.5px Champagne Scroll-Progress Hairline Along Persistent Header Edge */}
+        {/* Single Full-Width 2px Champagne Scroll-Progress Hairline Along Persistent Header Bottom Edge */}
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 bottom-0 h-[1.5px] overflow-hidden"
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-[2px] overflow-hidden"
         >
           <motion.span
             style={{ scaleX: prefersReducedMotion ? scrollYProgress : smoothScrollProgress }}
             className={`block h-full w-full origin-left will-change-transform ${
               isLightHeaderRoute
                 ? 'bg-linear-to-r from-[#C29868] via-[#8A6D4B] to-[#302119]'
-                : 'bg-linear-to-r from-[#8A6D4B] via-[#C29868] to-[#E5D0AE]'
+                : 'bg-linear-to-r from-[#C29868] via-[#E5D0AE] to-[#FAF6F0]'
             }`}
           />
         </span>

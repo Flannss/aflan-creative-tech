@@ -151,8 +151,8 @@ const FooterComponent: React.FC<FooterProps> = ({
   };
 
   const staircaseTransition = (stepIndex: number) => ({
-    duration: prefersReducedMotion ? 0 : 0.48,
-    delay: prefersReducedMotion ? 0 : stepIndex * 0.06,
+    duration: prefersReducedMotion ? 0 : 0.46,
+    delay: prefersReducedMotion ? 0 : stepIndex * 0.07,
     ease: EASE_LUXURY,
   });
 
@@ -199,6 +199,7 @@ const FooterComponent: React.FC<FooterProps> = ({
               <Link
                 to="/contact"
                 data-cursor="CONTACT"
+                data-magnetic="true"
                 onMouseEnter={() => prefetchRoute('/contact')}
                 onFocus={() => prefetchRoute('/contact')}
                 onTouchStart={() => prefetchRoute('/contact')}
@@ -214,6 +215,7 @@ const FooterComponent: React.FC<FooterProps> = ({
                 type="button"
                 onClick={handleCopyEmail}
                 data-cursor="copy"
+                data-magnetic="true"
                 className="btn-atelier-ghost inline-flex items-center gap-2 min-h-[44px] px-5 py-3.5 rounded-full border border-champagne/35 bg-[#302119]/75 text-ivory font-mono text-xs tracking-[0.16em] uppercase hover:border-champagne hover:bg-[#3A281F] transition-all cursor-pointer"
               >
                 <AnimatePresence mode="popLayout" initial={false}>
@@ -280,14 +282,14 @@ const FooterComponent: React.FC<FooterProps> = ({
           </motion.div>
         )}
 
-        {/* Staircase Staggered 3-Column Architectural Grid (`0.06s` apart) */}
+        {/* Staircase Staggered 3-Column Architectural Grid (`0ms -> 70ms -> 140ms -> 210ms`) */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-8 sm:gap-9 py-8 sm:py-10 border-b border-champagne/15">
           {/* Column 1: Identity & Quick Actions */}
           <motion.div
-            initial={prefersReducedMotion ? false : { opacity: 0, y: 18 }}
+            initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 'some' }}
-            transition={staircaseTransition(0)}
+            transition={staircaseTransition(shouldHideTopCta ? 0 : 1)}
             className="md:col-span-2 lg:col-span-4 space-y-5"
           >
             <BrandSignature tone="light" />
@@ -357,10 +359,10 @@ const FooterComponent: React.FC<FooterProps> = ({
 
           {/* Column 2: Quick Navigation */}
           <motion.div
-            initial={prefersReducedMotion ? false : { opacity: 0, y: 18 }}
+            initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 'some' }}
-            transition={staircaseTransition(1)}
+            transition={staircaseTransition(shouldHideTopCta ? 1 : 2)}
             className="md:col-span-1 lg:col-span-4"
           >
             <p className="font-mono text-[11px] tracking-[0.26em] uppercase text-champagne mb-5">
@@ -394,10 +396,10 @@ const FooterComponent: React.FC<FooterProps> = ({
 
           {/* Column 3: Official Channels */}
           <motion.div
-            initial={prefersReducedMotion ? false : { opacity: 0, y: 18 }}
+            initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 'some' }}
-            transition={staircaseTransition(2)}
+            transition={staircaseTransition(shouldHideTopCta ? 2 : 3)}
             className="md:col-span-1 lg:col-span-4"
           >
             <p className="font-mono text-[11px] tracking-[0.26em] uppercase text-champagne mb-5">
@@ -432,18 +434,22 @@ const FooterComponent: React.FC<FooterProps> = ({
           </motion.div>
         </div>
 
-        {/* Signature Interactive Hover-Image Wordmark: A F L A N */}
+        {/* Signature Spreading Display Wordmark: A F L A N (`scale: 0.94 -> 1` + Letter-Spread + Champagne Hover Shimmer) */}
         <motion.div
-          initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.2 }}
-          transition={staircaseTransition(3)}
-          className="relative pt-10 pb-6 sm:pt-12 sm:pb-7 lg:pt-14 lg:pb-8 select-none overflow-visible"
+          initial={prefersReducedMotion ? false : { opacity: 0, y: 16, scale: 0.94 }}
+          whileInView={{ opacity: 1, y: 0, scale: 1 }}
+          viewport={{ once: true, amount: 'some' }}
+          transition={{ duration: prefersReducedMotion ? 0 : 0.62, delay: prefersReducedMotion ? 0 : 0.14, ease: EASE_LUXURY }}
+          className="relative pt-10 pb-6 sm:pt-12 sm:pb-7 lg:pt-14 lg:pb-8 select-none overflow-visible will-change-[transform,opacity]"
         >
           {enableInteractiveWordmark ? (
             <div className="flex flex-col items-center gap-2.5">
-              <div
-                className="relative flex items-center justify-center gap-x-4 xl:gap-x-7"
+              <motion.div
+                initial={prefersReducedMotion ? false : { columnGap: '0.5rem' }}
+                whileInView={{ columnGap: '1.65rem' }}
+                viewport={{ once: true, amount: 'some' }}
+                transition={{ duration: prefersReducedMotion ? 0 : 0.72, delay: prefersReducedMotion ? 0 : 0.16, ease: EASE_LUXURY }}
+                className="relative flex items-center justify-center"
                 onMouseLeave={() => setHoveredLetterId(null)}
               >
                 {WORDMARK_LETTERS.map((item, idx) => {
@@ -512,10 +518,10 @@ const FooterComponent: React.FC<FooterProps> = ({
                         <span
                           className={`inline-block transition-[transform,color,opacity] duration-[240ms] ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform ${
                             isHovered
-                              ? '-translate-y-1 text-[#E5D0AE] opacity-100'
+                              ? '-translate-y-1 text-metallic-champagne opacity-100 drop-shadow-[0_0_18px_rgba(229,208,174,0.28)]'
                               : isDimmed
                                 ? 'translate-y-0 text-[#FAF6F0]/35 opacity-55'
-                                : 'translate-y-0 text-[#FAF6F0]/90 opacity-100'
+                                : 'translate-y-0 text-[#FAF6F0]/92 opacity-100'
                           }`}
                         >
                           {item.char}
@@ -524,7 +530,7 @@ const FooterComponent: React.FC<FooterProps> = ({
                     </div>
                   );
                 })}
-              </div>
+              </motion.div>
               <p className="font-mono text-[9.5px] tracking-[0.22em] uppercase text-taupe/70">
                 ARAHKAN KURSOR KE HURUF · KLIK UNTUK MEMBUKA KARYA
               </p>
@@ -537,12 +543,16 @@ const FooterComponent: React.FC<FooterProps> = ({
               className="group block text-center"
               aria-label="AFLAN · Hubungi Aflan"
             >
-              <span
+              <motion.span
+                initial={prefersReducedMotion ? false : { letterSpacing: '0.04em' }}
+                whileInView={{ letterSpacing: '0.2em' }}
+                viewport={{ once: true, amount: 'some' }}
+                transition={{ duration: prefersReducedMotion ? 0 : 0.72, ease: EASE_LUXURY }}
                 style={{ fontSize: 'clamp(2.6rem, 12vw, 4.6rem)' }}
-                className="block font-masthead font-normal leading-[0.95] tracking-[0.18em] text-[#FAF6F0]/92 group-hover:text-[#E5D0AE] transition-colors duration-300"
+                className="block font-masthead font-normal leading-[0.95] text-[#FAF6F0]/92 pl-[0.2em] group-hover:text-[#E5D0AE] transition-colors duration-300"
               >
                 AFLAN
-              </span>
+              </motion.span>
             </Link>
           )}
         </motion.div>

@@ -1507,53 +1507,49 @@ html.lenis body {
   animation: aflan-intro-shimmer-once 1.15s cubic-bezier(0.22, 1, 0.36, 1) 0.2s forwards;
 }
 
-/* Unified Single-Layer 120 FPS Precision Loupe (0 Duplicate Rings, 0 React Re-Renders) */
-.atelier-loupe-root {
+/* Adaptive Precision Reticle Cursor (120 FPS rAF, Single-Core, Zero Double-Circle Artifacts) */
+.atelier-reticle-root {
   transition: opacity 150ms ease;
 }
 
-.atelier-loupe-root[data-cursor-tone="dark"] {
-  --loupe-primary: #E5D0AE;
-  --loupe-glass: rgba(27, 18, 14, 0.08);
-  --loupe-halo: rgba(36, 25, 20, 0.52);
-  --loupe-spec: rgba(250, 246, 240, 0.68);
+.atelier-reticle-root[data-cursor-tone="dark"] {
+  --reticle-primary: #E5D0AE;
+  --reticle-halo: rgba(36, 25, 20, 0.52);
 }
 
-.atelier-loupe-root[data-cursor-tone="light"] {
-  --loupe-primary: #241914;
-  --loupe-glass: rgba(250, 246, 240, 0.14);
-  --loupe-halo: rgba(250, 246, 240, 0.72);
-  --loupe-spec: rgba(138, 109, 75, 0.52);
+.atelier-reticle-root[data-cursor-tone="light"] {
+  --reticle-primary: #241914;
+  --reticle-halo: rgba(250, 246, 240, 0.72);
 }
 
-.atelier-loupe-shell {
+.atelier-reticle-shell {
   position: absolute;
   top: 0;
   left: 0;
-  width: 24px;
-  height: 24px;
-  transform: translate3d(-9.5px, -9.5px, 0) scale(1);
-  transform-origin: 9.5px 9.5px;
+  width: 22px;
+  height: 22px;
+  transform: translate3d(-11px, -11px, 0) scale(1) rotate(0deg);
+  transform-origin: 11px 11px;
   opacity: 1;
   transition:
     transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
     opacity 160ms ease;
 }
 
-.atelier-loupe-root[data-cursor-state="hover"] .atelier-loupe-shell {
-  transform: translate3d(-9.5px, -9.5px, 0) scale(1.12);
+.atelier-reticle-root[data-cursor-state="hover"] .atelier-reticle-shell {
+  transform: translate3d(-11px, -11px, 0) scale(1.18) rotate(45deg);
 }
 
-.atelier-loupe-root[data-cursor-state="click"] .atelier-loupe-shell {
-  transform: translate3d(-9.5px, -9.5px, 0) scale(0.9);
+.atelier-reticle-root[data-cursor-state="click"] .atelier-reticle-shell {
+  transform: translate3d(-11px, -11px, 0) scale(0.86) rotate(45deg);
 }
 
-.atelier-loupe-root[data-cursor-state="label"] .atelier-loupe-shell {
+.atelier-reticle-root[data-cursor-state="label"] .atelier-reticle-shell {
   opacity: 0;
-  transform: translate3d(-9.5px, -9.5px, 0) scale(0.72);
+  transform: translate3d(-11px, -11px, 0) scale(0.68) rotate(0deg);
 }
 
-.atelier-loupe-pill {
+.atelier-reticle-pill {
   position: absolute;
   top: 0;
   left: 0;
@@ -1565,7 +1561,7 @@ html.lenis body {
   justify-content: center;
   background-color: #241914;
   color: #FAF6F0;
-  border: 1px solid rgba(229, 208, 174, 0.58);
+  border: 1px solid rgba(229, 208, 174, 0.62);
   box-shadow: 0 6px 16px rgba(10, 6, 4, 0.36);
   opacity: 0;
   transform: translate3d(-50%, -50%, 0) scale(0.84);
@@ -1574,16 +1570,92 @@ html.lenis body {
     opacity 160ms ease;
 }
 
-.atelier-loupe-root[data-cursor-tone="light"] .atelier-loupe-pill {
+.atelier-reticle-root[data-cursor-tone="light"] .atelier-reticle-pill {
   background-color: #241914;
   color: #FAF6F0;
-  border-color: rgba(138, 109, 75, 0.65);
+  border-color: rgba(138, 109, 75, 0.68);
   box-shadow: 0 6px 14px rgba(36, 25, 20, 0.22);
 }
 
-.atelier-loupe-root[data-cursor-state="label"] .atelier-loupe-pill {
+.atelier-reticle-root[data-cursor-state="label"] .atelier-reticle-pill {
   opacity: 1;
   transform: translate3d(-50%, -50%, 0) scale(1);
+}
+
+/* Crisp 280ms Champagne Hairline Click Ripple (Auto-Fades to 0, Never Lingers) */
+@keyframes atelier-reticle-ripple-a {
+  0% {
+    transform: translate3d(-50%, -50%, 0) scale(0.35);
+    opacity: 0.72;
+  }
+  100% {
+    transform: translate3d(-50%, -50%, 0) scale(1.9);
+    opacity: 0;
+  }
+}
+
+@keyframes atelier-reticle-ripple-b {
+  0% {
+    transform: translate3d(-50%, -50%, 0) scale(0.35);
+    opacity: 0.72;
+  }
+  100% {
+    transform: translate3d(-50%, -50%, 0) scale(1.9);
+    opacity: 0;
+  }
+}
+
+.atelier-reticle-ripple {
+  width: 24px;
+  height: 24px;
+  opacity: 0;
+  border: 1px solid rgba(229, 208, 174, 0.85);
+}
+
+.atelier-reticle-ripple[data-cursor-tone="light"] {
+  border-color: rgba(58, 40, 31, 0.62);
+}
+
+.atelier-reticle-ripple[data-ripple="a"] {
+  animation: atelier-reticle-ripple-a 280ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.atelier-reticle-ripple[data-ripple="b"] {
+  animation: atelier-reticle-ripple-b 280ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Gentle Reusable Magnetic Pull (`[data-magnetic="true"]`, Desktop Fine-Pointer Only) */
+@media (hover: hover) and (pointer: fine) {
+  [data-magnetic="true"] {
+    transition:
+      transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+      color 200ms ease,
+      background-color 200ms ease,
+      border-color 200ms ease;
+    will-change: transform;
+  }
+}
+
+/* Gentle All-Device Ambient Portrait Float (Active on Desktop, Tablet & Mobile) */
+@keyframes aflan-ambient-float {
+  0%,
+  100% {
+    transform: translate3d(0, 0px, 0);
+  }
+  50% {
+    transform: translate3d(0, -5px, 0);
+  }
+}
+
+.aflan-ambient-float {
+  animation: aflan-ambient-float 6.8s ease-in-out infinite;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aflan-ambient-float {
+    animation: none !important;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -70,10 +70,10 @@ const LAB_EXHIBITS: readonly LabExhibitTab[] = [
   {
     id: 'kursor',
     code: '02',
-    label: 'Kursor Loupe & Reaksi Kartu',
-    shortTitle: 'Kursor & Kartu',
-    purpose: 'Polaritas gelap/terang, anti-getar & kilau tepi',
-    hint: 'Ubah polaritas kanvas, arahkan kursor ke 4 zona label Loupe, lalu bandingkan teknik kartu anti-getar dan bingkai specular Champagne.',
+    label: 'Kursor Reticle & Reaksi Kartu',
+    shortTitle: 'Reticle & Kartu',
+    purpose: 'Crosshair 22px, magnetis, riak klik & anti-getar',
+    hint: 'Ubah polaritas kanvas, arahkan kursor Precision Reticle ke 4 zona label, uji tarikan magnetis & riak klik 280ms, lalu lihat kartu anti-getar.',
     icon: MousePointerClick,
   },
   {

@@ -183,6 +183,7 @@ export const HeroPortrait: React.FC<HeroPortraitProps> = ({
         data-cursor-label="DOSSIER"
         className="group relative z-10 w-full max-w-[224px] sm:max-w-[260px] md:max-w-[280px] lg:max-w-[min(295px,35vh)] xl:max-w-[min(330px,38vh)] aspect-[4/5] will-change-transform"
       >
+        <div className="aflan-ambient-float relative w-full h-full">
         {/* Dual Concentric Champagne-Gold Hairline Halo (Outer Arch Offset 6px) */}
         <span
           aria-hidden="true"
@@ -311,6 +312,7 @@ export const HeroPortrait: React.FC<HeroPortraitProps> = ({
             <span className="text-ivory/95">DZULFIQAR</span>
           </p>
         </motion.div>
+        </div>
         </div>
       </motion.div>
     </div>
