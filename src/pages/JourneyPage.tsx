@@ -1,14 +1,28 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
   AnimatePresence,
   motion,
   useReducedMotion,
   useScroll,
 } from 'framer-motion';
-import { CheckCircle2, ChevronDown, MapPin } from 'lucide-react';
+import {
+  Calendar,
+  CheckCircle2,
+  ChevronDown,
+  Images,
+  MapPin,
+  Maximize2,
+  ReceiptText,
+  Users,
+  X,
+} from 'lucide-react';
 import {
   journeyMilestones,
+  kaderisasiDossier,
   type JourneyMilestone,
+  type KaderisasiProker,
+  type ProkerPhoto,
 } from '@/data/journey';
 import { NextChapterStrip } from '@/components/layout/NextChapterStrip';
 import { CalmBackdrop } from '@/components/motion/CalmBackdrop';
@@ -16,17 +30,20 @@ import { HairlineRule, Reveal } from '@/components/motion/Reveal';
 import { RollingNumber } from '@/components/motion/RollingNumber';
 import { SectionSeam } from '@/components/motion/SectionSeam';
 import { TextReveal } from '@/components/motion/TextReveal';
+import { SatuRuangStudioModule } from '@/components/projects/SatuRuangStudioModule';
+import { SmoothImage } from '@/components/ui/SmoothImage';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { useSmoothScroll } from '@/hooks/useSmoothScroll';
 import { EASE_LUXURY } from '@/utils/motion';
 
-type JourneyFilterTab = 'semua' | 'industri' | 'akademik' | 'studio-org';
+type JourneyFilterTab = 'semua' | 'industri' | 'studio' | 'organisasi' | 'akademik';
 
 const JOURNEY_BUBBLE_TABS: ReadonlyArray<{ id: JourneyFilterTab; label: string }> = [
   { id: 'semua', label: 'Semua' },
   { id: 'industri', label: 'Industri' },
+  { id: 'studio', label: 'Studio' },
+  { id: 'organisasi', label: 'Organisasi' },
   { id: 'akademik', label: 'Akademik' },
-  { id: 'studio-org', label: 'Studio & Organisasi' },
 ] as const;
 
 const JOURNEY_BUBBLE_SPRING = {
@@ -39,8 +56,9 @@ const JOURNEY_BUBBLE_SPRING = {
 function matchesJourneyTab(item: JourneyMilestone, tab: JourneyFilterTab): boolean {
   if (tab === 'semua') return true;
   if (tab === 'industri') return item.category === 'Pengalaman Profesional';
-  if (tab === 'akademik') return item.category === 'Pendidikan';
-  return item.category === 'Proyek & Studio' || item.category === 'Organisasi';
+  if (tab === 'studio') return item.category === 'Proyek & Studio';
+  if (tab === 'organisasi') return item.category === 'Organisasi';
+  return item.category === 'Pendidikan';
 }
 
 type CardTone = 'walnut' | 'ivory' | 'almond';
@@ -78,6 +96,380 @@ function getMilestoneTone(item: JourneyMilestone): {
   };
 }
 
+interface LightboxPhotoState {
+  photo: ProkerPhoto;
+  prokerTitle: string;
+  dateLocation: string;
+}
+
+const JourneyPhotoLightbox: React.FC<{
+  state: LightboxPhotoState | null;
+  onClose: () => void;
+}> = ({ state, onClose }) => {
+  const prefersReducedMotion = useReducedMotion();
+  const { pauseScroll, resumeScroll } = useSmoothScroll();
+  const closeRef = useRef<HTMLButtonElement | null>(null);
+  const previousFocusRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    if (!state) return;
+
+    previousFocusRef.current =
+      document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    pauseScroll();
+
+    const rafId = window.requestAnimationFrame(() => {
+      closeRef.current?.focus();
+    });
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        onClose();
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      resumeScroll();
+      window.removeEventListener('keydown', handleKeyDown);
+      if (previousFocusRef.current && previousFocusRef.current.isConnected) {
+        previousFocusRef.current.focus();
+      }
+    };
+  }, [onClose, pauseScroll, resumeScroll, state]);
+
+  if (typeof document === 'undefined') return null;
+
+  return createPortal(
+    <AnimatePresence>
+      {state && (
+        <motion.div
+          key="journey-photo-lightbox-backdrop"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: prefersReducedMotion ? 0.12 : 0.2, ease: EASE_LUXURY }}
+          onClick={onClose}
+          className="fixed inset-0 z-[98] flex items-center justify-center p-3 sm:p-6 md:p-10 bg-[#1B1310]/[0.90] overflow-hidden overscroll-none"
+        >
+          <motion.div
+            role="dialog"
+            aria-modal="true"
+            aria-label={`Dokumentasi ${state.prokerTitle}`}
+            style={{ transformOrigin: 'center center' }}
+            initial={
+              prefersReducedMotion
+                ? { opacity: 0 }
+                : { opacity: 0, y: 10, scale: 0.95 }
+            }
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={
+              prefersReducedMotion
+                ? { opacity: 0 }
+                : {
+                    opacity: 0,
+                    y: 6,
+                    scale: 0.95,
+                    transition: { duration: 0.16, ease: EASE_LUXURY },
+                  }
+            }
+            transition={{ duration: prefersReducedMotion ? 0.12 : 0.2, ease: EASE_LUXURY }}
+            data-cursor-tone="dark"
+            onClick={(e) => e.stopPropagation()}
+            className="glass-atelier-sheet w-full max-w-4xl max-h-[88dvh] rounded-2xl text-[#FAF6F0] overflow-hidden flex flex-col will-change-[transform,opacity]"
+          >
+            <div className="glass-inner-rim border-x-0 border-t-0 shrink-0 flex items-center justify-between gap-3 px-4 sm:px-6 py-3.5 border-b border-[#E5D0AE]/18">
+              <div className="relative z-10 min-w-0 flex-1 space-y-0.5">
+                <p className="font-mono text-[10px] tracking-[0.18em] uppercase text-[#E5D0AE] truncate">
+                  DOKUMENTASI KADERISASI · {state.dateLocation}
+                </p>
+                <h3 className="font-serif text-base sm:text-xl font-light text-[#FAF6F0] truncate">
+                  {state.prokerTitle}
+                </h3>
+              </div>
+
+              <button
+                ref={closeRef}
+                type="button"
+                onClick={onClose}
+                aria-label="Tutup pratinjau dokumentasi"
+                className="hit-expand-44 relative z-10 shrink-0 size-10 sm:size-11 rounded-full border border-[#E5D0AE]/28 bg-[#302119]/80 flex items-center justify-center text-[#E5D0AE] hover:bg-[#E5D0AE] hover:text-[#241914] transition-colors cursor-pointer"
+              >
+                <X className="size-4" aria-hidden="true" />
+              </button>
+            </div>
+
+            <div
+              data-lenis-prevent
+              className="flex-1 min-h-0 overflow-auto p-4 sm:p-6 flex items-center justify-center bg-[#1B120E]"
+            >
+              <SmoothImage
+                src={state.photo.src}
+                alt={state.photo.alt}
+                decoding="async"
+                className="max-w-full max-h-[64dvh] w-auto h-auto object-contain rounded-lg"
+              />
+            </div>
+
+            <div className="shrink-0 px-4 sm:px-6 py-3 border-t border-[#E5D0AE]/16 bg-[#241914] flex flex-wrap items-center justify-between gap-2">
+              <p className="font-sans text-xs sm:text-sm text-[#EFE6D8]/85">
+                {state.photo.caption}
+              </p>
+              <span className="font-mono text-[9.5px] tracking-[0.16em] uppercase text-[#C4AB90]">
+                ESC UNTUK TUTUP
+              </span>
+            </div>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>,
+    document.body,
+  );
+};
+
+interface KaderisasiDossierCardProps {
+  prefersReducedMotion: boolean;
+  onOpenPhoto: (payload: LightboxPhotoState) => void;
+}
+
+/**
+ * Interactive 3-Proker Dossier for Bidang Kaderisasi HMPSTI (Periode 2026/2027).
+ * Uses recessed `.surface-inset-well-light` + static warm stationery card (zero hover-height jitter),
+ * `AnimatePresence mode="popLayout"` 180ms swaps, LPJ figures, photo lightbox strip,
+ * and collapsible 8-member active team roster.
+ */
+const KaderisasiDossierCard: React.FC<KaderisasiDossierCardProps> = ({
+  prefersReducedMotion,
+  onOpenPhoto,
+}) => {
+  const [activeProkerId, setActiveProkerId] = useState<KaderisasiProker['id']>(
+    kaderisasiDossier.prokers[0].id,
+  );
+  const [teamOpen, setTeamOpen] = useState(false);
+
+  const activeProker =
+    kaderisasiDossier.prokers.find((p) => p.id === activeProkerId) ??
+    kaderisasiDossier.prokers[0];
+
+  return (
+    <div className="surface-inset-well-light rounded-2xl p-4 sm:p-5 space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="font-mono text-[10px] tracking-[0.18em] uppercase text-[#654B39] font-medium">
+          ARSIP 3 PROGRAM KERJA RESMI · {kaderisasiDossier.period}
+        </p>
+        <span className="font-mono text-[9.5px] tracking-[0.14em] uppercase text-[#8A6D4B] tabular-nums">
+          REALISASI LPJ TERVERIFIKASI
+        </span>
+      </div>
+
+      {/* Recessed 3-Tab Proker Switcher */}
+      <div
+        role="tablist"
+        aria-label="Pilih program kerja Bidang Kaderisasi HMPSTI"
+        className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"
+      >
+        {kaderisasiDossier.prokers.map((proker) => {
+          const isSelected = proker.id === activeProker.id;
+          return (
+            <button
+              key={proker.id}
+              type="button"
+              role="tab"
+              aria-selected={isSelected}
+              onClick={() => setActiveProkerId(proker.id)}
+              className={`shrink-0 min-h-[40px] px-3.5 py-2 rounded-xl font-mono text-[10px] sm:text-[10.5px] tracking-[0.12em] uppercase transition-colors cursor-pointer border ${
+                isSelected
+                  ? 'bg-[#241914] text-[#E5D0AE] border-[#241914] font-medium'
+                  : 'bg-[#FAF6F0] text-[#654B39] border-[#8A6D4B]/22 hover:text-[#241914] hover:border-[#8A6D4B]/45'
+              }`}
+            >
+              {proker.tabLabel}
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Active Proker Detail Panel (popLayout 180ms, zero outer hover transform) */}
+      <div className="relative overflow-hidden rounded-xl bg-[#FAF6F0] border border-[#8A6D4B]/22 p-4 sm:p-5">
+        <AnimatePresence mode="popLayout" initial={false}>
+          <motion.div
+            key={activeProker.id}
+            initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -4 }}
+            transition={{
+              duration: prefersReducedMotion ? 0.1 : 0.18,
+              ease: EASE_LUXURY,
+            }}
+            className="space-y-4"
+          >
+            <div className="flex flex-wrap items-start justify-between gap-3 pb-3.5 border-b border-[#8A6D4B]/16">
+              <div className="space-y-1 min-w-0">
+                <p className="font-mono text-[9.5px] tracking-[0.16em] uppercase text-[#8A6D4B]">
+                  PROKER {activeProker.code} · {activeProker.roleLabel}
+                </p>
+                <h3 className="font-serif text-xl sm:text-2xl font-medium text-[#241914] leading-snug">
+                  {activeProker.title}
+                </h3>
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-1 pt-0.5 font-sans text-xs text-[#654B39]">
+                  <span className="inline-flex items-center gap-1.5">
+                    <Calendar className="size-3.5 text-[#8A6D4B] shrink-0" aria-hidden="true" />
+                    <span>{activeProker.dateLocation}</span>
+                  </span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <Users className="size-3.5 text-[#8A6D4B] shrink-0" aria-hidden="true" />
+                    <span>{activeProker.participants}</span>
+                  </span>
+                </div>
+              </div>
+
+              <div className="rounded-xl bg-[#EFE6D8] border border-[#8A6D4B]/24 px-3.5 py-2 text-left sm:text-right shrink-0">
+                <span className="inline-flex items-center gap-1 font-mono text-[9px] tracking-[0.16em] uppercase text-[#654B39]">
+                  <ReceiptText className="size-3 text-[#8A6D4B]" aria-hidden="true" />
+                  <span>REALISASI LPJ</span>
+                </span>
+                <p className="font-mono text-sm sm:text-[15px] font-semibold text-[#241914] tabular-nums mt-0.5">
+                  {activeProker.lpjRealization}
+                </p>
+              </div>
+            </div>
+
+            <p className="font-sans text-sm leading-[1.7] text-[#302119]/90 prose-editorial">
+              {activeProker.summary}
+            </p>
+
+            <p className="font-mono text-[10px] tracking-[0.12em] uppercase text-[#654B39] tabular-nums">
+              {activeProker.lpjDetail}
+            </p>
+
+            {/* Dokumentasi Kegiatan Thumbnail Gallery Strip */}
+            <div className="space-y-2 pt-1">
+              <div className="flex items-center justify-between gap-2 font-mono text-[9.5px] tracking-[0.16em] uppercase text-[#654B39]">
+                <span className="inline-flex items-center gap-1.5">
+                  <Images className="size-3.5 text-[#8A6D4B]" aria-hidden="true" />
+                  <span>DOKUMENTASI KEGIATAN ({activeProker.photos.length} FOTO)</span>
+                </span>
+                <span className="text-[#8A6D4B]">KLIK UNTUK PERBESAR</span>
+              </div>
+
+              <div
+                className={`grid gap-3 ${
+                  activeProker.photos.length > 1
+                    ? 'grid-cols-1 sm:grid-cols-2'
+                    : 'grid-cols-1 sm:max-w-[65%]'
+                }`}
+              >
+                {activeProker.photos.map((photo) => (
+                  <button
+                    key={photo.src}
+                    type="button"
+                    data-cursor="ZOOM"
+                    onClick={() =>
+                      onOpenPhoto({
+                        photo,
+                        prokerTitle: activeProker.title,
+                        dateLocation: activeProker.dateLocation,
+                      })
+                    }
+                    className="group relative block w-full text-left rounded-xl overflow-hidden border border-[#8A6D4B]/24 bg-[#241914] cursor-zoom-in focus-visible:outline-2 focus-visible:outline-[#654B39]"
+                  >
+                    <div className="aspect-[16/10] w-full overflow-hidden">
+                      <SmoothImage
+                        src={photo.src}
+                        alt={photo.alt}
+                        loading="lazy"
+                        decoding="async"
+                        className="w-full h-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.03] motion-reduce:transform-none"
+                      />
+                    </div>
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none absolute top-2.5 right-2.5 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#241914]/82 border border-[#E5D0AE]/30 font-mono text-[9px] tracking-[0.14em] uppercase text-[#E5D0AE] opacity-90 group-hover:opacity-100 transition-opacity"
+                    >
+                      <Maximize2 className="size-2.5" />
+                      <span>Lihat</span>
+                    </span>
+                    <span className="block px-3 py-2 bg-[#241914] text-[#EFE6D8]/88 font-sans text-[11px] leading-snug truncate border-t border-[#E5D0AE]/14">
+                      {photo.caption}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          </motion.div>
+        </AnimatePresence>
+      </div>
+
+      {/* Collapsible 8-Member Active Team Roster */}
+      <div className="rounded-xl bg-[#FAF6F0] border border-[#8A6D4B]/22 overflow-hidden">
+        <button
+          type="button"
+          onClick={() => setTeamOpen((prev) => !prev)}
+          aria-expanded={teamOpen}
+          className="w-full min-h-[44px] px-4 py-3 flex items-center justify-between gap-3 text-left cursor-pointer hover:bg-[#EFE6D8]/55 transition-colors"
+        >
+          <span className="inline-flex items-center gap-2 font-mono text-[10.5px] tracking-[0.14em] uppercase text-[#241914] font-medium">
+            <Users className="size-3.5 text-[#8A6D4B] shrink-0" aria-hidden="true" />
+            <span>Tim Aktif Kaderisasi ({kaderisasiDossier.totalActiveMembers} Orang)</span>
+          </span>
+          <span className="inline-flex items-center gap-2 font-mono text-[9.5px] tracking-[0.14em] uppercase text-[#654B39] shrink-0">
+            <span className="hidden sm:inline">1 Kepala · 3 Staff · 4 Anggota</span>
+            <ChevronDown
+              className={`size-4 text-[#8A6D4B] transition-transform duration-200 ${
+                teamOpen ? 'rotate-180' : ''
+              }`}
+              aria-hidden="true"
+            />
+          </span>
+        </button>
+
+        <AnimatePresence initial={false}>
+          {teamOpen && (
+            <motion.div
+              key="kaderisasi-team-roster"
+              initial={prefersReducedMotion ? { opacity: 1 } : { height: 0, opacity: 0 }}
+              animate={{ height: 'auto', opacity: 1 }}
+              exit={prefersReducedMotion ? { opacity: 0 } : { height: 0, opacity: 0 }}
+              transition={{ duration: 0.22, ease: EASE_LUXURY }}
+              className="overflow-hidden border-t border-[#8A6D4B]/16"
+            >
+              <div className="p-4 grid grid-cols-1 sm:grid-cols-3 gap-3">
+                {kaderisasiDossier.teamGroups.map((group) => (
+                  <div
+                    key={group.roleLabel}
+                    className="rounded-xl bg-[#EFE6D8]/65 border border-[#8A6D4B]/18 p-3 space-y-2"
+                  >
+                    <div className="flex items-center justify-between gap-2 pb-1.5 border-b border-[#8A6D4B]/16 font-mono text-[9.5px] tracking-[0.14em] uppercase">
+                      <span className="text-[#654B39] font-medium">{group.roleLabel}</span>
+                      <span className="text-[#8A6D4B] tabular-nums">{group.countLabel}</span>
+                    </div>
+                    <ul className="space-y-1.5">
+                      {group.members.map((member) => (
+                        <li
+                          key={member.name}
+                          className={`font-sans text-xs leading-snug ${
+                            member.isAflan
+                              ? 'font-semibold text-[#241914]'
+                              : 'text-[#302119]/90'
+                          }`}
+                        >
+                          {member.name}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+    </div>
+  );
+};
+
 interface JourneyMilestoneCardProps {
   item: JourneyMilestone;
   index: number;
@@ -85,11 +477,12 @@ interface JourneyMilestoneCardProps {
   isNodeActive: boolean;
   prefersReducedMotion: boolean;
   registerRef: (el: HTMLElement | null) => void;
+  onOpenPhoto: (payload: LightboxPhotoState) => void;
 }
 
 /**
- * Per-card GPU-composited scroll presence (`scale` + `opacity`) with 10-tone Warm Brown
- * surface differentiation by track and Accordion Expand on secondary milestones.
+ * Per-card GPU-composited scroll presence with Warm Brown surface differentiation by track,
+ * Accordion Expand on highlights, and embedded interactive dossiers for HMPSTI & Satu Ruang Creative.
  */
 const JourneyMilestoneCard: React.FC<JourneyMilestoneCardProps> = ({
   item,
@@ -98,11 +491,14 @@ const JourneyMilestoneCard: React.FC<JourneyMilestoneCardProps> = ({
   isNodeActive,
   prefersReducedMotion,
   registerRef,
+  onOpenPhoto,
 }) => {
   const tone = getMilestoneTone(item);
   const isDark = tone.surface === 'walnut';
+  const hasInteractiveDossier =
+    item.id === 'hmpsti-kaderisasi' || item.id === 'satu-ruang-creative';
   const [expanded, setExpanded] = useState<boolean>(
-    item.id === 'intern-puskomedia' || index === 0,
+    item.id === 'intern-puskomedia' || (index === 0 && !hasInteractiveDossier),
   );
 
   const surfaceClass = isDark
@@ -111,11 +507,11 @@ const JourneyMilestoneCard: React.FC<JourneyMilestoneCardProps> = ({
       : 'bg-[#33241C] text-[#F6F1E9] border-[#453227] shadow-[0_12px_28px_rgba(33,24,20,0.16)]'
     : tone.surface === 'ivory'
       ? isNodeActive
-        ? 'bg-[#F6F1E9] text-[#211814] border-[#8A6D4B]/55 shadow-[0_14px_32px_rgba(33,24,20,0.08)]'
-        : 'bg-[#F6F1E9] text-[#211814] border-[#453227]/14 shadow-[0_6px_18px_rgba(33,24,20,0.04)]'
+        ? 'bg-[#FAF6F0] text-[#241914] border-[#8A6D4B]/55 shadow-[0_14px_32px_rgba(33,24,20,0.08)]'
+        : 'bg-[#FAF6F0] text-[#241914] border-[#453227]/14 shadow-[0_6px_18px_rgba(33,24,20,0.04)]'
       : isNodeActive
-        ? 'bg-[#EAE0D0] text-[#211814] border-[#8A6D4B]/60 shadow-[0_14px_30px_rgba(33,24,20,0.08)]'
-        : 'bg-[#EAE0D0] text-[#211814] border-[#654B39]/18 shadow-[0_5px_16px_rgba(33,24,20,0.04)]';
+        ? 'bg-[#EAE0D0] text-[#241914] border-[#8A6D4B]/60 shadow-[0_14px_30px_rgba(33,24,20,0.08)]'
+        : 'bg-[#EAE0D0] text-[#241914] border-[#654B39]/18 shadow-[0_5px_16px_rgba(33,24,20,0.04)]';
 
   return (
     <motion.article
@@ -155,14 +551,14 @@ const JourneyMilestoneCard: React.FC<JourneyMilestoneCardProps> = ({
         className={`hidden md:block pointer-events-none absolute -left-[29px] top-9 size-[9px] rounded-full border transition-all duration-300 ${
           isNodeActive
             ? 'scale-125 border-[#8A6D4B] bg-[#DFC8A6] shadow-[0_0_10px_rgba(176,137,96,0.55)]'
-            : 'border-[#8A6D4B]/55 bg-[#F6F1E9]'
+            : 'border-[#8A6D4B]/55 bg-[#FAF6F0]'
         }`}
       />
 
       {/* Header Metadata */}
       <div
         className={`flex flex-wrap items-start justify-between gap-3 pb-4 border-b ${
-          isDark ? 'border-[#DFC8A6]/16' : 'border-[#211814]/10'
+          isDark ? 'border-[#DFC8A6]/16' : 'border-[#241914]/10'
         }`}
       >
         <div className="flex items-baseline gap-3.5 min-w-0">
@@ -182,7 +578,7 @@ const JourneyMilestoneCard: React.FC<JourneyMilestoneCardProps> = ({
               <span className={isDark ? 'text-[#DFC8A6] font-medium' : 'text-[#654B39] font-medium'}>
                 {tone.trackLabel}
               </span>
-              <span aria-hidden="true" className={isDark ? 'text-[#DFC8A6]/30' : 'text-[#211814]/25'}>
+              <span aria-hidden="true" className={isDark ? 'text-[#DFC8A6]/30' : 'text-[#241914]/25'}>
                 ·
               </span>
               <span className={isDark ? 'text-[#EAE0D0]/80' : 'text-[#654B39]/85'}>
@@ -190,7 +586,7 @@ const JourneyMilestoneCard: React.FC<JourneyMilestoneCardProps> = ({
               </span>
               {item.isActive && (
                 <>
-                  <span aria-hidden="true" className={isDark ? 'text-[#DFC8A6]/30' : 'text-[#211814]/25'}>
+                  <span aria-hidden="true" className={isDark ? 'text-[#DFC8A6]/30' : 'text-[#241914]/25'}>
                     ·
                   </span>
                   <span className={isDark ? 'text-[#B08960] font-medium' : 'text-[#8A6D4B] font-medium'}>
@@ -215,11 +611,11 @@ const JourneyMilestoneCard: React.FC<JourneyMilestoneCardProps> = ({
         </span>
       </div>
 
-      {/* Title, Concise Summary & Accordion-Expandable Verified Highlights */}
-      <div className="pt-5 space-y-3.5">
+      {/* Title, Concise Summary, Interactive Modules & Accordion Highlights */}
+      <div className="pt-5 space-y-4">
         <h2
           className={`font-serif text-2xl sm:text-[1.75rem] leading-[1.16] font-normal text-balance ${
-            isDark ? 'text-[#F6F1E9]' : 'text-[#211814]'
+            isDark ? 'text-[#F6F1E9]' : 'text-[#241914]'
           }`}
         >
           {item.title}
@@ -227,14 +623,14 @@ const JourneyMilestoneCard: React.FC<JourneyMilestoneCardProps> = ({
 
         <p
           className={`font-sans text-sm sm:text-[15px] prose-editorial ${
-            isDark ? 'text-[#EAE0D0]/86' : 'text-[#33241C]/90'
+            isDark ? 'text-[#EAE0D0]/86' : 'text-[#302119]/90'
           }`}
         >
           {item.summary}
         </p>
 
         {item.id === 'intern-puskomedia' && (
-          <div className="flex flex-wrap items-center gap-x-6 gap-y-2 py-2.5 px-3.5 rounded-xl bg-[#211814]/70 border border-[#DFC8A6]/16 font-mono text-[10.5px] tracking-[0.14em] uppercase">
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-2 py-2.5 px-3.5 rounded-xl bg-[#241914]/70 border border-[#DFC8A6]/16 font-mono text-[10.5px] tracking-[0.14em] uppercase">
             <span className="text-[#EAE0D0]/80">
               <RollingNumber value="1.950" rollOnView className="text-[#DFC8A6] font-medium" /> Komponen Diaudit
             </span>
@@ -244,8 +640,19 @@ const JourneyMilestoneCard: React.FC<JourneyMilestoneCardProps> = ({
           </div>
         )}
 
+        {item.id === 'hmpsti-kaderisasi' && (
+          <KaderisasiDossierCard
+            prefersReducedMotion={prefersReducedMotion}
+            onOpenPhoto={onOpenPhoto}
+          />
+        )}
+
+        {item.id === 'satu-ruang-creative' && (
+          <SatuRuangStudioModule compact />
+        )}
+
         {/* Accordion Trigger + Expandable Verified Notes */}
-        <div className="pt-1.5">
+        <div className="pt-1">
           <button
             type="button"
             onClick={() => setExpanded((prev) => !prev)}
@@ -253,7 +660,7 @@ const JourneyMilestoneCard: React.FC<JourneyMilestoneCardProps> = ({
             className={`inline-flex items-center gap-2 min-h-[38px] font-mono text-[10.5px] tracking-[0.16em] uppercase transition-colors cursor-pointer ${
               isDark
                 ? 'text-[#DFC8A6] hover:text-[#F6F1E9]'
-                : 'text-[#8A6D4B] hover:text-[#211814]'
+                : 'text-[#8A6D4B] hover:text-[#241914]'
             }`}
           >
             <span>
@@ -308,7 +715,7 @@ const JourneyMilestoneCard: React.FC<JourneyMilestoneCardProps> = ({
         className={`mt-5 pt-3.5 border-t flex items-center justify-between gap-3 font-mono text-[10px] tracking-[0.16em] uppercase tabular-nums ${
           isDark
             ? 'border-[#DFC8A6]/14 text-[#EAE0D0]/60'
-            : 'border-[#211814]/10 text-[#654B39]/75'
+            : 'border-[#241914]/10 text-[#654B39]/75'
         }`}
       >
         <span>
@@ -322,16 +729,10 @@ const JourneyMilestoneCard: React.FC<JourneyMilestoneCardProps> = ({
   );
 };
 
-/**
- * Clean Non-Overlapping Editorial Timeline (`JourneyPage`):
- * - Zero `sticky` card stacking -> 0% clipping on every milestone (`01` through `07`).
- * - Generous header clearance (`pt-28 sm:pt-32 md:pt-36`) so floating Navbar never collides.
- * - Calm Warm Almond (`#F5EFE6`) canvas + crisp Warm Ivory (`#FCF9F4`) editorial cards
- *   connected by a 1px Champagne rail with active Burgundy/Champagne edge indicator.
- */
 function resolveEraWatermark(item: JourneyMilestone | undefined): string {
   if (!item) return '2026';
   if (item.id === 'intern-puskomedia') return 'AKTIF';
+  if (item.periodLabel.includes('2026')) return '2026';
   if (item.periodLabel.includes('2025')) return '2025';
   if (item.periodLabel.includes('2024')) return '2024';
   if (item.id === 'pkl-gt-computer') return 'PKL';
@@ -368,6 +769,7 @@ export const JourneyPage: React.FC = () => {
   const [selectedTab, setSelectedTab] = useState<JourneyFilterTab>('semua');
   const [hoveredTab, setHoveredTab] = useState<JourneyFilterTab | null>(null);
   const [activeId, setActiveId] = useState<string>(journeyMilestones[0].id);
+  const [lightboxPhoto, setLightboxPhoto] = useState<LightboxPhotoState | null>(null);
   const railRef = useRef<HTMLDivElement | null>(null);
   const cardRefs = useRef<Record<string, HTMLElement | null>>({});
   const isNavigatingRef = useRef<boolean>(false);
@@ -375,6 +777,10 @@ export const JourneyPage: React.FC = () => {
   const prefersReducedMotion = useReducedMotion();
   const isDesktop = useMediaQuery('(min-width: 1024px)');
   const { scrollTo } = useSmoothScroll();
+
+  const handleCloseLightbox = useCallback(() => {
+    setLightboxPhoto(null);
+  }, []);
 
   const filteredMilestones = useMemo(
     () => journeyMilestones.filter((m) => matchesJourneyTab(m, selectedTab)),
@@ -484,72 +890,85 @@ export const JourneyPage: React.FC = () => {
               <TextReveal
                 as="h1"
                 immediate
-                className="font-serif text-3xl sm:text-4xl md:text-5xl leading-[1.08] font-light tracking-tight text-[#F6F1E9]"
+                className="font-serif text-3xl sm:text-4xl md:text-5xl leading-[1.08] font-light tracking-tight text-[#FAF6F0]"
                 lines={[
                   <>Rekam Jejak Belajar,</>,
                   <>
-                    <span className="italic text-[#DFC8A6]">Magang &amp; Karya</span>
+                    <span className="italic text-[#E5D0AE]">Magang &amp; Karya</span>
                   </>,
                 ]}
               />
             </div>
             <Reveal variant="up" delay={0.12} className="lg:col-span-5">
-              <p className="font-sans text-sm md:text-base text-[#EAE0D0]/82 prose-editorial">
-                Urutan kuliah, magang PT Puskomedia, studio klien SatuRuang Creative, PKL SMK, dan perjalanan di HMPSTI.
+              <p className="font-sans text-sm md:text-base text-[#EFE6D8]/82 prose-editorial">
+                Urutan kuliah, magang PT Puskomedia, studio kreatif Satu Ruang Creative, 3 program kerja Kaderisasi HMPSTI, dan PKL SMK.
               </p>
             </Reveal>
           </div>
 
-          <nav
-            aria-label="Filter linimasa berdasarkan kategori"
-            onMouseLeave={() => setHoveredTab(null)}
-            className="surface-inset-well mt-8 lg:mt-10 inline-flex max-w-full items-center gap-1 rounded-full p-1.5 overflow-x-auto scrollbar-hide"
-          >
-            {JOURNEY_BUBBLE_TABS.map((tab) => {
-              const isActive = selectedTab === tab.id;
-              const isGhost = !isActive && hoveredTab === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  onClick={() => handleSelectTab(tab.id)}
-                  onMouseEnter={() => setHoveredTab(tab.id)}
-                  onFocus={() => setHoveredTab(tab.id)}
-                  aria-pressed={isActive}
-                  className={`relative isolate shrink-0 inline-flex items-center gap-2 min-h-[42px] px-4 py-1.5 rounded-full font-mono text-[10.5px] sm:text-[11px] tracking-[0.14em] uppercase transition-colors cursor-pointer ${
-                    isActive
-                      ? 'text-[#241914] font-medium'
-                      : 'text-[#EFE6D8]/80 hover:text-[#E5D0AE]'
-                  }`}
-                >
-                  {isGhost && (
-                    <motion.span
-                      layoutId="journey-bubble-hover"
-                      aria-hidden="true"
-                      transition={prefersReducedMotion ? { duration: 0 } : JOURNEY_BUBBLE_SPRING}
-                      className="pointer-events-none absolute inset-0 z-0 rounded-full bg-[#E5D0AE]/12 border border-[#E5D0AE]/20"
-                    />
-                  )}
-                  {isActive && (
-                    <motion.span
-                      layoutId="journey-bubble-tab"
-                      aria-hidden="true"
-                      transition={prefersReducedMotion ? { duration: 0 } : JOURNEY_BUBBLE_SPRING}
-                      className="pointer-events-none absolute inset-0 z-0 rounded-full bg-[#E5D0AE]"
-                    />
-                  )}
-                  <span className="relative z-10 whitespace-nowrap">{tab.label}</span>
-                  <span
-                    className={`relative z-10 font-mono text-[9.5px] tabular-nums ${
-                      isActive ? 'text-[#241914]/75' : 'text-[#C4AB90]/80'
-                    }`}
-                  >
-                    {tabCounts[tab.id]}
-                  </span>
-                </button>
-              );
-            })}
-          </nav>
+          <div className="mt-8 lg:mt-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="-mx-5 px-5 sm:mx-0 sm:px-0 overflow-x-auto no-scrollbar">
+              <nav
+                aria-label="Filter linimasa berdasarkan kategori"
+                onMouseLeave={() => setHoveredTab(null)}
+                className="surface-inset-well inline-flex items-center gap-1 rounded-full p-1.5"
+              >
+                {JOURNEY_BUBBLE_TABS.map((tab) => {
+                  const isActive = selectedTab === tab.id;
+                  const isGhost = !isActive && hoveredTab === tab.id;
+                  return (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      onClick={() => handleSelectTab(tab.id)}
+                      onMouseEnter={() => setHoveredTab(tab.id)}
+                      onFocus={() => setHoveredTab(tab.id)}
+                      aria-pressed={isActive}
+                      className={`relative isolate shrink-0 inline-flex items-center gap-2 min-h-[42px] px-4 py-1.5 rounded-full font-mono text-[10.5px] sm:text-[11px] tracking-[0.14em] uppercase transition-colors cursor-pointer ${
+                        isActive
+                          ? 'text-[#241914] font-medium'
+                          : 'text-[#EFE6D8]/80 hover:text-[#E5D0AE]'
+                      }`}
+                    >
+                      {isGhost && (
+                        <motion.span
+                          layoutId="journey-bubble-hover"
+                          aria-hidden="true"
+                          transition={prefersReducedMotion ? { duration: 0 } : JOURNEY_BUBBLE_SPRING}
+                          className="pointer-events-none absolute inset-0 z-0 rounded-full bg-[#E5D0AE]/12 border border-[#E5D0AE]/20"
+                        />
+                      )}
+                      {isActive && (
+                        <motion.span
+                          layoutId="journey-bubble-tab"
+                          aria-hidden="true"
+                          transition={prefersReducedMotion ? { duration: 0 } : JOURNEY_BUBBLE_SPRING}
+                          className="pointer-events-none absolute inset-0 z-0 rounded-full bg-[#E5D0AE]"
+                        />
+                      )}
+                      <span className="relative z-10 whitespace-nowrap">{tab.label}</span>
+                      <span
+                        className={`relative z-10 font-mono text-[9.5px] tabular-nums ${
+                          isActive ? 'text-[#241914]/75' : 'text-[#C4AB90]/80'
+                        }`}
+                      >
+                        {tabCounts[tab.id]}
+                      </span>
+                    </button>
+                  );
+                })}
+              </nav>
+            </div>
+
+            <div className="inline-flex items-center gap-2 font-mono text-[10.5px] tracking-[0.16em] uppercase text-[#C4AB90] tabular-nums shrink-0">
+              <span>MENAMPILKAN</span>
+              <RollingNumber
+                value={String(filteredMilestones.length).padStart(2, '0')}
+                className="text-[#E5D0AE] font-medium"
+              />
+              <span>FASE</span>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -602,7 +1021,7 @@ export const JourneyPage: React.FC = () => {
                   <p className="font-mono text-[10px] tracking-[0.22em] uppercase text-[#8A6D4B]">
                     FASE AKTIF · ERA {resolveEraWatermark(activeMilestone)}
                   </p>
-                  <p className="font-serif text-sm text-[#211814] truncate">
+                  <p className="font-serif text-sm text-[#241914] truncate">
                     Aflan Mu&apos;afa Dzulfiqar
                   </p>
                 </div>
@@ -661,8 +1080,8 @@ export const JourneyPage: React.FC = () => {
                     aria-current={isSelected ? 'step' : undefined}
                     className={`surface-editorial-ledger-light w-full text-left pl-4 pr-3 py-2.5 cursor-pointer rounded-r-lg ${
                       isSelected
-                        ? 'bg-[#F6F1E9] text-[#211814] shadow-xs'
-                        : 'text-[#654B39] hover:text-[#211814]'
+                        ? 'bg-[#FAF6F0] text-[#241914] shadow-xs'
+                        : 'text-[#654B39] hover:text-[#241914]'
                     }`}
                   >
                     <span className="block font-mono text-[9.5px] tracking-[0.16em] uppercase text-[#8A6D4B] tabular-nums">
@@ -705,30 +1124,33 @@ export const JourneyPage: React.FC = () => {
                 transition={{ duration: 0.28, ease: EASE_LUXURY }}
                 className="space-y-6 md:space-y-7"
               >
-              {filteredMilestones.map((item, idx) => (
-                <React.Fragment key={`${selectedTab}-${item.id}`}>
-                  {idx > 0 && idx % 3 === 0 && (
-                    <div aria-hidden="true" className="editorial-rule-ornament py-1">
-                      <span className="editorial-rule-ornament-diamond" />
-                    </div>
-                  )}
-                  <JourneyMilestoneCard
-                    item={item}
-                    index={idx}
-                    total={filteredMilestones.length}
-                    isNodeActive={activeMilestone?.id === item.id}
-                    prefersReducedMotion={Boolean(prefersReducedMotion)}
-                    registerRef={(el) => {
-                      cardRefs.current[item.id] = el;
-                    }}
-                  />
-                </React.Fragment>
-              ))}
+                {filteredMilestones.map((item, idx) => (
+                  <React.Fragment key={`${selectedTab}-${item.id}`}>
+                    {idx > 0 && idx % 3 === 0 && (
+                      <div aria-hidden="true" className="editorial-rule-ornament py-1">
+                        <span className="editorial-rule-ornament-diamond" />
+                      </div>
+                    )}
+                    <JourneyMilestoneCard
+                      item={item}
+                      index={idx}
+                      total={filteredMilestones.length}
+                      isNodeActive={activeMilestone?.id === item.id}
+                      prefersReducedMotion={Boolean(prefersReducedMotion)}
+                      registerRef={(el) => {
+                        cardRefs.current[item.id] = el;
+                      }}
+                      onOpenPhoto={setLightboxPhoto}
+                    />
+                  </React.Fragment>
+                ))}
               </motion.div>
             </AnimatePresence>
           </div>
         </div>
       </section>
+
+      <JourneyPhotoLightbox state={lightboxPhoto} onClose={handleCloseLightbox} />
 
       <NextChapterStrip
         to="/skills"

@@ -30,7 +30,7 @@ const ARCHIVAL_SEAL_LABELS: Record<string, { top: string; bottom: string }> = {
   'cisco-ccna-intro-networks': { top: 'CCNA', bottom: 'JUL 2026' },
   'publikasi-pengabdian-garuda': { top: 'JPMBA', bottom: '2026' },
   'puskomedia-internship': { top: 'PUSKO', bottom: '1.950 QA' },
-  'hmpsti-kaderisasi': { top: 'HMPSTI', bottom: '2025–NOW' },
+  'hmpsti-kaderisasi': { top: 'HMPSTI', bottom: '2026/27' },
   'gt-computer-pkl': { top: 'PKL SMK', bottom: 'GT COMP' },
   'amikom-ti-study': { top: 'AMIKOM', bottom: 'TI24A' },
 };
@@ -88,7 +88,46 @@ export const AchievementsPage: React.FC = () => {
     'Semua',
   );
   const [activeId, setActiveId] = useState<string>(achievementsData[0]?.id ?? '');
+  const [selectedDocByEntry, setSelectedDocByEntry] = useState<Record<string, string>>({});
   const [previewCertEntry, setPreviewCertEntry] = useState<AchievementEntry | null>(null);
+
+  const resolveActiveDocument = (entry: AchievementEntry) => {
+    const docs = entry.documents;
+    if (!docs || docs.length === 0) {
+      return {
+        selectedDoc: null,
+        url: entry.certificateUrl,
+        fileName: entry.certificateFileName,
+        plateTitle: entry.title,
+        plateDate: entry.dateLabel,
+      };
+    }
+    const chosenId = selectedDocByEntry[entry.id] ?? docs[0].id;
+    const activeDoc = docs.find((d) => d.id === chosenId) ?? docs[0];
+    return {
+      selectedDoc: activeDoc,
+      url: activeDoc.url,
+      fileName: activeDoc.fileName,
+      plateTitle: activeDoc.label,
+      plateDate: activeDoc.dateLabel,
+    };
+  };
+
+  const openEntryPreview = (entry: AchievementEntry) => {
+    const resolved = resolveActiveDocument(entry);
+    if (!resolved.url) return;
+    setPreviewCertEntry(
+      resolved.selectedDoc
+        ? {
+            ...entry,
+            title: `${entry.title} — ${resolved.selectedDoc.label}`,
+            dateLabel: resolved.selectedDoc.dateLabel,
+            certificateUrl: resolved.url,
+            certificateFileName: resolved.fileName,
+          }
+        : entry,
+    );
+  };
 
   const categoryOptions = useMemo(
     () =>
@@ -155,7 +194,7 @@ export const AchievementsPage: React.FC = () => {
 
             <Reveal variant="up" delay={0.14} className="lg:col-span-5">
               <p className="font-sans text-sm md:text-base text-ivory/80 prose-editorial">
-                Arsip sertifikasi CCNA Cisco, publikasi jurnal JPMBA (Garuda), serta catatan magang dan kuliah. Pilih salah satu entri untuk melihat detail atau membuka PDF aslinya.
+                Arsip sertifikasi CCNA Cisco, sertifikat magang PT Puskomedia, sertifikat kegiatan HMPSTI, publikasi jurnal JPMBA (Garuda), serta catatan kuliah. Pilih salah satu entri untuk melihat detail atau membuka PDF aslinya.
               </p>
             </Reveal>
           </div>
@@ -254,13 +293,53 @@ export const AchievementsPage: React.FC = () => {
                     </div>
                   </button>
 
-                  {isSelected && (
+                  {isSelected && (() => {
+                    const resolvedMobile = resolveActiveDocument(entry);
+                    return (
                     <div className="relative z-10 md:hidden px-4 sm:px-6 pb-6 pt-4 border-t border-champagne/20 space-y-3 text-sm text-ivory/85 leading-relaxed">
                       <span className="inline-block rounded-full text-[10px] font-mono uppercase tracking-[0.15em] whitespace-nowrap px-3 py-0.5 border border-champagne/35 text-champagne">
                         {entry.status}
                       </span>
                       <p>{entry.summary}</p>
                       <p className="text-champagne/90">{entry.details}</p>
+                      {entry.documents && entry.documents.length > 1 && (
+                        <div className="pt-2 space-y-2">
+                          <p className="font-mono text-[9.5px] tracking-[0.18em] uppercase text-champagne/80">
+                            PILIH SERTIFIKAT ARSIP ({entry.documents.length})
+                          </p>
+                          <div className="surface-inset-well rounded-xl p-1.5 space-y-1.5">
+                            {entry.documents.map((doc) => {
+                              const isDocSelected = resolvedMobile.selectedDoc?.id === doc.id;
+                              return (
+                                <button
+                                  key={doc.id}
+                                  type="button"
+                                  onClick={() =>
+                                    setSelectedDocByEntry((prev) => ({ ...prev, [entry.id]: doc.id }))
+                                  }
+                                  aria-pressed={isDocSelected}
+                                  className={`w-full text-left min-h-[44px] px-3 py-2 rounded-lg transition-colors cursor-pointer ${
+                                    isDocSelected
+                                      ? 'bg-[#E5D0AE] text-[#241914]'
+                                      : 'text-[#EFE6D8]/85 hover:bg-[#3A281F]/70'
+                                  }`}
+                                >
+                                  <span className="block font-mono text-[10px] tracking-[0.12em] uppercase font-medium">
+                                    {doc.label}
+                                  </span>
+                                  <span
+                                    className={`block font-sans text-[11px] mt-0.5 ${
+                                      isDocSelected ? 'text-[#302119]/85' : 'text-[#C4AB90]/85'
+                                    }`}
+                                  >
+                                    {doc.subtitle}
+                                  </span>
+                                </button>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      )}
                       {entry.metadataNotes && entry.metadataNotes.length > 0 && (
                         <dl className="pt-2 border-t border-champagne/15 space-y-2 text-xs">
                           {entry.metadataNotes.map((meta) => (
@@ -275,13 +354,13 @@ export const AchievementsPage: React.FC = () => {
                           ))}
                         </dl>
                       )}
-                      {(entry.certificateUrl || entry.externalUrl) && (
+                      {(resolvedMobile.url || entry.externalUrl) && (
                         <div className="pt-2 flex flex-wrap items-center gap-3">
-                          {entry.certificateUrl && (
+                          {resolvedMobile.url && (
                             <button
                               type="button"
                               data-cursor="zoom"
-                              onClick={() => setPreviewCertEntry(entry)}
+                              onClick={() => openEntryPreview(entry)}
                               className="btn-atelier-primary inline-flex items-center gap-2 min-h-[44px] px-4 py-2.5 rounded-full bg-champagne text-obsidian font-mono text-[11px] tracking-[0.16em] uppercase font-medium hover:bg-ivory transition-all cursor-pointer"
                             >
                               <FileText className="size-3.5 shrink-0" aria-hidden="true" />
@@ -303,9 +382,9 @@ export const AchievementsPage: React.FC = () => {
                               />
                             </a>
                           ) : (
-                            entry.certificateUrl && (
+                            resolvedMobile.url && (
                               <a
-                                href={entry.certificateUrl}
+                                href={resolvedMobile.url}
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 data-cursor="open"
@@ -322,7 +401,8 @@ export const AchievementsPage: React.FC = () => {
                         </div>
                       )}
                     </div>
-                  )}
+                    );
+                  })()}
                 </div>
               );
             })}
@@ -380,14 +460,70 @@ export const AchievementsPage: React.FC = () => {
                       </p>
                     </div>
 
+                    {/* Selectable Archival Sub-Documents (e.g. HMPSTI B&U + Makrab Certificates) */}
+                    {activeEntry.documents && activeEntry.documents.length > 1 && (
+                      <div className="space-y-2">
+                        <p className="font-mono text-[10px] tracking-[0.18em] uppercase text-champagne/85">
+                          DOKUMEN ARSIP TERLAMPIR ({activeEntry.documents.length})
+                        </p>
+                        <div className="surface-inset-well rounded-xl p-1.5 grid grid-cols-1 gap-1.5">
+                          {activeEntry.documents.map((doc) => {
+                            const resolved = resolveActiveDocument(activeEntry);
+                            const isDocSelected = resolved.selectedDoc?.id === doc.id;
+                            return (
+                              <button
+                                key={doc.id}
+                                type="button"
+                                onClick={() =>
+                                  setSelectedDocByEntry((prev) => ({
+                                    ...prev,
+                                    [activeEntry.id]: doc.id,
+                                  }))
+                                }
+                                aria-pressed={isDocSelected}
+                                className={`w-full text-left min-h-[44px] px-3.5 py-2.5 rounded-lg flex items-center justify-between gap-3 transition-colors cursor-pointer ${
+                                  isDocSelected
+                                    ? 'bg-[#E5D0AE] text-[#241914]'
+                                    : 'text-[#EFE6D8]/85 hover:bg-[#3A281F]/70'
+                                }`}
+                              >
+                                <span className="min-w-0">
+                                  <span className="block font-mono text-[10px] tracking-[0.12em] uppercase font-medium truncate">
+                                    {doc.label}
+                                  </span>
+                                  <span
+                                    className={`block font-sans text-[11px] truncate mt-0.5 ${
+                                      isDocSelected ? 'text-[#302119]/85' : 'text-[#C4AB90]/85'
+                                    }`}
+                                  >
+                                    {doc.subtitle}
+                                  </span>
+                                </span>
+                                <span
+                                  className={`shrink-0 font-mono text-[9.5px] tracking-[0.14em] uppercase tabular-nums ${
+                                    isDocSelected ? 'text-[#241914]' : 'text-[#E5D0AE]/80'
+                                  }`}
+                                >
+                                  PDF
+                                </span>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    )}
+
                     {/* Archival Paper Folio Miniature Document Preview Plate */}
-                    {(activeEntry.certificateUrl || activeEntry.externalUrl) && (
+                    {(() => {
+                      const resolvedActive = resolveActiveDocument(activeEntry);
+                      if (!resolvedActive.url && !activeEntry.externalUrl) return null;
+                      return (
                       <button
                         type="button"
                         data-cursor-label="Buka ↗"
                         onClick={() => {
-                          if (activeEntry.certificateUrl) {
-                            setPreviewCertEntry(activeEntry);
+                          if (resolvedActive.url) {
+                            openEntryPreview(activeEntry);
                           } else if (activeEntry.externalUrl) {
                             window.open(activeEntry.externalUrl, '_blank', 'noopener,noreferrer');
                           }
@@ -406,15 +542,15 @@ export const AchievementsPage: React.FC = () => {
                         <div className="relative z-10 p-1 space-y-3">
                           <div className="flex items-center justify-between gap-2 font-mono text-[9px] tracking-[0.2em] uppercase text-[#654B39]">
                             <span className="truncate">{activeEntry.issuer}</span>
-                            <span className="shrink-0 tabular-nums">{activeEntry.dateLabel}</span>
+                            <span className="shrink-0 tabular-nums">{resolvedActive.plateDate}</span>
                           </div>
                           <p className="font-serif text-lg sm:text-xl leading-snug font-medium text-[#211814] line-clamp-2">
-                            {activeEntry.title}
+                            {resolvedActive.plateTitle}
                           </p>
                           {/* Crisp Monospace Verification Date Stamp Line */}
                           <div className="pt-2.5 border-t border-dashed border-[#8A6D4B]/35 flex items-center justify-between gap-2 font-mono text-[9px] tracking-[0.16em] uppercase text-[#654B39] tabular-nums">
                             <span className="truncate">
-                              BUKTI RESMI · {activeEntry.code} · {activeEntry.dateLabel}
+                              BUKTI RESMI · {activeEntry.code} · {resolvedActive.plateDate}
                             </span>
                             <span className="inline-flex items-center gap-1 text-[#211814] font-medium shrink-0">
                               <FileText className="size-3" aria-hidden="true" />
@@ -428,14 +564,15 @@ export const AchievementsPage: React.FC = () => {
                           <span className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#E5D0AE] text-[#241914] font-mono text-[10px] tracking-[0.18em] uppercase font-medium">
                             <FileText className="size-3.5" aria-hidden="true" />
                             <span>
-                              {activeEntry.certificateUrl
+                              {resolvedActive.url
                                 ? 'Buka Dokumen Penuh'
                                 : 'Buka Tautan Resmi'}
                             </span>
                           </span>
                         </div>
                       </button>
-                    )}
+                      );
+                    })()}
 
                     <div className="space-y-4 pt-3 border-t border-champagne/15 text-sm md:text-base text-ivory/82 prose-editorial">
                       <p>{activeEntry.summary}</p>
@@ -455,13 +592,16 @@ export const AchievementsPage: React.FC = () => {
                       </dl>
                     )}
 
-                    {(activeEntry.certificateUrl || activeEntry.externalUrl) && (
+                    {(() => {
+                      const resolvedAction = resolveActiveDocument(activeEntry);
+                      if (!resolvedAction.url && !activeEntry.externalUrl) return null;
+                      return (
                       <div className="pt-4 border-t border-champagne/15 flex flex-wrap items-center gap-3">
-                        {activeEntry.certificateUrl && (
+                        {resolvedAction.url && (
                           <button
                             type="button"
                             data-cursor-label="Buka ↗"
-                            onClick={() => setPreviewCertEntry(activeEntry)}
+                            onClick={() => openEntryPreview(activeEntry)}
                             className="btn-atelier-primary organic-shimmer inline-flex items-center gap-2 min-h-[44px] px-5 py-2.5 rounded-full bg-champagne text-obsidian font-mono text-[11px] tracking-[0.16em] uppercase font-medium hover:bg-ivory transition-all cursor-pointer"
                           >
                             <FileText className="size-3.5 shrink-0" aria-hidden="true" />
@@ -483,9 +623,9 @@ export const AchievementsPage: React.FC = () => {
                             />
                           </a>
                         ) : (
-                          activeEntry.certificateUrl && (
+                          resolvedAction.url && (
                             <a
-                              href={activeEntry.certificateUrl}
+                              href={resolvedAction.url}
                               target="_blank"
                               rel="noopener noreferrer"
                               data-cursor="open"
@@ -500,7 +640,8 @@ export const AchievementsPage: React.FC = () => {
                           )
                         )}
                       </div>
-                    )}
+                      );
+                    })()}
                   </motion.div>
                 </AnimatePresence>
               </aside>

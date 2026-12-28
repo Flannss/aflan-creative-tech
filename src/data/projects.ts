@@ -148,84 +148,84 @@ export const projectsData: ProjectEntry[] = [
   {
     slug: 'satu-ruang-creative',
     index: '02',
-    title: 'SatuRuang Creative',
+    title: 'Satu Ruang Creative',
     subtitle:
-      'Studio kecil web & desain visual di Purwokerto dengan alur kerja klien 3 hari yang tertib',
-    platform: 'Web & Visual Studio',
+      '"Satu Ruang, Banyak Ide, Satu Cerita" — Studio kreatif mahasiswa di Purwokerto untuk Web & UI/UX Design serta Graphic Design & Visual Branding',
+    platform: 'Web & Visual Studio · Universitas Amikom Purwokerto',
     category: 'Web Development',
     yearLabel: 'Studio Aktif',
     verificationState: 'Live Studio Initiative',
-    role: 'Co-Founder · Developer & Visual Designer',
+    role: 'Developer · Tim 5 Peran Satu Ruang Creative',
     contributionScope:
-      'Ikut merancang showcase studio (saturuangcreative.framer.website) dan RuangHijau Nusantara, serta mengerjakan proyek klien lewat alur Mapping 3 hari kerja, pra-cetak CMYK 150–300 DPI, dan dokumen kerja lengkap.',
+      'Berperan sebagai Developer bersama Project Manager, Business Analyst, Account Manager, dan sesama Developer dalam merancang web showcase (saturuangcreative.framer.website), prototipe RuangHijau Nusantara (SR-001), aset identitas visual TECH4FEST 2026, serta publikasi cetak lokal.',
     notableWork:
-      'Showcase studio & RuangHijau Nusantara, plus proyek klien Bapak Indra Nurseto (Desa Jompo Kulon, Sokaraja) lengkap dengan dokumen Quotation–SPK–PRD–BAST.',
+      'RuangHijau Nusantara (SR-001 · Prototipe simulasi konsep), identitas visual TECH4FEST 2026 ("TECH IN MOTION"), dan publikasi cetak masyarakat Desa Jompo Kulon serta UMKM lokal.',
     summary:
-      'Studio web dan desain visual bareng tim di Purwokerto—mengerjakan situs studio, RuangHijau Nusantara, hingga proyek klien lewat alur Mapping 3 hari kerja yang rapi.',
+      'Studio kreatif mahasiswa di Purwokerto ("Satu Ruang, Banyak Ide, Satu Cerita" · @saturuang.creative) dengan 5 peran tim nyata, 2 layanan utama, dan alur kerja 4 tahap.',
     overview: [
-      'SatuRuang Creative lahir dari keinginan saya dan teman-teman di Purwokerto untuk punya ruang kerja bareng yang serius menggarap web dan desain visual. Di sini saya ikut berperan sebagai Co-Founder, Developer & Visual Designer—mulai dari merapikan situs resmi saturuangcreative.framer.website hingga membangun web edukasi lingkungan RuangHijau Nusantara yang responsif dengan kalkulator dampak interaktif.',
-      'Waktu menangani proyek klien nyata untuk Bapak Indra Nurseto (Desa Jompo Kulon, Sokaraja), kami bekerja sebagai satu tim lintas peran bersama Project Manager, Account Manager, Business Analyst, dan rekan desainer/developer lain.',
-      'Agar pengerjaan tidak molor dan ekspektasi klien jelas, kami membagi ritme menjadi 3 hari kerja: Mapping 1 (2 hari desain visual dengan batas 3 revisi minor mengacu PRD) dan Mapping 2 (1 hari persiapan pra-cetak CMYK 150–300 DPI, margin aman 3 cm, cetak fisik, dan cek mutu). Dari proyek ini saya belajar bahwa kerja desain yang baik selalu butuh dokumen yang jelas—mulai dari Quotation, SPK, PRD, Form Revisi, Dokumen Lisensi, Invoice, sampai BAST.',
+      'Satu Ruang Creative ("Satu Ruang, Banyak Ide, Satu Cerita") adalah studio kreatif mahasiswa berbasis di Purwokerto (Universitas Amikom Purwokerto · IG @saturuang.creative) yang fokus pada dua layanan utama: Web & UI/UX Design serta Graphic Design & Visual Branding.',
+      'Supaya setiap pekerjaan punya pembagian tanggung jawab yang jelas, tim kami terdiri dari 5 peran nyata: Lughri Wijaya Pamungkas (Project Manager), Aurayang Sahazika (Business Analyst), Antonius Nyata Setiawan (Account Manager), saya sendiri sebagai Developer, dan Najmal Fallah (Developer). Setiap proyek dijalankan lewat alur 4 tahap: Diskusi & Brief, Perencanaan, Eksekusi, hingga Evaluasi & Serah Terima.',
+      'Beberapa karya yang sudah kami garap antara lain RuangHijau Nusantara (SR-001, 2026)—prototipe simulasi konsep landing page komunitas lingkungan di prototype01.netlify.app dengan simulator estimasi pengelolaan sampah (bukan data aktual)—identitas visual TECH4FEST 2026 ("TECH IN MOTION") bersama mahasiswa TI Angkatan 24 & 25, serta publikasi cetak lokal untuk kegiatan masyarakat Desa Jompo Kulon (Musrenbangdes, Rakor TP PKK, Pembinaan Lembaga) dan UMKM lokal.',
     ],
     stack: [
-      'UI/UX & Visual',
-      'Responsive Web',
+      'Web & UI/UX Design',
+      'Visual Branding',
       'Framer',
       'CMYK Pre-Press',
     ],
     architectureFocus: [
       {
-        label: 'Showcase Studio & RuangHijau Nusantara',
+        label: 'RuangHijau Nusantara (SR-001 · Prototipe Simulasi Konsep)',
         detail:
-          'Menyusun tata letak web yang nyaman dibuka di desktop maupun HP untuk saturuangcreative.framer.website serta platform edukasi RuangHijau Nusantara.',
+          'Prototipe landing page komunitas lingkungan di prototype01.netlify.app lengkap dengan simulator estimasi pengelolaan sampah. Ditandai jelas sebagai simulasi konsep, bukan data operasional aktual.',
       },
       {
-        label: 'Kerja Tim Lintas Peran pada Proyek Klien',
+        label: 'TECH4FEST 2026 — "TECH IN MOTION"',
         detail:
-          'Mengerjakan proyek Bapak Indra Nurseto (Desa Jompo Kulon, Sokaraja) bersama Project Manager, Account Manager, Business Analyst, dan sesama desainer/developer.',
+          'Penyusunan identitas visual acara berupa main banner dan aset publikasi digital secara kolaboratif bersama mahasiswa TI Angkatan 24 & 25.',
       },
       {
-        label: 'Mapping 3 Hari Kerja & Tertib Dokumen',
+        label: 'Publikasi & Cetak Lokal (Desa Jompo Kulon & UMKM)',
         detail:
-          'Mapping 1 (2 hari desain + maks. 3 revisi minor sesuai PRD) dan Mapping 2 (1 hari pra-cetak CMYK 150–300 DPI, margin aman 3 cm, cetak fisik & QC) dilengkapi Quotation, SPK, PRD, Form Revisi, Dokumen Lisensi, Invoice, dan BAST.',
+          'Desain dan pra-cetak banner kegiatan masyarakat Desa Jompo Kulon (Musrenbangdes, Rakor TP PKK, Pembinaan Lembaga) serta materi visual UMKM lokal lewat alur 4 tahap yang rapi.',
       },
     ],
     blueprintStages: [
       {
-        step: '01 · SCOPE',
-        stage: 'Quotation, SPK & PRD',
+        step: '01 · BRIEF',
+        stage: 'Diskusi & Brief',
         detail:
-          'Menyamakan kebutuhan klien bersama Project Manager, Account Manager, dan Business Analyst ke dalam Quotation, SPK, dan PRD.',
+          'Menampung kebutuhan klien, tujuan visual, dan batasan pekerjaan secara terbuka bersama Account Manager dan Business Analyst.',
       },
       {
-        step: '02 · MAPPING 1',
-        stage: '2 Hari Desain & Maks. 3 Revisi',
+        step: '02 · RENCANA',
+        stage: 'Perencanaan',
         detail:
-          'Merancang visual dan antarmuka mengacu PRD dengan batas maksimal 3 revisi minor yang tercatat rapi di Form Revisi.',
+          'Menyusun ruang lingkup, pembagian tugas tim, jadwal kerja, serta arah struktur web atau panduan visual.',
       },
       {
-        step: '03 · MAPPING 2',
-        stage: 'Pra-Cetak CMYK & QC Fisik',
+        step: '03 · EKSEKUSI',
+        stage: 'Eksekusi',
         detail:
-          'Menyiapkan file pra-cetak CMYK 150–300 DPI dengan margin aman 3 cm, mencetak fisik, lalu mengecek mutu akhir dalam 1 hari kerja.',
+          'Pengerjaan antarmuka web, prototipe interaktif, atau desain grafis dan persiapan file pra-cetak sesuai standar.',
       },
       {
-        step: '04 · HANDOVER',
-        stage: 'Lisensi, Invoice & BAST',
+        step: '04 · QC',
+        stage: 'Evaluasi & Serah Terima',
         detail:
-          'Serah terima hasil akhir bersama Dokumen Lisensi, Invoice, dan Berita Acara Serah Terima (BAST).',
+          'Pengecekan hasil akhir, revisi terukur, hingga serah terima berkas siap pakai kepada klien atau penyelenggara.',
       },
     ],
     outcomes: [
-      'Merilis situs resmi saturuangcreative.framer.website dan platform web RuangHijau Nusantara bersama tim.',
-      'Menyelesaikan proyek klien Bapak Indra Nurseto (Desa Jompo Kulon, Sokaraja) tepat dalam 3 hari kerja lewat alur Mapping 1 & Mapping 2.',
-      'Membiasakan standar teknis pra-cetak CMYK 150–300 DPI (margin aman 3 cm, QC fisik) dan kelengkapan dokumen Quotation, SPK, PRD, Form Revisi, Dokumen Lisensi, Invoice, hingga BAST.',
+      'RuangHijau Nusantara (SR-001, 2026): prototipe simulasi konsep di prototype01.netlify.app dengan simulator estimasi pengelolaan sampah.',
+      'TECH4FEST 2026 ("TECH IN MOTION"): main banner dan aset publikasi digital bersama mahasiswa TI Angkatan 24 & 25.',
+      'Publikasi & Cetak Lokal: banner kegiatan masyarakat Desa Jompo Kulon (Musrenbangdes, Rakor TP PKK, Pembinaan Lembaga) & materi UMKM lokal.',
     ],
     previewImage: '/images/satu-ruang-creative.png',
     previewImageFit: 'contain',
     previewObjectPosition: 'center',
     previewBg: '#33241C',
-    previewCaption: 'SatuRuang Creative — Emblem resmi studio web dan visual Purwokerto.',
+    previewCaption: 'Satu Ruang Creative — Emblem resmi studio kreatif mahasiswa Purwokerto.',
     featuredOnHome: true,
     liveUrl: 'https://saturuangcreative.framer.website/',
     liveUrlLabel: 'Live App',
@@ -472,6 +472,77 @@ export const projectsData: ProjectEntry[] = [
     liveRoute: '/lab',
   },
 ];
+
+export interface SatuRuangMember {
+  name: string;
+  role: string;
+  isAflan?: boolean;
+}
+
+export interface SatuRuangWorkflowStep {
+  code: string;
+  shortLabel: string;
+  label: string;
+}
+
+export interface SatuRuangHighlight {
+  id: string;
+  badge: string;
+  title: string;
+  description: string;
+  disclaimer?: string;
+  externalUrl?: string;
+  externalLabel?: string;
+}
+
+export const satuRuangStudioProfile = {
+  name: 'Satu Ruang Creative',
+  tagline: 'Satu Ruang, Banyak Ide, Satu Cerita',
+  location: 'Purwokerto · Studio Kreatif Mahasiswa (Universitas Amikom Purwokerto)',
+  instagramHandle: '@saturuang.creative',
+  instagramUrl: 'https://www.instagram.com/saturuang.creative/',
+  websiteUrl: 'https://saturuangcreative.framer.website/',
+  services: ['Web & UI/UX Design', 'Graphic Design & Visual Branding'] as const,
+  workflow: [
+    { code: '01', shortLabel: 'Brief', label: 'Diskusi & Brief' },
+    { code: '02', shortLabel: 'Rencana', label: 'Perencanaan' },
+    { code: '03', shortLabel: 'Eksekusi', label: 'Eksekusi' },
+    { code: '04', shortLabel: 'QC', label: 'Evaluasi & Serah Terima' },
+  ] satisfies ReadonlyArray<SatuRuangWorkflowStep>,
+  team: [
+    { name: 'Lughri Wijaya Pamungkas', role: 'Project Manager' },
+    { name: 'Aurayang Sahazika', role: 'Business Analyst' },
+    { name: 'Antonius Nyata Setiawan', role: 'Account Manager' },
+    { name: "Aflan Mu'afa Dzulfiqar", role: 'Developer', isAflan: true },
+    { name: 'Najmal Fallah', role: 'Developer' },
+  ] satisfies ReadonlyArray<SatuRuangMember>,
+  highlights: [
+    {
+      id: 'ruanghijau-nusantara',
+      badge: 'SR-001 · 2026 · Prototipe',
+      title: 'RuangHijau Nusantara (SR-001 · Prototipe)',
+      description:
+        'Prototipe landing page komunitas lingkungan dilengkapi simulator estimasi pengelolaan sampah.',
+      disclaimer: 'Prototipe simulasi konsep — bukan data aktual.',
+      externalUrl: 'https://prototype01.netlify.app/',
+      externalLabel: 'prototype01.netlify.app',
+    },
+    {
+      id: 'tech4fest-2026',
+      badge: 'Identitas Visual · 2026',
+      title: 'TECH4FEST 2026 — "TECH IN MOTION"',
+      description:
+        'Identitas visual acara meliputi main banner dan aset publikasi digital bersama mahasiswa TI Angkatan 24 & 25.',
+    },
+    {
+      id: 'publikasi-cetak-lokal',
+      badge: 'Cetak & Publikasi Lokal',
+      title: 'Desa Jompo Kulon & UMKM Lokal',
+      description:
+        'Banner kegiatan masyarakat Desa Jompo Kulon (Musrenbangdes, Rakor TP PKK, Pembinaan Lembaga) serta materi visual UMKM lokal.',
+    },
+  ] satisfies ReadonlyArray<SatuRuangHighlight>,
+} as const;
 
 export function getProjectBySlug(slug: string): ProjectEntry | undefined {
   return projectsData.find((p) => p.slug === slug);

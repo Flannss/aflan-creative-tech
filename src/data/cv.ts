@@ -88,7 +88,7 @@ export const cvData = {
     portfolioUrl: personalData.siteUrl,
   },
   profileSummary:
-    'Mahasiswa S1 Teknologi Informasi (TI24A, Semester 5) Universitas Amikom Purwokerto yang terbiasa membangun antarmuka web modern dan menguji kualitas produk secara langsung. Berpengalaman mengaudit 1.950 komponen ASIS Builder di PT Puskomedia, ikut membangun SatuRuang Creative, dan memimpin Kaderisasi HMPSTI.',
+    'Mahasiswa S1 Teknologi Informasi (TI24A, Semester 5) Universitas Amikom Purwokerto yang terbiasa membangun antarmuka web modern dan menguji kualitas produk secara langsung. Berpengalaman mengaudit 1.950 komponen ASIS Builder di PT Puskomedia, menjadi Developer di Satu Ruang Creative, dan mengoordinasi Bidang Kaderisasi HMPSTI.',
   education: [
     {
       id: 'edu-amikom',
@@ -153,12 +153,12 @@ export const cvData = {
     },
     {
       id: 'exp-saturuang',
-      role: 'Co-Founder · Developer & Visual Designer',
-      organization: 'SatuRuang Creative · Purwokerto',
+      role: 'Developer · Tim 5 Peran',
+      organization: 'Satu Ruang Creative · Purwokerto',
       period: 'Studio Aktif',
       highlights: [
-        'Mengembangkan situs studio (saturuangcreative.framer.website) dan platform RuangHijau Nusantara bersama tim.',
-        'Menyelesaikan proyek klien Bapak Indra Nurseto (Sokaraja) dalam 3 hari kerja beserta pra-cetak CMYK 150–300 DPI, QC fisik, dan dokumen Quotation–SPK–PRD–BAST.',
+        'Membangun situs studio (saturuangcreative.framer.website) dan prototipe konsep RuangHijau Nusantara (SR-001, prototype01.netlify.app) bersama tim 5 peran.',
+        'Ikut menggarap identitas visual TECH4FEST 2026 ("TECH IN MOTION") serta publikasi cetak lokal Desa Jompo Kulon dan UMKM lewat alur 4 tahap.',
       ],
     },
     {
@@ -203,16 +203,16 @@ export const cvData = {
     {
       id: 'org-hmpsti',
       organization: 'HMPSTI — Universitas Amikom Purwokerto',
-      rolePeriod: 'Kepala Bidang Kaderisasi · 2025–Sekarang',
+      rolePeriod: 'Kepala Bidang Kaderisasi · Periode 2026/2027',
       summary:
-        'Mengawal program kaderisasi anggota, Bonding & Upgrading, Evaluasi Kinerja pengurus, serta Malam Keakraban (Makrab TI).',
+        'Mengoordinasi Bidang Kaderisasi di balik layar bersama 3 staff & 4 anggota aktif untuk Bonding & Upgrading, Forum Evaluasi Kinerja, dan Makrab TI 2026 "ITERATION".',
     },
     {
       id: 'org-tech4fest',
-      organization: 'TECH4FEST',
-      rolePeriod: 'Panitia',
+      organization: 'TECH4FEST 2026 — "TECH IN MOTION"',
+      rolePeriod: 'Panitia & Tim Visual',
       summary:
-        'Mendukung persiapan teknis, koordinasi operasional, dan kelancaran rangkaian acara bersama panitia lintas divisi.',
+        'Mendukung persiapan operasional serta identitas visual (main banner & aset publikasi digital) bersama mahasiswa TI Angkatan 24 & 25.',
     },
   ] satisfies CvOrganizationItem[],
 } as const;
@@ -231,6 +231,6 @@ export function buildCvPlainSummary(): string {
     '',
     profileSummary,
     '',
-    'Sorotan Utama: Magang PT Puskomedia (ASIS Builder · Audit QA 1.950 komponen, 769 lolos standar, 1.181 catatan perbaikan), Co-Founder SatuRuang Creative, Kepala Bidang Kaderisasi HMPSTI, Cisco CCNA (Juli 2026), Publikasi JPMBA Vol. 3 No. 11 (2026).',
+    'Sorotan Utama: Magang PT Puskomedia (ASIS Builder · Audit QA 1.950 komponen, 769 lolos standar, 1.181 catatan perbaikan), Developer Satu Ruang Creative, Kepala Bidang Kaderisasi HMPSTI (Periode 2026/2027), Cisco CCNA (Juli 2026), Publikasi JPMBA Vol. 3 No. 11 (2026).',
   ].join('\n');
 }

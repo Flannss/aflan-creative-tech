@@ -16,11 +16,157 @@ export interface JourneyMilestone {
   highlights: string[];
 }
 
+export interface ProkerPhoto {
+  src: string;
+  alt: string;
+  caption: string;
+}
+
+export interface KaderisasiProker {
+  id: 'bonding-upgrading' | 'forum-evaluasi' | 'makrab-iteration';
+  code: string;
+  tabLabel: string;
+  title: string;
+  dateLocation: string;
+  participants: string;
+  roleLabel: string;
+  lpjRealization: string;
+  lpjDetail: string;
+  summary: string;
+  photos: ReadonlyArray<ProkerPhoto>;
+}
+
+export interface KaderisasiTeamGroup {
+  roleLabel: string;
+  countLabel: string;
+  members: ReadonlyArray<{
+    name: string;
+    isAflan?: boolean;
+  }>;
+}
+
+export interface KaderisasiDossier {
+  period: string;
+  organization: string;
+  roleTitle: string;
+  roleSummary: string;
+  totalActiveMembers: number;
+  teamGroups: ReadonlyArray<KaderisasiTeamGroup>;
+  prokers: ReadonlyArray<KaderisasiProker>;
+}
+
+export const kaderisasiDossier: KaderisasiDossier = {
+  period: 'Periode 2026/2027',
+  organization: 'Bidang Kaderisasi HMPSTI — Universitas Amikom Purwokerto',
+  roleTitle: 'Kepala Bidang Kaderisasi · Penanggung Jawab Acara',
+  roleSummary:
+    'Dipercaya mengoordinasi Bidang Kaderisasi HMPSTI bersama 3 staff dan 4 anggota aktif. Peran saya lebih banyak di balik layar—membantu menyusun struktur tim, merapikan konsep dasar kegiatan, mengawasi persiapan, dan turun membantu seperlunya agar rekan-rekan panitia bisa menjalankan acara dengan tenang.',
+  totalActiveMembers: 8,
+  teamGroups: [
+    {
+      roleLabel: 'Kepala Bidang',
+      countLabel: '1 Orang',
+      members: [{ name: "Aflan Mu'afa Dzulfiqar", isAflan: true }],
+    },
+    {
+      roleLabel: 'Staff Kaderisasi',
+      countLabel: '3 Orang',
+      members: [
+        { name: 'Ibnu Hafiz Asqolani' },
+        { name: 'Dzikri Kridantama' },
+        { name: 'Nihlatul Jannah' },
+      ],
+    },
+    {
+      roleLabel: 'Anggota Aktif',
+      countLabel: '4 Orang',
+      members: [
+        { name: 'Daffa Maulana Akhmad Muzakki' },
+        { name: 'Muhammad Hanif Albana' },
+        { name: 'Fahri Muflihun Ridwan Hidayatullah' },
+        { name: 'Aufiatu Risqiyah Nurainun Qolbu' },
+      ],
+    },
+  ],
+  prokers: [
+    {
+      id: 'bonding-upgrading',
+      code: '01',
+      tabLabel: '01 · Bonding & Upgrading',
+      title: 'Bonding & Upgrading HMPSTI 2026',
+      dateLocation: '12 April 2026 · Vila Gudel Baturraden',
+      participants: '±22 pengurus HMPSTI',
+      roleLabel: 'Penanggung Jawab di Balik Layar',
+      lpjRealization: 'Rp1.187.000',
+      lpjDetail: 'Realisasi LPJ Rp1.187.000 · Pemasukan Rp1.160.000',
+      summary:
+        'Kegiatan internal untuk mempererat komunikasi antar pengurus sekaligus menyegarkan pemahaman kepemimpinan dan keorganisasian lewat sesi materi serta fun games. Di sini saya ikut menyiapkan alur dasar, briefing lokasi bersama tim, dan mendampingi pelaksanaan seperlunya.',
+      photos: [
+        {
+          src: '/images/journey/bonding-upgrading-1.jpg',
+          alt: 'Dokumentasi kegiatan Bonding & Upgrading HMPSTI 2026 di Vila Gudel Baturraden',
+          caption: 'Sesi kebersamaan pengurus HMPSTI di Vila Gudel Baturraden',
+        },
+        {
+          src: '/images/journey/bonding-upgrading-2.jpg',
+          alt: 'Dokumentasi sesi fun games dan interaksi Bonding & Upgrading HMPSTI 2026',
+          caption: 'Rangkaian materi ringan dan fun games antar pengurus',
+        },
+      ],
+    },
+    {
+      id: 'forum-evaluasi',
+      code: '02',
+      tabLabel: '02 · Forum Evaluasi',
+      title: 'Forum Evaluasi Kinerja HMPSTI',
+      dateLocation: 'Periode 2026/2027 · Sekretariat HMPSTI / Ruang Kelas',
+      participants: 'Pengurus HMPSTI 2026/2027',
+      roleLabel: 'Penyusun Tata Tertib & Pendamping Forum',
+      lpjRealization: 'Rp0 (Swadaya)',
+      lpjDetail: 'Swadaya Internal (Rp0)',
+      summary:
+        'Forum terbuka bagi pengurus untuk meninjau capaian proker tiap bidang dan menyampaikan masukan secara objektif. Saya ikut menyusun tata tertib forum—termasuk aturan diskusi terarah tanpa menyerang pribadi—supaya evaluasi berjalan kondusif.',
+      photos: [
+        {
+          src: '/images/journey/forum-evaluasi-1.jpg',
+          alt: 'Dokumentasi Forum Evaluasi Kinerja HMPSTI periode 2026/2027',
+          caption: 'Forum evaluasi kinerja terbuka lintas bidang pengurus HMPSTI',
+        },
+      ],
+    },
+    {
+      id: 'makrab-iteration',
+      code: '03',
+      tabLabel: '03 · Makrab ITERATION',
+      title: 'Malam Keakraban (Makrab) TI 2026 — "ITERATION"',
+      dateLocation: '17–18 Oktober 2026 · Villa Symphony Baturraden',
+      participants: 'Mahasiswa Baru TI 2026, Pengurus, Dosen & Kaprodi',
+      roleLabel: 'Penanggung Jawab Acara · Eksekusi oleh Ketuplak (Daffa Maulana)',
+      lpjRealization: 'Rp5.789.245',
+      lpjDetail: 'Realisasi LPJ Rp5.789.245 · Pemasukan Rp6.340.000 · Sisa Rp550.755',
+      summary:
+        'Penyambutan mahasiswa baru TI lewat pengenalan prodi bersama Kaprodi dan dosen, pentas seni, api unggun, hingga fun games. Berperan sebagai Penanggung Jawab Acara di balik layar—membantu konsep awal, penyusunan kepanitiaan, dan pengawasan persiapan sementara eksekusi lapangan dipimpin langsung oleh Ketua Pelaksana (Daffa Maulana) bersama seluruh divisi.',
+      photos: [
+        {
+          src: '/images/journey/makrab-iteration-1.jpg',
+          alt: 'Dokumentasi Malam Keakraban TI 2026 ITERATION di Villa Symphony Baturraden',
+          caption: 'Suasana penyambutan mahasiswa baru pada Makrab TI 2026 ITERATION',
+        },
+        {
+          src: '/images/journey/makrab-iteration-2.jpg',
+          alt: 'Dokumentasi kebersamaan Makrab TI 2026 ITERATION bersama pengurus dan panitia',
+          caption: 'Momen kebersamaan mahasiswa baru TI 2026, pengurus, dan panitia',
+        },
+      ],
+    },
+  ],
+};
+
 export const journeyCategories: Array<'Semua' | JourneyCategory> = [
   'Semua',
   'Pengalaman Profesional',
-  'Organisasi',
   'Proyek & Studio',
+  'Organisasi',
   'Pendidikan',
 ];
 
@@ -45,17 +191,17 @@ export const journeyMilestones: JourneyMilestone[] = [
   {
     id: 'hmpsti-kaderisasi',
     chapter: '02',
-    periodLabel: '2025–Sekarang',
+    periodLabel: 'Periode 2026/2027',
     isActive: true,
     category: 'Organisasi',
     title: 'Kepala Bidang Kaderisasi · HMPSTI',
     location: 'Himpunan Mahasiswa Prodi Teknologi Informasi · Amikom Purwokerto',
-    summary:
-      'Memimpin Bidang Kaderisasi Himpunan Mahasiswa Program Studi Teknologi Informasi (HMPSTI) untuk mengurus pengembangan anggota serta koordinasi lintas pengurus.',
+    summary: kaderisasiDossier.roleSummary,
     highlights: [
-      'Merancang dan mengawal program Bonding & Upgrading untuk penguatan soliditas dan keterampilan organisasi anggota',
-      'Menjalankan Evaluasi Kinerja berkala agar program kerja himpunan tetap berjalan sesuai rencana',
-      'Mengoordinasikan penyelenggaraan Malam Keakraban (Makrab TI) bersama pengurus lintas bidang',
+      'Bonding & Upgrading HMPSTI 2026 (12 April 2026 · Vila Gudel Baturraden · ±22 pengurus · realisasi LPJ Rp1.187.000): ikut menyiapkan alur dasar, briefing lokasi, dan mendampingi pelaksanaan seperlunya',
+      'Forum Evaluasi Kinerja HMPSTI (Swadaya Internal Rp0): ikut menyusun tata tertib forum terarah tanpa menyerang pribadi agar evaluasi tiap bidang berjalan kondusif',
+      'Malam Keakraban TI 2026 "ITERATION" (17–18 Oktober 2026 · Villa Symphony Baturraden · realisasi LPJ Rp5.789.245): Penanggung Jawab Acara di balik layar sementara eksekusi lapangan dipimpin Ketua Pelaksana (Daffa Maulana) dan seluruh divisi',
+      'Bekerja bersama 8 anggota aktif Bidang Kaderisasi (1 Kepala Bidang, 3 Staff, dan 4 Anggota)',
     ],
   },
   {
@@ -63,15 +209,15 @@ export const journeyMilestones: JourneyMilestone[] = [
     chapter: '03',
     periodLabel: 'Studio Aktif',
     category: 'Proyek & Studio',
-    title: 'Co-Founder, Developer & Visual Designer · SatuRuang Creative',
-    location: 'Purwokerto · Digital & Visual Studio',
+    title: 'Developer · Satu Ruang Creative',
+    location: 'Purwokerto · Studio Kreatif Mahasiswa (Amikom Purwokerto)',
     summary:
-      'Membangun studio kreatif bersama tim untuk layanan Web Design & Development serta Graphic Design & Visual Branding, termasuk penanganan proyek klien dengan alur dokumen yang jelas.',
+      'Bergabung bersama tim mahasiswa Universitas Amikom Purwokerto di Satu Ruang Creative ("Satu Ruang, Banyak Ide, Satu Cerita") untuk layanan Web & UI/UX Design serta Graphic Design & Visual Branding dengan pembagian 5 peran tim yang jelas.',
     highlights: [
-      'Web & Visual Studio: Merancang tampilan saturuangcreative.framer.website dan platform edukasi lingkungan RuangHijau Nusantara',
-      'Kolaborasi Proyek Klien: Menangani proyek Bapak Indra Nurseto (Desa Jompo Kulon, Sokaraja) bersama Project Manager, Account Manager, Business Analyst, dan tim desain/developer',
-      'Alur Produksi 3 Hari Kerja: Mapping 1 (2 hari perancangan visual & maksimal 3 revisi minor sesuai PRD) dan Mapping 2 (1 hari pra-cetak CMYK 150–300 DPI, margin aman 3 cm, cetak fisik & QC)',
-      'Tata Kelola Dokumen: Quotation, SPK, PRD, Form Revisi, Dokumen Lisensi, Invoice, dan BAST',
+      'Berperan sebagai Developer bersama Lughri Wijaya Pamungkas (PM), Aurayang Sahazika (BA), Antonius Nyata Setiawan (Account Manager), dan Najmal Fallah (Developer)',
+      'RuangHijau Nusantara (SR-001, 2026): prototipe simulasi konsep landing page komunitas lingkungan (prototype01.netlify.app) lengkap dengan simulator estimasi pengelolaan sampah',
+      'TECH4FEST 2026 — "TECH IN MOTION": ikut menggarap identitas visual acara (main banner & aset publikasi digital) bersama mahasiswa TI Angkatan 24 & 25',
+      'Publikasi & Cetak Lokal: banner kegiatan masyarakat Desa Jompo Kulon (Musrenbangdes, Rakor TP PKK, Pembinaan Lembaga) serta materi UMKM lokal lewat alur 4 tahap (Brief → Perencanaan → Eksekusi → Evaluasi & Serah Terima)',
     ],
   },
   {
@@ -92,14 +238,14 @@ export const journeyMilestones: JourneyMilestone[] = [
   {
     id: 'tech4fest-committee',
     chapter: '05',
-    periodLabel: 'Kepanitiaan Kampus',
+    periodLabel: 'Kepanitiaan Kampus · 2026',
     category: 'Organisasi',
-    title: 'Panitia · TECH4FEST',
+    title: 'Panitia & Tim Visual · TECH4FEST 2026 ("TECH IN MOTION")',
     location: 'Universitas Amikom Purwokerto',
     summary:
-      'Ikut mendukung persiapan operasional dan kelancaran rangkaian acara TECH4FEST bersama panitia lintas divisi.',
+      'Ikut mendukung persiapan operasional serta penyusunan identitas visual acara TECH4FEST 2026 ("TECH IN MOTION") bersama mahasiswa TI Angkatan 24 & 25.',
     highlights: [
-      'Membantu persiapan teknis dan koordinasi pelaksanaan acara bersama tim panitia',
+      'Membantu persiapan main banner dan aset publikasi digital acara bersama tim Satu Ruang Creative dan mahasiswa TI Angkatan 24 & 25',
       'Menjaga komunikasi antar-divisi supaya jadwal kegiatan dan kebutuhan peserta berjalan lancar',
     ],
   },

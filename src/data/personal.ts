@@ -69,24 +69,24 @@ export const personalData = {
       id: 'org-hmpsti',
       role: 'Kepala Bidang Kaderisasi',
       organization: 'Himpunan Mahasiswa Program Studi Teknologi Informasi (HMPSTI)',
-      period: '2025–Sekarang',
+      period: 'Periode 2026/2027',
       summary:
-        'Mengurus program kaderisasi, pengembangan anggota HMPSTI, serta koordinasi kerja lintas pengurus.',
+        'Dipercaya mengoordinasi Bidang Kaderisasi HMPSTI bersama 3 staff dan 4 anggota aktif. Peran saya lebih banyak di balik layar—membantu menyusun struktur tim, merapikan konsep dasar kegiatan, mengawasi persiapan, dan turun membantu seperlunya agar rekan-rekan panitia bisa menjalankan acara dengan tenang.',
       highlights: [
-        'Merancang dan menjalankan program Bonding & Upgrading untuk penguatan tim pengurus dan anggota',
-        'Menyusun mekanisme Evaluasi Kinerja berkala serta mengawal pelaksanaan Malam Keakraban (Makrab TI)',
-        'Membangun koordinasi lintas bidang dalam agenda kemahasiswaan Program Studi Teknologi Informasi',
+        'Bonding & Upgrading HMPSTI 2026 (12 April 2026 · Vila Gudel Baturraden): ikut menyiapkan alur dasar, briefing lokasi, dan mendampingi pelaksanaan bersama tim',
+        'Forum Evaluasi Kinerja HMPSTI (Swadaya Internal): ikut menyusun tata tertib diskusi terarah tanpa menyerang pribadi agar evaluasi berjalan kondusif',
+        'Malam Keakraban TI 2026 "ITERATION" (17–18 Oktober 2026 · Villa Symphony Baturraden): Penanggung Jawab Acara di balik layar sementara eksekusi lapangan dipimpin Ketua Pelaksana (Daffa Maulana) bersama seluruh divisi',
       ],
     },
     {
       id: 'org-tech4fest',
-      role: 'Panitia',
-      organization: 'TECH4FEST',
-      period: 'Kepanitiaan Kampus',
+      role: 'Panitia & Tim Visual',
+      organization: 'TECH4FEST 2026 — "TECH IN MOTION"',
+      period: 'Kepanitiaan Kampus · 2026',
       summary:
-        'Mendukung persiapan teknis dan kelancaran pelaksanaan kegiatan TECH4FEST bersama tim panitia lintas divisi.',
+        'Mendukung persiapan operasional serta identitas visual acara (main banner & aset publikasi digital) bersama mahasiswa TI Angkatan 24 & 25.',
       highlights: [
-        'Terlibat langsung dalam persiapan operasional, koordinasi lapangan, dan dukungan jalannya acara bersama tim panitia',
+        'Terlibat dalam penyusunan materi visual acara bersama tim Satu Ruang Creative dan koordinasi kelancaran kegiatan lintas divisi',
       ],
     },
   ] satisfies OrganizationRecord[],
@@ -94,13 +94,13 @@ export const personalData = {
   personalPhilosophy:
     'Sebuah kemewahan itu berasal dari ilmu pengetahuan yang selalu terbuka dan diperbarui oleh alur yang selalu bergerak maju.',
   headlineDescriptor:
-    'Mahasiswa S1 Teknologi Informasi Semester 5 (TI24A) di Universitas Amikom Purwokerto. Sehari-hari fokus bikin tampilan web yang rapi, uji kualitas aplikasi di ASIS Builder (PT Puskomedia), dan mengurus Kaderisasi HMPSTI.',
+    'Mahasiswa S1 Teknologi Informasi Semester 5 (TI24A) di Universitas Amikom Purwokerto. Sehari-hari fokus bikin tampilan web yang rapi, uji kualitas aplikasi di ASIS Builder (PT Puskomedia), dan mendampingi Kaderisasi HMPSTI.',
   shortBio:
-    'Mahasiswa S1 Teknologi Informasi (TI24A, Semester 5) Universitas Amikom Purwokerto yang terbiasa membangun web, aplikasi Flutter, dan pengujian Software QA. Pernah mengaudit 1.950 komponen ASIS Builder di PT Puskomedia, ikut membangun SatuRuang Creative, dan memimpin Kaderisasi HMPSTI.',
+    'Mahasiswa S1 Teknologi Informasi (TI24A, Semester 5) Universitas Amikom Purwokerto yang terbiasa membangun web, aplikasi Flutter, dan pengujian Software QA. Pernah mengaudit 1.950 komponen ASIS Builder di PT Puskomedia, menjadi Developer di Satu Ruang Creative, dan mengoordinasi Bidang Kaderisasi HMPSTI.',
   extendedStory: [
     "Halo, saya Aflan Mu'afa Dzulfiqar. Saat ini saya sedang menempuh pendidikan di Program Studi Teknologi Informasi, Universitas Amikom Purwokerto. Ketertarikan saya cukup dekat dengan dunia teknologi, khususnya pengembangan website, desain digital, dan proses membangun sesuatu dari ide hingga bisa digunakan.",
     'Saya suka memperhatikan cara kerja sebuah produk sampai ke detail kecilnya. Dari situ saya jadi tertarik ikut menguji, mencari kekurangan, dan merapikan hal-hal yang sering terlewat.',
-    'Di luar perkuliahan, saya aktif mengembangkan beberapa proyek, terlibat dalam kegiatan organisasi, serta membangun ruang kreatif bersama tim melalui SatuRuang Creative. Setiap pengalaman memberi sudut pandang baru tentang bagaimana sebuah ide bisa berkembang melalui proses, kolaborasi, dan pengetahuan.',
+    'Di luar perkuliahan, saya aktif mengembangkan beberapa proyek, terlibat dalam kegiatan organisasi, serta membangun ruang kreatif bersama tim melalui Satu Ruang Creative. Setiap pengalaman memberi sudut pandang baru tentang bagaimana sebuah ide bisa berkembang melalui proses, kolaborasi, dan pengetahuan.',
     'Bagi saya, selalu ada sesuatu yang bisa dipelajari dari setiap proses. Tidak harus selalu dimulai dengan sesuatu yang besar, selama ada kemauan untuk mencoba dan terus memperbaikinya.',
   ],
   traits: [
@@ -199,7 +199,7 @@ export const navigationRoutes: NavRoute[] = [
     label: 'Honors',
     shortLabel: 'HONORS',
     path: '/achievements',
-    subtitle: 'Sertifikasi CCNA (Juli 2026) & Jurnal JPMBA',
+    subtitle: 'Sertifikasi CCNA, Magang Puskomedia, HMPSTI & Jurnal JPMBA',
   },
   {
     index: '09',

@@ -10,6 +10,15 @@ export interface AchievementMetadataNote {
   value: string;
 }
 
+export interface AchievementDocument {
+  id: string;
+  label: string;
+  subtitle: string;
+  dateLabel: string;
+  url: string;
+  fileName: string;
+}
+
 export interface AchievementEntry {
   id: string;
   code: string;
@@ -22,6 +31,7 @@ export interface AchievementEntry {
   details: string;
   certificateUrl?: string;
   certificateFileName?: string;
+  documents?: ReadonlyArray<AchievementDocument>;
   externalUrl?: string;
   externalLabel?: string;
   metadataNotes?: ReadonlyArray<AchievementMetadataNote>;
@@ -100,11 +110,23 @@ export const achievementsData: AchievementEntry[] = [
     title: 'Programmer Intern · ASIS Builder & Audit 1.950 Komponen QA',
     issuer: 'PT Puskomedia Indonesia Kreatif · Magang Kampus Berdampak',
     dateLabel: 'Magang Kampus Berdampak · Purwokerto',
-    status: 'Milestone Terverifikasi',
+    status: 'Kredensial Terverifikasi',
     summary:
       'Ikut merancang alur templat dan isi otomatis data lembaga di ASIS Builder, lalu mengaudit 1.950 komponen satu per satu (769 lolos standar, 1.181 catatan bergambar).',
     details:
-      'Dari magang ini saya melihat langsung bagaimana produk dipakai operator sekolah dan yayasan sehari-hari—detail kecil seperti jarak elemen, data kosong, atau tampilan di layar HP ternyata sangat menentukan. Seluruh dokumentasi proyek dijaga sesuai NDA perusahaan.',
+      'Dari magang ini saya melihat langsung bagaimana produk dipakai operator sekolah dan yayasan sehari-hari—detail kecil seperti jarak elemen, data kosong, atau tampilan di layar HP ternyata sangat menentukan. Sertifikat resmi dari mitra dapat dibuka langsung, sementara data internal proyek tetap dijaga sesuai NDA.',
+    certificateUrl: '/docs/sertifikat-magang-puskomedia-aflan.pdf',
+    certificateFileName: 'sertifikat-magang-puskomedia-aflan.pdf',
+    metadataNotes: [
+      {
+        label: 'Mitra Industri',
+        value: 'PT Puskomedia Indonesia Kreatif (Purwokerto) · Magang Kampus Berdampak',
+      },
+      {
+        label: 'Bukti Resmi',
+        value: 'Sertifikat Magang dari Mitra (PDF terlampir · NDA sistem internal tetap dijaga)',
+      },
+    ],
   },
   {
     id: 'hmpsti-kaderisasi',
@@ -112,12 +134,42 @@ export const achievementsData: AchievementEntry[] = [
     category: 'Organisasi',
     title: 'Kepala Bidang Kaderisasi · HMPSTI',
     issuer: 'Himpunan Mahasiswa Program Studi Teknologi Informasi · Amikom Purwokerto',
-    dateLabel: '2025–Sekarang',
-    status: 'Milestone Terverifikasi',
+    dateLabel: 'Periode 2026/2027',
+    status: 'Kredensial Terverifikasi',
     summary:
-      'Mengurus program kaderisasi, pengembangan anggota, dan ritme kerja bareng lintas pengurus di HMPSTI.',
+      'Dipercaya mengoordinasi Bidang Kaderisasi HMPSTI bersama 3 staff dan 4 anggota aktif, dengan peran utama di balik layar untuk penyusunan struktur tim, konsep dasar, dan pendampingan persiapan proker.',
     details:
-      'Bersama tim pengurus, saya ikut menyiapkan Bonding & Upgrading, Evaluasi Kinerja berkala, dan Malam Keakraban (Makrab TI), selain pernah membantu kepanitiaan TECH4FEST. Banyak pelajaran soal komunikasi tim dan menjaga komitmen bareng.',
+      'Tiga program kerja resmi bidang berjalan bersama rekan panitia: Bonding & Upgrading HMPSTI 2026 (12 April 2026 · Vila Gudel Baturraden), Forum Evaluasi Kinerja HMPSTI (swadaya internal), dan Malam Keakraban TI 2026 "ITERATION" (17–18 Oktober 2026 · Villa Symphony Baturraden) yang eksekusi lapangannya dipimpin Ketua Pelaksana Daffa Maulana bersama seluruh divisi.',
+    certificateUrl: '/docs/sertifikat-bonding-upgrading-hmpsti-2026.pdf',
+    certificateFileName: 'sertifikat-bonding-upgrading-hmpsti-2026.pdf',
+    documents: [
+      {
+        id: 'hmpsti-bonding-upgrading-2026',
+        label: 'Sertifikat Bonding & Upgrading 2026',
+        subtitle: '12 April 2026 · Vila Gudel Baturraden',
+        dateLabel: 'April 2026',
+        url: '/docs/sertifikat-bonding-upgrading-hmpsti-2026.pdf',
+        fileName: 'sertifikat-bonding-upgrading-hmpsti-2026.pdf',
+      },
+      {
+        id: 'hmpsti-makrab-iteration-2026',
+        label: 'Sertifikat Makrab ITERATION 2026',
+        subtitle: '17–18 Oktober 2026 · Villa Symphony Baturraden',
+        dateLabel: 'Oktober 2026',
+        url: '/docs/sertifikat-makrab-iteration-hmpsti-2026.pdf',
+        fileName: 'sertifikat-makrab-iteration-hmpsti-2026.pdf',
+      },
+    ],
+    metadataNotes: [
+      {
+        label: 'Tim Aktif Bidang',
+        value: '8 Orang (1 Kepala Bidang, 3 Staff, 4 Anggota Aktif)',
+      },
+      {
+        label: 'Dokumen Arsip',
+        value: '2 Sertifikat Kegiatan Terverifikasi (Bonding & Upgrading 2026 · Makrab ITERATION 2026)',
+      },
+    ],
   },
   {
     id: 'gt-computer-pkl',

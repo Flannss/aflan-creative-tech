@@ -25,6 +25,7 @@ import {
 import { personalData } from '@/data/personal';
 import { ArchitectureBlueprint } from '@/components/projects/ArchitectureBlueprint';
 import { AsisArchitectureExhibit } from '@/components/projects/AsisArchitectureExhibit';
+import { SatuRuangStudioModule } from '@/components/projects/SatuRuangStudioModule';
 import { TypographicDossierPlate } from '@/components/projects/TypographicDossierPlate';
 import { ApertureFrame } from '@/components/motion/ApertureFrame';
 import { KineticLabel } from '@/components/motion/KineticLabel';
@@ -576,6 +577,9 @@ const ProjectCaseStudyContent: React.FC<ProjectCaseStudyContentProps> = ({
                     <AuditRadialChart variant="full" />
                     <AsisArchitectureExhibit />
                   </div>
+                )}
+                {project.slug === 'satu-ruang-creative' && (
+                  <SatuRuangStudioModule />
                 )}
                 {project.blueprintStages && project.blueprintStages.length > 0 && (
                   <ArchitectureBlueprint

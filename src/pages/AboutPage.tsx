@@ -57,7 +57,7 @@ const DAILY_FOCUS_ITEMS = [
   {
     code: '04',
     title: 'Organisasi & Kerja Bareng',
-    body: 'Mengawal kaderisasi anggota sebagai Kepala Bidang Kaderisasi HMPSTI, pernah ikut kepanitiaan TECH4FEST, dan berkolaborasi bersama tim SatuRuang Creative.',
+    body: 'Mengoordinasi Bidang Kaderisasi HMPSTI di balik layar bersama 3 staff dan 4 anggota aktif, ikut kepanitiaan TECH4FEST 2026, serta menjadi Developer di Satu Ruang Creative.',
   },
 ] as const;
 
@@ -115,12 +115,12 @@ export const AboutPage: React.FC = () => {
     {
       id: 'about-organization',
       label: 'Organisasi Kampus',
-      value: 'Kepala Bidang Kaderisasi HMPSTI (2025–Sekarang) & Panitia TECH4FEST',
+      value: 'Kepala Bidang Kaderisasi HMPSTI (Periode 2026/2027) & Panitia TECH4FEST 2026',
     },
     {
       id: 'about-studio',
       label: 'Tim Studio',
-      value: 'Ikut mendirikan SatuRuang Creative (Web & Desain Visual · Purwokerto)',
+      value: 'Developer · Satu Ruang Creative (Studio Kreatif Mahasiswa · Purwokerto)',
     },
   ];
 
@@ -470,10 +470,10 @@ export const AboutPage: React.FC = () => {
                         TIM &amp; ORGANISASI
                       </p>
                       <p className="font-serif text-xl sm:text-2xl font-light text-[#F6F1E9]">
-                        SatuRuang &amp; HMPSTI
+                        Satu Ruang &amp; HMPSTI
                       </p>
                       <p className="font-sans text-xs text-[#EAE0D0]/74">
-                        Tim Pendiri · Kabid Kaderisasi
+                        Developer · Kabid Kaderisasi
                       </p>
                     </div>
                   </div>
@@ -634,10 +634,10 @@ export const AboutPage: React.FC = () => {
                     PROYEK BERSAMA TIM
                   </span>
                   <h3 className="font-serif text-xl md:text-2xl font-light text-champagne italic leading-snug">
-                    SatuRuang Creative
+                    Satu Ruang Creative
                   </h3>
                   <p className="font-sans text-sm text-ivory/75 leading-relaxed">
-                    Studio kecil yang ikut saya dirikan bareng tim di Purwokerto untuk mengerjakan web dan desain visual dari konsep sampai siap produksi.
+                    Studio kreatif mahasiswa bersama tim 5 peran di Universitas Amikom Purwokerto untuk layanan Web &amp; UI/UX Design serta Graphic Design &amp; Visual Branding.
                   </p>
                   <a
                     href={satuRuangUrl}
