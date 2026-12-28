@@ -566,9 +566,9 @@ export const ProjectsPage: React.FC = () => {
                                 </p>
                               </div>
 
-                              {/* Problem Context + Primary Outcome Strip */}
-                              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-                                <div className="surface-inset-well rounded-xl p-3.5 space-y-1">
+                              {/* Problem Context + Primary Outcome Hairline Split (Zero Card-in-Card) */}
+                              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-0 sm:divide-x sm:divide-[#E5D0AE]/14 pt-3 border-t border-[#E5D0AE]/14">
+                                <div className="sm:pr-4 space-y-1">
                                   <span className="block font-mono text-[9px] tracking-[0.16em] uppercase text-[#C29868]">
                                     KONTEKS &amp; MASALAH
                                   </span>
@@ -576,7 +576,7 @@ export const ProjectsPage: React.FC = () => {
                                     {spotlightProject.problemContext}
                                   </p>
                                 </div>
-                                <div className="surface-inset-well rounded-xl p-3.5 space-y-1">
+                                <div className="sm:pl-4 space-y-1">
                                   <span className="block font-mono text-[9px] tracking-[0.16em] uppercase text-[#E5D0AE]">
                                     HASIL NYATA
                                   </span>

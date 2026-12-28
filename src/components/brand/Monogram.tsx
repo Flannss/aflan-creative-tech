@@ -58,15 +58,25 @@ export const MonogramMark: React.FC<MonogramMarkProps> = ({
 
 interface BrandSignatureProps {
   compact?: boolean;
-  tone?: 'light' | 'dark';
+  tone?: 'light' | 'dark' | 'auto';
 }
 
 export const BrandSignature: React.FC<BrandSignatureProps> = ({
   compact = false,
   tone = 'light',
 }) => {
-  const textColor = tone === 'light' ? 'text-[#F6F1E9]' : 'text-[#211814]';
-  const accentColor = tone === 'light' ? 'text-[#DFC8A6]' : 'text-[#6E4F3A]';
+  const textColor =
+    tone === 'auto'
+      ? 'text-[#F6F1E9] group-data-[tone=light]/hdr:text-[#211814]'
+      : tone === 'light'
+        ? 'text-[#F6F1E9]'
+        : 'text-[#211814]';
+  const accentColor =
+    tone === 'auto'
+      ? 'text-[#DFC8A6] group-data-[tone=light]/hdr:text-[#6E4F3A]'
+      : tone === 'light'
+        ? 'text-[#DFC8A6]'
+        : 'text-[#6E4F3A]';
 
   return (
     <span className="inline-flex items-center gap-2.5 sm:gap-3 select-none">

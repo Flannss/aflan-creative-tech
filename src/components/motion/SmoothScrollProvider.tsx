@@ -36,8 +36,8 @@ export const SmoothScrollProvider: React.FC<SmoothScrollProviderProps> = ({
     }
 
     const lenis = new Lenis({
-      lerp: 0.1,
-      wheelMultiplier: 0.9,
+      lerp: 0.12,
+      wheelMultiplier: 0.95,
       touchMultiplier: 1,
       smoothWheel: true,
       syncTouch: false,

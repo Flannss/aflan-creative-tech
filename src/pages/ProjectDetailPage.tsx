@@ -50,10 +50,10 @@ interface ProjectCaseStudyContentProps {
 }
 
 const CASE_STUDY_SECTIONS = [
-  { id: 'overview', num: '01', label: 'Cerita & Latar' },
-  { id: 'architecture', num: '02', label: 'Alur & Pendekatan' },
-  { id: 'highlights', num: '03', label: 'Catatan Teknis' },
-  { id: 'outcomes', num: '04', label: 'Hasil & Status' },
+  { id: 'overview', num: '01', label: 'Konteks' },
+  { id: 'architecture', num: '02', label: 'Arsitektur & Solusi' },
+  { id: 'highlights', num: '03', label: 'Peran Nyata' },
+  { id: 'outcomes', num: '04', label: 'Hasil & Bukti' },
 ] as const;
 
 type CaseStudySectionId = (typeof CASE_STUDY_SECTIONS)[number]['id'];
@@ -439,17 +439,44 @@ const ProjectCaseStudyContent: React.FC<ProjectCaseStudyContentProps> = ({
             </figcaption>
           </figure>
 
+          {/* Compact Wrapped Mobile & Tablet Chapter Jump Strip (Zero Crop) */}
+          <nav
+            aria-label="Lompat bab studi kasus"
+            className="lg:hidden flex flex-wrap items-center gap-2 pb-2 border-b border-bronze/20"
+          >
+            {CASE_STUDY_SECTIONS.map((section) => {
+              const isActive = activeSectionId === section.id;
+              return (
+                <button
+                  key={`mobile-${section.id}`}
+                  type="button"
+                  onClick={() => scrollToSection(section.id)}
+                  aria-current={isActive ? 'location' : undefined}
+                  className={`inline-flex items-center gap-1.5 min-h-[38px] px-3 py-1.5 rounded-full border font-mono text-[10px] tracking-[0.13em] uppercase transition-colors cursor-pointer ${
+                    isActive
+                      ? 'bg-[#241914] text-[#E5D0AE] border-[#241914] font-medium'
+                      : 'bg-[#FAF6F0] text-[#654B39] border-[#8A6D4B]/28 hover:border-[#241914]/50'
+                  }`}
+                >
+                  <span className="tabular-nums opacity-75">{section.num}</span>
+                  <span>{section.label}</span>
+                </button>
+              );
+            })}
+          </nav>
+
           <div className="grid grid-cols-1 md:grid-cols-12 gap-10 lg:gap-14 items-start">
             <aside className="md:col-span-5 lg:col-span-4 lg:sticky lg:top-24 space-y-6">
-              {/* Minimal Desktop Quick-Outline Rail */}
+              {/* Foldwild-Inspired Sticky Vertical Chapter Index Rail (Desktop `lg+`) */}
               <nav
                 aria-label="Navigasi bagian studi kasus"
-                className="hidden lg:block pb-2 space-y-2.5"
+                className="hidden lg:block pb-3 space-y-2.5"
               >
-                <p className="font-mono text-[10px] tracking-[0.24em] uppercase text-mocha">
-                  DAFTAR ISI
-                </p>
-                <ul className="border-l border-bronze/25 space-y-1">
+                <div className="flex items-center justify-between gap-2 font-mono text-[10px] tracking-[0.22em] uppercase text-mocha">
+                  <span>CHAPTER RAIL</span>
+                  <span className="tabular-nums text-bronze">01–04</span>
+                </div>
+                <ul className="border-l border-bronze/28 space-y-1">
                   {CASE_STUDY_SECTIONS.map((section) => {
                     const isActive = activeSectionId === section.id;
                     return (
@@ -458,13 +485,19 @@ const ProjectCaseStudyContent: React.FC<ProjectCaseStudyContentProps> = ({
                           type="button"
                           onClick={() => scrollToSection(section.id)}
                           aria-current={isActive ? 'location' : undefined}
-                          className={`group w-full text-left pl-4 py-2 -ml-px border-l-2 font-mono text-[11px] tracking-[0.16em] uppercase transition-colors flex items-center justify-between gap-3 cursor-pointer ${
+                          className={`group w-full text-left pl-4 py-2.5 -ml-px border-l-2 font-mono text-[11px] tracking-[0.15em] uppercase transition-colors flex items-center justify-between gap-3 cursor-pointer ${
                             isActive
-                              ? 'border-cognac text-espresso font-medium'
-                              : 'border-transparent text-mocha/80 hover:text-espresso hover:border-bronze/50'
+                              ? 'border-[#241914] text-[#241914] font-medium'
+                              : 'border-transparent text-mocha/75 hover:text-espresso hover:border-bronze/55'
                           }`}
                         >
                           <span className="inline-flex items-center gap-2.5">
+                            <span
+                              aria-hidden="true"
+                              className={`size-1.5 rounded-full transition-colors ${
+                                isActive ? 'bg-[#C29868]' : 'bg-bronze/30 group-hover:bg-bronze/65'
+                              }`}
+                            />
                             <span className="tabular-nums text-[10px] text-bronze">
                               {section.num}
                             </span>
@@ -817,9 +850,11 @@ const ProjectCaseStudyContent: React.FC<ProjectCaseStudyContentProps> = ({
                     )}
                   </div>
 
-                  <div className="shrink-0 px-4 sm:px-6 py-3 border-t border-champagne/15 bg-obsidian/75 flex flex-wrap items-center justify-between gap-3 font-mono text-[10px] tracking-[0.16em] uppercase text-taupe">
-                    <span className="min-w-0 truncate">{project.previewCaption}</span>
-                    <span className="text-champagne/80 shrink-0">ESC ATAU KLIK LUAR UNTUK TUTUP</span>
+                  <div className="shrink-0 px-4 sm:px-6 py-3 border-t border-champagne/15 bg-[#1B120E] flex flex-wrap items-center justify-between gap-3 font-mono text-[10px] tracking-[0.15em] uppercase text-taupe">
+                    <span className="min-w-0 truncate">
+                      {project.role} · {project.stack.slice(0, 3).join(' · ')}
+                    </span>
+                    <span className="text-champagne/80 shrink-0">ESC TUTUP</span>
                   </div>
                 </motion.div>
               </motion.div>

@@ -6,8 +6,6 @@ import {
   useMotionTemplate,
   useMotionValue,
   useReducedMotion,
-  useScroll,
-  useSpring,
 } from 'framer-motion';
 import {
   ArrowUpRight,
@@ -127,33 +125,36 @@ const MOBILE_DOCK_TABS = [
   { path: '/games', label: 'Games', icon: Gamepad2 },
 ] as const;
 
+/**
+ * Zero-Scroll-ReRender Persistent Navbar (`h-[72px]` Constant, Solid Surface):
+ * - Uses direct DOM `data-scrolled` / `data-tone` mutations & direct `scaleX` progress bar updates
+ *   inside one passive rAF callback -> ZERO React `setState` on scroll and ZERO spring double-damping lag.
+ * - Strictly ONE full-width `2px` Champagne scroll-progress hairline moving in 1:1 lockstep with page scroll.
+ */
 const NavbarComponent: React.FC<NavbarProps> = ({ onOpenCommandPalette, onOpenCv }) => {
   const location = useLocation();
   const [menuOpenPath, setMenuOpenPath] = useState<string | null>(null);
-  const [scrolled, setScrolled] = useState(false);
-  const [overDarkSurface, setOverDarkSurface] = useState(false);
   const [navHoverPath, setNavHoverPath] = useState<string | null>(null);
   const [wibTime, setWibTime] = useState<string>(getPurwokertoWibTime);
   const prefersReducedMotion = useReducedMotion();
   const canHoverFine = useCanHoverFine();
   const enableSheenFx = canHoverFine && !prefersReducedMotion;
   const { pauseScroll, resumeScroll } = useSmoothScroll();
+
+  const headerRef = useRef<HTMLElement | null>(null);
+  const dockRef = useRef<HTMLDivElement | null>(null);
+  const progressFillRef = useRef<HTMLSpanElement | null>(null);
   const triggerRef = useRef<HTMLButtonElement | null>(null);
   const navPillRectRef = useRef<DOMRect | null>(null);
-
-  const { scrollYProgress } = useScroll();
-  const smoothScrollProgress = useSpring(scrollYProgress, {
-    stiffness: 260,
-    damping: 32,
-    restDelta: 0.001,
-  });
 
   const navX = useMotionValue(0);
   const navY = useMotionValue(0);
   const navDarkSheen = useMotionTemplate`radial-gradient(170px circle at ${navX}px ${navY}px, rgba(223,200,166,0.20) 0%, rgba(185,141,97,0.08) 44%, transparent 72%)`;
-  const navLightSheen = useMotionTemplate`radial-gradient(170px circle at ${navX}px ${navY}px, rgba(185,141,97,0.18) 0%, rgba(138,109,75,0.07) 44%, transparent 72%)`;
 
   const menuOpen = menuOpenPath === location.pathname;
+  const isLightRouteBase =
+    location.pathname === '/about' || location.pathname === '/contact';
+
   const openMenu = () => {
     setWibTime(getPurwokertoWibTime());
     setMenuOpenPath(location.pathname);
@@ -162,29 +163,30 @@ const NavbarComponent: React.FC<NavbarProps> = ({ onOpenCommandPalette, onOpenCv
     setMenuOpenPath(null);
   };
 
-  // Persistent Navbar scroll polish: surface tone sync + compact border contrast (ZERO auto-hide)
+  // Zero-setState passive rAF scroll evaluator: 1:1 lockstep progress hairline + tone/scrolled DOM attributes
   useEffect(() => {
     let rafId: number | null = null;
-    let prevScrolled = window.scrollY > 24;
-    let prevDark = false;
 
     const evaluate = () => {
       rafId = null;
       const currentY = window.scrollY;
+      const maxScroll = Math.max(
+        1,
+        document.documentElement.scrollHeight - window.innerHeight,
+      );
+      const ratio = Math.max(0, Math.min(1, currentY / maxScroll));
 
-      const nextScrolled = currentY > 24;
-      if (nextScrolled !== prevScrolled) {
-        prevScrolled = nextScrolled;
-        setScrolled(nextScrolled);
+      if (progressFillRef.current) {
+        progressFillRef.current.style.transform = `scaleX(${ratio.toFixed(4)})`;
       }
 
       const forcedTheme = document.documentElement.dataset.headerTheme;
-      let nextDark = false;
+      let overDark = false;
       if (forcedTheme === 'dark') {
-        nextDark = true;
+        overDark = true;
       } else if (forcedTheme === 'light') {
-        nextDark = false;
-      } else {
+        overDark = false;
+      } else if (isLightRouteBase) {
         const darkSections = document.querySelectorAll<HTMLElement>(
           '[data-nav-surface="dark"]',
         );
@@ -192,13 +194,30 @@ const NavbarComponent: React.FC<NavbarProps> = ({ onOpenCommandPalette, onOpenCv
         darkSections.forEach((section) => {
           const rect = section.getBoundingClientRect();
           if (rect.top <= probeY && rect.bottom > probeY) {
-            nextDark = true;
+            overDark = true;
           }
         });
       }
-      if (nextDark !== prevDark) {
-        prevDark = nextDark;
-        setOverDarkSurface(nextDark);
+
+      const nextTone: 'light' | 'dark' =
+        isLightRouteBase && !overDark ? 'light' : 'dark';
+      const nextScrolled = currentY > 24 ? 'true' : 'false';
+
+      if (headerRef.current) {
+        if (headerRef.current.dataset.scrolled !== nextScrolled) {
+          headerRef.current.dataset.scrolled = nextScrolled;
+        }
+        if (headerRef.current.dataset.tone !== nextTone) {
+          headerRef.current.dataset.tone = nextTone;
+          headerRef.current.dataset.cursorTone = nextTone;
+        }
+      }
+
+      if (dockRef.current) {
+        const dockTone = menuOpen ? 'dark' : nextTone;
+        if (dockRef.current.dataset.tone !== dockTone) {
+          dockRef.current.dataset.tone = dockTone;
+        }
       }
     };
 
@@ -219,7 +238,7 @@ const NavbarComponent: React.FC<NavbarProps> = ({ onOpenCommandPalette, onOpenCv
       window.removeEventListener('resize', scheduleEvaluate);
       window.removeEventListener('aflan-nav-theme-sync', scheduleEvaluate);
     };
-  }, [location.pathname]);
+  }, [isLightRouteBase, location.pathname, menuOpen]);
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -244,24 +263,17 @@ const NavbarComponent: React.FC<NavbarProps> = ({ onOpenCommandPalette, onOpenCv
     };
   }, [menuOpen, pauseScroll, resumeScroll]);
 
-  const isLightHeaderRoute =
-    (location.pathname === '/about' || location.pathname === '/contact') &&
-    !overDarkSurface;
+  const initialTone: 'light' | 'dark' = isLightRouteBase ? 'light' : 'dark';
 
   return (
     <>
       <header
+        ref={headerRef}
         data-global-chrome="true"
-        data-cursor-tone={isLightHeaderRoute ? 'light' : 'dark'}
-        className={`fixed top-0 inset-x-0 z-50 h-[72px] flex items-center transition-[background-color,border-color,box-shadow] duration-200 ease-out ${
-          isLightHeaderRoute
-            ? scrolled
-              ? 'bg-[#FAF6F0]/98 border-b border-[#3A281F]/16 shadow-[inset_0_1px_0_rgba(255,255,255,0.92),0_8px_22px_-12px_rgba(36,25,20,0.16)]'
-              : 'bg-[#FAF6F0]/94 border-b border-[#3A281F]/10'
-            : scrolled
-              ? 'bg-[#241914]/98 border-b border-[#E5D0AE]/20 shadow-[inset_0_1px_0_rgba(229,208,174,0.12),0_10px_24px_-12px_rgba(10,6,4,0.58)]'
-              : 'bg-[#241914]/94 border-b border-[#E5D0AE]/12'
-        }`}
+        data-tone={initialTone}
+        data-scrolled="false"
+        data-cursor-tone={initialTone}
+        className="group/hdr fixed top-0 inset-x-0 z-50 h-[72px] flex items-center transition-[background-color,border-color,box-shadow] duration-200 ease-out bg-[#241914]/94 border-b border-[#E5D0AE]/12 data-[scrolled=true]:bg-[#241914]/98 data-[scrolled=true]:border-[#E5D0AE]/20 data-[scrolled=true]:shadow-[inset_0_1px_0_rgba(229,208,174,0.12),0_10px_24px_-12px_rgba(10,6,4,0.58)] data-[tone=light]:bg-[#FAF6F0]/94 data-[tone=light]:border-[#3A281F]/10 data-[tone=light]:data-[scrolled=true]:bg-[#FAF6F0]/98 data-[tone=light]:data-[scrolled=true]:border-[#3A281F]/16 data-[tone=light]:data-[scrolled=true]:shadow-[inset_0_1px_0_rgba(255,255,255,0.92),0_8px_22px_-12px_rgba(36,25,20,0.16)]"
       >
         <div className="w-full max-w-[1280px] 2xl:max-w-[1400px] mx-auto px-5 sm:px-8 lg:px-10 2xl:px-12 flex items-center justify-between gap-3 sm:gap-4">
           <Link
@@ -269,16 +281,9 @@ const NavbarComponent: React.FC<NavbarProps> = ({ onOpenCommandPalette, onOpenCv
             aria-label="AFLAN Home"
             data-cursor-label="Beranda"
             onMouseEnter={() => prefetchRoute('/')}
-            className={`shrink-0 px-2 py-1 -ml-2 rounded-lg border border-transparent transition-colors duration-250 focus-visible:outline-2 focus-visible:outline-champagne ${
-              isLightHeaderRoute
-                ? 'hover:border-[#8A6D4B]/30 hover:bg-[#EFE6D8]/45'
-                : 'hover:border-[#E5D0AE]/28 hover:bg-[#302119]/65'
-            }`}
+            className="shrink-0 px-2 py-1 -ml-2 rounded-lg border border-transparent transition-colors duration-250 focus-visible:outline-2 focus-visible:outline-champagne hover:border-[#E5D0AE]/28 hover:bg-[#302119]/65 group-data-[tone=light]/hdr:hover:border-[#8A6D4B]/30 group-data-[tone=light]/hdr:hover:bg-[#EFE6D8]/45"
           >
-            <BrandSignature
-              compact={false}
-              tone={isLightHeaderRoute ? 'dark' : 'light'}
-            />
+            <BrandSignature compact={false} tone="auto" />
           </Link>
 
           {/* Desktop Bubble Tab Bar with Gliding Hover Ghost + Active Champagne Bubble */}
@@ -301,14 +306,12 @@ const NavbarComponent: React.FC<NavbarProps> = ({ onOpenCommandPalette, onOpenCv
               e.currentTarget.style.setProperty('--gy', `${y.toFixed(1)}px`);
             }}
             onMouseLeave={() => setNavHoverPath(null)}
-            className={`group/pill relative isolate overflow-hidden hidden xl:flex items-center gap-0.5 2xl:gap-1 px-2 2xl:px-2.5 py-1.5 rounded-full ${
-              isLightHeaderRoute ? 'glass-liquid-lens-light' : 'glass-liquid-lens'
-            }`}
+            className="group/pill relative isolate overflow-hidden hidden xl:flex items-center gap-0.5 2xl:gap-1 px-2 2xl:px-2.5 py-1.5 rounded-full glass-liquid-lens group-data-[tone=light]/hdr:bg-[#FAF6F0]/97 group-data-[tone=light]/hdr:border-[#8A6D4B]/24 group-data-[tone=light]/hdr:shadow-[inset_0_1px_0_rgba(255,255,255,0.95),0_10px_22px_-10px_rgba(36,25,20,0.14)]"
           >
             {enableSheenFx && (
               <motion.span
                 aria-hidden="true"
-                style={{ background: isLightHeaderRoute ? navLightSheen : navDarkSheen }}
+                style={{ background: navDarkSheen }}
                 className="pointer-events-none absolute inset-0 z-0 rounded-full opacity-0 group-hover/pill:opacity-100 transition-opacity duration-300"
               />
             )}
@@ -332,17 +335,10 @@ const NavbarComponent: React.FC<NavbarProps> = ({ onOpenCommandPalette, onOpenCv
                   onTouchStart={() => prefetchRoute(route.path)}
                   className={({ isActive }) => {
                     const active = isActive || isMatchedPath;
-                    if (isLightHeaderRoute) {
-                      return `group/nav relative z-10 isolate px-2.5 2xl:px-3.5 py-1.5 rounded-full font-mono text-[10px] 2xl:text-[11px] tracking-[0.14em] uppercase whitespace-nowrap transition-colors duration-250 ${
-                        active
-                          ? 'text-[#FAF7F1] font-medium'
-                          : 'text-[#4A3728] hover:text-[#231A15]'
-                      }`;
-                    }
                     return `group/nav relative z-10 isolate px-2.5 2xl:px-3.5 py-1.5 rounded-full font-mono text-[10px] 2xl:text-[11px] tracking-[0.14em] uppercase whitespace-nowrap transition-colors duration-250 ${
                       active
-                        ? 'text-[#231A15] font-medium'
-                        : 'text-[#C2AA91] hover:text-[#FAF7F1]'
+                        ? 'text-[#231A15] font-medium group-data-[tone=light]/hdr:text-[#FAF7F1]'
+                        : 'text-[#C2AA91] hover:text-[#FAF7F1] group-data-[tone=light]/hdr:text-[#4A3728] group-data-[tone=light]/hdr:hover:text-[#231A15]'
                     }`;
                   }}
                 >
@@ -357,11 +353,7 @@ const NavbarComponent: React.FC<NavbarProps> = ({ onOpenCommandPalette, onOpenCv
                             transition={
                               prefersReducedMotion ? { duration: 0 } : BUBBLE_SPRING
                             }
-                            className={`pointer-events-none absolute inset-0 z-0 rounded-full ${
-                              isLightHeaderRoute
-                                ? 'bg-[#231A15]/8 border border-[#231A15]/14'
-                                : 'bg-[#DFC8A6]/12 border border-[#DFC8A6]/18'
-                            }`}
+                            className="pointer-events-none absolute inset-0 z-0 rounded-full bg-[#DFC8A6]/12 border border-[#DFC8A6]/18 group-data-[tone=light]/hdr:bg-[#231A15]/8 group-data-[tone=light]/hdr:border-[#231A15]/14"
                           />
                         )}
                         {active && (
@@ -371,17 +363,9 @@ const NavbarComponent: React.FC<NavbarProps> = ({ onOpenCommandPalette, onOpenCv
                             transition={
                               prefersReducedMotion ? { duration: 0 } : BUBBLE_SPRING
                             }
-                            className={`pointer-events-none absolute inset-0 z-0 rounded-full ${
-                              isLightHeaderRoute
-                                ? 'bg-[#231A15] shadow-[inset_0_1px_0_rgba(223,200,166,0.22)]'
-                                : 'bg-[#DFC8A6] shadow-[inset_0_1px_0_rgba(246,241,233,0.30)]'
-                            }`}
+                            className="pointer-events-none absolute inset-0 z-0 rounded-full bg-[#DFC8A6] shadow-[inset_0_1px_0_rgba(246,241,233,0.30)] group-data-[tone=light]/hdr:bg-[#231A15] group-data-[tone=light]/hdr:shadow-[inset_0_1px_0_rgba(223,200,166,0.22)]"
                           >
-                            <span
-                              className={`absolute bottom-1 left-1/2 -translate-x-1/2 w-3 h-[1.5px] rounded-full ${
-                                isLightHeaderRoute ? 'bg-[#DFC8A6]' : 'bg-[#231A15]/70'
-                              }`}
-                            />
+                            <span className="absolute bottom-1 left-1/2 -translate-x-1/2 w-3 h-[1.5px] rounded-full bg-[#231A15]/70 group-data-[tone=light]/hdr:bg-[#DFC8A6]" />
                           </motion.span>
                         )}
                         <span className="relative z-10 inline-flex overflow-hidden align-middle leading-[1.35] py-0.5 px-0.5 -my-0.5">
@@ -411,11 +395,7 @@ const NavbarComponent: React.FC<NavbarProps> = ({ onOpenCommandPalette, onOpenCv
                 aria-label="Lihat dan unduh CV Aflan Mu'afa Dzulfiqar"
                 data-cursor-label="CV"
                 data-magnetic="true"
-                className={`hidden sm:inline-flex items-center gap-1.5 h-10 px-3.5 rounded-full border font-mono text-[10px] tracking-[0.15em] uppercase transition-colors cursor-pointer shrink-0 ${
-                  isLightHeaderRoute
-                    ? 'border-[#8A6D4B]/30 bg-[#EFE6D8]/80 text-[#241914] hover:border-[#241914] hover:bg-[#241914] hover:text-[#FAF6F0]'
-                    : 'border-[#E5D0AE]/26 bg-[#302119]/85 text-[#E5D0AE] hover:border-[#E5D0AE] hover:bg-[#E5D0AE] hover:text-[#241914]'
-                }`}
+                className="hidden sm:inline-flex items-center gap-1.5 h-10 px-3.5 rounded-full border font-mono text-[10px] tracking-[0.15em] uppercase transition-colors cursor-pointer shrink-0 border-[#E5D0AE]/26 bg-[#302119]/85 text-[#E5D0AE] hover:border-[#E5D0AE] hover:bg-[#E5D0AE] hover:text-[#241914] group-data-[tone=light]/hdr:border-[#8A6D4B]/30 group-data-[tone=light]/hdr:bg-[#EFE6D8]/80 group-data-[tone=light]/hdr:text-[#241914] group-data-[tone=light]/hdr:hover:border-[#241914] group-data-[tone=light]/hdr:hover:bg-[#241914] group-data-[tone=light]/hdr:hover:text-[#FAF6F0]"
               >
                 <FileText className="size-3.5" aria-hidden="true" />
                 <span>CV</span>
@@ -428,11 +408,7 @@ const NavbarComponent: React.FC<NavbarProps> = ({ onOpenCommandPalette, onOpenCv
                 aria-label="Buka indeks cepat Command Palette"
                 data-cursor-label="INDEX"
                 data-magnetic="true"
-                className={`inline-flex items-center gap-1.5 h-10 px-3.5 rounded-full border font-mono text-[10px] tracking-[0.16em] uppercase transition-colors cursor-pointer shrink-0 ${
-                  isLightHeaderRoute
-                    ? 'border-[#231A15]/18 bg-[#FAF7F1]/88 text-[#3A2A20] hover:border-[#8A6D4B] hover:text-[#231A15]'
-                    : 'border-[#DFC8A6]/18 bg-[#2E221B]/78 text-champagne/90 hover:border-champagne/50 hover:text-ivory'
-                }`}
+                className="inline-flex items-center gap-1.5 h-10 px-3.5 rounded-full border font-mono text-[10px] tracking-[0.16em] uppercase transition-colors cursor-pointer shrink-0 border-[#DFC8A6]/18 bg-[#2E221B]/78 text-champagne/90 hover:border-champagne/50 hover:text-ivory group-data-[tone=light]/hdr:border-[#231A15]/18 group-data-[tone=light]/hdr:bg-[#FAF7F1]/88 group-data-[tone=light]/hdr:text-[#3A2A20] group-data-[tone=light]/hdr:hover:border-[#8A6D4B] group-data-[tone=light]/hdr:hover:text-[#231A15]"
               >
                 <Search className="size-3.5" aria-hidden="true" />
                 <span>⌘K</span>
@@ -441,18 +417,15 @@ const NavbarComponent: React.FC<NavbarProps> = ({ onOpenCommandPalette, onOpenCv
           </div>
         </div>
 
-        {/* Single Full-Width 2px Champagne Scroll-Progress Hairline Along Persistent Header Bottom Edge */}
+        {/* Strictly ONE 2px Champagne Scroll-Progress Hairline (1:1 Frame Lockstep, Zero Spring Lag) */}
         <span
           aria-hidden="true"
           className="pointer-events-none absolute inset-x-0 bottom-0 h-[2px] overflow-hidden"
         >
-          <motion.span
-            style={{ scaleX: prefersReducedMotion ? scrollYProgress : smoothScrollProgress }}
-            className={`block h-full w-full origin-left will-change-transform ${
-              isLightHeaderRoute
-                ? 'bg-linear-to-r from-[#C29868] via-[#8A6D4B] to-[#302119]'
-                : 'bg-linear-to-r from-[#C29868] via-[#E5D0AE] to-[#FAF6F0]'
-            }`}
+          <span
+            ref={progressFillRef}
+            style={{ transform: 'scaleX(0)' }}
+            className="block h-full w-full origin-left will-change-transform bg-linear-to-r from-[#C29868] via-[#E5D0AE] to-[#FAF6F0] group-data-[tone=light]/hdr:from-[#C29868] group-data-[tone=light]/hdr:via-[#8A6D4B] group-data-[tone=light]/hdr:to-[#302119]"
           />
         </span>
       </header>
@@ -464,11 +437,9 @@ const NavbarComponent: React.FC<NavbarProps> = ({ onOpenCommandPalette, onOpenCv
         className="xl:hidden fixed inset-x-4 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-70 max-w-[420px] mx-auto flex justify-center pointer-events-none"
       >
         <div
-          className={`pointer-events-auto relative isolate flex items-center justify-center gap-1 px-1.5 py-1 rounded-full ${
-            isLightHeaderRoute && !menuOpen
-              ? 'glass-liquid-lens-light'
-              : 'glass-liquid-lens'
-          }`}
+          ref={dockRef}
+          data-tone={menuOpen ? 'dark' : initialTone}
+          className="group/dock pointer-events-auto relative isolate flex items-center justify-center gap-1 px-1.5 py-1 rounded-full glass-liquid-lens data-[tone=light]:bg-[#FAF6F0]/97 data-[tone=light]:border-[#8A6D4B]/24 data-[tone=light]:shadow-[inset_0_1px_0_rgba(255,255,255,0.95),0_10px_22px_-10px_rgba(36,25,20,0.14)]"
         >
           {MOBILE_DOCK_TABS.map(({ path, label, icon: Icon }) => {
             const active = !menuOpen && isRoutePathActive(path, location.pathname);
@@ -485,12 +456,8 @@ const NavbarComponent: React.FC<NavbarProps> = ({ onOpenCommandPalette, onOpenCv
                   active ? 'px-3.5 gap-1.5' : 'px-0'
                 } ${
                   active
-                    ? isLightHeaderRoute && !menuOpen
-                      ? 'text-[#FAF7F1]'
-                      : 'text-[#231A15]'
-                    : isLightHeaderRoute && !menuOpen
-                      ? 'text-[#4A3728] hover:text-[#231A15]'
-                      : 'text-[#C2AA91] hover:text-[#FAF7F1]'
+                    ? 'text-[#231A15] group-data-[tone=light]/dock:text-[#FAF7F1]'
+                    : 'text-[#C2AA91] hover:text-[#FAF7F1] group-data-[tone=light]/dock:text-[#4A3728] group-data-[tone=light]/dock:hover:text-[#231A15]'
                 }`}
               >
                 {active && (
@@ -498,9 +465,7 @@ const NavbarComponent: React.FC<NavbarProps> = ({ onOpenCommandPalette, onOpenCv
                     layoutId="mobile-tab-pill"
                     aria-hidden="true"
                     transition={prefersReducedMotion ? { duration: 0 } : BUBBLE_SPRING}
-                    className={`pointer-events-none absolute inset-0 z-0 rounded-full ${
-                      isLightHeaderRoute && !menuOpen ? 'bg-[#231A15]' : 'bg-[#DFC8A6]'
-                    }`}
+                    className="pointer-events-none absolute inset-0 z-0 rounded-full bg-[#DFC8A6] group-data-[tone=light]/dock:bg-[#231A15]"
                   />
                 )}
                 <Icon className="relative z-10 size-[17px] shrink-0" aria-hidden="true" />
@@ -530,9 +495,7 @@ const NavbarComponent: React.FC<NavbarProps> = ({ onOpenCommandPalette, onOpenCv
             } ${
               menuOpen
                 ? 'text-[#231A15]'
-                : isLightHeaderRoute
-                  ? 'text-[#4A3728] hover:text-[#231A15]'
-                  : 'text-[#C2AA91] hover:text-[#FAF7F1]'
+                : 'text-[#C2AA91] hover:text-[#FAF7F1] group-data-[tone=light]/dock:text-[#4A3728] group-data-[tone=light]/dock:hover:text-[#231A15]'
             }`}
           >
             {menuOpen && (

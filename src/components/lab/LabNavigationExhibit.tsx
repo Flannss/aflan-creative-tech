@@ -54,7 +54,7 @@ export const LabNavigationExhibit: React.FC = () => {
               <span className="size-2 rounded-full bg-[#E5D0AE]/25" />
             </div>
             <span className="font-mono text-[9.5px] tracking-[0.16em] uppercase text-[#C4AB90] truncate">
-              PREVIEW · NAVBAR KONSTAN 72PX &amp; TRANSISI PEKA-ARAH
+              PREVIEW · NAVBAR 72PX ZERO-RERENDER &amp; GARIS PROGRES 1:1
             </span>
             <span className="font-mono text-[9px] tracking-[0.14em] text-[#E5D0AE] tabular-nums">
               {scrollPercent}%
@@ -267,7 +267,7 @@ export const LabNavigationExhibit: React.FC = () => {
 
           <div className="rounded-2xl border border-[#E5D0AE]/16 bg-[#241914]/90 p-4 space-y-2.5">
             <div className="flex flex-wrap gap-1.5">
-              {['Konstan 72px', '1 Garis Progres', '310ms Peka-Arah', '0 backdrop-blur'].map(
+              {['Konstan 72px', '0 setState Scroll', '1:1 Hairline', '310ms Peka-Arah'].map(
                 (chip) => (
                   <span
                     key={chip}
@@ -279,7 +279,7 @@ export const LabNavigationExhibit: React.FC = () => {
               )}
             </div>
             <p className="font-sans text-xs text-[#EFE6D8]/80 leading-relaxed">
-              Navbar persisten menjaga tinggi konstan tanpa auto-hide maupun garis ganda, sementara transisi tirai 310ms membedakan arah masuk dan kembali secara halus.
+              Navbar persisten menjaga tinggi 72px tanpa re-render saat gulir dan 1 garis progres 1:1 tanpa spring lag, sementara transisi tirai 310ms membedakan arah masuk dan kembali dengan bersih.
             </p>
           </div>
         </div>

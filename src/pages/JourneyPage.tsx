@@ -134,7 +134,8 @@ function getMilestoneTone(item: JourneyMilestone): {
 }
 
 interface LightboxPhotoState {
-  photo: ProkerPhoto;
+  photos: ReadonlyArray<ProkerPhoto>;
+  activeIndex: number;
   prokerTitle: string;
   dateLocation: string;
 }
@@ -142,14 +143,20 @@ interface LightboxPhotoState {
 const JourneyPhotoLightbox: React.FC<{
   state: LightboxPhotoState | null;
   onClose: () => void;
-}> = ({ state, onClose }) => {
+  onChangeIndex: (nextIndex: number) => void;
+}> = ({ state, onClose, onChangeIndex }) => {
   const prefersReducedMotion = useReducedMotion();
   const { pauseScroll, resumeScroll } = useSmoothScroll();
   const closeRef = useRef<HTMLButtonElement | null>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
 
+  const isOpen = Boolean(state);
+  const totalPhotos = state?.photos.length ?? 0;
+  const activeIdx = state ? Math.min(state.activeIndex, Math.max(0, totalPhotos - 1)) : 0;
+  const activePhoto = state?.photos[activeIdx] ?? null;
+
   useEffect(() => {
-    if (!state) return;
+    if (!isOpen) return;
 
     previousFocusRef.current =
       document.activeElement instanceof HTMLElement ? document.activeElement : null;
@@ -159,29 +166,39 @@ const JourneyPhotoLightbox: React.FC<{
       closeRef.current?.focus();
     });
 
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        e.preventDefault();
-        onClose();
-      }
-    };
-
-    window.addEventListener('keydown', handleKeyDown);
     return () => {
       window.cancelAnimationFrame(rafId);
       resumeScroll();
-      window.removeEventListener('keydown', handleKeyDown);
       if (previousFocusRef.current && previousFocusRef.current.isConnected) {
         previousFocusRef.current.focus();
       }
     };
-  }, [onClose, pauseScroll, resumeScroll, state]);
+  }, [isOpen, pauseScroll, resumeScroll]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        onClose();
+      } else if (totalPhotos > 1 && e.key === 'ArrowLeft') {
+        e.preventDefault();
+        onChangeIndex((activeIdx - 1 + totalPhotos) % totalPhotos);
+      } else if (totalPhotos > 1 && e.key === 'ArrowRight') {
+        e.preventDefault();
+        onChangeIndex((activeIdx + 1) % totalPhotos);
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [activeIdx, isOpen, onChangeIndex, onClose, totalPhotos]);
 
   if (typeof document === 'undefined') return null;
 
   return createPortal(
     <AnimatePresence>
-      {state && (
+      {state && activePhoto && (
         <motion.div
           key="journey-photo-lightbox-backdrop"
           initial={{ opacity: 0 }}
@@ -189,7 +206,7 @@ const JourneyPhotoLightbox: React.FC<{
           exit={{ opacity: 0 }}
           transition={{ duration: prefersReducedMotion ? 0.12 : 0.2, ease: EASE_LUXURY }}
           onClick={onClose}
-          className="fixed inset-0 z-[98] flex items-center justify-center p-3 sm:p-6 md:p-10 bg-[#1B1310]/[0.90] overflow-hidden overscroll-none"
+          className="fixed inset-0 z-[98] flex items-center justify-center p-3 sm:p-6 md:p-10 bg-[#1B1310]/[0.92] overflow-hidden overscroll-none"
         >
           <motion.div
             role="dialog"
@@ -217,25 +234,52 @@ const JourneyPhotoLightbox: React.FC<{
             onClick={(e) => e.stopPropagation()}
             className="glass-atelier-sheet w-full max-w-4xl max-h-[88dvh] rounded-2xl text-[#FAF6F0] overflow-hidden flex flex-col will-change-[transform,opacity]"
           >
-            <div className="glass-inner-rim border-x-0 border-t-0 shrink-0 flex items-center justify-between gap-3 px-4 sm:px-6 py-3.5 border-b border-[#E5D0AE]/18">
-              <div className="relative z-10 min-w-0 flex-1 space-y-0.5">
-                <p className="font-mono text-[10px] tracking-[0.18em] uppercase text-[#E5D0AE] truncate">
-                  DOKUMENTASI KADERISASI · {state.dateLocation}
+            {/* Arden-Style Corner Metadata Top Bar */}
+            <div className="bg-[#1B120E] shrink-0 flex items-center justify-between gap-3 px-4 sm:px-6 py-3.5 border-b border-[#E5D0AE]/18">
+              <div className="min-w-0 flex-1 space-y-0.5">
+                <p className="font-mono text-[10px] tracking-[0.18em] uppercase text-[#E5D0AE] truncate tabular-nums">
+                  {String(activeIdx + 1).padStart(2, '0')} / {String(totalPhotos).padStart(2, '0')} · DOKUMENTASI HMPSTI
                 </p>
                 <h3 className="font-serif text-base sm:text-xl font-light text-[#FAF6F0] truncate">
                   {state.prokerTitle}
                 </h3>
               </div>
 
-              <button
-                ref={closeRef}
-                type="button"
-                onClick={onClose}
-                aria-label="Tutup pratinjau dokumentasi"
-                className="hit-expand-44 relative z-10 shrink-0 size-10 sm:size-11 rounded-full border border-[#E5D0AE]/28 bg-[#302119]/80 flex items-center justify-center text-[#E5D0AE] hover:bg-[#E5D0AE] hover:text-[#241914] transition-colors cursor-pointer"
-              >
-                <X className="size-4" aria-hidden="true" />
-              </button>
+              <div className="flex items-center gap-1.5 shrink-0">
+                {totalPhotos > 1 && (
+                  <div className="inline-flex items-center gap-1 mr-1">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        onChangeIndex((activeIdx - 1 + totalPhotos) % totalPhotos)
+                      }
+                      aria-label="Foto sebelumnya"
+                      className="min-h-[36px] px-2.5 sm:px-3 rounded-full border border-[#E5D0AE]/28 bg-[#241914] text-[#E5D0AE] hover:bg-[#E5D0AE] hover:text-[#241914] font-mono text-[9.5px] tracking-[0.12em] uppercase transition-colors cursor-pointer"
+                    >
+                      ← <span className="hidden sm:inline">Sebelumnya</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => onChangeIndex((activeIdx + 1) % totalPhotos)}
+                      aria-label="Foto berikutnya"
+                      className="min-h-[36px] px-2.5 sm:px-3 rounded-full border border-[#E5D0AE]/28 bg-[#241914] text-[#E5D0AE] hover:bg-[#E5D0AE] hover:text-[#241914] font-mono text-[9.5px] tracking-[0.12em] uppercase transition-colors cursor-pointer"
+                    >
+                      <span className="hidden sm:inline">Berikutnya</span> →
+                    </button>
+                  </div>
+                )}
+
+                <button
+                  ref={closeRef}
+                  type="button"
+                  onClick={onClose}
+                  aria-label="Tutup pratinjau dokumentasi"
+                  className="hit-expand-44 shrink-0 min-h-[36px] px-3 rounded-full border border-[#E5D0AE]/30 bg-[#302119]/80 inline-flex items-center gap-1.5 font-mono text-[9.5px] tracking-[0.14em] uppercase text-[#E5D0AE] hover:bg-[#E5D0AE] hover:text-[#241914] transition-colors cursor-pointer"
+                >
+                  <span className="hidden sm:inline">Tutup</span>
+                  <X className="size-3.5" aria-hidden="true" />
+                </button>
+              </div>
             </div>
 
             <div
@@ -243,19 +287,26 @@ const JourneyPhotoLightbox: React.FC<{
               className="flex-1 min-h-0 overflow-auto p-4 sm:p-6 flex items-center justify-center bg-[#1B120E]"
             >
               <SmoothImage
-                src={state.photo.src}
-                alt={state.photo.alt}
+                key={activePhoto.src}
+                src={activePhoto.src}
+                alt={activePhoto.alt}
                 decoding="async"
-                className="max-w-full max-h-[64dvh] w-auto h-auto object-contain rounded-lg"
+                className="max-w-full max-h-[62dvh] w-auto h-auto object-contain rounded-lg"
               />
             </div>
 
-            <div className="shrink-0 px-4 sm:px-6 py-3 border-t border-[#E5D0AE]/16 bg-[#241914] flex flex-wrap items-center justify-between gap-2">
-              <p className="font-sans text-xs sm:text-sm text-[#EFE6D8]/85">
-                {state.photo.caption}
-              </p>
-              <span className="font-mono text-[9.5px] tracking-[0.16em] uppercase text-[#C4AB90]">
-                ESC UNTUK TUTUP
+            {/* Arden-Style Technical Corner Metadata Bottom Bar */}
+            <div className="shrink-0 px-4 sm:px-6 py-3 border-t border-[#E5D0AE]/16 bg-[#1B120E] flex flex-wrap items-center justify-between gap-2">
+              <div className="min-w-0 space-y-0.5">
+                <p className="font-sans text-xs sm:text-sm text-[#FAF6F0]/90">
+                  {activePhoto.caption}
+                </p>
+                <p className="font-mono text-[9.5px] tracking-[0.14em] uppercase text-[#C4AB90] truncate">
+                  {state.dateLocation}
+                </p>
+              </div>
+              <span className="font-mono text-[9.5px] tracking-[0.16em] uppercase text-[#E5D0AE]/80 shrink-0">
+                {totalPhotos > 1 ? '← / → · ESC TUTUP' : 'ESC TUTUP'}
               </span>
             </div>
           </motion.div>
@@ -283,20 +334,28 @@ const KaderisasiDossierCard: React.FC<KaderisasiDossierCardProps> = ({
   const [activeProkerId, setActiveProkerId] = useState<KaderisasiProker['id']>(
     kaderisasiDossier.prokers[0].id,
   );
+  const [focusedPhotoIdx, setFocusedPhotoIdx] = useState<number>(0);
   const [teamOpen, setTeamOpen] = useState(false);
 
   const activeProker =
     kaderisasiDossier.prokers.find((p) => p.id === activeProkerId) ??
     kaderisasiDossier.prokers[0];
+  const safePhotoIdx = Math.min(focusedPhotoIdx, Math.max(0, activeProker.photos.length - 1));
+  const focusedPhoto = activeProker.photos[safePhotoIdx] ?? activeProker.photos[0];
+
+  const handleSelectProker = (id: KaderisasiProker['id']) => {
+    setActiveProkerId(id);
+    setFocusedPhotoIdx(0);
+  };
 
   return (
-    <div className="surface-inset-well-light rounded-2xl p-4 sm:p-5 space-y-4">
+    <div className="border-t border-[#8A6D4B]/22 pt-5 space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="font-mono text-[10px] tracking-[0.18em] uppercase text-[#654B39] font-medium">
           3 PROGRAM KERJA RESMI · {kaderisasiDossier.period}
         </p>
         <span className="font-mono text-[9.5px] tracking-[0.14em] uppercase text-[#8A6D4B]">
-          TUJUAN, RANGKAIAN &amp; DOKUMENTASI
+          TUJUAN, RANGKAIAN &amp; ARSIP FOTO
         </span>
       </div>
 
@@ -314,11 +373,11 @@ const KaderisasiDossierCard: React.FC<KaderisasiDossierCardProps> = ({
               type="button"
               role="tab"
               aria-selected={isSelected}
-              onClick={() => setActiveProkerId(proker.id)}
-              className={`min-h-[42px] px-3.5 py-2 rounded-xl font-mono text-[10px] sm:text-[10.5px] tracking-[0.12em] uppercase transition-colors cursor-pointer border text-left sm:text-center ${
+              onClick={() => handleSelectProker(proker.id)}
+              className={`min-h-[42px] px-3.5 py-2 rounded-full font-mono text-[10px] sm:text-[10.5px] tracking-[0.12em] uppercase transition-colors cursor-pointer border text-left sm:text-center ${
                 isSelected
                   ? 'bg-[#241914] text-[#E5D0AE] border-[#241914] font-medium'
-                  : 'bg-[#FAF6F0] text-[#654B39] border-[#8A6D4B]/22 hover:text-[#241914] hover:border-[#8A6D4B]/45'
+                  : 'bg-[#FAF6F0] text-[#654B39] border-[#8A6D4B]/26 hover:text-[#241914] hover:border-[#241914]/45'
               }`}
             >
               {proker.tabLabel}
@@ -327,8 +386,8 @@ const KaderisasiDossierCard: React.FC<KaderisasiDossierCardProps> = ({
         })}
       </div>
 
-      {/* Active Proker Detail Panel (`popLayout` 180ms, zero outer hover transform) */}
-      <div className="relative overflow-hidden rounded-xl bg-[#FAF6F0] border border-[#8A6D4B]/22 p-4 sm:p-5">
+      {/* Active Proker Editorial Panel (Trimmed Card-in-Card: 1px Hairline Structure) */}
+      <div className="relative overflow-hidden border-t border-[#8A6D4B]/20 pt-5">
         <AnimatePresence mode="popLayout" initial={false}>
           <motion.div
             key={activeProker.id}
@@ -339,40 +398,38 @@ const KaderisasiDossierCard: React.FC<KaderisasiDossierCardProps> = ({
               duration: prefersReducedMotion ? 0.1 : 0.18,
               ease: EASE_LUXURY,
             }}
-            className="space-y-4"
+            className="space-y-5"
           >
-            <div className="flex flex-wrap items-start justify-between gap-3 pb-3.5 border-b border-[#8A6D4B]/16">
-              <div className="space-y-1 min-w-0">
-                <span className="inline-block px-2.5 py-0.5 rounded-full bg-[#EFE6D8] border border-[#8A6D4B]/24 font-mono text-[9px] tracking-[0.15em] uppercase text-[#654B39]">
-                  PROKER {activeProker.code} · {activeProker.eventType}
+            <div className="space-y-1.5 pb-4 border-b border-[#8A6D4B]/16">
+              <span className="font-mono text-[9.5px] tracking-[0.16em] uppercase text-[#8A6D4B]">
+                PROKER {activeProker.code} · {activeProker.eventType}
+              </span>
+              <h3 className="font-serif text-xl sm:text-2xl font-medium text-[#241914] leading-snug">
+                {activeProker.title}
+              </h3>
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 pt-0.5 font-sans text-xs text-[#654B39]">
+                <span className="inline-flex items-center gap-1.5">
+                  <Calendar className="size-3.5 text-[#8A6D4B] shrink-0" aria-hidden="true" />
+                  <span>{activeProker.dateLocation}</span>
                 </span>
-                <h3 className="font-serif text-xl sm:text-2xl font-medium text-[#241914] leading-snug pt-0.5">
-                  {activeProker.title}
-                </h3>
-                <div className="flex flex-wrap items-center gap-x-4 gap-y-1 pt-0.5 font-sans text-xs text-[#654B39]">
-                  <span className="inline-flex items-center gap-1.5">
-                    <Calendar className="size-3.5 text-[#8A6D4B] shrink-0" aria-hidden="true" />
-                    <span>{activeProker.dateLocation}</span>
-                  </span>
-                  <span className="inline-flex items-center gap-1.5">
-                    <Users className="size-3.5 text-[#8A6D4B] shrink-0" aria-hidden="true" />
-                    <span>{activeProker.participants}</span>
-                  </span>
-                </div>
+                <span className="inline-flex items-center gap-1.5">
+                  <Users className="size-3.5 text-[#8A6D4B] shrink-0" aria-hidden="true" />
+                  <span>{activeProker.participants}</span>
+                </span>
               </div>
             </div>
 
-            {/* 2-Column Editorial Callouts: Tujuan & Rangkaian Utama + Peran di Balik Layar */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-              <div className="rounded-xl bg-[#EFE6D8]/65 border border-[#8A6D4B]/18 p-3.5 sm:p-4 space-y-2.5">
+            {/* Clean 2-Column Editorial Split: Tujuan & Rangkaian + Peran di Balik Layar */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-5 md:gap-6 items-start">
+              <div className="space-y-2.5">
                 <p className="inline-flex items-center gap-1.5 font-mono text-[9.5px] tracking-[0.16em] uppercase text-[#654B39] font-medium">
                   <Target className="size-3.5 text-[#8A6D4B]" aria-hidden="true" />
                   <span>TUJUAN &amp; RANGKAIAN UTAMA</span>
                 </p>
-                <p className="font-sans text-xs sm:text-[13.5px] leading-[1.68] text-[#241914]">
+                <p className="font-sans text-xs sm:text-[13.5px] leading-[1.7] text-[#241914]">
                   {activeProker.purpose}
                 </p>
-                <ul className="pt-1.5 border-t border-[#8A6D4B]/16 space-y-1.5">
+                <ul className="pt-2 border-t border-[#8A6D4B]/16 space-y-1.5">
                   {activeProker.activities.map((act) => (
                     <li
                       key={act}
@@ -388,13 +445,13 @@ const KaderisasiDossierCard: React.FC<KaderisasiDossierCardProps> = ({
                 </ul>
               </div>
 
-              <div className="rounded-xl bg-[#241914] text-[#FAF6F0] border border-[#C29868]/30 p-3.5 sm:p-4 flex flex-col justify-between gap-3">
+              <div className="rounded-xl bg-[#241914] text-[#FAF6F0] border border-[#C29868]/30 p-4 flex flex-col justify-between gap-3">
                 <div className="space-y-2">
                   <p className="inline-flex items-center gap-1.5 font-mono text-[9.5px] tracking-[0.16em] uppercase text-[#E5D0AE]">
                     <Compass className="size-3.5 text-[#C29868]" aria-hidden="true" />
                     <span>{activeProker.aflanRoleTitle}</span>
                   </p>
-                  <p className="font-sans text-xs sm:text-[13.5px] leading-[1.68] text-[#EFE6D8]/88">
+                  <p className="font-sans text-xs sm:text-[13.5px] leading-[1.7] text-[#EFE6D8]/88">
                     {activeProker.aflanRoleNote}
                   </p>
                 </div>
@@ -409,73 +466,112 @@ const KaderisasiDossierCard: React.FC<KaderisasiDossierCardProps> = ({
               </div>
             </div>
 
-            {/* Balanced 16:10 Photo Gallery Strip with Lightbox Trigger */}
-            <div className="space-y-2 pt-1">
-              <div className="flex items-center justify-between gap-2 font-mono text-[9.5px] tracking-[0.16em] uppercase text-[#654B39]">
-                <span className="inline-flex items-center gap-1.5">
-                  <Images className="size-3.5 text-[#8A6D4B]" aria-hidden="true" />
-                  <span>DOKUMENTASI KEGIATAN ({activeProker.photos.length} FOTO)</span>
+            {/* Rollwake-Inspired Archival Pocket Photo Sleeve (Stationary Hitbox, Inner Lift, Contextual Caption) */}
+            <div
+              data-cursor-tone="dark"
+              className="rounded-2xl bg-[#241914] border border-[#C29868]/30 overflow-hidden"
+            >
+              <div className="px-4 sm:px-5 pt-3.5 pb-1 flex flex-wrap items-center justify-between gap-2 font-mono text-[9.5px] tracking-[0.16em] uppercase text-[#C4AB90]">
+                <span className="inline-flex items-center gap-1.5 text-[#E5D0AE]">
+                  <Images className="size-3.5" aria-hidden="true" />
+                  <span>ARSIP DOKUMENTASI ({activeProker.photos.length} FOTO)</span>
                 </span>
-                <span className="text-[#8A6D4B]">KLIK UNTUK PERBESAR</span>
+                <span>ARAHKAN ATAU KLIK UNTUK PERBESAR</span>
               </div>
 
-              <div
-                className={`grid gap-3 ${
-                  activeProker.photos.length > 1
-                    ? 'grid-cols-1 sm:grid-cols-2'
-                    : 'grid-cols-1 sm:max-w-[70%]'
-                }`}
-              >
-                {activeProker.photos.map((photo) => (
-                  <button
-                    key={photo.src}
-                    type="button"
-                    data-cursor="ZOOM"
-                    onClick={() =>
-                      onOpenPhoto({
-                        photo,
-                        prokerTitle: activeProker.title,
-                        dateLocation: activeProker.dateLocation,
-                      })
-                    }
-                    className="group relative block w-full text-left rounded-xl overflow-hidden border border-[#8A6D4B]/24 bg-[#241914] cursor-zoom-in focus-visible:outline-2 focus-visible:outline-[#654B39]"
-                  >
-                    <div className="aspect-[16/10] w-full overflow-hidden">
-                      <SmoothImage
-                        src={photo.src}
-                        alt={photo.alt}
-                        loading="lazy"
-                        decoding="async"
-                        className="w-full h-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.03] motion-reduce:transform-none"
-                      />
-                    </div>
-                    <span
-                      aria-hidden="true"
-                      className="pointer-events-none absolute top-2.5 right-2.5 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#241914]/84 border border-[#E5D0AE]/30 font-mono text-[9px] tracking-[0.14em] uppercase text-[#E5D0AE]"
+              {/* Pocket Cavity Where Tilted Photo Sheets Peek Out */}
+              <div className="relative px-4 sm:px-6 pt-5 overflow-hidden">
+                <div
+                  className={`grid gap-4 items-end ${
+                    activeProker.photos.length > 1
+                      ? 'grid-cols-1 sm:grid-cols-2'
+                      : 'grid-cols-1 sm:max-w-[66%] sm:mx-auto'
+                  }`}
+                >
+                  {activeProker.photos.map((photo, pIdx) => {
+                    const isFocused = pIdx === safePhotoIdx;
+                    const restTiltClass =
+                      pIdx % 2 === 0 ? '-rotate-[1.5deg]' : 'rotate-[1.5deg]';
+                    return (
+                      /* Stationary Outer Hitbox Wrapper -> Inner Photo Sheet Rises Out of Pocket (Zero Hover Jitter) */
+                      <button
+                        key={photo.src}
+                        type="button"
+                        data-cursor="ZOOM"
+                        onMouseEnter={() => setFocusedPhotoIdx(pIdx)}
+                        onFocus={() => setFocusedPhotoIdx(pIdx)}
+                        onClick={() =>
+                          onOpenPhoto({
+                            photos: activeProker.photos,
+                            activeIndex: pIdx,
+                            prokerTitle: activeProker.title,
+                            dateLocation: activeProker.dateLocation,
+                          })
+                        }
+                        className="group/pocket relative block w-full text-left pb-3 cursor-zoom-in focus-visible:outline-2 focus-visible:outline-[#E5D0AE]"
+                      >
+                        <div
+                          className={`relative aspect-[16/10] w-full rounded-t-xl overflow-hidden border bg-[#1B120E] shadow-[0_-6px_22px_rgba(10,6,4,0.45)] transition-[transform,border-color] duration-[260ms] ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform motion-reduce:transform-none ${
+                            isFocused
+                              ? 'translate-y-1 rotate-0 border-[#E5D0AE]/65'
+                              : `translate-y-4 ${restTiltClass} border-[#E5D0AE]/26`
+                          } md:group-hover/pocket:-translate-y-2 md:group-hover/pocket:rotate-0 md:group-hover/pocket:border-[#E5D0AE]`}
+                        >
+                          <SmoothImage
+                            src={photo.src}
+                            alt={photo.alt}
+                            loading="lazy"
+                            decoding="async"
+                            className="w-full h-full object-cover"
+                          />
+                          <span
+                            aria-hidden="true"
+                            className="pointer-events-none absolute top-2.5 right-2.5 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#241914]/86 border border-[#E5D0AE]/32 font-mono text-[9px] tracking-[0.14em] uppercase text-[#E5D0AE]"
+                          >
+                            <Maximize2 className="size-2.5" />
+                            <span>{String(pIdx + 1).padStart(2, '0')}</span>
+                          </span>
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Recessed Archival Pocket Lip with Live Cross-Fading Contextual Caption */}
+              <div className="relative z-10 -mt-5 bg-[#1B120E] border-t border-[#E5D0AE]/32 px-4 sm:px-5 py-3 flex items-center justify-between gap-3">
+                <div className="min-w-0 flex-1 overflow-hidden">
+                  <AnimatePresence mode="wait" initial={false}>
+                    <motion.p
+                      key={focusedPhoto?.src ?? 'caption'}
+                      initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 4 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -4 }}
+                      transition={{ duration: 0.16, ease: EASE_LUXURY }}
+                      className="font-sans text-xs sm:text-[13px] text-[#FAF6F0]/90 truncate"
                     >
-                      <Maximize2 className="size-2.5" />
-                      <span>Lihat</span>
-                    </span>
-                    <span className="block px-3 py-2 bg-[#241914] text-[#EFE6D8]/88 font-sans text-[11px] leading-snug truncate border-t border-[#E5D0AE]/14">
-                      {photo.caption}
-                    </span>
-                  </button>
-                ))}
+                      {focusedPhoto?.caption}
+                    </motion.p>
+                  </AnimatePresence>
+                </div>
+                <span className="shrink-0 font-mono text-[9.5px] tracking-[0.16em] uppercase text-[#E5D0AE] tabular-nums">
+                  {String(safePhotoIdx + 1).padStart(2, '0')} / {String(activeProker.photos.length).padStart(2, '0')}
+                </span>
               </div>
             </div>
           </motion.div>
         </AnimatePresence>
       </div>
 
-      {/* Collapsible 8-Member Active Team Roster */}
-      <div className="rounded-xl bg-[#FAF6F0] border border-[#8A6D4B]/22 overflow-hidden">
+      {/* Collapsible 8-Member Active Team Roster (Clean 1px Hairline Border) */}
+      <div className="border-t border-[#8A6D4B]/20 pt-2">
         <button
           type="button"
           onClick={() => setTeamOpen((prev) => !prev)}
           aria-expanded={teamOpen}
-          className="w-full min-h-[44px] px-4 py-3 flex items-center justify-between gap-3 text-left cursor-pointer hover:bg-[#EFE6D8]/55 transition-colors"
+          className="w-full min-h-[44px] py-2 flex items-center justify-between gap-3 text-left cursor-pointer group"
         >
-          <span className="inline-flex items-center gap-2 font-mono text-[10.5px] tracking-[0.14em] uppercase text-[#241914] font-medium">
+          <span className="inline-flex items-center gap-2 font-mono text-[10.5px] tracking-[0.14em] uppercase text-[#241914] font-medium group-hover:text-[#654B39] transition-colors">
             <Users className="size-3.5 text-[#8A6D4B] shrink-0" aria-hidden="true" />
             <span>Tim Aktif Kaderisasi ({kaderisasiDossier.totalActiveMembers} Orang)</span>
           </span>
@@ -500,13 +596,13 @@ const KaderisasiDossierCard: React.FC<KaderisasiDossierCardProps> = ({
               transition={{ duration: 0.22, ease: EASE_LUXURY }}
               className="overflow-hidden border-t border-[#8A6D4B]/16"
             >
-              <div className="p-4 grid grid-cols-1 sm:grid-cols-3 gap-3">
-                {kaderisasiDossier.teamGroups.map((group) => (
+              <div className="pt-3.5 pb-1 grid grid-cols-1 sm:grid-cols-3 gap-4 sm:divide-x sm:divide-[#8A6D4B]/18">
+                {kaderisasiDossier.teamGroups.map((group, gIdx) => (
                   <div
                     key={group.roleLabel}
-                    className="rounded-xl bg-[#EFE6D8]/65 border border-[#8A6D4B]/18 p-3 space-y-2"
+                    className={`${gIdx > 0 ? 'sm:pl-4' : ''} space-y-2`}
                   >
-                    <div className="flex items-center justify-between gap-2 pb-1.5 border-b border-[#8A6D4B]/16 font-mono text-[9.5px] tracking-[0.14em] uppercase">
+                    <div className="flex items-center justify-between gap-2 pb-1.5 border-b border-[#8A6D4B]/14 font-mono text-[9.5px] tracking-[0.14em] uppercase">
                       <span className="text-[#654B39] font-medium">{group.roleLabel}</span>
                       <span className="text-[#8A6D4B] tabular-nums">{group.countLabel}</span>
                     </div>
@@ -1292,7 +1388,13 @@ export const JourneyPage: React.FC = () => {
         </div>
       </section>
 
-      <JourneyPhotoLightbox state={lightboxPhoto} onClose={handleCloseLightbox} />
+      <JourneyPhotoLightbox
+        state={lightboxPhoto}
+        onClose={handleCloseLightbox}
+        onChangeIndex={(nextIdx) =>
+          setLightboxPhoto((prev) => (prev ? { ...prev, activeIndex: nextIdx } : null))
+        }
+      />
       <CertificatePreviewModal
         entry={previewCertEntry}
         onClose={() => setPreviewCertEntry(null)}

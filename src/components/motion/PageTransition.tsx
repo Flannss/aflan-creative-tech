@@ -44,15 +44,12 @@ export const PageTransition: React.FC<PageTransitionProps> = ({
       initial={skipInitialEntrance ? false : 'initial'}
       animate="animate"
       exit="exit"
-      transformTemplate={(_, generated) => {
+      transformTemplate={(latest, generated) => {
         if (
           generated === 'none' ||
-          generated === 'translateY(0px)' ||
-          generated === 'translateY(0px) translateZ(0)' ||
-          generated === 'translateY(0px) scale(1)' ||
-          generated === 'translateY(0px) scale(1) translateZ(0)' ||
-          generated === 'scale(1)' ||
-          generated === 'scale(1) translateZ(0)'
+          latest.y === 0 ||
+          latest.y === '0px' ||
+          latest.y === '0%'
         ) {
           return 'none';
         }

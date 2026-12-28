@@ -138,14 +138,14 @@ export const ProjectPreviewModal: React.FC<ProjectPreviewModalProps> = ({
             onClick={(e) => e.stopPropagation()}
             className="glass-atelier-sheet relative w-full max-w-3xl max-h-[88dvh] flex flex-col overflow-hidden rounded-2xl text-ivory will-change-[transform,opacity]"
           >
-            {/* Pinned Header Bar with Prev / Next Inspection Controls */}
-            <div className="glass-inner-rim border-x-0 border-t-0 shrink-0 flex items-center justify-between gap-2.5 px-4 sm:px-6 py-3.5 border-b border-champagne/20">
+            {/* Arden-Style Corner-Metadata Header Bar with Prev / Next Controls */}
+            <div className="bg-[#1B120E] shrink-0 flex items-center justify-between gap-2.5 px-4 sm:px-6 py-3.5 border-b border-champagne/20">
               <div className="relative z-10 flex flex-wrap items-center gap-2 min-w-0">
-                <span className="text-[10px] md:text-xs font-mono uppercase tracking-[0.15em] text-champagne tabular-nums truncate">
-                  LIHAT LEBIH DEKAT · {positionLabel ?? project.index}
+                <span className="text-[10px] md:text-xs font-mono uppercase tracking-[0.16em] text-champagne tabular-nums truncate">
+                  {positionLabel ?? project.index} · {project.statusBadge}
                 </span>
-                <span className="hidden sm:inline-block px-2.5 py-0.5 rounded-full border border-champagne/20 font-mono text-[10px] uppercase tracking-[0.14em] text-taupe">
-                  {project.statusBadge}
+                <span className="hidden sm:inline-block font-mono text-[10px] uppercase tracking-[0.14em] text-taupe">
+                  · {project.category}
                 </span>
               </div>
 
@@ -156,7 +156,7 @@ export const ProjectPreviewModal: React.FC<ProjectPreviewModalProps> = ({
                       type="button"
                       onClick={onPrev}
                       aria-label="Proyek sebelumnya (Panah Kiri)"
-                      className="inline-flex items-center gap-1 min-h-[36px] px-2.5 sm:px-3 rounded-full border border-champagne/25 bg-espresso/75 text-champagne hover:border-champagne hover:bg-champagne hover:text-obsidian font-mono text-[9.5px] tracking-[0.12em] uppercase transition-colors cursor-pointer"
+                      className="inline-flex items-center gap-1 min-h-[36px] px-2.5 sm:px-3 rounded-full border border-champagne/25 bg-[#241914] text-champagne hover:border-champagne hover:bg-champagne hover:text-obsidian font-mono text-[9.5px] tracking-[0.12em] uppercase transition-colors cursor-pointer"
                     >
                       <ArrowLeft className="size-3.5" aria-hidden="true" />
                       <span className="hidden sm:inline">Sebelumnya</span>
@@ -165,7 +165,7 @@ export const ProjectPreviewModal: React.FC<ProjectPreviewModalProps> = ({
                       type="button"
                       onClick={onNext}
                       aria-label="Proyek berikutnya (Panah Kanan)"
-                      className="inline-flex items-center gap-1 min-h-[36px] px-2.5 sm:px-3 rounded-full border border-champagne/25 bg-espresso/75 text-champagne hover:border-champagne hover:bg-champagne hover:text-obsidian font-mono text-[9.5px] tracking-[0.12em] uppercase transition-colors cursor-pointer"
+                      className="inline-flex items-center gap-1 min-h-[36px] px-2.5 sm:px-3 rounded-full border border-champagne/25 bg-[#241914] text-champagne hover:border-champagne hover:bg-champagne hover:text-obsidian font-mono text-[9.5px] tracking-[0.12em] uppercase transition-colors cursor-pointer"
                     >
                       <span className="hidden sm:inline">Berikutnya</span>
                       <ArrowRight className="size-3.5" aria-hidden="true" />
@@ -178,9 +178,10 @@ export const ProjectPreviewModal: React.FC<ProjectPreviewModalProps> = ({
                   type="button"
                   onClick={onClose}
                   aria-label="Tutup pratinjau proyek"
-                  className="hit-expand-44 shrink-0 size-10 sm:size-9 rounded-full border border-champagne/25 bg-espresso/80 flex items-center justify-center text-champagne hover:bg-champagne hover:text-obsidian transition-colors cursor-pointer"
+                  className="hit-expand-44 shrink-0 min-h-[36px] px-3 rounded-full border border-champagne/28 bg-[#241914] inline-flex items-center gap-1.5 font-mono text-[9.5px] tracking-[0.14em] uppercase text-champagne hover:bg-champagne hover:text-obsidian transition-colors cursor-pointer"
                 >
-                  <X className="size-4" aria-hidden="true" />
+                  <span className="hidden sm:inline">Tutup</span>
+                  <X className="size-3.5" aria-hidden="true" />
                 </button>
               </div>
             </div>
@@ -288,8 +289,17 @@ export const ProjectPreviewModal: React.FC<ProjectPreviewModalProps> = ({
               </AnimatePresence>
             </div>
 
-            {/* Pinned Bottom Action Bar */}
-            <div className="shrink-0 flex flex-wrap items-center justify-between gap-3 px-4 sm:px-6 py-4 border-t border-champagne/15 bg-obsidian/70">
+            {/* Arden-Style Corner Metadata Strip + Pinned Action Bar */}
+            <div className="shrink-0 bg-[#1B120E] border-t border-champagne/18">
+              <div className="px-4 sm:px-6 py-2 border-b border-champagne/10 flex flex-wrap items-center justify-between gap-2 font-mono text-[9px] tracking-[0.15em] uppercase text-taupe">
+                <span className="truncate">
+                  {project.role} · {project.stack.slice(0, 3).join(' · ')}
+                </span>
+                <span className="text-champagne/80 shrink-0">
+                  {onPrev && onNext ? '← / → PINDAH · ESC TUTUP' : 'ESC TUTUP'}
+                </span>
+              </div>
+              <div className="flex flex-wrap items-center justify-between gap-3 px-4 sm:px-6 py-3.5">
               <Link
                 to={`/projects/${project.slug}`}
                 onClick={() => {
@@ -348,6 +358,7 @@ export const ProjectPreviewModal: React.FC<ProjectPreviewModalProps> = ({
                     <ArrowUpRight className="size-3" aria-hidden="true" />
                   </Link>
                 )}
+              </div>
               </div>
             </div>
           </motion.div>

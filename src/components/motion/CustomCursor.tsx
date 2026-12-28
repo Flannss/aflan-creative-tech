@@ -121,6 +121,7 @@ export const CustomCursor: React.FC = () => {
   const cursorRef = useRef<HTMLDivElement | null>(null);
   const labelTextRef = useRef<HTMLSpanElement | null>(null);
   const rippleRef = useRef<HTMLSpanElement | null>(null);
+  const resetMagneticRef = useRef<(() => void) | null>(null);
 
   useEffect(() => {
     if (typeof document === 'undefined') return;
@@ -152,6 +153,7 @@ export const CustomCursor: React.FC = () => {
   }, [enabled]);
 
   useEffect(() => {
+    resetMagneticRef.current?.();
     const el = cursorRef.current;
     if (el) {
       el.dataset.cursorState = 'default';
@@ -190,6 +192,7 @@ export const CustomCursor: React.FC = () => {
         magneticRestRect = null;
       }
     };
+    resetMagneticRef.current = resetMagnetic;
 
     const updateMagnetic = (target: HTMLElement | null, clientX: number, clientY: number) => {
       const nextMag = target?.closest<HTMLElement>(MAGNETIC_SELECTOR) ?? null;
@@ -268,7 +271,8 @@ export const CustomCursor: React.FC = () => {
     };
 
     const handlePointerMove = (e: PointerEvent) => {
-      if (e.pointerType && e.pointerType !== 'mouse' && e.pointerType !== 'pen') {
+      if (e.pointerType && e.pointerType !== 'mouse') {
+        handleLeave();
         return;
       }
 
@@ -322,7 +326,10 @@ export const CustomCursor: React.FC = () => {
     };
 
     const handlePointerDown = (e: PointerEvent) => {
-      if (e.pointerType && e.pointerType !== 'mouse' && e.pointerType !== 'pen') return;
+      if (e.pointerType && e.pointerType !== 'mouse') {
+        handleLeave();
+        return;
+      }
       const target = e.target as HTMLElement | null;
       if (target?.closest(NATIVE_CURSOR_SELECTOR)) return;
       isPressed = true;
@@ -387,6 +394,7 @@ export const CustomCursor: React.FC = () => {
     return () => {
       stopLoop();
       resetMagnetic();
+      resetMagneticRef.current = null;
       setCursorActiveClass(false);
       window.removeEventListener('pointermove', handlePointerMove);
       window.removeEventListener('pointerdown', handlePointerDown);
