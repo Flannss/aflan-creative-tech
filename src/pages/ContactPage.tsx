@@ -73,9 +73,9 @@ const QUICK_TOPICS = [
   {
     id: 'studio',
     label: 'Kolaborasi Studio',
-    subject: 'Kolaborasi SatuRuang Creative',
+    subject: 'Kolaborasi Satu Ruang Creative',
     starter:
-      'Halo Aflan, saya tertarik membahas kolaborasi desain & web bersama SatuRuang Creative. ',
+      'Halo Aflan, saya tertarik membahas kolaborasi desain & web bersama Satu Ruang Creative. ',
   },
   {
     id: 'intern',

@@ -15,6 +15,11 @@ export interface BlueprintStage {
   detail: string;
 }
 
+export type ProjectShowcaseGroup =
+  | 'Produk Web'
+  | 'Studio & Brand'
+  | 'Sistem & Riset';
+
 export interface ProjectEntry {
   slug: string;
   index: string;
@@ -22,10 +27,13 @@ export interface ProjectEntry {
   subtitle: string;
   platform: string;
   category: ProjectCategory;
+  showcaseGroup: ProjectShowcaseGroup;
+  statusBadge: string;
   yearLabel: string;
   verificationState: VerificationState;
   verificationNotice?: string;
   role: string;
+  problemContext: string;
   contributionScope: string;
   notableWork?: string;
   summary: string;
@@ -67,9 +75,13 @@ export const projectsData: ProjectEntry[] = [
       'Kompresi dan penajaman foto 2K–8K serta video 1080p HD, 100% lokal di browser',
     platform: 'Web Application · Media Engineering',
     category: 'Web Development',
+    showcaseGroup: 'Produk Web',
+    statusBadge: 'Produk Live',
     yearLabel: 'Live Production',
     verificationState: 'Verified Live Work',
     role: 'Creator & Frontend Engineer',
+    problemContext:
+      'Banyak situs kompresi daring mengharuskan unggah file pribadi ke server, lambat untuk video besar, dan menempelkan watermark.',
     contributionScope:
       'Merancang tampilan dual mode foto & video, menyusun pemrosesan 100% lokal di browser dengan akselerasi perangkat keras, dan menambahkan pembanding Before/After langsung tanpa unggah server.',
     notableWork:
@@ -153,9 +165,13 @@ export const projectsData: ProjectEntry[] = [
       '"Satu Ruang, Banyak Ide, Satu Cerita" — Studio kreatif mahasiswa di Purwokerto untuk Web & UI/UX Design serta Graphic Design & Visual Branding',
     platform: 'Web & Visual Studio · Universitas Amikom Purwokerto',
     category: 'Web Development',
+    showcaseGroup: 'Studio & Brand',
+    statusBadge: 'Studio Tim',
     yearLabel: 'Studio Aktif',
     verificationState: 'Live Studio Initiative',
     role: 'Developer · Tim 5 Peran Satu Ruang Creative',
+    problemContext:
+      'UMKM lokal, acara kampus, dan inisiatif komunitas butuh partner web & branding yang alur kerjanya tertib dengan pembagian peran yang jelas.',
     contributionScope:
       'Berperan sebagai Developer bersama Project Manager, Business Analyst, Account Manager, dan sesama Developer dalam merancang web showcase (saturuangcreative.framer.website), prototipe RuangHijau Nusantara (SR-001), aset identitas visual TECH4FEST 2026, serta publikasi cetak lokal.',
     notableWork:
@@ -164,7 +180,7 @@ export const projectsData: ProjectEntry[] = [
       'Studio kreatif mahasiswa di Purwokerto ("Satu Ruang, Banyak Ide, Satu Cerita" · @saturuang.creative) dengan 5 peran tim nyata, 2 layanan utama, dan alur kerja 4 tahap.',
     overview: [
       'Satu Ruang Creative ("Satu Ruang, Banyak Ide, Satu Cerita") adalah studio kreatif mahasiswa berbasis di Purwokerto (Universitas Amikom Purwokerto · IG @saturuang.creative) yang fokus pada dua layanan utama: Web & UI/UX Design serta Graphic Design & Visual Branding.',
-      'Supaya setiap pekerjaan punya pembagian tanggung jawab yang jelas, tim kami terdiri dari 5 peran nyata: Lughri Wijaya Pamungkas (Project Manager), Aurayang Sahazika (Business Analyst), Antonius Nyata Setiawan (Account Manager), saya sendiri sebagai Developer, dan Najmal Fallah (Developer). Setiap proyek dijalankan lewat alur 4 tahap: Diskusi & Brief, Perencanaan, Eksekusi, hingga Evaluasi & Serah Terima.',
+      'Supaya setiap pekerjaan punya pembagian tanggung jawab yang jelas, tim kami terdiri dari 5 peran nyata: Lughri Wijaya Pamungkas (Project Manager), Aurayang Nyata Sahazika (Business Analyst), Antonius Setiawan (Account Manager), saya sendiri sebagai Developer, dan Najmal Fallah (Developer). Setiap proyek dijalankan lewat alur 4 tahap: Diskusi & Brief, Perencanaan, Eksekusi, hingga Evaluasi & Serah Terima.',
       'Beberapa karya yang sudah kami garap antara lain RuangHijau Nusantara (SR-001, 2026)—prototipe simulasi konsep landing page komunitas lingkungan di prototype01.netlify.app dengan simulator estimasi pengelolaan sampah (bukan data aktual)—identitas visual TECH4FEST 2026 ("TECH IN MOTION") bersama mahasiswa TI Angkatan 24 & 25, serta publikasi cetak lokal untuk kegiatan masyarakat Desa Jompo Kulon (Musrenbangdes, Rakor TP PKK, Pembinaan Lembaga) dan UMKM lokal.',
     ],
     stack: [
@@ -237,11 +253,15 @@ export const projectsData: ProjectEntry[] = [
     subtitle: 'Aplikasi mobile Lost & Found kampus memakai Flutter & Firebase (Proyek Akhir Akademik)',
     platform: 'Mobile Application',
     category: 'Mobile Application',
+    showcaseGroup: 'Sistem & Riset',
+    statusBadge: 'Riset Akademik',
     yearLabel: 'Proyek Akademik',
     verificationState: 'Academic Final Project',
     verificationNotice:
       'Status proyek: Proyek Akhir Akademik (Academic Final Project) — aplikasi mobile kampus yang dibangun dan diuji di lingkungan pengembangan untuk mencatat, mencari, dan memverifikasi klaim barang hilang-temuan mahasiswa.',
     role: 'Mobile Application Developer (Academic Final Project)',
+    problemContext:
+      'Informasi barang hilang atau temuan di kampus sering tenggelam di grup percakapan tanpa alur verifikasi klaim yang aman.',
     contributionScope:
       'Membangun aplikasi mobile Flutter & Dart dengan autentikasi Firebase, Cloud Firestore untuk pencatatan laporan real-time, Firebase Storage untuk foto barang, tautan langsung ke WhatsApp, serta alur verifikasi klaim oleh admin.',
     summary:
@@ -314,11 +334,15 @@ export const projectsData: ProjectEntry[] = [
       'Kontribusi magang di PT Puskomedia: alur templat halaman, pengisian data otomatis lembaga & audit 1.950 komponen QA',
     platform: 'Internal Web System · NDA · Magang Kampus Berdampak',
     category: 'QA & Evaluation',
+    showcaseGroup: 'Sistem & Riset',
+    statusBadge: 'Sistem & QA · NDA',
     yearLabel: 'PT Puskomedia · NDA',
     verificationState: 'Verified Experience · NDA',
     verificationNotice:
       'Kepatuhan NDA: Tangkapan layar di atas memakai halaman demo publik "Yayasan Contoh ASIS" agar data klien dan sistem internal PT Puskomedia tetap aman. Angka 1.950 komponen diperiksa (769 lolos standar, 1.181 catatan perbaikan) adalah catatan kerja aktual selama Magang Kampus Berdampak.',
     role: 'Programmer Intern · Template Flow & Software QA',
+    problemContext:
+      'Operator sekolah dan yayasan membutuhkan cara menyusun situs lembaga yang rapi tanpa menulis kode, disertai standar kualitas komponen yang terukur.',
     contributionScope:
       'Sebagai bagian dari tim di PT Puskomedia Indonesia Kreatif, saya ikut merancang alur penerapan templat (profil, kabar, kontak, halaman lembaga), mengembangkan pengisian data otomatis dari akun lembaga, dan mengaudit 1.950 komponen Builder lengkap dengan tangkapan layar bukti.',
     notableWork:
@@ -403,19 +427,23 @@ export const projectsData: ProjectEntry[] = [
     slug: 'aflan-digital-identity',
     index: '05',
     title: 'AFLAN DOSSIER · Personal Digital Identity',
-    subtitle: 'Portofolio web 9 halaman, 5 alat Studio Lab, dan 5 game ringan berbasis React & TypeScript',
+    subtitle: 'Portofolio web 9 halaman, 5 exhibit Creative Lab, dan 5 game ringan berbasis React & TypeScript',
     platform: 'Web Application',
     category: 'Web Development',
+    showcaseGroup: 'Produk Web',
+    statusBadge: 'Produk Live',
     yearLabel: 'Live Production',
     verificationState: 'Verified Live Work',
     role: 'Web Developer & UI Engineer (Proyek Pribadi)',
+    problemContext:
+      'Merangkum karya web, pengalaman QA, organisasi, dan eksperimen antarmuka dalam satu situs personal yang cepat, faktual, dan mudah ditelusuri.',
     contributionScope:
-      'Dibangun sendiri memakai React, TypeScript, Tailwind CSS, dan Framer Motion—lengkap dengan 5 alat interaktif Studio Lab, 5 game ringan browser, dan uji lintas layar.',
+      'Dibangun sendiri memakai React, TypeScript, Tailwind CSS, dan Framer Motion—lengkap dengan 5 exhibit interaktif Creative Lab, 5 game ringan browser, dan uji lintas layar.',
     summary:
-      'Situs personal di aflandossier.vercel.app tempat saya merangkum karya, 5 alat harian Studio Lab, 5 game browser, dan eksperimen antarmuka 60–120 FPS.',
+      'Situs personal di aflandossier.vercel.app tempat saya merangkum karya, 5 exhibit arsitektur Creative Lab, 5 game browser, dan eksperimen antarmuka 60–144 FPS.',
     overview: [
-      'Situs ini saya jadikan ruang praktik langsung untuk menguji semua hal yang saya pelajari di tampilan web dan QA—mulai dari keterbacaan tipografi, palet cokelat hangat yang tenang, sampai kelancaran gulir 60–120 FPS.',
-      'Seluruh datanya dipisahkan rapi ke file TypeScript supaya mudah dicek ulang faktanya, dilengkapi form kontak langsung ke inbox, pratinjau CV PDF, 5 alat nyata di Studio Lab, serta 5 game ringan yang ikut menguji performa interaksi browser.',
+      'Situs ini saya jadikan ruang praktik langsung untuk menguji semua hal yang saya pelajari di tampilan web dan QA—mulai dari keterbacaan tipografi, palet cokelat hangat yang tenang, sampai kelancaran gulir 60–144 FPS.',
+      'Seluruh datanya dipisahkan rapi ke file TypeScript supaya mudah dicek ulang faktanya, dilengkapi form kontak langsung ke inbox, pratinjau CV PDF, 5 exhibit interaktif di Creative Lab, serta 5 game ringan yang ikut menguji performa interaksi browser.',
     ],
     stack: ['React', 'TypeScript', 'Tailwind CSS', 'Framer Motion'],
     architectureFocus: [
@@ -425,9 +453,9 @@ export const projectsData: ProjectEntry[] = [
           'Data profil, proyek, keahlian, perjalanan, sertifikasi, dan kontak dipisah ke modul TypeScript agar konsisten dan gampang diperbarui.',
       },
       {
-        label: '5 Alat Nyata di Studio Lab & Gerak Ringan',
+        label: '5 Exhibit Arsitektur di Creative Lab & Gerak Ringan',
         detail:
-          'Transisi Framer Motion berbasis GPU 60–120 FPS serta 5 alat interaktif di /lab (QA X-Ray Inspector, Kompresor Gambar, Audit Kontras WCAG, Studio Kurva & Spring, dan Kalkulator Fluid Clamp) yang patuh pada prefers-reduced-motion.',
+          'Transisi Framer Motion berbasis GPU 60–144 FPS serta 5 exhibit interaktif di /lab (Navigasi & Transisi, Kursor & Kartu, Warna & Material, Odometer & Seam, serta Kanvas 120 FPS) yang patuh pada prefers-reduced-motion.',
       },
     ],
     blueprintStages: [
@@ -445,15 +473,15 @@ export const projectsData: ProjectEntry[] = [
       },
       {
         step: '03 · MOTION',
-        stage: 'Transisi Ringan 60–120 FPS',
+        stage: 'Transisi Ringan 60–144 FPS',
         detail:
-          'Perpindahan antar-9 rute dengan prefetch otomatis, tirai adaptif, dan animasi GPU yang menghormati reduced-motion.',
+          'Perpindahan antar-9 rute dengan prefetch otomatis, Silk Veil 310ms, dan animasi GPU yang menghormati reduced-motion.',
       },
       {
-        step: '04 · QA & LAB',
-        stage: '5 Alat Lab & Cek 3 Layar',
+        step: '04 · LAB & QA',
+        stage: '5 Exhibit Lab & Cek 3 Layar',
         detail:
-          'Lima alat uji browser di /lab plus pengecekan tampilan berulang di layar desktop, tablet, dan ponsel.',
+          'Lima exhibit arsitektur interaktif di /lab plus pengecekan tampilan berulang di layar desktop, tablet, dan ponsel.',
       },
     ],
     outcomes: [
@@ -476,6 +504,8 @@ export const projectsData: ProjectEntry[] = [
 export interface SatuRuangMember {
   name: string;
   role: string;
+  initials: string;
+  photo: string;
   isAflan?: boolean;
 }
 
@@ -495,27 +525,74 @@ export interface SatuRuangHighlight {
   externalLabel?: string;
 }
 
-export const satuRuangStudioProfile = {
+export interface SatuRuangStudioProfile {
+  name: string;
+  tagline: string;
+  location: string;
+  instagramHandle: string;
+  instagramUrl: string;
+  websiteUrl: string;
+  companyProfilePdfUrl: string;
+  companyProfileFileName: string;
+  teamBannerImage: string;
+  teamBannerCaption: string;
+  services: readonly string[];
+  workflow: ReadonlyArray<SatuRuangWorkflowStep>;
+  team: ReadonlyArray<SatuRuangMember>;
+  highlights: ReadonlyArray<SatuRuangHighlight>;
+}
+
+export const satuRuangStudioProfile: SatuRuangStudioProfile = {
   name: 'Satu Ruang Creative',
   tagline: 'Satu Ruang, Banyak Ide, Satu Cerita',
   location: 'Purwokerto · Studio Kreatif Mahasiswa (Universitas Amikom Purwokerto)',
   instagramHandle: '@saturuang.creative',
   instagramUrl: 'https://www.instagram.com/saturuang.creative/',
   websiteUrl: 'https://saturuangcreative.framer.website/',
-  services: ['Web & UI/UX Design', 'Graphic Design & Visual Branding'] as const,
+  companyProfilePdfUrl: '/docs/company-profile-satu-ruang-creative.pdf',
+  companyProfileFileName: 'company-profile-satu-ruang-creative.pdf',
+  teamBannerImage: '/images/studio/satu-ruang-team.jpg',
+  teamBannerCaption: 'Tim inti Satu Ruang Creative — "Meet the Minds Behind the Creativity"',
+  services: ['Web & UI/UX Design', 'Graphic Design & Visual Branding'],
   workflow: [
     { code: '01', shortLabel: 'Brief', label: 'Diskusi & Brief' },
     { code: '02', shortLabel: 'Rencana', label: 'Perencanaan' },
     { code: '03', shortLabel: 'Eksekusi', label: 'Eksekusi' },
     { code: '04', shortLabel: 'QC', label: 'Evaluasi & Serah Terima' },
-  ] satisfies ReadonlyArray<SatuRuangWorkflowStep>,
+  ],
   team: [
-    { name: 'Lughri Wijaya Pamungkas', role: 'Project Manager' },
-    { name: 'Aurayang Sahazika', role: 'Business Analyst' },
-    { name: 'Antonius Nyata Setiawan', role: 'Account Manager' },
-    { name: "Aflan Mu'afa Dzulfiqar", role: 'Developer', isAflan: true },
-    { name: 'Najmal Fallah', role: 'Developer' },
-  ] satisfies ReadonlyArray<SatuRuangMember>,
+    {
+      name: 'Lughri Wijaya Pamungkas',
+      role: 'Project Manager',
+      initials: 'LP',
+      photo: '/images/studio/team-lughri.jpg',
+    },
+    {
+      name: 'Aurayang Nyata Sahazika',
+      role: 'Business Analyst',
+      initials: 'AS',
+      photo: '/images/studio/team-aurayang.jpg',
+    },
+    {
+      name: 'Antonius Setiawan',
+      role: 'Account Manager',
+      initials: 'AN',
+      photo: '/images/studio/team-antonius.jpg',
+    },
+    {
+      name: "Aflan Mu'afa Dzulfiqar",
+      role: 'Developer',
+      initials: 'AM',
+      photo: '/images/studio/team-aflan.jpg',
+      isAflan: true,
+    },
+    {
+      name: 'Najmal Fallah',
+      role: 'Developer',
+      initials: 'NF',
+      photo: '/images/studio/team-najmal.jpg',
+    },
+  ],
   highlights: [
     {
       id: 'ruanghijau-nusantara',
@@ -541,8 +618,8 @@ export const satuRuangStudioProfile = {
       description:
         'Banner kegiatan masyarakat Desa Jompo Kulon (Musrenbangdes, Rakor TP PKK, Pembinaan Lembaga) serta materi visual UMKM lokal.',
     },
-  ] satisfies ReadonlyArray<SatuRuangHighlight>,
-} as const;
+  ],
+};
 
 export function getProjectBySlug(slug: string): ProjectEntry | undefined {
   return projectsData.find((p) => p.slug === slug);

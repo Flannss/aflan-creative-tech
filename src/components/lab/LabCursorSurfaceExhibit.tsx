@@ -1,0 +1,250 @@
+import React, { useState } from 'react';
+import { Eye, FileText, Gamepad2, MousePointerClick, ShieldCheck, Sparkles, Type } from 'lucide-react';
+import { useSpecularBorder } from '@/hooks/useSpecularBorder';
+
+const CURSOR_ZONES = [
+  {
+    id: 'view',
+    label: 'Lihat ↗',
+    cursorLabel: 'Lihat ↗',
+    caption: 'Kartu karya & navigasi studi kasus',
+    icon: Eye,
+  },
+  {
+    id: 'pdf',
+    label: 'Buka PDF',
+    cursorLabel: 'Buka PDF',
+    caption: 'Pratinjau sertifikat & company profile',
+    icon: FileText,
+  },
+  {
+    id: 'play',
+    label: 'Main ▸',
+    cursorLabel: 'Main ▸',
+    caption: 'Arena game & panggung interaktif',
+    icon: Gamepad2,
+  },
+  {
+    id: 'input',
+    label: 'Input Teks',
+    cursorLabel: 'Tulis',
+    caption: 'Form kontak & pencarian cepat',
+    icon: Type,
+  },
+] as const;
+
+export const LabCursorSurfaceExhibit: React.FC = () => {
+  const [polarity, setPolarity] = useState<'dark' | 'light'>('dark');
+  const [lastTapped, setLastTapped] = useState<string>('Lihat ↗');
+  const [specularCoords, setSpecularCoords] = useState<{ x: number; y: number }>({
+    x: 120,
+    y: 48,
+  });
+  const specularProps = useSpecularBorder();
+
+  const isLight = polarity === 'light';
+
+  return (
+    <div className="space-y-6">
+      {/* Row 1: Live Dark/Light Polarity Stage for Precision Loupe */}
+      <div className="rounded-2xl border border-[#E5D0AE]/20 overflow-hidden">
+        <div className="bg-[#241914] px-4 py-3 border-b border-[#E5D0AE]/14 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2 font-mono text-[10px] tracking-[0.16em] uppercase text-[#E5D0AE]">
+            <MousePointerClick className="size-3.5" aria-hidden="true" />
+            <span>PANGGUNG LOUPE · ARAHKAN KURSOR ATAU KETUK ZONA</span>
+          </div>
+
+          <div
+            role="group"
+            aria-label="Pilih polaritas permukaan kursor"
+            className="inline-flex items-center gap-1 rounded-full bg-[#1B120E] border border-[#E5D0AE]/22 p-0.5"
+          >
+            {(
+              [
+                { id: 'dark', label: 'Gelap #241914' },
+                { id: 'light', label: 'Terang #FAF6F0' },
+              ] as const
+            ).map((opt) => (
+              <button
+                key={opt.id}
+                type="button"
+                onClick={() => setPolarity(opt.id)}
+                aria-pressed={polarity === opt.id}
+                className={`min-h-[34px] px-3 py-1 rounded-full font-mono text-[9.5px] tracking-[0.12em] uppercase transition-colors cursor-pointer ${
+                  polarity === opt.id
+                    ? 'bg-[#E5D0AE] text-[#241914] font-medium'
+                    : 'text-[#C4AB90] hover:text-[#FAF6F0]'
+                }`}
+              >
+                {opt.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div
+          data-cursor-tone={polarity}
+          className={`p-4 sm:p-6 transition-colors duration-300 ${
+            isLight ? 'bg-[#FAF6F0] text-[#241914]' : 'bg-[#241914] text-[#FAF6F0]'
+          }`}
+        >
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            {CURSOR_ZONES.map((zone) => {
+              const Icon = zone.icon;
+              const isSelected = lastTapped === zone.label;
+              return (
+                <button
+                  key={zone.id}
+                  type="button"
+                  data-cursor-label={zone.cursorLabel}
+                  onClick={() => setLastTapped(zone.label)}
+                  onMouseEnter={() => setLastTapped(zone.label)}
+                  className={`group text-left rounded-xl p-4 border transition-colors cursor-pointer min-h-[112px] flex flex-col justify-between gap-3 ${
+                    isLight
+                      ? isSelected
+                        ? 'bg-[#EFE6D8] border-[#8A6D4B] text-[#241914]'
+                        : 'bg-[#FDFBF7] border-[#8A6D4B]/26 text-[#241914] hover:border-[#8A6D4B]'
+                      : isSelected
+                        ? 'bg-[#3A281F] border-[#E5D0AE]/60 text-[#FAF6F0]'
+                        : 'bg-[#302119] border-[#E5D0AE]/18 text-[#FAF6F0] hover:border-[#E5D0AE]/45'
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span
+                      className={`size-8 rounded-lg flex items-center justify-center border ${
+                        isLight
+                          ? 'bg-[#FAF6F0] border-[#8A6D4B]/28 text-[#654B39]'
+                          : 'bg-[#241914] border-[#E5D0AE]/25 text-[#E5D0AE]'
+                      }`}
+                    >
+                      <Icon className="size-4" aria-hidden="true" />
+                    </span>
+                    <span
+                      className={`font-mono text-[9.5px] tracking-[0.14em] uppercase px-2 py-0.5 rounded-full border ${
+                        isLight
+                          ? 'border-[#8A6D4B]/30 text-[#654B39]'
+                          : 'border-[#E5D0AE]/28 text-[#E5D0AE]'
+                      }`}
+                    >
+                      {zone.label}
+                    </span>
+                  </div>
+                  <p
+                    className={`font-sans text-xs leading-snug ${
+                      isLight ? 'text-[#302119]/82' : 'text-[#EFE6D8]/78'
+                    }`}
+                  >
+                    {zone.caption}
+                  </p>
+                </button>
+              );
+            })}
+          </div>
+
+          <div
+            className={`mt-4 pt-3 border-t flex flex-wrap items-center justify-between gap-2 font-mono text-[10px] tracking-[0.14em] uppercase ${
+              isLight ? 'border-[#8A6D4B]/18 text-[#654B39]' : 'border-[#E5D0AE]/14 text-[#C4AB90]'
+            }`}
+          >
+            <span>
+              LABEL LOUPE AKTIF:{' '}
+              <strong className={isLight ? 'text-[#241914]' : 'text-[#E5D0AE]'}>
+                {lastTapped}
+              </strong>
+            </span>
+            <span>POLARITAS: {isLight ? 'TERANG (TINTA ESPRESSO)' : 'GELAP (RING CHAMPAGNE)'}</span>
+          </div>
+        </div>
+      </div>
+
+      {/* Row 2: Anti-Jitter ("Anti-Gempa") Card Lab + Interactive Specular Border */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div className="lg:col-span-7 surface-inset-well rounded-2xl p-4 sm:p-5 space-y-4">
+          <div className="flex items-center justify-between gap-2">
+            <span className="inline-flex items-center gap-1.5 font-mono text-[10px] tracking-[0.18em] uppercase text-[#E5D0AE]">
+              <ShieldCheck className="size-3.5" aria-hidden="true" />
+              <span>LAB KARTU ANTI-GETAR (&ldquo;ANTI-GEMPA&rdquo;)</span>
+            </span>
+            <span className="font-mono text-[9px] text-[#C4AB90]">ARAHKAN KE TEPI BAWAH</span>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            {/* Naive Card Pattern (Visual Demonstration) */}
+            <div className="rounded-xl border border-[#8C2430]/55 bg-[#241914] p-4 space-y-2.5">
+              <span className="inline-block px-2 py-0.5 rounded-full bg-[#8C2430]/25 border border-[#8C2430]/60 font-mono text-[9px] tracking-[0.12em] uppercase text-[#FAF6F0]">
+                Hitbox Bergeser (Getar)
+              </span>
+              <p className="font-serif text-base text-[#FAF6F0]">
+                Parent ikut melompat saat hover
+              </p>
+              <div className="h-10 rounded-lg border border-dashed border-[#8C2430]/55 bg-[#1B120E] flex items-center justify-center px-3">
+                <span className="font-mono text-[9.5px] text-[#E5D0AE]/80 animate-bounce motion-reduce:animate-none">
+                  ↑↓ Tepi hitbox keluar-masuk kursor
+                </span>
+              </div>
+              <p className="font-sans text-[11px] text-[#C4AB90] leading-relaxed">
+                Jika kotak pemicu hover naik 8px, kursor di tepi bawah langsung kehilangan hover lalu bergetar bolak-balik.
+              </p>
+            </div>
+
+            {/* Stable Hover-Parent, Move-Child Pattern */}
+            <div className="group/stable relative rounded-xl">
+              <div className="rounded-xl border border-[#E5D0AE]/30 bg-[#302119] p-4 space-y-2.5 transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/stable:-translate-y-0.5 motion-reduce:transform-none">
+                <span className="inline-block px-2 py-0.5 rounded-full bg-[#E5D0AE]/15 border border-[#E5D0AE]/40 font-mono text-[9px] tracking-[0.12em] uppercase text-[#E5D0AE]">
+                  Hover Parent, Move Child (-2px)
+                </span>
+                <p className="font-serif text-base text-[#FAF6F0]">
+                  Hitbox diam, visual terangkat halus
+                </p>
+                <div className="h-10 rounded-lg border border-[#E5D0AE]/22 bg-[#241914] flex items-center justify-center px-3">
+                  <span className="font-mono text-[9.5px] text-[#E5D0AE]">
+                    Stabil 0 getar di semua sisi kartu
+                  </span>
+                </div>
+                <p className="font-sans text-[11px] text-[#EFE6D8]/78 leading-relaxed">
+                  Wrapper luar tetap diam sebagai zona hitbox, sedangkan permukaan dalam bergeser halus 2px saja.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Interactive Specular Champagne Border Surface */}
+        <div
+          {...specularProps}
+          onPointerMove={(e) => {
+            if ('onPointerMove' in specularProps && specularProps.onPointerMove) {
+              specularProps.onPointerMove(e);
+            }
+            const rect = e.currentTarget.getBoundingClientRect();
+            setSpecularCoords({
+              x: Math.round(e.clientX - rect.left),
+              y: Math.round(e.clientY - rect.top),
+            });
+          }}
+          className="lg:col-span-5 surface-dossier-folio specular-card rounded-2xl p-5 flex flex-col justify-between gap-4"
+        >
+          <div className="space-y-2">
+            <span className="inline-flex items-center gap-1.5 font-mono text-[10px] tracking-[0.18em] uppercase text-[#E5D0AE]">
+              <Sparkles className="size-3.5" aria-hidden="true" />
+              <span>SPECULAR CHAMPAGNE BORDER</span>
+            </span>
+            <h3 className="font-serif text-xl sm:text-2xl font-light text-[#FAF6F0]">
+              Kilau Tepi Mengikuti Kursor
+            </h3>
+            <p className="font-sans text-xs sm:text-[13px] text-[#EFE6D8]/80 leading-relaxed">
+              Gerakkan kursor melintasi bingkai kartu ini. Koordinat `--sx` &amp; `--sy` ditulis langsung ke variabel CSS tanpa memicu re-render React.
+            </p>
+          </div>
+
+          <div className="surface-inset-well rounded-xl px-3.5 py-2.5 flex items-center justify-between gap-3 font-mono text-[10.5px] tracking-[0.14em] uppercase tabular-nums">
+            <span className="text-[#C4AB90]">POSISI KILAU</span>
+            <span className="text-[#E5D0AE]">
+              --sx: {specularCoords.x}px · --sy: {specularCoords.y}px
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};

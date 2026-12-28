@@ -130,6 +130,28 @@ function resolveNavDirection(
   return nextOrder < prevOrder ? -1 : 1;
 }
 
+const ROUTE_WHISPER_MAP: Record<string, { code: string; label: string }> = {
+  '/': { code: '01', label: 'HOME' },
+  '/about': { code: '02', label: 'ABOUT' },
+  '/journey': { code: '03', label: 'JOURNEY' },
+  '/skills': { code: '04', label: 'SKILLS' },
+  '/projects': { code: '05', label: 'PROJECTS' },
+  '/lab': { code: '06', label: 'CREATIVE LAB' },
+  '/creative-lab': { code: '06', label: 'CREATIVE LAB' },
+  '/games': { code: '07', label: 'GAMES' },
+  '/gallery': { code: '07', label: 'GAMES' },
+  '/achievements': { code: '08', label: 'HONORS' },
+  '/honors': { code: '08', label: 'HONORS' },
+  '/contact': { code: '09', label: 'CONTACT' },
+};
+
+function getRouteWhisper(pathname: string): { code: string; label: string } {
+  if (pathname.startsWith('/projects/')) {
+    return { code: '05', label: 'CASE STUDY' };
+  }
+  return ROUTE_WHISPER_MAP[pathname] ?? { code: 'AMDZ', label: 'DOSSIER' };
+}
+
 const LIGHT_TOP_ROUTES = new Set(['/about', '/contact']);
 const LIGHT_SWEEP_ROUTES = new Set(['/about', '/journey', '/contact']);
 
@@ -202,6 +224,7 @@ const AppRoutes: React.FC<{ introReady: boolean }> = ({ introReady }) => {
   }
 
   const routeKind = getRouteKind(location.pathname);
+  const routeWhisper = getRouteWhisper(location.pathname);
 
   useLayoutEffect(() => {
     scrollTo(0, { immediate: true });
@@ -216,6 +239,8 @@ const AppRoutes: React.FC<{ introReady: boolean }> = ({ introReady }) => {
         transitionId={navTrack.count}
         direction={navTrack.dir}
         targetTone={LIGHT_SWEEP_ROUTES.has(location.pathname) ? 'light' : 'dark'}
+        routeCode={routeWhisper.code}
+        routeLabel={routeWhisper.label}
         visible={true}
       />
       <PageTransition

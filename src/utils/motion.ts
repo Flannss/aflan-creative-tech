@@ -56,13 +56,14 @@ export interface PageTransitionCustom {
 export const biDirectionalPageVariants: Variants = {
   initial: {
     opacity: 0,
-    y: 10,
+    y: 12,
   },
   animate: {
     opacity: 1,
     y: 0,
     transition: {
-      duration: 0.24,
+      duration: 0.28,
+      delay: 0.06,
       ease: [0.22, 1, 0.36, 1],
     },
   },

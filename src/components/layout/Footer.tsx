@@ -75,7 +75,7 @@ const WORDMARK_LETTERS: readonly WordmarkLetterItem[] = [
     imageClass: 'object-contain p-3',
     bgColor: '#302119',
     caption: 'Studio & Desain',
-    ariaLabel: 'A — Buka studi kasus SatuRuang Creative',
+    ariaLabel: 'A — Buka studi kasus Satu Ruang Creative',
   },
   {
     id: 'letter-n',

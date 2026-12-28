@@ -427,7 +427,7 @@ export const GamesPage: React.FC = () => {
           {/* Mobile & Tablet Clean Chip Scroller (Icon + Title Only) */}
           <nav
             aria-label="Pilih game"
-            className="lg:hidden flex items-center gap-2 overflow-x-auto scrollbar-hide pb-0.5 pt-1"
+            className="lg:hidden -mx-5 px-5 flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5 pt-1"
           >
             {GAME_CATALOG.map((item) => {
               const isSelected = activeGame === item.value;
@@ -437,7 +437,7 @@ export const GamesPage: React.FC = () => {
                   type="button"
                   onClick={() => handleSelectGame(item.value)}
                   aria-pressed={isSelected}
-                  className={`shrink-0 inline-flex items-center gap-2 min-h-[40px] px-3.5 py-1.5 rounded-full border font-mono text-[10.5px] tracking-[0.12em] uppercase transition-colors cursor-pointer ${
+                  className={`shrink-0 inline-flex items-center gap-2 min-h-[44px] px-3.5 py-1.5 rounded-full border font-mono text-[10.5px] tracking-[0.12em] uppercase transition-colors cursor-pointer ${
                     isSelected
                       ? 'bg-[#E5D0AE] text-[#241914] border-[#E5D0AE] font-medium'
                       : 'bg-[#302119]/85 text-[#EFE6D8]/85 border-[#4B3529] hover:border-[#E5D0AE]/45'

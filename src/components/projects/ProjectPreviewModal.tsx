@@ -281,7 +281,7 @@ export const ProjectPreviewModal: React.FC<ProjectPreviewModalProps> = ({
                     }}
                     className="btn-atelier-ghost inline-flex items-center gap-1.5 min-h-[44px] sm:min-h-[38px] px-4 py-2 rounded-full border border-champagne/25 text-champagne font-mono text-[10px] tracking-[0.16em] uppercase hover:border-champagne hover:text-ivory transition-colors"
                   >
-                    <span>Studio Lab</span>
+                    <span>Creative Lab</span>
                     <ArrowUpRight className="size-3" aria-hidden="true" />
                   </Link>
                 )}

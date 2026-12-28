@@ -43,16 +43,16 @@ const DOMAIN_PROOF_MAP: Record<string, DomainProofSpotlight> = {
   all: {
     title: 'ASIS Builder (1.950 QA Audit) · Kompresor Media · SOMASII',
     summary:
-      'Terhubung langsung ke magang PT Puskomedia, studio SatuRuang Creative, dan sertifikasi CCNA Cisco.',
+      'Terhubung langsung ke magang PT Puskomedia, studio Satu Ruang Creative, dan sertifikasi CCNA Cisco.',
     ctaLabel: 'Lihat Proyek',
     to: '/projects',
     image: '/images/asis-builder.jpg',
   },
   'web-development': {
-    title: 'AFLAN DOSSIER & SatuRuang Creative',
+    title: 'AFLAN DOSSIER & Satu Ruang Creative',
     summary:
       'React, TypeScript, Tailwind CSS, serta templat Laravel & PHP untuk situs lembaga dan klien.',
-    ctaLabel: 'Buka SatuRuang',
+    ctaLabel: 'Buka Satu Ruang',
     to: '/projects/satu-ruang-creative',
     image: '/images/satu-ruang-creative.png',
     imageFit: 'contain',
@@ -101,13 +101,13 @@ const DOMAIN_PROOF_MAP: Record<string, DomainProofSpotlight> = {
 interface VerifiedSkillProofLink {
   to: string;
   label: string;
-  kind: 'Proyek' | 'Studio Lab' | 'Arsip';
+  kind: 'Proyek' | 'Creative Lab' | 'Arsip';
 }
 
 const FALLBACK_SKILL_PROOFS: Record<string, readonly VerifiedSkillProofLink[]> = {
   Python: [{ to: '/achievements', label: 'Publikasi JPMBA (Garuda)', kind: 'Arsip' }],
   Java: [{ to: '/journey', label: 'Perkuliahan TI24A Amikom', kind: 'Arsip' }],
-  'Next.js': [{ to: '/lab', label: 'Eksperimen Studio Lab', kind: 'Studio Lab' }],
+  'Next.js': [{ to: '/lab?tool=navigasi', label: 'Eksperimen Creative Lab', kind: 'Creative Lab' }],
   MySQL: [{ to: '/projects/somasii-lost-and-found', label: 'SOMASII · Data & Backend', kind: 'Proyek' }],
   'Jaringan Komputer (CCNA Cisco)': [
     { to: '/achievements', label: 'Sertifikat CCNA Cisco', kind: 'Arsip' },
@@ -116,7 +116,7 @@ const FALLBACK_SKILL_PROOFS: Record<string, readonly VerifiedSkillProofLink[]> =
     { to: '/journey', label: 'Kurikulum TI24A · Amikom', kind: 'Arsip' },
   ],
   'AI-Assisted Code & QA Verification': [
-    { to: '/lab?tool=qa-inspector', label: 'QA X-Ray Loupe', kind: 'Studio Lab' },
+    { to: '/lab?tool=kursor', label: 'Kursor & Kartu Anti-Getar', kind: 'Creative Lab' },
   ],
 };
 
@@ -195,36 +195,38 @@ export const SkillsPage: React.FC = () => {
           </div>
 
           {/* Single Clean Control Row: Tab Bar Slide */}
-          <nav
-            aria-label="Filter bidang keahlian"
-            className="mt-7 inline-flex max-w-full items-center gap-1 rounded-full bg-[#33241C]/85 border border-[#453227] p-1 overflow-x-auto scrollbar-hide"
-          >
-            {CLEAN_DOMAIN_TABS.map((tab) => {
-              const isActive = selectedDomain === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  onClick={() => setSelectedDomain(tab.id)}
-                  aria-pressed={isActive}
-                  className={`relative isolate shrink-0 min-h-[44px] sm:min-h-[40px] px-4 py-1.5 rounded-full font-mono text-[11px] tracking-[0.14em] uppercase transition-colors cursor-pointer ${
-                    isActive
-                      ? 'text-[#211814] font-medium'
-                      : 'text-[#EAE0D0]/78 hover:text-[#DFC8A6]'
-                  }`}
-                >
-                  {isActive && (
-                    <motion.span
-                      layoutId="skills-single-tab"
-                      transition={SPRING_SILK}
-                      className="absolute inset-0 z-0 rounded-full bg-[#DFC8A6]"
-                    />
-                  )}
-                  <span className="relative z-10 whitespace-nowrap">{tab.label}</span>
-                </button>
-              );
-            })}
-          </nav>
+          <div className="mt-7 -mx-5 px-5 sm:mx-0 sm:px-0 overflow-x-auto no-scrollbar">
+            <nav
+              aria-label="Filter bidang keahlian"
+              className="inline-flex items-center gap-1 rounded-full bg-[#33241C]/85 border border-[#453227] p-1"
+            >
+              {CLEAN_DOMAIN_TABS.map((tab) => {
+                const isActive = selectedDomain === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => setSelectedDomain(tab.id)}
+                    aria-pressed={isActive}
+                    className={`relative isolate shrink-0 min-h-[44px] sm:min-h-[40px] px-4 py-1.5 rounded-full font-mono text-[11px] tracking-[0.14em] uppercase transition-colors cursor-pointer ${
+                      isActive
+                        ? 'text-[#211814] font-medium'
+                        : 'text-[#EAE0D0]/78 hover:text-[#DFC8A6]'
+                    }`}
+                  >
+                    {isActive && (
+                      <motion.span
+                        layoutId="skills-single-tab"
+                        transition={SPRING_SILK}
+                        className="absolute inset-0 z-0 rounded-full bg-[#DFC8A6]"
+                      />
+                    )}
+                    <span className="relative z-10 whitespace-nowrap">{tab.label}</span>
+                  </button>
+                );
+              })}
+            </nav>
+          </div>
 
           {/* Interactive 6-Domain Polar Coverage Wheel (Synced Live with Filter Tabs) */}
           <div className="mt-6">
@@ -525,7 +527,7 @@ export const SkillsPage: React.FC = () => {
         to="/projects"
         chapterCode="05 · PROJECTS"
         label="Karya Pilihan"
-        subtitle="Studi kasus nyata mulai dari ASIS Builder, SatuRuang Creative, sampai Kompresor Media."
+        subtitle="Studi kasus nyata mulai dari ASIS Builder, Satu Ruang Creative, sampai Kompresor Media."
         tone={lastDomainIsLight ? 'light' : 'dark'}
       />
     </div>

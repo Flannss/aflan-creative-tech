@@ -13,6 +13,8 @@ export interface JourneyMilestone {
   title: string;
   location: string;
   summary: string;
+  takeaway: string;
+  tags: readonly string[];
   highlights: string[];
 }
 
@@ -26,13 +28,14 @@ export interface KaderisasiProker {
   id: 'bonding-upgrading' | 'forum-evaluasi' | 'makrab-iteration';
   code: string;
   tabLabel: string;
+  eventType: string;
   title: string;
   dateLocation: string;
   participants: string;
-  roleLabel: string;
-  lpjRealization: string;
-  lpjDetail: string;
-  summary: string;
+  purpose: string;
+  activities: readonly string[];
+  aflanRoleTitle: string;
+  aflanRoleNote: string;
   photos: ReadonlyArray<ProkerPhoto>;
 }
 
@@ -93,14 +96,20 @@ export const kaderisasiDossier: KaderisasiDossier = {
       id: 'bonding-upgrading',
       code: '01',
       tabLabel: '01 · Bonding & Upgrading',
+      eventType: 'Internal Pengurus',
       title: 'Bonding & Upgrading HMPSTI 2026',
       dateLocation: '12 April 2026 · Vila Gudel Baturraden',
-      participants: '±22 pengurus HMPSTI',
-      roleLabel: 'Penanggung Jawab di Balik Layar',
-      lpjRealization: 'Rp1.187.000',
-      lpjDetail: 'Realisasi LPJ Rp1.187.000 · Pemasukan Rp1.160.000',
-      summary:
-        'Kegiatan internal untuk mempererat komunikasi antar pengurus sekaligus menyegarkan pemahaman kepemimpinan dan keorganisasian lewat sesi materi serta fun games. Di sini saya ikut menyiapkan alur dasar, briefing lokasi bersama tim, dan mendampingi pelaksanaan seperlunya.',
+      participants: '±22 Pengurus HMPSTI',
+      purpose:
+        'Mempererat kekompakan internal pengurus sekaligus menyegarkan pemahaman kepemimpinan dan tata kelola organisasi di awal kepengurusan.',
+      activities: [
+        'Sesi materi keorganisasian',
+        'Diskusi refleksi antar bidang',
+        'Fun games kolaboratif',
+      ],
+      aflanRoleTitle: 'Peran Aflan (Di Balik Layar)',
+      aflanRoleNote:
+        'Ikut membantu menyusun alur dasar acara, briefing lokasi bersama tim, serta mendampingi persiapan agar panitia pelaksana bisa bekerja tenang.',
       photos: [
         {
           src: '/images/journey/bonding-upgrading-1.jpg',
@@ -118,14 +127,20 @@ export const kaderisasiDossier: KaderisasiDossier = {
       id: 'forum-evaluasi',
       code: '02',
       tabLabel: '02 · Forum Evaluasi',
+      eventType: 'Evaluasi Berkala',
       title: 'Forum Evaluasi Kinerja HMPSTI',
       dateLocation: 'Periode 2026/2027 · Sekretariat HMPSTI / Ruang Kelas',
-      participants: 'Pengurus HMPSTI 2026/2027',
-      roleLabel: 'Penyusun Tata Tertib & Pendamping Forum',
-      lpjRealization: 'Rp0 (Swadaya)',
-      lpjDetail: 'Swadaya Internal (Rp0)',
-      summary:
-        'Forum terbuka bagi pengurus untuk meninjau capaian proker tiap bidang dan menyampaikan masukan secara objektif. Saya ikut menyusun tata tertib forum—termasuk aturan diskusi terarah tanpa menyerang pribadi—supaya evaluasi berjalan kondusif.',
+      participants: 'Seluruh Pengurus HMPSTI',
+      purpose:
+        'Menjadi ruang terbuka bagi setiap bidang untuk meninjau capaian proker, memetakan kendala, dan menyepakati perbaikan kinerja secara objektif.',
+      activities: [
+        'Pemaparan progres per bidang',
+        'Sesi umpan balik terarah',
+        'Perumusan catatan tindak lanjut',
+      ],
+      aflanRoleTitle: 'Peran Aflan (Di Balik Layar)',
+      aflanRoleNote:
+        'Membantu menyusun tata tertib forum—termasuk aturan diskusi objektif tanpa menyerang pribadi—supaya evaluasi tetap kondusif.',
       photos: [
         {
           src: '/images/journey/forum-evaluasi-1.jpg',
@@ -138,14 +153,20 @@ export const kaderisasiDossier: KaderisasiDossier = {
       id: 'makrab-iteration',
       code: '03',
       tabLabel: '03 · Makrab ITERATION',
+      eventType: 'Penyambutan Maba TI',
       title: 'Malam Keakraban (Makrab) TI 2026 — "ITERATION"',
       dateLocation: '17–18 Oktober 2026 · Villa Symphony Baturraden',
       participants: 'Mahasiswa Baru TI 2026, Pengurus, Dosen & Kaprodi',
-      roleLabel: 'Penanggung Jawab Acara · Eksekusi oleh Ketuplak (Daffa Maulana)',
-      lpjRealization: 'Rp5.789.245',
-      lpjDetail: 'Realisasi LPJ Rp5.789.245 · Pemasukan Rp6.340.000 · Sisa Rp550.755',
-      summary:
-        'Penyambutan mahasiswa baru TI lewat pengenalan prodi bersama Kaprodi dan dosen, pentas seni, api unggun, hingga fun games. Berperan sebagai Penanggung Jawab Acara di balik layar—membantu konsep awal, penyusunan kepanitiaan, dan pengawasan persiapan sementara eksekusi lapangan dipimpin langsung oleh Ketua Pelaksana (Daffa Maulana) bersama seluruh divisi.',
+      purpose:
+        'Menyambut mahasiswa baru Program Studi Teknologi Informasi agar lebih cepat mengenal lingkungan akademik, dosen, kakak tingkat, dan budaya kolaborasi prodi.',
+      activities: [
+        'Pengenalan prodi bersama Kaprodi & dosen',
+        'Pentas seni mahasiswa',
+        'Malam api unggun & fun games keakraban',
+      ],
+      aflanRoleTitle: 'Peran Aflan (Di Balik Layar)',
+      aflanRoleNote:
+        'Menjadi Penanggung Jawab Acara di balik layar—membantu konsep awal, penyusunan struktur panitia, dan pengawasan persiapan, sementara eksekusi lapangan dipimpin langsung oleh Ketua Pelaksana (Daffa Maulana) beserta seluruh divisi.',
       photos: [
         {
           src: '/images/journey/makrab-iteration-1.jpg',
@@ -181,6 +202,9 @@ export const journeyMilestones: JourneyMilestone[] = [
     location: 'Purwokerto, Jawa Tengah',
     summary:
       'Ikut mendukung pengembangan ASIS Builder agar sekolah dan yayasan bisa punya website yang rapi tanpa menulis kode—mulai dari alur templat, pengisian data otomatis lembaga, sampai audit QA.',
+    takeaway:
+      'Belajar langsung menguji produk nyata berbasis bukti visual dan menjaga konsistensi responsif lintas perangkat.',
+    tags: ['Laravel & PHP', 'Tailwind CSS', 'Alpine.js', 'QA Audit 1.950'],
     highlights: [
       'Merancang alur penerapan templat untuk halaman profil, kabar, kontak, dan halaman lembaga',
       'Mengembangkan pengisian data otomatis dari akun lembaga supaya identitas, kontak, dan statistik langsung tampil rapi di desktop, tablet, dan ponsel',
@@ -197,10 +221,13 @@ export const journeyMilestones: JourneyMilestone[] = [
     title: 'Kepala Bidang Kaderisasi · HMPSTI',
     location: 'Himpunan Mahasiswa Prodi Teknologi Informasi · Amikom Purwokerto',
     summary: kaderisasiDossier.roleSummary,
+    takeaway:
+      'Belajar merapikan koordinasi tim kecil dari balik layar agar rekan panitia pelaksana bisa bekerja fokus dan nyaman.',
+    tags: ['Koordinasi Tim', '8 Anggota Aktif', '3 Proker Resmi', 'Tata Tertib Forum'],
     highlights: [
-      'Bonding & Upgrading HMPSTI 2026 (12 April 2026 · Vila Gudel Baturraden · ±22 pengurus · realisasi LPJ Rp1.187.000): ikut menyiapkan alur dasar, briefing lokasi, dan mendampingi pelaksanaan seperlunya',
-      'Forum Evaluasi Kinerja HMPSTI (Swadaya Internal Rp0): ikut menyusun tata tertib forum terarah tanpa menyerang pribadi agar evaluasi tiap bidang berjalan kondusif',
-      'Malam Keakraban TI 2026 "ITERATION" (17–18 Oktober 2026 · Villa Symphony Baturraden · realisasi LPJ Rp5.789.245): Penanggung Jawab Acara di balik layar sementara eksekusi lapangan dipimpin Ketua Pelaksana (Daffa Maulana) dan seluruh divisi',
+      'Bonding & Upgrading HMPSTI 2026 (12 April 2026 · Vila Gudel Baturraden · ±22 pengurus): ikut menyiapkan alur dasar, briefing lokasi, dan mendampingi persiapan panitia',
+      'Forum Evaluasi Kinerja HMPSTI (Periode 2026/2027): ikut menyusun tata tertib diskusi objektif tanpa menyerang pribadi agar evaluasi tiap bidang berjalan kondusif',
+      'Malam Keakraban TI 2026 "ITERATION" (17–18 Oktober 2026 · Villa Symphony Baturraden): Penanggung Jawab Acara di balik layar sementara eksekusi lapangan dipimpin Ketua Pelaksana (Daffa Maulana) dan seluruh divisi',
       'Bekerja bersama 8 anggota aktif Bidang Kaderisasi (1 Kepala Bidang, 3 Staff, dan 4 Anggota)',
     ],
   },
@@ -213,11 +240,14 @@ export const journeyMilestones: JourneyMilestone[] = [
     location: 'Purwokerto · Studio Kreatif Mahasiswa (Amikom Purwokerto)',
     summary:
       'Bergabung bersama tim mahasiswa Universitas Amikom Purwokerto di Satu Ruang Creative ("Satu Ruang, Banyak Ide, Satu Cerita") untuk layanan Web & UI/UX Design serta Graphic Design & Visual Branding dengan pembagian 5 peran tim yang jelas.',
+    takeaway:
+      'Membiasakan alur kerja studio 4 tahap (Brief → Perencanaan → Eksekusi → Evaluasi) dan pembagian peran yang jelas bersama tim.',
+    tags: ['Web & UI/UX', 'Visual Branding', 'Tim 5 Peran', 'Company Profile'],
     highlights: [
-      'Berperan sebagai Developer bersama Lughri Wijaya Pamungkas (PM), Aurayang Sahazika (BA), Antonius Nyata Setiawan (Account Manager), dan Najmal Fallah (Developer)',
+      'Berperan sebagai Developer bersama Lughri Wijaya Pamungkas (PM), Aurayang Nyata Sahazika (BA), Antonius Setiawan (Account Manager), dan Najmal Fallah (Developer)',
       'RuangHijau Nusantara (SR-001, 2026): prototipe simulasi konsep landing page komunitas lingkungan (prototype01.netlify.app) lengkap dengan simulator estimasi pengelolaan sampah',
       'TECH4FEST 2026 — "TECH IN MOTION": ikut menggarap identitas visual acara (main banner & aset publikasi digital) bersama mahasiswa TI Angkatan 24 & 25',
-      'Publikasi & Cetak Lokal: banner kegiatan masyarakat Desa Jompo Kulon (Musrenbangdes, Rakor TP PKK, Pembinaan Lembaga) serta materi UMKM lokal lewat alur 4 tahap (Brief → Perencanaan → Eksekusi → Evaluasi & Serah Terima)',
+      'Publikasi & Cetak Lokal: banner kegiatan masyarakat Desa Jompo Kulon (Musrenbangdes, Rakor TP PKK, Pembinaan Lembaga) serta materi UMKM lokal',
     ],
   },
   {
@@ -229,6 +259,9 @@ export const journeyMilestones: JourneyMilestone[] = [
     location: 'Mobile Application · Flutter & Firebase',
     summary:
       'Merancang dan membangun aplikasi mobile Lost & Found kampus memakai Flutter, Dart, dan Firebase (Authentication, Cloud Firestore, Storage) yang terhubung ke kontak WhatsApp serta verifikasi klaim admin.',
+    takeaway:
+      'Merangkum alur pelaporan, pencarian, hingga verifikasi klaim barang kampus dalam satu aplikasi mobile real-time.',
+    tags: ['Flutter & Dart', 'Firebase Auth', 'Cloud Firestore', 'Firebase Storage'],
     highlights: [
       'Pengembangan penuh aplikasi mobile kampus (Academic Final Project) berbasis Flutter & Dart',
       'Real-time CRUD pelaporan barang melalui Cloud Firestore serta penyimpanan foto barang di Firebase Storage',
@@ -244,6 +277,9 @@ export const journeyMilestones: JourneyMilestone[] = [
     location: 'Universitas Amikom Purwokerto',
     summary:
       'Ikut mendukung persiapan operasional serta penyusunan identitas visual acara TECH4FEST 2026 ("TECH IN MOTION") bersama mahasiswa TI Angkatan 24 & 25.',
+    takeaway:
+      'Kolaborasi lintas angkatan TI 24 & 25 untuk menjaga kesatuan visual acara dan kesiapan publikasi digital.',
+    tags: ['Identitas Visual', 'Main Banner', 'Publikasi Digital', 'Kolaborasi TI 24/25'],
     highlights: [
       'Membantu persiapan main banner dan aset publikasi digital acara bersama tim Satu Ruang Creative dan mahasiswa TI Angkatan 24 & 25',
       'Menjaga komunikasi antar-divisi supaya jadwal kegiatan dan kebutuhan peserta berjalan lancar',
@@ -259,6 +295,9 @@ export const journeyMilestones: JourneyMilestone[] = [
     location: 'Fakultas Ilmu Komputer · Purwokerto, Jawa Tengah',
     summary:
       'Menempuh kuliah S1 Teknologi Informasi (TI24A, Semester 5) di Universitas Amikom Purwokerto sambil merilis Kompresor Media · BY AMDZ, lulus sertifikasi CCNA Cisco (Juli 2026), dan menerbitkan artikel pengabdian di JPMBA (2026).',
+    takeaway:
+      'Memadukan teori kuliah, sertifikasi jaringan CCNA, pengabdian masyarakat JPMBA, dan proyek perangkat lunak nyata.',
+    tags: ['TI24A · Semester 5', 'CCNA Cisco', 'Jurnal JPMBA', 'Kompresor Media'],
     highlights: [
       'Program Studi: S1 Teknologi Informasi (TI24A), Fakultas Ilmu Komputer · 2024–Sekarang (Semester 5)',
       'Merilis studio web browser-lokal Kompresor Media · BY AMDZ (kompresor-media.vercel.app)',
@@ -275,6 +314,9 @@ export const journeyMilestones: JourneyMilestone[] = [
     location: 'GT Computer Purwokerto · SMK Wiworotomo Purwokerto',
     summary:
       'Menjalani PKL 3 bulan saat kelas XI SMK Wiworotomo Purwokerto di GT Computer—menangani cek & perbaikan PC/laptop, stok suku cadang, hingga konsultasi spesifikasi unit pelanggan.',
+    takeaway:
+      'Fondasi awal disiplin troubleshooting langsung pada perangkat keras dan komunikasi dengan pelanggan nyata.',
+    tags: ['SMK Wiworotomo', 'Diagnostik PC/Laptop', 'Spare Parts', 'Konsultasi Unit'],
     highlights: [
       'Diagnostik serta reparasi hardware & software PC dan laptop dari pengecekan sampai unit kembali normal',
       'Manajemen inventaris suku cadang (spare parts) dan pencatatan kebutuhan komponen perbaikan',

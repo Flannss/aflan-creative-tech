@@ -47,13 +47,13 @@ const FLAGSHIP_SLUGS = [
 const HERO_CRAFT_ROLES = [
   'Frontend & UI/UX',
   'Software QA · 1.950 Audit',
-  'SatuRuang Creative',
+  'Satu Ruang Creative',
 ] as const;
 
 const HERO_QUICK_LINKS = [
   { index: '01', label: 'PRODI', value: 'TI24A · Amikom Purwokerto', to: '/about' },
   { index: '02', label: 'MAGANG', value: 'PT Puskomedia', to: '/projects/asis-builder-page-generator' },
-  { index: '03', label: 'STUDIO', value: 'SatuRuang Creative', to: '/journey' },
+  { index: '03', label: 'STUDIO', value: 'Satu Ruang Creative', to: '/journey' },
 ] as const;
 
 function getPurwokertoWibClock(): string {

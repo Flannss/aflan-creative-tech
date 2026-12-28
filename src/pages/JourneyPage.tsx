@@ -10,10 +10,13 @@ import {
   Calendar,
   CheckCircle2,
   ChevronDown,
+  Compass,
+  FileText,
   Images,
+  ListChecks,
   MapPin,
   Maximize2,
-  ReceiptText,
+  Target,
   Users,
   X,
 } from 'lucide-react';
@@ -24,6 +27,8 @@ import {
   type KaderisasiProker,
   type ProkerPhoto,
 } from '@/data/journey';
+import { achievementsData, type AchievementEntry } from '@/data/achievements';
+import { CertificatePreviewModal } from '@/components/achievements/CertificatePreviewModal';
 import { NextChapterStrip } from '@/components/layout/NextChapterStrip';
 import { CalmBackdrop } from '@/components/motion/CalmBackdrop';
 import { HairlineRule, Reveal } from '@/components/motion/Reveal';
@@ -45,6 +50,38 @@ const JOURNEY_BUBBLE_TABS: ReadonlyArray<{ id: JourneyFilterTab; label: string }
   { id: 'organisasi', label: 'Organisasi' },
   { id: 'akademik', label: 'Akademik' },
 ] as const;
+
+const PHASE_OVERVIEW_PILLS: ReadonlyArray<{
+  tab: JourneyFilterTab;
+  eyebrow: string;
+  title: string;
+  meta: string;
+}> = [
+  {
+    tab: 'industri',
+    eyebrow: 'INDUSTRI',
+    title: 'PT Puskomedia & GT Computer',
+    meta: 'Magang QA 1.950 & PKL SMK',
+  },
+  {
+    tab: 'organisasi',
+    eyebrow: 'ORGANISASI',
+    title: 'HMPSTI & TECH4FEST 2026',
+    meta: '3 Proker Kaderisasi · 8 Anggota',
+  },
+  {
+    tab: 'studio',
+    eyebrow: 'STUDIO & PROYEK',
+    title: 'Satu Ruang & SOMASII',
+    meta: 'Tim 5 Peran · Flutter Firebase',
+  },
+  {
+    tab: 'akademik',
+    eyebrow: 'AKADEMIK',
+    title: 'Amikom TI24A · Sem 5',
+    meta: 'CCNA Cisco · Jurnal JPMBA',
+  },
+];
 
 const JOURNEY_BUBBLE_SPRING = {
   type: 'spring' as const,
@@ -71,28 +108,28 @@ function getMilestoneTone(item: JourneyMilestone): {
   if (item.id === 'intern-puskomedia') {
     return {
       surface: 'walnut',
-      barClass: 'bg-[#DFC8A6]',
-      trackLabel: 'Magang Aktif',
+      barClass: 'bg-[#E5D0AE]',
+      trackLabel: 'Magang Industri',
     };
   }
   if (item.category === 'Proyek & Studio') {
     return {
       surface: 'ivory',
-      barClass: 'bg-[#B08960]',
+      barClass: 'bg-[#C29868]',
       trackLabel: 'Studio & Proyek',
     };
   }
   if (item.category === 'Organisasi') {
     return {
       surface: 'ivory',
-      barClass: 'bg-[#654B39]',
+      barClass: 'bg-[#8C2430]',
       trackLabel: 'Organisasi',
     };
   }
   return {
     surface: 'almond',
-    barClass: 'bg-[#8A6D4B]',
-    trackLabel: item.category === 'Pendidikan' ? 'Pendidikan' : 'PKL & Fondasi',
+    barClass: 'bg-[#654B39]',
+    trackLabel: item.category === 'Pendidikan' ? 'Akademik' : 'PKL & Fondasi',
   };
 }
 
@@ -235,10 +272,9 @@ interface KaderisasiDossierCardProps {
 }
 
 /**
- * Interactive 3-Proker Dossier for Bidang Kaderisasi HMPSTI (Periode 2026/2027).
- * Uses recessed `.surface-inset-well-light` + static warm stationery card (zero hover-height jitter),
- * `AnimatePresence mode="popLayout"` 180ms swaps, LPJ figures, photo lightbox strip,
- * and collapsible 8-member active team roster.
+ * Interactive 3-Proker Editorial Dossier for Bidang Kaderisasi HMPSTI (Periode 2026/2027).
+ * Purpose-first 2-column Tujuan/Rangkaian + Peran di Balik Layar callouts (zero budget figures),
+ * balanced 16:10 photo gallery strip with lightbox, and collapsible 8-member roster.
  */
 const KaderisasiDossierCard: React.FC<KaderisasiDossierCardProps> = ({
   prefersReducedMotion,
@@ -257,10 +293,10 @@ const KaderisasiDossierCard: React.FC<KaderisasiDossierCardProps> = ({
     <div className="surface-inset-well-light rounded-2xl p-4 sm:p-5 space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="font-mono text-[10px] tracking-[0.18em] uppercase text-[#654B39] font-medium">
-          ARSIP 3 PROGRAM KERJA RESMI · {kaderisasiDossier.period}
+          3 PROGRAM KERJA RESMI · {kaderisasiDossier.period}
         </p>
-        <span className="font-mono text-[9.5px] tracking-[0.14em] uppercase text-[#8A6D4B] tabular-nums">
-          REALISASI LPJ TERVERIFIKASI
+        <span className="font-mono text-[9.5px] tracking-[0.14em] uppercase text-[#8A6D4B]">
+          TUJUAN, RANGKAIAN &amp; DOKUMENTASI
         </span>
       </div>
 
@@ -279,7 +315,7 @@ const KaderisasiDossierCard: React.FC<KaderisasiDossierCardProps> = ({
               role="tab"
               aria-selected={isSelected}
               onClick={() => setActiveProkerId(proker.id)}
-              className={`shrink-0 min-h-[40px] px-3.5 py-2 rounded-xl font-mono text-[10px] sm:text-[10.5px] tracking-[0.12em] uppercase transition-colors cursor-pointer border ${
+              className={`shrink-0 min-h-[42px] px-3.5 py-2 rounded-xl font-mono text-[10px] sm:text-[10.5px] tracking-[0.12em] uppercase transition-colors cursor-pointer border ${
                 isSelected
                   ? 'bg-[#241914] text-[#E5D0AE] border-[#241914] font-medium'
                   : 'bg-[#FAF6F0] text-[#654B39] border-[#8A6D4B]/22 hover:text-[#241914] hover:border-[#8A6D4B]/45'
@@ -291,7 +327,7 @@ const KaderisasiDossierCard: React.FC<KaderisasiDossierCardProps> = ({
         })}
       </div>
 
-      {/* Active Proker Detail Panel (popLayout 180ms, zero outer hover transform) */}
+      {/* Active Proker Detail Panel (`popLayout` 180ms, zero outer hover transform) */}
       <div className="relative overflow-hidden rounded-xl bg-[#FAF6F0] border border-[#8A6D4B]/22 p-4 sm:p-5">
         <AnimatePresence mode="popLayout" initial={false}>
           <motion.div
@@ -307,10 +343,10 @@ const KaderisasiDossierCard: React.FC<KaderisasiDossierCardProps> = ({
           >
             <div className="flex flex-wrap items-start justify-between gap-3 pb-3.5 border-b border-[#8A6D4B]/16">
               <div className="space-y-1 min-w-0">
-                <p className="font-mono text-[9.5px] tracking-[0.16em] uppercase text-[#8A6D4B]">
-                  PROKER {activeProker.code} · {activeProker.roleLabel}
-                </p>
-                <h3 className="font-serif text-xl sm:text-2xl font-medium text-[#241914] leading-snug">
+                <span className="inline-block px-2.5 py-0.5 rounded-full bg-[#EFE6D8] border border-[#8A6D4B]/24 font-mono text-[9px] tracking-[0.15em] uppercase text-[#654B39]">
+                  PROKER {activeProker.code} · {activeProker.eventType}
+                </span>
+                <h3 className="font-serif text-xl sm:text-2xl font-medium text-[#241914] leading-snug pt-0.5">
                   {activeProker.title}
                 </h3>
                 <div className="flex flex-wrap items-center gap-x-4 gap-y-1 pt-0.5 font-sans text-xs text-[#654B39]">
@@ -324,27 +360,51 @@ const KaderisasiDossierCard: React.FC<KaderisasiDossierCardProps> = ({
                   </span>
                 </div>
               </div>
+            </div>
 
-              <div className="rounded-xl bg-[#EFE6D8] border border-[#8A6D4B]/24 px-3.5 py-2 text-left sm:text-right shrink-0">
-                <span className="inline-flex items-center gap-1 font-mono text-[9px] tracking-[0.16em] uppercase text-[#654B39]">
-                  <ReceiptText className="size-3 text-[#8A6D4B]" aria-hidden="true" />
-                  <span>REALISASI LPJ</span>
-                </span>
-                <p className="font-mono text-sm sm:text-[15px] font-semibold text-[#241914] tabular-nums mt-0.5">
-                  {activeProker.lpjRealization}
+            {/* 2-Column Editorial Callouts: Tujuan & Rangkaian Utama + Peran di Balik Layar */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+              <div className="rounded-xl bg-[#EFE6D8]/65 border border-[#8A6D4B]/18 p-3.5 sm:p-4 space-y-2.5">
+                <p className="inline-flex items-center gap-1.5 font-mono text-[9.5px] tracking-[0.16em] uppercase text-[#654B39] font-medium">
+                  <Target className="size-3.5 text-[#8A6D4B]" aria-hidden="true" />
+                  <span>TUJUAN &amp; RANGKAIAN UTAMA</span>
+                </p>
+                <p className="font-sans text-xs sm:text-[13.5px] leading-[1.68] text-[#241914]">
+                  {activeProker.purpose}
+                </p>
+                <ul className="pt-1.5 border-t border-[#8A6D4B]/16 space-y-1.5">
+                  {activeProker.activities.map((act) => (
+                    <li
+                      key={act}
+                      className="flex items-start gap-2 font-sans text-xs text-[#302119]"
+                    >
+                      <ListChecks
+                        className="size-3.5 text-[#8A6D4B] shrink-0 mt-0.5"
+                        aria-hidden="true"
+                      />
+                      <span>{act}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <div className="rounded-xl bg-[#241914] text-[#FAF6F0] border border-[#C29868]/30 p-3.5 sm:p-4 flex flex-col justify-between gap-2.5">
+                <div className="space-y-2">
+                  <p className="inline-flex items-center gap-1.5 font-mono text-[9.5px] tracking-[0.16em] uppercase text-[#E5D0AE]">
+                    <Compass className="size-3.5 text-[#C29868]" aria-hidden="true" />
+                    <span>{activeProker.aflanRoleTitle}</span>
+                  </p>
+                  <p className="font-sans text-xs sm:text-[13.5px] leading-[1.68] text-[#EFE6D8]/88">
+                    {activeProker.aflanRoleNote}
+                  </p>
+                </div>
+                <p className="pt-2 border-t border-[#E5D0AE]/14 font-mono text-[9px] tracking-[0.15em] uppercase text-[#C4AB90]">
+                  EKSEKUSI LAPANGAN BERSAMA PANITIA &amp; DIVISI
                 </p>
               </div>
             </div>
 
-            <p className="font-sans text-sm leading-[1.7] text-[#302119]/90 prose-editorial">
-              {activeProker.summary}
-            </p>
-
-            <p className="font-mono text-[10px] tracking-[0.12em] uppercase text-[#654B39] tabular-nums">
-              {activeProker.lpjDetail}
-            </p>
-
-            {/* Dokumentasi Kegiatan Thumbnail Gallery Strip */}
+            {/* Balanced 16:10 Photo Gallery Strip with Lightbox Trigger */}
             <div className="space-y-2 pt-1">
               <div className="flex items-center justify-between gap-2 font-mono text-[9.5px] tracking-[0.16em] uppercase text-[#654B39]">
                 <span className="inline-flex items-center gap-1.5">
@@ -358,7 +418,7 @@ const KaderisasiDossierCard: React.FC<KaderisasiDossierCardProps> = ({
                 className={`grid gap-3 ${
                   activeProker.photos.length > 1
                     ? 'grid-cols-1 sm:grid-cols-2'
-                    : 'grid-cols-1 sm:max-w-[65%]'
+                    : 'grid-cols-1 sm:max-w-[70%]'
                 }`}
               >
                 {activeProker.photos.map((photo) => (
@@ -386,7 +446,7 @@ const KaderisasiDossierCard: React.FC<KaderisasiDossierCardProps> = ({
                     </div>
                     <span
                       aria-hidden="true"
-                      className="pointer-events-none absolute top-2.5 right-2.5 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#241914]/82 border border-[#E5D0AE]/30 font-mono text-[9px] tracking-[0.14em] uppercase text-[#E5D0AE] opacity-90 group-hover:opacity-100 transition-opacity"
+                      className="pointer-events-none absolute top-2.5 right-2.5 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#241914]/84 border border-[#E5D0AE]/30 font-mono text-[9px] tracking-[0.14em] uppercase text-[#E5D0AE]"
                     >
                       <Maximize2 className="size-2.5" />
                       <span>Lihat</span>
@@ -478,11 +538,11 @@ interface JourneyMilestoneCardProps {
   prefersReducedMotion: boolean;
   registerRef: (el: HTMLElement | null) => void;
   onOpenPhoto: (payload: LightboxPhotoState) => void;
+  onOpenPuskomediaCert: () => void;
 }
 
 /**
- * Per-card GPU-composited scroll presence with Warm Brown surface differentiation by track,
- * Accordion Expand on highlights, and embedded interactive dossiers for HMPSTI & Satu Ruang Creative.
+ * Distinct, varied editorial cards across Industri, Organisasi, Studio, and Akademik tracks.
  */
 const JourneyMilestoneCard: React.FC<JourneyMilestoneCardProps> = ({
   item,
@@ -492,26 +552,27 @@ const JourneyMilestoneCard: React.FC<JourneyMilestoneCardProps> = ({
   prefersReducedMotion,
   registerRef,
   onOpenPhoto,
+  onOpenPuskomediaCert,
 }) => {
   const tone = getMilestoneTone(item);
   const isDark = tone.surface === 'walnut';
-  const hasInteractiveDossier =
+  const hasRichModule =
     item.id === 'hmpsti-kaderisasi' || item.id === 'satu-ruang-creative';
   const [expanded, setExpanded] = useState<boolean>(
-    item.id === 'intern-puskomedia' || (index === 0 && !hasInteractiveDossier),
+    item.id === 'intern-puskomedia',
   );
 
   const surfaceClass = isDark
     ? isNodeActive
-      ? 'bg-[#33241C] text-[#F6F1E9] border-[#B08960]/55 shadow-[0_18px_40px_rgba(33,24,20,0.22)]'
-      : 'bg-[#33241C] text-[#F6F1E9] border-[#453227] shadow-[0_12px_28px_rgba(33,24,20,0.16)]'
+      ? 'bg-[#241914] text-[#FAF6F0] border-[#C29868]/55 shadow-[0_18px_40px_rgba(33,24,20,0.24)]'
+      : 'bg-[#241914] text-[#FAF6F0] border-[#4B3529] shadow-[0_12px_28px_rgba(33,24,20,0.18)]'
     : tone.surface === 'ivory'
       ? isNodeActive
         ? 'bg-[#FAF6F0] text-[#241914] border-[#8A6D4B]/55 shadow-[0_14px_32px_rgba(33,24,20,0.08)]'
         : 'bg-[#FAF6F0] text-[#241914] border-[#453227]/14 shadow-[0_6px_18px_rgba(33,24,20,0.04)]'
       : isNodeActive
-        ? 'bg-[#EAE0D0] text-[#241914] border-[#8A6D4B]/60 shadow-[0_14px_30px_rgba(33,24,20,0.08)]'
-        : 'bg-[#EAE0D0] text-[#241914] border-[#654B39]/18 shadow-[0_5px_16px_rgba(33,24,20,0.04)]';
+        ? 'bg-[#F4EDE2] text-[#241914] border-[#8A6D4B]/60 shadow-[0_14px_30px_rgba(33,24,20,0.08)]'
+        : 'bg-[#F4EDE2] text-[#241914] border-[#654B39]/18 shadow-[0_5px_16px_rgba(33,24,20,0.04)]';
 
   return (
     <motion.article
@@ -521,8 +582,8 @@ const JourneyMilestoneCard: React.FC<JourneyMilestoneCardProps> = ({
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.12 }}
       transition={{
-        duration: prefersReducedMotion ? 0 : 0.48,
-        delay: prefersReducedMotion ? 0 : Math.min(index * 0.04, 0.16),
+        duration: prefersReducedMotion ? 0 : 0.44,
+        delay: prefersReducedMotion ? 0 : Math.min(index * 0.04, 0.14),
         ease: EASE_LUXURY,
       }}
       className={`relative rounded-2xl border p-5 sm:p-7 md:p-8 transition-[border-color,box-shadow] duration-300 will-change-[transform,opacity] ${surfaceClass}`}
@@ -531,7 +592,7 @@ const JourneyMilestoneCard: React.FC<JourneyMilestoneCardProps> = ({
       <span
         aria-hidden="true"
         className={`pointer-events-none absolute left-0 top-5 bottom-5 w-[3px] rounded-full transition-opacity duration-300 ${tone.barClass} ${
-          isNodeActive ? 'opacity-100' : 'opacity-65'
+          isNodeActive ? 'opacity-100' : 'opacity-70'
         }`}
       />
 
@@ -550,7 +611,7 @@ const JourneyMilestoneCard: React.FC<JourneyMilestoneCardProps> = ({
         aria-hidden="true"
         className={`hidden md:block pointer-events-none absolute -left-[29px] top-9 size-[9px] rounded-full border transition-all duration-300 ${
           isNodeActive
-            ? 'scale-125 border-[#8A6D4B] bg-[#DFC8A6] shadow-[0_0_10px_rgba(176,137,96,0.55)]'
+            ? 'scale-125 border-[#8A6D4B] bg-[#E5D0AE] shadow-[0_0_10px_rgba(176,137,96,0.55)]'
             : 'border-[#8A6D4B]/55 bg-[#FAF6F0]'
         }`}
       />
@@ -558,14 +619,14 @@ const JourneyMilestoneCard: React.FC<JourneyMilestoneCardProps> = ({
       {/* Header Metadata */}
       <div
         className={`flex flex-wrap items-start justify-between gap-3 pb-4 border-b ${
-          isDark ? 'border-[#DFC8A6]/16' : 'border-[#241914]/10'
+          isDark ? 'border-[#E5D0AE]/16' : 'border-[#241914]/10'
         }`}
       >
         <div className="flex items-baseline gap-3.5 min-w-0">
           <span
             className={`font-serif italic text-2xl sm:text-3xl leading-none tabular-nums shrink-0 transition-colors duration-300 ${
               isDark
-                ? 'text-[#DFC8A6]'
+                ? 'text-[#E5D0AE]'
                 : isNodeActive
                   ? 'text-[#8A6D4B]'
                   : 'text-[#8A6D4B]/65'
@@ -575,21 +636,21 @@ const JourneyMilestoneCard: React.FC<JourneyMilestoneCardProps> = ({
           </span>
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 font-mono text-[10px] tracking-[0.16em] uppercase">
-              <span className={isDark ? 'text-[#DFC8A6] font-medium' : 'text-[#654B39] font-medium'}>
+              <span className={isDark ? 'text-[#E5D0AE] font-medium' : 'text-[#654B39] font-medium'}>
                 {tone.trackLabel}
               </span>
-              <span aria-hidden="true" className={isDark ? 'text-[#DFC8A6]/30' : 'text-[#241914]/25'}>
+              <span aria-hidden="true" className={isDark ? 'text-[#E5D0AE]/30' : 'text-[#241914]/25'}>
                 ·
               </span>
-              <span className={isDark ? 'text-[#EAE0D0]/80' : 'text-[#654B39]/85'}>
+              <span className={isDark ? 'text-[#EFE6D8]/80' : 'text-[#654B39]/85'}>
                 {item.periodLabel}
               </span>
               {item.isActive && (
                 <>
-                  <span aria-hidden="true" className={isDark ? 'text-[#DFC8A6]/30' : 'text-[#241914]/25'}>
+                  <span aria-hidden="true" className={isDark ? 'text-[#E5D0AE]/30' : 'text-[#241914]/25'}>
                     ·
                   </span>
-                  <span className={isDark ? 'text-[#B08960] font-medium' : 'text-[#8A6D4B] font-medium'}>
+                  <span className={isDark ? 'text-[#C29868] font-medium' : 'text-[#8A6D4B] font-medium'}>
                     Aktif
                   </span>
                 </>
@@ -599,23 +660,23 @@ const JourneyMilestoneCard: React.FC<JourneyMilestoneCardProps> = ({
         </div>
 
         <span
-          className={`inline-flex items-center gap-1.5 font-mono text-[10px] tracking-[0.14em] uppercase ${
-            isDark ? 'text-[#EAE0D0]/75' : 'text-[#654B39]/85'
+          className={`inline-flex items-center gap-1.5 font-mono text-[10px] tracking-[0.13em] uppercase ${
+            isDark ? 'text-[#EFE6D8]/75' : 'text-[#654B39]/85'
           }`}
         >
           <MapPin
-            className={`size-3 shrink-0 ${isDark ? 'text-[#DFC8A6]' : 'text-[#8A6D4B]'}`}
+            className={`size-3 shrink-0 ${isDark ? 'text-[#E5D0AE]' : 'text-[#8A6D4B]'}`}
             aria-hidden="true"
           />
           <span>{item.location}</span>
         </span>
       </div>
 
-      {/* Title, Concise Summary, Interactive Modules & Accordion Highlights */}
+      {/* Main Content */}
       <div className="pt-5 space-y-4">
         <h2
           className={`font-serif text-2xl sm:text-[1.75rem] leading-[1.16] font-normal text-balance ${
-            isDark ? 'text-[#F6F1E9]' : 'text-[#241914]'
+            isDark ? 'text-[#FAF6F0]' : 'text-[#241914]'
           }`}
         >
           {item.title}
@@ -623,23 +684,37 @@ const JourneyMilestoneCard: React.FC<JourneyMilestoneCardProps> = ({
 
         <p
           className={`font-sans text-sm sm:text-[15px] prose-editorial ${
-            isDark ? 'text-[#EAE0D0]/86' : 'text-[#302119]/90'
+            isDark ? 'text-[#EFE6D8]/86' : 'text-[#302119]/90'
           }`}
         >
           {item.summary}
         </p>
 
+        {/* Industri Anchor Card Extras: QA Metrics + Direct Internship Certificate PDF Button */}
         {item.id === 'intern-puskomedia' && (
-          <div className="flex flex-wrap items-center gap-x-6 gap-y-2 py-2.5 px-3.5 rounded-xl bg-[#241914]/70 border border-[#DFC8A6]/16 font-mono text-[10.5px] tracking-[0.14em] uppercase">
-            <span className="text-[#EAE0D0]/80">
-              <RollingNumber value="1.950" rollOnView className="text-[#DFC8A6] font-medium" /> Komponen Diaudit
-            </span>
-            <span className="text-[#EAE0D0]/70">
-              <RollingNumber value="769" rollOnView className="text-[#F6F1E9] font-medium" /> Lolos Standar
-            </span>
+          <div className="rounded-xl bg-[#302119] border border-[#E5D0AE]/20 p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5">
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-2 font-mono text-[10.5px] tracking-[0.14em] uppercase">
+              <span className="text-[#EFE6D8]/85">
+                <RollingNumber value="1.950" rollOnView className="text-[#E5D0AE] font-semibold" /> Komponen Diaudit
+              </span>
+              <span className="text-[#EFE6D8]/75">
+                <RollingNumber value="769" rollOnView className="text-[#FAF6F0] font-semibold" /> Lolos Standar
+              </span>
+            </div>
+
+            <button
+              type="button"
+              onClick={onOpenPuskomediaCert}
+              data-cursor-label="Buka PDF"
+              className="btn-atelier-primary self-start sm:self-center shrink-0 inline-flex items-center gap-2 min-h-[42px] px-4 py-2 rounded-full bg-[#E5D0AE] text-[#241914] hover:bg-[#FAF6F0] font-mono text-[10px] tracking-[0.14em] uppercase font-medium transition-colors cursor-pointer"
+            >
+              <FileText className="size-3.5 shrink-0" aria-hidden="true" />
+              <span>Lihat Sertifikat Magang (PDF)</span>
+            </button>
           </div>
         )}
 
+        {/* Organisasi Rich Dossier */}
         {item.id === 'hmpsti-kaderisasi' && (
           <KaderisasiDossierCard
             prefersReducedMotion={prefersReducedMotion}
@@ -647,8 +722,36 @@ const JourneyMilestoneCard: React.FC<JourneyMilestoneCardProps> = ({
           />
         )}
 
-        {item.id === 'satu-ruang-creative' && (
-          <SatuRuangStudioModule compact />
+        {/* Studio Rich Module */}
+        {item.id === 'satu-ruang-creative' && <SatuRuangStudioModule compact />}
+
+        {/* Structured 2-Column Takeaway & Skill Tags on Secondary Milestones (Breaks Visual Monotony) */}
+        {!hasRichModule && item.id !== 'intern-puskomedia' && (
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-3.5 pt-1">
+            <div className="md:col-span-7 rounded-xl bg-[#FAF6F0]/85 border border-[#8A6D4B]/18 p-3.5 space-y-1">
+              <p className="font-mono text-[9px] tracking-[0.16em] uppercase text-[#8A6D4B]">
+                PELAJARAN &amp; FOKUS UTAMA
+              </p>
+              <p className="font-sans text-xs sm:text-[13px] leading-relaxed text-[#302119]">
+                {item.takeaway}
+              </p>
+            </div>
+            <div className="md:col-span-5 rounded-xl bg-[#EFE6D8]/70 border border-[#8A6D4B]/18 p-3.5 space-y-2">
+              <p className="font-mono text-[9px] tracking-[0.16em] uppercase text-[#654B39]">
+                RUANG LINGKUP &amp; ALAT
+              </p>
+              <div className="flex flex-wrap gap-1.5">
+                {item.tags.map((tag) => (
+                  <span
+                    key={tag}
+                    className="px-2.5 py-0.5 rounded-full bg-[#FAF6F0] border border-[#8A6D4B]/24 font-mono text-[9px] tracking-[0.1em] uppercase text-[#302119]"
+                  >
+                    {tag}
+                  </span>
+                ))}
+              </div>
+            </div>
+          </div>
         )}
 
         {/* Accordion Trigger + Expandable Verified Notes */}
@@ -657,9 +760,9 @@ const JourneyMilestoneCard: React.FC<JourneyMilestoneCardProps> = ({
             type="button"
             onClick={() => setExpanded((prev) => !prev)}
             aria-expanded={expanded}
-            className={`inline-flex items-center gap-2 min-h-[38px] font-mono text-[10.5px] tracking-[0.16em] uppercase transition-colors cursor-pointer ${
+            className={`inline-flex items-center gap-2 min-h-[40px] font-mono text-[10.5px] tracking-[0.16em] uppercase transition-colors cursor-pointer ${
               isDark
-                ? 'text-[#DFC8A6] hover:text-[#F6F1E9]'
+                ? 'text-[#E5D0AE] hover:text-[#FAF6F0]'
                 : 'text-[#8A6D4B] hover:text-[#241914]'
             }`}
           >
@@ -683,7 +786,7 @@ const JourneyMilestoneCard: React.FC<JourneyMilestoneCardProps> = ({
                 initial={prefersReducedMotion ? { opacity: 1 } : { height: 0, opacity: 0 }}
                 animate={{ height: 'auto', opacity: 1 }}
                 exit={prefersReducedMotion ? { opacity: 0 } : { height: 0, opacity: 0 }}
-                transition={{ duration: 0.28, ease: EASE_LUXURY }}
+                transition={{ duration: 0.26, ease: EASE_LUXURY }}
                 className="overflow-hidden"
               >
                 <ul className="pt-3 space-y-2.5">
@@ -691,12 +794,12 @@ const JourneyMilestoneCard: React.FC<JourneyMilestoneCardProps> = ({
                     <li
                       key={hl}
                       className={`flex items-start gap-2.5 font-sans text-sm leading-[1.68] ${
-                        isDark ? 'text-[#F6F1E9]/88' : 'text-[#2A1F1A]'
+                        isDark ? 'text-[#FAF6F0]/88' : 'text-[#2A1F1A]'
                       }`}
                     >
                       <CheckCircle2
                         className={`size-4 shrink-0 mt-0.5 ${
-                          isDark ? 'text-[#DFC8A6]' : 'text-[#8A6D4B]'
+                          isDark ? 'text-[#E5D0AE]' : 'text-[#8A6D4B]'
                         }`}
                         aria-hidden="true"
                       />
@@ -714,14 +817,14 @@ const JourneyMilestoneCard: React.FC<JourneyMilestoneCardProps> = ({
       <div
         className={`mt-5 pt-3.5 border-t flex items-center justify-between gap-3 font-mono text-[10px] tracking-[0.16em] uppercase tabular-nums ${
           isDark
-            ? 'border-[#DFC8A6]/14 text-[#EAE0D0]/60'
+            ? 'border-[#E5D0AE]/14 text-[#EFE6D8]/60'
             : 'border-[#241914]/10 text-[#654B39]/75'
         }`}
       >
         <span>
           FASE {String(index + 1).padStart(2, '0')} / {String(total).padStart(2, '0')}
         </span>
-        <span className={isDark ? 'text-[#DFC8A6]' : 'text-[#8A6D4B]'}>
+        <span className={isDark ? 'text-[#E5D0AE]' : 'text-[#8A6D4B]'}>
           {item.category}
         </span>
       </div>
@@ -752,7 +855,7 @@ const DesktopRailFill: React.FC<{
     return (
       <motion.div
         style={{ scaleX: scrollYProgress }}
-        className="h-full w-full origin-left bg-linear-to-r from-[#8A6D4B] to-[#B08960] will-change-transform"
+        className="h-full w-full origin-left bg-linear-to-r from-[#8A6D4B] to-[#C29868] will-change-transform"
       />
     );
   }
@@ -760,7 +863,7 @@ const DesktopRailFill: React.FC<{
   return (
     <motion.div
       style={{ scaleY: scrollYProgress }}
-      className="w-full h-full origin-top bg-linear-to-b from-[#8A6D4B] via-[#B08960] to-[#DFC8A6] will-change-transform"
+      className="w-full h-full origin-top bg-linear-to-b from-[#8A6D4B] via-[#C29868] to-[#E5D0AE] will-change-transform"
     />
   );
 };
@@ -770,6 +873,7 @@ export const JourneyPage: React.FC = () => {
   const [hoveredTab, setHoveredTab] = useState<JourneyFilterTab | null>(null);
   const [activeId, setActiveId] = useState<string>(journeyMilestones[0].id);
   const [lightboxPhoto, setLightboxPhoto] = useState<LightboxPhotoState | null>(null);
+  const [previewCertEntry, setPreviewCertEntry] = useState<AchievementEntry | null>(null);
   const railRef = useRef<HTMLDivElement | null>(null);
   const cardRefs = useRef<Record<string, HTMLElement | null>>({});
   const isNavigatingRef = useRef<boolean>(false);
@@ -777,6 +881,11 @@ export const JourneyPage: React.FC = () => {
   const prefersReducedMotion = useReducedMotion();
   const isDesktop = useMediaQuery('(min-width: 1024px)');
   const { scrollTo } = useSmoothScroll();
+
+  const puskomediaCertEntry = useMemo(
+    () => achievementsData.find((a) => a.id === 'puskomedia-internship') ?? null,
+    [],
+  );
 
   const handleCloseLightbox = useCallback(() => {
     setLightboxPhoto(null);
@@ -871,7 +980,7 @@ export const JourneyPage: React.FC = () => {
 
   return (
     <div className="w-full overflow-x-clip">
-      {/* Semi-Dark Roasted Chocolate Header with Interactive Topographic Spotlight */}
+      {/* Semi-Dark Roasted Chocolate Header with Editorial Overview Strip */}
       <section
         data-cursor-tone="dark"
         className="relative bg-[#241914] text-ivory pt-24 sm:pt-28 lg:pt-32 pb-10 sm:pb-14 px-5 sm:px-8 lg:px-10 2xl:px-12 overflow-hidden"
@@ -879,7 +988,7 @@ export const JourneyPage: React.FC = () => {
         <CalmBackdrop variant="topo-horizon" tone="dark" />
         <div className="relative z-10 max-w-[1280px] 2xl:max-w-[1400px] mx-auto">
           <Reveal variant="up">
-            <span className="text-[10px] md:text-xs font-mono uppercase tracking-[0.18em] whitespace-nowrap font-medium text-[#DFC8A6]">
+            <span className="text-[10px] md:text-xs font-mono uppercase tracking-[0.18em] whitespace-nowrap font-medium text-[#E5D0AE]">
               JOURNEY
             </span>
           </Reveal>
@@ -906,7 +1015,37 @@ export const JourneyPage: React.FC = () => {
             </Reveal>
           </div>
 
-          <div className="mt-8 lg:mt-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          {/* Editorial Overview Strip — Interactive Phase Summary Pills */}
+          <div className="mt-7 grid grid-cols-2 lg:grid-cols-4 gap-2.5">
+            {PHASE_OVERVIEW_PILLS.map((pill) => {
+              const active = selectedTab === pill.tab;
+              return (
+                <button
+                  key={pill.tab}
+                  type="button"
+                  onClick={() => handleSelectTab(active ? 'semua' : pill.tab)}
+                  aria-pressed={active}
+                  className={`text-left rounded-xl px-3.5 py-3 border transition-colors cursor-pointer min-w-0 ${
+                    active
+                      ? 'bg-[#3A281F] border-[#E5D0AE]/65 text-[#FAF6F0]'
+                      : 'bg-[#302119]/75 border-[#E5D0AE]/14 text-[#EFE6D8] hover:border-[#E5D0AE]/40'
+                  }`}
+                >
+                  <span className="block font-mono text-[9px] tracking-[0.18em] uppercase text-[#E5D0AE]">
+                    {pill.eyebrow}
+                  </span>
+                  <span className="block font-serif text-sm sm:text-base font-medium text-[#FAF6F0] truncate mt-0.5">
+                    {pill.title}
+                  </span>
+                  <span className="block font-sans text-[11px] text-[#C4AB90] truncate mt-0.5">
+                    {pill.meta}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="mt-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="-mx-5 px-5 sm:mx-0 sm:px-0 overflow-x-auto no-scrollbar">
               <nav
                 aria-label="Filter linimasa berdasarkan kategori"
@@ -979,16 +1118,15 @@ export const JourneyPage: React.FC = () => {
         tone="light"
       />
 
-      {/* Spotless Warm Almond Sand Timeline Body — 0% Clipping */}
+      {/* Spotless Warm Almond Sand Timeline Body */}
       <section
         data-cursor-tone="light"
         className="relative bg-[#EFE6D8] text-[#241914] py-12 sm:py-16 lg:py-20 px-5 sm:px-8 lg:px-10 2xl:px-12"
       >
         <div className="relative z-10 max-w-[1280px] 2xl:max-w-[1400px] mx-auto grid grid-cols-1 lg:grid-cols-[290px_minmax(0,1fr)] 2xl:grid-cols-[320px_minmax(0,1fr)] gap-8 lg:gap-12 items-start">
-          {/* LEFT PINNED CHAPTER COLUMN (Desktop Sticky Only; Live Documentary Era Watermark) */}
+          {/* LEFT PINNED CHAPTER COLUMN */}
           <aside className="hidden lg:block lg:sticky lg:top-28 self-start space-y-6">
             <div className="relative overflow-hidden rounded-2xl bg-[#EAE0D0]/65 border border-[#8A6D4B]/24 p-4 space-y-3">
-              {/* Large Documentary Era Backdrop Watermark */}
               <div
                 aria-hidden="true"
                 className="pointer-events-none select-none absolute -right-2 -bottom-3 overflow-hidden"
@@ -1027,7 +1165,6 @@ export const JourneyPage: React.FC = () => {
                 </div>
               </div>
 
-              {/* Live Large Serif Chapter Numeral */}
               <div className="relative z-10 flex items-end justify-between gap-2">
                 <div className="h-14 overflow-hidden flex items-end">
                   <AnimatePresence mode="wait" initial={false}>
@@ -1063,7 +1200,7 @@ export const JourneyPage: React.FC = () => {
                 {isDesktop && !prefersReducedMotion ? (
                   <DesktopRailFill targetRef={railRef} axis="x" />
                 ) : (
-                  <div className="h-full w-full bg-linear-to-r from-[#8A6D4B] to-[#B08960]" />
+                  <div className="h-full w-full bg-linear-to-r from-[#8A6D4B] to-[#C29868]" />
                 )}
               </div>
             </div>
@@ -1103,7 +1240,6 @@ export const JourneyPage: React.FC = () => {
 
           {/* RIGHT NON-OVERLAPPING TIMELINE CARDS */}
           <div ref={railRef} className="relative min-w-0 md:pl-8">
-            {/* Vertical 1px Champagne Hairline Rail */}
             <div
               aria-hidden="true"
               className="hidden md:block pointer-events-none absolute left-[7px] top-6 bottom-8 w-px bg-[#654B39]/18"
@@ -1111,7 +1247,7 @@ export const JourneyPage: React.FC = () => {
               {isDesktop && !prefersReducedMotion ? (
                 <DesktopRailFill targetRef={railRef} axis="y" />
               ) : (
-                <div className="w-full h-full bg-linear-to-b from-[#8A6D4B] via-[#B08960] to-[#DFC8A6]" />
+                <div className="w-full h-full bg-linear-to-b from-[#8A6D4B] via-[#C29868] to-[#E5D0AE]" />
               )}
             </div>
 
@@ -1141,6 +1277,9 @@ export const JourneyPage: React.FC = () => {
                         cardRefs.current[item.id] = el;
                       }}
                       onOpenPhoto={setLightboxPhoto}
+                      onOpenPuskomediaCert={() => {
+                        if (puskomediaCertEntry) setPreviewCertEntry(puskomediaCertEntry);
+                      }}
                     />
                   </React.Fragment>
                 ))}
@@ -1151,6 +1290,10 @@ export const JourneyPage: React.FC = () => {
       </section>
 
       <JourneyPhotoLightbox state={lightboxPhoto} onClose={handleCloseLightbox} />
+      <CertificatePreviewModal
+        entry={previewCertEntry}
+        onClose={() => setPreviewCertEntry(null)}
+      />
 
       <NextChapterStrip
         to="/skills"

@@ -139,6 +139,16 @@ export const cvData = {
       meta: 'JPMBA Vol. 3 No. 11 (2026) · Corresponding Author',
       detail: 'Hal. 6496–6500 · e-ISSN 2987-0135 · Terindeks Garuda',
     },
+    {
+      id: 'cred-puskomedia',
+      title: 'Sertifikat Magang Industri (Programmer Intern & Software QA)',
+      meta: 'PT Puskomedia Indonesia Kreatif · Magang Kampus Berdampak',
+    },
+    {
+      id: 'cred-hmpsti',
+      title: 'Sertifikat Proker HMPSTI: Bonding & Upgrading · Makrab ITERATION',
+      meta: 'HMPSTI Universitas Amikom Purwokerto · 2026',
+    },
   ] satisfies CvCredentialItem[],
   experience: [
     {
@@ -195,7 +205,7 @@ export const cvData = {
       meta: 'aflandossier.vercel.app',
       url: 'https://aflandossier.vercel.app/',
       summary:
-        'Portofolio web editorial 9 halaman (60–120 FPS) lengkap dengan 5 alat Studio Lab dan Atelier Game Lounge.',
+        'Portofolio web editorial 9 halaman (60–144 FPS) lengkap dengan 5 exhibit Creative Lab dan Atelier Game Lounge.',
       stack: 'React · TypeScript · Tailwind CSS · Framer Motion · Vite',
     },
   ] satisfies CvProjectItem[],
@@ -205,7 +215,7 @@ export const cvData = {
       organization: 'HMPSTI — Universitas Amikom Purwokerto',
       rolePeriod: 'Kepala Bidang Kaderisasi · Periode 2026/2027',
       summary:
-        'Mengoordinasi Bidang Kaderisasi di balik layar bersama 3 staff & 4 anggota aktif untuk Bonding & Upgrading, Forum Evaluasi Kinerja, dan Makrab TI 2026 "ITERATION".',
+        'Mengoordinasi Bidang Kaderisasi di balik layar bersama 3 staff & 4 anggota aktif untuk Bonding & Upgrading (penguatan pengurus), Forum Evaluasi Kinerja (tinjauan proker objektif), dan Makrab TI 2026 "ITERATION" (penyambutan mahasiswa baru).',
     },
     {
       id: 'org-tech4fest',

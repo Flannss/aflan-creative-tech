@@ -29,7 +29,7 @@ const EDITORIAL_SERIF: React.CSSProperties = {
 };
 
 const KEY_METRIC_REGEX =
-  /(1\.950 komponen|769 lolos standar produksi \(39,4%\)|1\.181 catatan perbaikan|3 hari kerja|CMYK 150–300 DPI)/g;
+  /(1\.950 komponen|769 lolos standar produksi \(39,4%\)|1\.181 catatan perbaikan|tim 5 peran|alur 4 tahap)/g;
 
 function renderHighlightedBullet(text: string): React.ReactNode {
   const parts = text.split(KEY_METRIC_REGEX);
@@ -400,10 +400,10 @@ export const CvModal: React.FC<CvModalProps> = ({ open, onClose }) => {
                           {cvData.identity.roleLine}
                         </p>
 
-                        <address className="not-italic pt-1.5 border-t border-[#E5D0AE]/16 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11.5px] text-[#EFE6D8]/88 leading-[1.5]">
+                        <address className="not-italic pt-1.5 border-t border-[#E5D0AE]/16 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11.5px] text-[#EFE6D8]/88 leading-[1.5] break-words">
                           <span>{cvData.identity.location}</span>
                           <span aria-hidden="true" className="text-[#C29868]">·</span>
-                          <a href={`mailto:${cvData.identity.email}`} className="hover:text-[#E5D0AE]">
+                          <a href={`mailto:${cvData.identity.email}`} className="hover:text-[#E5D0AE] break-all sm:break-normal">
                             {cvData.identity.email}
                           </a>
                           <span aria-hidden="true" className="text-[#C29868]">·</span>
@@ -635,7 +635,7 @@ export const CvModal: React.FC<CvModalProps> = ({ open, onClose }) => {
                     <p className="text-[13px] font-semibold text-[#654B39]">
                       {cvData.identity.roleLine} · {cvData.identity.location}
                     </p>
-                    <p className="text-[11.5px] text-[#302119] leading-relaxed">
+                    <p className="text-[11.5px] text-[#302119] leading-relaxed break-words">
                       {cvData.identity.email} · {cvData.identity.phoneDisplay} ·{' '}
                       {cvData.identity.portfolioLabel} · {cvData.identity.githubLabel} ·{' '}
                       {cvData.identity.linkedinLabel} · {cvData.identity.instagramHandle}

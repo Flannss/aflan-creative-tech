@@ -6,6 +6,8 @@ import {
   useMotionTemplate,
   useMotionValue,
   useReducedMotion,
+  useScroll,
+  useSpring,
 } from 'framer-motion';
 import {
   ArrowUpRight,
@@ -129,7 +131,6 @@ const NavbarComponent: React.FC<NavbarProps> = ({ onOpenCommandPalette, onOpenCv
   const location = useLocation();
   const [menuOpenPath, setMenuOpenPath] = useState<string | null>(null);
   const [scrolled, setScrolled] = useState(false);
-  const [headerHidden, setHeaderHidden] = useState(false);
   const [overDarkSurface, setOverDarkSurface] = useState(false);
   const [navHoverPath, setNavHoverPath] = useState<string | null>(null);
   const [wibTime, setWibTime] = useState<string>(getPurwokertoWibTime);
@@ -139,7 +140,13 @@ const NavbarComponent: React.FC<NavbarProps> = ({ onOpenCommandPalette, onOpenCv
   const { pauseScroll, resumeScroll } = useSmoothScroll();
   const triggerRef = useRef<HTMLButtonElement | null>(null);
   const navPillRectRef = useRef<DOMRect | null>(null);
-  const navProgressRef = useRef<HTMLSpanElement | null>(null);
+
+  const { scrollYProgress } = useScroll();
+  const smoothScrollProgress = useSpring(scrollYProgress, {
+    stiffness: 260,
+    damping: 32,
+    restDelta: 0.001,
+  });
 
   const navX = useMotionValue(0);
   const navY = useMotionValue(0);
@@ -149,73 +156,26 @@ const NavbarComponent: React.FC<NavbarProps> = ({ onOpenCommandPalette, onOpenCv
   const menuOpen = menuOpenPath === location.pathname;
   const openMenu = () => {
     setWibTime(getPurwokertoWibTime());
-    setHeaderHidden(false);
     setMenuOpenPath(location.pathname);
   };
   const closeMenu = () => {
     setMenuOpenPath(null);
   };
 
-  // rAF-throttled scroll direction (Hide-on-Scroll with >=40px hysteresis + 240ms cooldown)
+  // Persistent Navbar scroll polish: surface tone sync + compact border contrast (ZERO auto-hide)
   useEffect(() => {
-    let lastScrollY = window.scrollY;
-    let accumulatedDelta = 0;
-    let lastToggleTs = 0;
     let rafId: number | null = null;
     let prevScrolled = window.scrollY > 24;
-    let prevHidden = false;
     let prevDark = false;
 
     const evaluate = () => {
       rafId = null;
-      const now = performance.now();
       const currentY = window.scrollY;
-      const delta = currentY - lastScrollY;
-      lastScrollY = currentY;
-
-      // Accumulate continuous scroll delta in one direction; reset on reversal
-      if ((delta > 0 && accumulatedDelta < 0) || (delta < 0 && accumulatedDelta > 0)) {
-        accumulatedDelta = delta;
-      } else {
-        accumulatedDelta += delta;
-      }
 
       const nextScrolled = currentY > 24;
       if (nextScrolled !== prevScrolled) {
         prevScrolled = nextScrolled;
         setScrolled(nextScrolled);
-      }
-
-      const docHeight = document.documentElement.scrollHeight;
-      const scrollable = Math.max(1, docHeight - window.innerHeight);
-      const scrollRatio = Math.min(1, Math.max(0, currentY / scrollable));
-      if (navProgressRef.current) {
-        navProgressRef.current.style.transform = `scaleX(${scrollRatio.toFixed(4)})`;
-      }
-
-      const distFromBottom = docHeight - (currentY + window.innerHeight);
-      const nearEdges = currentY <= 180 || distFromBottom <= 160;
-      const cooldownElapsed = now - lastToggleTs >= 240;
-
-      let nextHidden = prevHidden;
-      if (nearEdges) {
-        nextHidden = false;
-        accumulatedDelta = 0;
-      } else if (cooldownElapsed) {
-        if (!prevHidden && accumulatedDelta >= 40) {
-          nextHidden = true;
-          accumulatedDelta = 0;
-          lastToggleTs = now;
-        } else if (prevHidden && accumulatedDelta <= -40) {
-          nextHidden = false;
-          accumulatedDelta = 0;
-          lastToggleTs = now;
-        }
-      }
-
-      if (nextHidden !== prevHidden) {
-        prevHidden = nextHidden;
-        setHeaderHidden(nextHidden);
       }
 
       const forcedTheme = document.documentElement.dataset.headerTheme;
@@ -248,32 +208,18 @@ const NavbarComponent: React.FC<NavbarProps> = ({ onOpenCommandPalette, onOpenCv
       rafId = window.requestAnimationFrame(evaluate);
     };
 
-    const onPointerTopReveal = (e: MouseEvent) => {
-      if (e.clientY <= 64 && prevHidden) {
-        prevHidden = false;
-        setHeaderHidden(false);
-      }
-    };
-
-    setHeaderHidden(false);
     evaluate();
     window.addEventListener('scroll', scheduleEvaluate, { passive: true });
     window.addEventListener('resize', scheduleEvaluate, { passive: true });
     window.addEventListener('aflan-nav-theme-sync', scheduleEvaluate);
-    if (canHoverFine) {
-      window.addEventListener('mousemove', onPointerTopReveal, { passive: true });
-    }
 
     return () => {
       if (rafId !== null) window.cancelAnimationFrame(rafId);
       window.removeEventListener('scroll', scheduleEvaluate);
       window.removeEventListener('resize', scheduleEvaluate);
       window.removeEventListener('aflan-nav-theme-sync', scheduleEvaluate);
-      if (canHoverFine) {
-        window.removeEventListener('mousemove', onPointerTopReveal);
-      }
     };
-  }, [canHoverFine, location.pathname]);
+  }, [location.pathname]);
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -302,30 +248,19 @@ const NavbarComponent: React.FC<NavbarProps> = ({ onOpenCommandPalette, onOpenCv
     (location.pathname === '/about' || location.pathname === '/contact') &&
     !overDarkSurface;
 
-  const hideTopChrome = headerHidden && !menuOpen;
-
   return (
     <>
       <header
         data-global-chrome="true"
         data-cursor-tone={isLightHeaderRoute ? 'light' : 'dark'}
-        style={
-          hideTopChrome
-            ? { transform: 'translate3d(0, calc(-100% - 24px), 0)' }
-            : { transform: 'translate3d(0, 0, 0)' }
-        }
-        className={`fixed top-0 inset-x-0 z-50 transition-[transform,opacity,background-color,padding,border-color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-          hideTopChrome
-            ? 'opacity-0 pointer-events-none'
-            : 'opacity-100 pointer-events-auto'
-        } ${
+        className={`fixed top-0 inset-x-0 z-50 transition-[background-color,padding,border-color,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
           isLightHeaderRoute
             ? scrolled
-              ? 'bg-[#FAF6F0]/96 border-b border-[#3A281F]/14 py-2 shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_6px_18px_-10px_rgba(36,25,20,0.12)]'
-              : 'bg-[#FAF6F0]/92 border-b border-[#3A281F]/8 py-3'
+              ? 'bg-[#FAF6F0]/98 border-b border-[#3A281F]/16 py-2 shadow-[inset_0_1px_0_rgba(255,255,255,0.92),0_8px_22px_-12px_rgba(36,25,20,0.16)]'
+              : 'bg-[#FAF6F0]/94 border-b border-[#3A281F]/10 py-2.5'
             : scrolled
-              ? 'bg-[#241914]/96 border-b border-[#E5D0AE]/16 py-2 shadow-[inset_0_1px_0_rgba(229,208,174,0.10),0_8px_22px_-10px_rgba(10,6,4,0.52)]'
-              : 'bg-[#241914]/90 border-b border-[#E5D0AE]/10 py-3'
+              ? 'bg-[#241914]/98 border-b border-[#E5D0AE]/20 py-2 shadow-[inset_0_1px_0_rgba(229,208,174,0.12),0_10px_24px_-12px_rgba(10,6,4,0.58)]'
+              : 'bg-[#241914]/94 border-b border-[#E5D0AE]/12 py-2.5'
         }`}
       >
         <div className="max-w-[1280px] 2xl:max-w-[1400px] mx-auto px-5 sm:px-8 lg:px-10 2xl:px-12 flex items-center justify-between gap-3 sm:gap-4">
@@ -466,14 +401,13 @@ const NavbarComponent: React.FC<NavbarProps> = ({ onOpenCommandPalette, onOpenCv
                 </NavLink>
               );
             })}
-            {/* Razor-Thin 1.5px Integrated Scroll-Progress Filament (Direct DOM-ref scaleX, 0 setState) */}
+            {/* Razor-Thin 1.5px Integrated Scroll-Progress Filament (GPU scaleX via useScroll + useSpring) */}
             <span
               aria-hidden="true"
               className="pointer-events-none absolute inset-x-4 bottom-0 z-20 h-[1.5px] overflow-hidden rounded-full bg-transparent"
             >
-              <span
-                ref={navProgressRef}
-                style={{ transform: 'scaleX(0)' }}
+              <motion.span
+                style={{ scaleX: prefersReducedMotion ? scrollYProgress : smoothScrollProgress }}
                 className={`block h-full w-full origin-left will-change-transform ${
                   isLightHeaderRoute
                     ? 'bg-linear-to-r from-[#8A6D4B] via-[#654B39] to-[#241914]'
@@ -484,6 +418,22 @@ const NavbarComponent: React.FC<NavbarProps> = ({ onOpenCommandPalette, onOpenCv
           </nav>
 
           <div className="flex items-center gap-2">
+            {onOpenCv && (
+              <button
+                type="button"
+                onClick={onOpenCv}
+                aria-label="Lihat dan unduh CV Aflan Mu'afa Dzulfiqar"
+                data-cursor-label="CV"
+                className={`hidden sm:inline-flex items-center gap-1.5 h-10 px-3.5 rounded-full border font-mono text-[10px] tracking-[0.15em] uppercase transition-colors cursor-pointer shrink-0 ${
+                  isLightHeaderRoute
+                    ? 'border-[#8A6D4B]/30 bg-[#EFE6D8]/80 text-[#241914] hover:border-[#241914] hover:bg-[#241914] hover:text-[#FAF6F0]'
+                    : 'border-[#E5D0AE]/26 bg-[#302119]/85 text-[#E5D0AE] hover:border-[#E5D0AE] hover:bg-[#E5D0AE] hover:text-[#241914]'
+                }`}
+              >
+                <FileText className="size-3.5" aria-hidden="true" />
+                <span>CV</span>
+              </button>
+            )}
             {onOpenCommandPalette && (
               <button
                 type="button"
@@ -502,6 +452,21 @@ const NavbarComponent: React.FC<NavbarProps> = ({ onOpenCommandPalette, onOpenCv
             )}
           </div>
         </div>
+
+        {/* Full-Width 1.5px Champagne Scroll-Progress Hairline Along Persistent Header Edge */}
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-[1.5px] overflow-hidden"
+        >
+          <motion.span
+            style={{ scaleX: prefersReducedMotion ? scrollYProgress : smoothScrollProgress }}
+            className={`block h-full w-full origin-left will-change-transform ${
+              isLightHeaderRoute
+                ? 'bg-linear-to-r from-[#C29868] via-[#8A6D4B] to-[#302119]'
+                : 'bg-linear-to-r from-[#8A6D4B] via-[#C29868] to-[#E5D0AE]'
+            }`}
+          />
+        </span>
       </header>
 
       {/* Mobile & Tablet (<1280px) Sleek Safe-Area Floating Pill Dock (44px Tap Targets) */}

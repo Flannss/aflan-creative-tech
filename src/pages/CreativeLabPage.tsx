@@ -2,104 +2,106 @@ import React, { Suspense, lazy, useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import {
-  Activity,
-  Contrast,
-  ImageDown,
+  Compass,
+  MousePointerClick,
+  Palette,
   RotateCcw,
-  ScanEye,
-  Type,
+  Sparkles,
+  Waves,
 } from 'lucide-react';
 import { NextChapterStrip } from '@/components/layout/NextChapterStrip';
 import { CalmBackdrop } from '@/components/motion/CalmBackdrop';
 import { HairlineRule, Reveal } from '@/components/motion/Reveal';
+import { RollingNumber } from '@/components/motion/RollingNumber';
 import { SectionSeam } from '@/components/motion/SectionSeam';
 import { TextReveal } from '@/components/motion/TextReveal';
 import { useSpecularBorder } from '@/hooks/useSpecularBorder';
 import { EASE_LUXURY } from '@/utils/motion';
 
-// Lazy-load each of the 5 high-utility Studio Lab tools independently
-const QaLayoutInspectorExhibit = lazy(() =>
-  import('@/components/lab/QaLayoutInspectorExhibit').then((m) => ({
-    default: m.QaLayoutInspectorExhibit,
+// Independently lazy-loaded interactive "Under-the-Hood" architecture exhibits
+const LabNavigationExhibit = lazy(() =>
+  import('@/components/lab/LabNavigationExhibit').then((m) => ({
+    default: m.LabNavigationExhibit,
   })),
 );
-const MediaCompareSliderExhibit = lazy(() =>
-  import('@/components/lab/MediaCompareSliderExhibit').then((m) => ({
-    default: m.MediaCompareSliderExhibit,
+const LabCursorSurfaceExhibit = lazy(() =>
+  import('@/components/lab/LabCursorSurfaceExhibit').then((m) => ({
+    default: m.LabCursorSurfaceExhibit,
   })),
 );
-const WcagContrastExhibit = lazy(() =>
-  import('@/components/lab/WcagContrastExhibit').then((m) => ({
-    default: m.WcagContrastExhibit,
+const LabDesignSystemExhibit = lazy(() =>
+  import('@/components/lab/LabDesignSystemExhibit').then((m) => ({
+    default: m.LabDesignSystemExhibit,
   })),
 );
-const MotionPhysicsExhibit = lazy(() =>
-  import('@/components/lab/MotionPhysicsExhibit').then((m) => ({
-    default: m.MotionPhysicsExhibit,
+const LabMotionScrollExhibit = lazy(() =>
+  import('@/components/lab/LabMotionScrollExhibit').then((m) => ({
+    default: m.LabMotionScrollExhibit,
   })),
 );
-const FluidTypographyExhibit = lazy(() =>
-  import('@/components/lab/FluidTypographyExhibit').then((m) => ({
-    default: m.FluidTypographyExhibit,
+const LabBackdropCanvasExhibit = lazy(() =>
+  import('@/components/lab/LabBackdropCanvasExhibit').then((m) => ({
+    default: m.LabBackdropCanvasExhibit,
   })),
 );
 
-type LabModuleId =
-  | 'qa-inspector'
-  | 'media-compare'
-  | 'wcag-contrast'
-  | 'motion-physics'
-  | 'fluid-type';
+type LabExhibitId = 'navigasi' | 'kursor' | 'material' | 'gerak' | 'kanvas';
 
-interface LabModuleTab {
-  id: LabModuleId;
+interface LabExhibitTab {
+  id: LabExhibitId;
   code: string;
   label: string;
+  shortTitle: string;
   purpose: string;
   hint: string;
   icon: React.FC<{ className?: string }>;
 }
 
-const LAB_MODULES: readonly LabModuleTab[] = [
+const LAB_EXHIBITS: readonly LabExhibitTab[] = [
   {
-    id: 'qa-inspector',
+    id: 'navigasi',
     code: '01',
-    label: 'QA X-Ray Inspector',
-    purpose: 'Cek overflow, kontras & tap target',
-    hint: 'Gerakkan lensa X-Ray di atas kartu lembaga, lalu centang perbaikan 3 temuan layout untuk melihat skor audit QA naik langsung.',
-    icon: ScanEye,
+    label: 'Navigasi & Transisi Menu',
+    shortTitle: 'Navigasi & Transisi',
+    purpose: 'Navbar persisten, Bubble Tab & Silk Veil',
+    hint: 'Coba klik tab mini navbar, geser progres gulir, dan putar langsung transisi tirai Silk Veil seperti yang dipakai saat berpindah halaman di situs ini.',
+    icon: Compass,
   },
   {
-    id: 'media-compare',
+    id: 'kursor',
     code: '02',
-    label: 'Kompresor Gambar',
-    purpose: 'Optimasi WebP, JPEG, PNG & resize',
-    hint: 'Tarik atau unggah gambar, pilih format (WebP/JPEG/PNG) serta batas lebar, bandingkan Before/After, lalu unduh lokal di browser.',
-    icon: ImageDown,
+    label: 'Kursor Loupe & Reaksi Kartu',
+    shortTitle: 'Kursor & Kartu',
+    purpose: 'Polaritas gelap/terang, anti-getar & kilau tepi',
+    hint: 'Ubah polaritas kanvas, arahkan kursor ke 4 zona label Loupe, lalu bandingkan teknik kartu anti-getar dan bingkai specular Champagne.',
+    icon: MousePointerClick,
   },
   {
-    id: 'wcag-contrast',
+    id: 'material',
     code: '03',
-    label: 'Audit Kontras WCAG',
-    purpose: 'Hitung rasio & Auto-Fix AA / AAA',
-    hint: 'Uji kombinasi warna teks dan latar terhadap standar WCAG 2.1, jalankan Auto-Fix 1 klik ke AA/AAA, lalu salin variabel CSS-nya.',
-    icon: Contrast,
+    label: 'Sistem Warna, Tipografi & Material',
+    shortTitle: 'Warna & Material',
+    purpose: 'Palet 1-klik salin, 4 lapisan & trio huruf',
+    hint: 'Salin palet Roasted Chocolate, bandingkan 4 kelas permukaan tanpa backdrop-blur, dan uji skala tipografi editorial situs ini.',
+    icon: Palette,
   },
   {
-    id: 'motion-physics',
+    id: 'gerak',
     code: '04',
-    label: 'Studio Kurva & Spring',
-    purpose: 'Bandingkan Linear vs Ease vs Spring',
-    hint: 'Lihat perbedaan Linear, Ease-Out, dan Custom Spring secara bersamaan pada Pill, Card, dan Modal, lalu salin kode Framer atau CSS.',
-    icon: Activity,
+    label: 'Animasi Mikro, Odometer & Seam',
+    shortTitle: 'Mikro & Odometer',
+    purpose: 'RollingNumber CSS, tekan 0.97 & SectionSeam',
+    hint: 'Mainkan odometer angka murni CSS, rasakan beda pop modal scale 0.95 vs 0, dan coba 3 varian sambungan antar seksi.',
+    icon: Sparkles,
   },
   {
-    id: 'fluid-type',
+    id: 'kanvas',
     code: '05',
-    label: 'Kalkulator Fluid Clamp',
-    purpose: 'Hitung skala CSS clamp() & Tailwind',
-    hint: 'Atur ukuran huruf minimum–maksimum, geser simulator layar 375px–1440px, lalu salin sintaks CSS clamp() atau kelas Tailwind siap pakai.',
-    icon: Type,
+    label: 'Kanvas Latar Interaktif 120 FPS',
+    shortTitle: 'Kanvas 120 FPS',
+    purpose: '4 motif HTML5 2D, DPR ≤ 1,25 & pause offscreen',
+    hint: 'Ganti 4 motif arsitektur kanvas, lalu gerakkan kursor atau klik langsung di dalamnya untuk melihat tarikan magnetis dan riak Champagne.',
+    icon: Waves,
   },
 ] as const;
 
@@ -110,13 +112,14 @@ const BUBBLE_SPRING = {
   mass: 0.8,
 };
 
-function isValidLabModule(value: string | null): value is LabModuleId {
-  return LAB_MODULES.some((m) => m.id === value);
+function isValidLabExhibit(value: string | null): value is LabExhibitId {
+  return LAB_EXHIBITS.some((m) => m.id === value);
 }
 
 /**
- * STUDIO LAB (`/lab`) — 5 High-Utility Client-Side Frontend, UI/UX & QA Workbench Tools:
- * Every module is independently lazy-loaded and produces real, copyable or downloadable output.
+ * CREATIVE LAB (`/lab`) — Interactive "Under-the-Hood" Architecture Showcase:
+ * Visitors directly test the live navigation, cursor loupe, material system,
+ * micro-animations, and 120 FPS HTML5 backdrop canvas powering AFLAN DOSSIER.
  */
 export const CreativeLabPage: React.FC = () => {
   const prefersReducedMotion = useReducedMotion();
@@ -124,30 +127,30 @@ export const CreativeLabPage: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const queryTool = searchParams.get('tool');
 
-  const [activeId, setActiveId] = useState<LabModuleId>(() =>
-    isValidLabModule(queryTool) ? queryTool : 'qa-inspector',
+  const [activeId, setActiveId] = useState<LabExhibitId>(() =>
+    isValidLabExhibit(queryTool) ? queryTool : 'navigasi',
   );
   const [resetNonce, setResetNonce] = useState<number>(0);
 
   useEffect(() => {
-    if (isValidLabModule(queryTool) && queryTool !== activeId) {
+    if (isValidLabExhibit(queryTool) && queryTool !== activeId) {
       setActiveId(queryTool);
     }
   }, [activeId, queryTool]);
 
-  const handleSelectModule = (nextId: LabModuleId) => {
+  const handleSelectExhibit = (nextId: LabExhibitId) => {
     setActiveId(nextId);
     if (searchParams.get('tool')) {
       setSearchParams({ tool: nextId }, { replace: true });
     }
   };
 
-  const activeModule =
-    LAB_MODULES.find((item) => item.id === activeId) ?? LAB_MODULES[0];
+  const activeExhibit =
+    LAB_EXHIBITS.find((item) => item.id === activeId) ?? LAB_EXHIBITS[0];
 
   return (
     <div className="w-full overflow-x-clip">
-      {/* Studio Lab Header + 5 Clear Purpose Selector Cards */}
+      {/* Editorial Dark Hero + Visual 5-Exhibit Selector Strip */}
       <section
         data-cursor-tone="dark"
         className="relative bg-[#241914] text-[#FAF6F0] pt-24 sm:pt-28 lg:pt-30 pb-10 sm:pb-12 px-5 sm:px-8 lg:px-10 2xl:px-12 overflow-hidden"
@@ -157,16 +160,17 @@ export const CreativeLabPage: React.FC = () => {
           <div className="flex items-center justify-between gap-4">
             <Reveal variant="up">
               <span className="font-mono text-[10px] sm:text-xs tracking-[0.2em] uppercase text-[#E5D0AE]">
-                COBA LANGSUNG · 5 ALAT HARIAN
+                CREATIVE LAB · DI BALIK LAYAR AFLAN DOSSIER
               </span>
             </Reveal>
 
             <div className="hidden sm:flex items-center gap-3">
-              <span className="font-mono text-[10.5px] tracking-[0.18em] text-[#E5D0AE]/85 tabular-nums">
-                {activeModule.code} / 05
+              <span className="font-mono text-[10.5px] tracking-[0.18em] text-[#E5D0AE]/85 tabular-nums inline-flex items-baseline gap-1">
+                <RollingNumber value={activeExhibit.code} />
+                <span>/ 05</span>
               </span>
               <div aria-hidden="true" className="flex items-center gap-1.5">
-                {LAB_MODULES.map((mod) => (
+                {LAB_EXHIBITS.map((mod) => (
                   <motion.span
                     key={`worm-${mod.id}`}
                     layout
@@ -190,24 +194,24 @@ export const CreativeLabPage: React.FC = () => {
                 className="font-serif text-3xl sm:text-4xl md:text-5xl font-light tracking-tight leading-[1.08] text-[#FAF6F0]"
                 lines={[
                   <>
-                    Studio <span className="italic text-metallic-champagne">Lab</span>
+                    Creative <span className="italic text-metallic-champagne">Lab</span>
                   </>,
                 ]}
               />
             </div>
             <Reveal variant="up" delay={0.08} className="lg:col-span-5">
               <p className="font-sans text-sm sm:text-base text-[#EFE6D8]/84 prose-editorial">
-                Lima alat nyata untuk kerja Frontend, UI/UX, dan QA langsung di browser — bisa dipakai harian, diuji, lalu disalin atau diunduh hasilnya.
+                Ruang coba langsung untuk seluruh sistem desain, transisi menu, kursor, mikro-interaksi, dan kanvas 120 FPS yang benar-benar dipakai di situs ini.
               </p>
             </Reveal>
           </div>
 
-          {/* Desktop 5-Card Workbench Selector (Icon + Title + Practical 1-Line Purpose) */}
+          {/* Desktop 5-Exhibit Selector Strip */}
           <nav
-            aria-label="Pilih alat Studio Lab"
+            aria-label="Pilih panggung Creative Lab"
             className="hidden lg:grid grid-cols-5 gap-2.5 pt-1"
           >
-            {LAB_MODULES.map((tab) => {
+            {LAB_EXHIBITS.map((tab) => {
               const Icon = tab.icon;
               const isActive = tab.id === activeId;
               return (
@@ -215,7 +219,7 @@ export const CreativeLabPage: React.FC = () => {
                   key={tab.id}
                   type="button"
                   {...specularProps}
-                  onClick={() => handleSelectModule(tab.id)}
+                  onClick={() => handleSelectExhibit(tab.id)}
                   aria-current={isActive ? 'page' : undefined}
                   className={`relative isolate text-left rounded-xl px-3.5 py-3.5 cursor-pointer transition-colors ${
                     isActive
@@ -246,7 +250,7 @@ export const CreativeLabPage: React.FC = () => {
                     </span>
                   </div>
                   <span className="relative z-10 block font-serif text-[15.5px] leading-snug font-medium truncate">
-                    {tab.label}
+                    {tab.shortTitle}
                   </span>
                   <span
                     className={`relative z-10 block font-sans text-[11px] leading-snug mt-1 line-clamp-1 ${
@@ -260,28 +264,30 @@ export const CreativeLabPage: React.FC = () => {
             })}
           </nav>
 
-          {/* Mobile & Tablet Clean Horizontal Chip Scroller */}
+          {/* Mobile & Tablet Horizontal Scroll Strip (`-mx-5 px-5 overflow-x-auto no-scrollbar`) */}
           <nav
-            aria-label="Pilih alat Studio Lab"
-            className="lg:hidden flex items-center gap-2 overflow-x-auto scrollbar-hide pb-0.5 pt-1"
+            aria-label="Pilih panggung Creative Lab"
+            className="lg:hidden -mx-5 px-5 flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5 pt-1"
           >
-            {LAB_MODULES.map((tab) => {
+            {LAB_EXHIBITS.map((tab) => {
               const Icon = tab.icon;
               const isActive = tab.id === activeId;
               return (
                 <button
                   key={tab.id}
                   type="button"
-                  onClick={() => handleSelectModule(tab.id)}
+                  onClick={() => handleSelectExhibit(tab.id)}
                   aria-current={isActive ? 'page' : undefined}
-                  className={`shrink-0 inline-flex items-center gap-2 min-h-[42px] px-3.5 py-1.5 rounded-full border font-mono text-[10.5px] tracking-[0.12em] uppercase transition-colors cursor-pointer ${
+                  className={`shrink-0 inline-flex items-center gap-2 min-h-[44px] px-3.5 py-1.5 rounded-full border font-mono text-[10.5px] tracking-[0.12em] uppercase transition-colors cursor-pointer ${
                     isActive
                       ? 'bg-[#E5D0AE] text-[#241914] border-[#E5D0AE] font-medium'
                       : 'bg-[#302119]/85 text-[#EFE6D8]/85 border-[#4B3529] hover:border-[#E5D0AE]/45'
                   }`}
                 >
                   <Icon className="size-3.5 shrink-0" />
-                  <span className="whitespace-nowrap">{tab.label}</span>
+                  <span className="whitespace-nowrap">
+                    {tab.code} · {tab.shortTitle}
+                  </span>
                 </button>
               );
             })}
@@ -296,56 +302,55 @@ export const CreativeLabPage: React.FC = () => {
         tone="dark"
       />
 
-      {/* Spacious Active Workbench Stage */}
+      {/* Active Visual Exhibit Stage */}
       <section
         data-cursor-tone="dark"
         className="relative bg-[#302119] text-[#FAF6F0] pt-8 sm:pt-12 pb-[calc(6rem+env(safe-area-inset-bottom))] xl:pb-16 px-5 sm:px-8 lg:px-10 2xl:px-12 min-h-[64svh] overflow-hidden"
       >
         <CalmBackdrop variant="drafting-nodes" tone="dark" opacity={0.42} />
         <div className="relative z-10 max-w-[1280px] 2xl:max-w-[1400px] mx-auto space-y-5">
-          {/* Active Tool Context Bar + Reset Action */}
+          {/* Active Exhibit Context Bar + Reset */}
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="space-y-0.5 max-w-3xl">
+            <div className="space-y-0.5 max-w-3xl min-w-0">
               <p className="font-mono text-[10px] tracking-[0.18em] uppercase text-[#E5D0AE] tabular-nums">
-                ALAT {activeModule.code} · {activeModule.label}
+                ARSITEKTUR {activeExhibit.code} · {activeExhibit.label}
               </p>
               <p className="font-sans text-xs sm:text-sm text-[#EFE6D8]/84 leading-relaxed">
-                {activeModule.hint}
+                {activeExhibit.hint}
               </p>
             </div>
 
             <button
               type="button"
               onClick={() => setResetNonce((n) => n + 1)}
-              className="btn-atelier-ghost shrink-0 inline-flex items-center gap-1.5 min-h-[38px] px-3.5 py-1.5 rounded-full border border-[#E5D0AE]/30 bg-[#241914]/80 text-[#E5D0AE] hover:border-[#E5D0AE] hover:text-[#FAF6F0] font-mono text-[10px] tracking-[0.14em] uppercase transition-colors cursor-pointer"
+              className="btn-atelier-ghost shrink-0 inline-flex items-center gap-1.5 min-h-[40px] px-3.5 py-1.5 rounded-full border border-[#E5D0AE]/30 bg-[#241914]/80 text-[#E5D0AE] hover:border-[#E5D0AE] hover:text-[#FAF6F0] font-mono text-[10px] tracking-[0.14em] uppercase transition-colors cursor-pointer"
             >
               <RotateCcw className="size-3.5" aria-hidden="true" />
-              <span>Reset Alat</span>
+              <span>Atur Ulang</span>
             </button>
           </div>
 
           <AnimatePresence mode="wait">
             <motion.div
               key={`${activeId}-${resetNonce}`}
-              {...specularProps}
               initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
               exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -6 }}
               transition={{ duration: 0.2, ease: EASE_LUXURY }}
-              className="surface-atelier-bevel specular-card rounded-2xl p-4 sm:p-6 md:p-8"
+              className="rounded-2xl border border-[#E5D0AE]/18 bg-[#281C16] p-4 sm:p-6 md:p-7 shadow-[inset_0_1px_0_rgba(229,208,174,0.16),0_14px_32px_-14px_rgba(10,6,4,0.52)]"
             >
               <Suspense
                 fallback={
-                  <div className="min-h-[380px] flex items-center justify-center font-mono text-[11px] tracking-[0.2em] uppercase text-[#E5D0AE]/75">
-                    MEMUAT ALAT {activeModule.code} · STUDIO LAB
+                  <div className="min-h-[360px] flex items-center justify-center font-mono text-[11px] tracking-[0.2em] uppercase text-[#E5D0AE]/75">
+                    MEMUAT EXHIBIT {activeExhibit.code} · CREATIVE LAB
                   </div>
                 }
               >
-                {activeId === 'qa-inspector' && <QaLayoutInspectorExhibit />}
-                {activeId === 'media-compare' && <MediaCompareSliderExhibit />}
-                {activeId === 'wcag-contrast' && <WcagContrastExhibit />}
-                {activeId === 'motion-physics' && <MotionPhysicsExhibit />}
-                {activeId === 'fluid-type' && <FluidTypographyExhibit />}
+                {activeId === 'navigasi' && <LabNavigationExhibit />}
+                {activeId === 'kursor' && <LabCursorSurfaceExhibit />}
+                {activeId === 'material' && <LabDesignSystemExhibit />}
+                {activeId === 'gerak' && <LabMotionScrollExhibit />}
+                {activeId === 'kanvas' && <LabBackdropCanvasExhibit />}
               </Suspense>
             </motion.div>
           </AnimatePresence>

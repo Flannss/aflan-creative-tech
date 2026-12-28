@@ -73,8 +73,8 @@ export const personalData = {
       summary:
         'Dipercaya mengoordinasi Bidang Kaderisasi HMPSTI bersama 3 staff dan 4 anggota aktif. Peran saya lebih banyak di balik layar—membantu menyusun struktur tim, merapikan konsep dasar kegiatan, mengawasi persiapan, dan turun membantu seperlunya agar rekan-rekan panitia bisa menjalankan acara dengan tenang.',
       highlights: [
-        'Bonding & Upgrading HMPSTI 2026 (12 April 2026 · Vila Gudel Baturraden): ikut menyiapkan alur dasar, briefing lokasi, dan mendampingi pelaksanaan bersama tim',
-        'Forum Evaluasi Kinerja HMPSTI (Swadaya Internal): ikut menyusun tata tertib diskusi terarah tanpa menyerang pribadi agar evaluasi berjalan kondusif',
+        'Bonding & Upgrading HMPSTI 2026 (12 April 2026 · Vila Gudel Baturraden): ikut menyiapkan alur dasar, briefing lokasi, dan mendampingi persiapan panitia untuk penguatan kekompakan pengurus',
+        'Forum Evaluasi Kinerja HMPSTI (Periode 2026/2027): ikut menyusun tata tertib diskusi objektif tanpa menyerang pribadi agar evaluasi tiap bidang berjalan kondusif',
         'Malam Keakraban TI 2026 "ITERATION" (17–18 Oktober 2026 · Villa Symphony Baturraden): Penanggung Jawab Acara di balik layar sementara eksekusi lapangan dipimpin Ketua Pelaksana (Daffa Maulana) bersama seluruh divisi',
       ],
     },
@@ -164,7 +164,7 @@ export const navigationRoutes: NavRoute[] = [
     label: 'Journey',
     shortLabel: 'JOURNEY',
     path: '/journey',
-    subtitle: 'Puskomedia, HMPSTI, SatuRuang, GT Computer & Amikom',
+    subtitle: 'Puskomedia, HMPSTI, Satu Ruang, GT Computer & Amikom',
   },
   {
     index: '04',
@@ -178,14 +178,14 @@ export const navigationRoutes: NavRoute[] = [
     label: 'Projects',
     shortLabel: 'PROJECTS',
     path: '/projects',
-    subtitle: 'Kompresor Media, SatuRuang, SOMASII & ASIS Builder',
+    subtitle: 'ASIS Builder, Kompresor Media, Satu Ruang & SOMASII',
   },
   {
     index: '06',
     label: 'Lab',
     shortLabel: 'LAB',
     path: '/lab',
-    subtitle: '5 alat interaktif UI, kompresi WebP & QA browser',
+    subtitle: '5 exhibit interaktif navigasi, kursor, material & kanvas 120 FPS',
   },
   {
     index: '07',

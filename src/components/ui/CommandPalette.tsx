@@ -55,7 +55,7 @@ const ROUTE_ENGLISH_ALIASES: Record<string, string> = {
   '/journey': 'journey experience linimasa riwayat',
   '/skills': 'skills keahlian stack',
   '/projects': 'projects karya arsip',
-  '/lab': 'lab creative-lab workbench motion eksperimen qa webp wcag clamp fluid typography',
+  '/lab': 'lab creative-lab arsitektur navigasi transisi kursor loupe material warna tipografi odometer gerak kanvas 120fps',
   '/games': 'games arcade catur chess chronos drift velvet rally lumina prism optik tempo pulse refleks ai online 1v1',
   '/achievements': 'honors achievements sertifikasi ccna jpmba',
   '/contact': 'contact hubungi email whatsapp',
@@ -213,42 +213,42 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
         },
       },
       {
-        id: 'action-open-qa-lab',
+        id: 'action-open-lab-navigasi',
         group: 'QUICK ACTIONS',
-        title: 'Buka QA X-Ray Loupe (Studio Lab)',
-        subtitle: 'Uji bug vs perbaikan layout di 3 ukuran layar',
+        title: 'Navigasi & Transisi Menu (Creative Lab)',
+        subtitle: 'Coba Bubble Tab persisten & transisi Silk Veil 310ms',
         badge: 'LAB',
-        keywords: 'qa x-ray loupe lab inspector layout bug audit',
+        keywords: 'navigasi navbar transisi silk veil bubble tab lab',
         prefetchPath: '/lab',
         onSelect: () => {
           closePalette(true);
-          navigate('/lab?tool=qa-inspector');
+          navigate('/lab?tool=navigasi');
         },
       },
       {
-        id: 'action-open-webp-lab',
+        id: 'action-open-lab-material',
         group: 'QUICK ACTIONS',
-        title: 'Kompresor Gambar Nyata (Studio Lab)',
-        subtitle: 'Optimasi WebP, JPEG, PNG & resize lokal di browser',
+        title: 'Palet Warna & 4 Material (Creative Lab)',
+        subtitle: 'Salin hex Roasted Chocolate & komparator permukaan CSS',
         badge: 'LAB',
-        keywords: 'kompresor webp jpeg png resize gambar foto canvas compress lab',
+        keywords: 'warna palet material tipografi permukaan hex design system lab',
         prefetchPath: '/lab',
         onSelect: () => {
           closePalette(true);
-          navigate('/lab?tool=media-compare');
+          navigate('/lab?tool=material');
         },
       },
       {
-        id: 'action-open-fluid-lab',
+        id: 'action-open-lab-kanvas',
         group: 'QUICK ACTIONS',
-        title: 'Kalkulator Fluid Clamp (Studio Lab)',
-        subtitle: 'Hitung skala CSS clamp() & kelas Tailwind dengan simulator layar',
+        title: 'Kanvas Latar 120 FPS (Creative Lab)',
+        subtitle: 'Coba 4 motif HTML5 2D: Meridian, Silk, Lattice & Topo',
         badge: 'LAB',
-        keywords: 'fluid clamp tipografi font skala css tailwind responsive lab',
+        keywords: 'kanvas canvas backdrop 120fps meridian silk lattice topo lab',
         prefetchPath: '/lab',
         onSelect: () => {
           closePalette(true);
-          navigate('/lab?tool=fluid-type');
+          navigate('/lab?tool=kanvas');
         },
       },
       {

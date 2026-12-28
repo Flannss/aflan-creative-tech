@@ -332,7 +332,7 @@ const ProjectCaseStudyContent: React.FC<ProjectCaseStudyContentProps> = ({
                     data-cursor="view"
                     className="btn-atelier-primary organic-shimmer group inline-flex items-center gap-2 min-h-[44px] px-5 py-2.5 rounded-full bg-champagne text-obsidian font-mono text-xs tracking-[0.18em] uppercase font-medium hover:bg-ivory transition-all"
                   >
-                    <KineticLabel>Buka Studio Lab</KineticLabel>
+                    <KineticLabel>Buka Creative Lab</KineticLabel>
                     <ArrowUpRight
                       className="size-4 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 motion-reduce:transform-none"
                       aria-hidden="true"
@@ -493,6 +493,15 @@ const ProjectCaseStudyContent: React.FC<ProjectCaseStudyContentProps> = ({
                   </p>
                   <p className="font-serif text-lg sm:text-xl text-espresso mt-1.5 leading-snug">
                     {project.role}
+                  </p>
+                </div>
+
+                <div className="relative z-10 pt-5 border-t border-espresso/15">
+                  <p className="text-[10px] md:text-xs font-mono uppercase tracking-[0.15em] font-medium text-mocha">
+                    MASALAH &amp; KONTEKS
+                  </p>
+                  <p className="font-sans text-sm text-espresso/85 mt-2 leading-[1.7]">
+                    {project.problemContext}
                   </p>
                 </div>
 

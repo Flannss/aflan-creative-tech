@@ -30,9 +30,9 @@ const CAPABILITY_ITEMS: readonly CapabilityItem[] = [
     title: 'Frontend & UI/UX',
     lineOne: 'React, TypeScript, Tailwind CSS, dan tata letak responsif di tiga ukuran layar.',
     lineTwo: 'Fokus pada komponen bersih, kontras nyaman dibaca, serta animasi GPU 60–120 FPS.',
-    proofPill: '60–120 FPS Lab',
+    proofPill: '60–144 FPS Lab',
     proofRoute: '/lab',
-    proofLabel: 'Coba di Studio Lab',
+    proofLabel: 'Coba di Creative Lab',
     accentBar: 'bg-[#8A6D4B]',
   },
   {
@@ -58,9 +58,9 @@ const CAPABILITY_ITEMS: readonly CapabilityItem[] = [
   {
     code: '04',
     title: 'Studio & Tim',
-    lineOne: 'Ikut mendirikan SatuRuang Creative untuk proyek web & visual, serta memimpin Kaderisasi HMPSTI.',
+    lineOne: 'Developer di Satu Ruang Creative untuk proyek web & visual, serta mengoordinasi Bidang Kaderisasi HMPSTI.',
     lineTwo: 'Terbiasa kolaborasi lintas divisi dari spesifikasi sistem hingga rilis nyata.',
-    proofPill: 'SatuRuang & HMPSTI',
+    proofPill: 'Satu Ruang & HMPSTI',
     proofRoute: '/journey',
     proofLabel: 'Lihat Linimasa',
     accentBar: 'bg-[#8A6D4B]',
