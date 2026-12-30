@@ -39,6 +39,10 @@ function shortestSignedDelta(itemIndex: number, currentFloat: number, count: num
   return diff;
 }
 
+function clampValue(val: number, min: number, max: number): number {
+  return Math.max(min, Math.min(max, val));
+}
+
 interface CardVisualProps {
   project: ProjectEntry;
   eager?: boolean;
@@ -64,7 +68,7 @@ const SpatialMediaPlate: React.FC<CardVisualProps> = ({ project, eager = false }
           loading={eager ? 'eager' : 'lazy'}
           decoding="async"
           style={{ objectPosition: project.previewObjectPosition ?? 'center' }}
-          className="max-h-[118px] sm:max-h-[144px] w-auto object-contain select-none pointer-events-none"
+          className="max-h-[122px] sm:max-h-[146px] w-auto object-contain select-none pointer-events-none"
         />
       </div>
     );
@@ -89,12 +93,13 @@ const SpatialMediaPlate: React.FC<CardVisualProps> = ({ project, eager = false }
 };
 
 /**
- * Pure CSS 3D `SPASIAL` Project Exhibition Ring (100% DOM + GPU CSS transforms):
- * - Desktop (`>= 768px`): Curved 3D exhibition ring using `perspective: 1200px` + `preserve-3d`
- *   with `Ombry`-inspired input-driven stillness (0 idle RAF ticks) and damped-inertia drag.
- * - Adaptive geometry across 0, 1, 2, and 3+ filtered projects so cards never collide or clip.
- * - Mobile (`< 768px`): Ergonomic horizontal swipe 3D perspective carousel with `overflow-x-clip`
- *   and `touch-action: pan-y` so vertical page scroll stays native.
+ * Pure CSS 3D `SPASIAL` Depth-Sorted Coverflow Arc (100% DOM + GPU CSS transforms):
+ * - Eliminates Z-plane piercing by projecting each card with `perspective(1200px)` in a flat
+ *   depth-sorted stacking stage (`zIndex = 50 - round(|offset| * 10)`), wide lateral spread,
+ *   and rear-card culling (`opacity = 0` beyond `|offset| > 1.65`, `pointerEvents = 'none'` beyond `1.45`).
+ * - Input-driven stillness (`Ombry`): 0 idle RAF ticks, damped inertia (`0.92`) on drag release,
+ *   and `touch-action: pan-y` so vertical scroll never traps.
+ * - Handles `0`, `1`, `2`, and `3+` filtered items cleanly + ergonomic mobile swipe carousel `<768px`.
  */
 export const SpatialProjectsRing: React.FC<SpatialProjectsRingProps> = ({
   projects,
@@ -104,6 +109,7 @@ export const SpatialProjectsRing: React.FC<SpatialProjectsRingProps> = ({
 }) => {
   const prefersReducedMotion = useReducedMotion();
   const isTabletOrDesktop = useMediaQuery('(min-width: 768px)');
+  const isLargeDesktop = useMediaQuery('(min-width: 1024px)');
   const count = projects.length;
 
   const [activeIdx, setActiveIdx] = useState<number>(0);
@@ -113,7 +119,7 @@ export const SpatialProjectsRing: React.FC<SpatialProjectsRingProps> = ({
   const safeActiveIdx = count > 0 ? Math.min(activeIdx, count - 1) : 0;
   const activeProject = projects[safeActiveIdx] ?? null;
 
-  // Direct DOM refs for 60–120 FPS CSS 3D desktop updates (0 React re-renders during drag/inertia)
+  // Direct DOM refs for 60–120 FPS updates (0 React re-renders during drag/inertia)
   const cardRefs = useRef<Array<HTMLDivElement | null>>([]);
   const floatIndexRef = useRef<number>(0);
   const targetIndexRef = useRef<number | null>(0);
@@ -135,52 +141,60 @@ export const SpatialProjectsRing: React.FC<SpatialProjectsRingProps> = ({
     (currentFloat: number) => {
       if (count <= 0) return;
 
+      const cardSpread = isLargeDesktop ? 360 : 300;
+
       for (let i = 0; i < count; i += 1) {
         const el = cardRefs.current[i];
         if (!el) continue;
 
         if (count === 1) {
-          el.style.transform = 'translate3d(0px, 0px, 0px) rotateY(0deg) scale(1)';
+          el.style.transform =
+            'perspective(1200px) translate3d(0px, 0px, 0px) rotateY(0deg) scale(1)';
           el.style.opacity = '1';
           el.style.zIndex = '50';
           el.style.pointerEvents = 'auto';
+          el.style.visibility = 'visible';
           continue;
         }
 
         if (count === 2) {
-          const rel = i - currentFloat;
-          const absRel = Math.abs(rel);
-          const tx = rel * 245;
-          const tz = -absRel * 60;
-          const rotY = -rel * 14;
-          const scale = Math.max(0.88, 1 - absRel * 0.08);
-          const opacity = Math.max(0.55, 1 - absRel * 0.3);
-          el.style.transform = `translate3d(${tx.toFixed(1)}px, 0px, ${tz.toFixed(1)}px) rotateY(${rotY.toFixed(2)}deg) scale(${scale.toFixed(3)})`;
+          const offset = i - currentFloat;
+          const absOffset = Math.abs(offset);
+          const x = offset * (isLargeDesktop ? 345 : 290);
+          const z = -absOffset * 120;
+          const rotY = clampValue(-offset * 20, -28, 28);
+          const scale = Math.max(0.84, 1 - absOffset * 0.12);
+          const opacity = Math.max(0.48, 1 - absOffset * 0.36);
+
+          el.style.transform = `perspective(1200px) translate3d(${x.toFixed(1)}px, 0px, ${z.toFixed(1)}px) rotateY(${rotY.toFixed(2)}deg) scale(${scale.toFixed(3)})`;
           el.style.opacity = opacity.toFixed(3);
-          el.style.zIndex = String(Math.round(50 - absRel * 15));
+          el.style.zIndex = String(50 - Math.round(absOffset * 10));
           el.style.pointerEvents = 'auto';
+          el.style.visibility = 'visible';
           continue;
         }
 
-        const rel = shortestSignedDelta(i, currentFloat, count);
-        const absRel = Math.abs(rel);
-        const stepDeg = count === 3 ? 34 : count === 4 ? 31 : 29;
-        const rad = (rel * stepDeg * Math.PI) / 180;
-        const radius = count === 3 ? 520 : 580;
+        // Clean Depth-Sorted Curved Coverflow Arc for 3+ projects (Zero Z-intersection)
+        const offset = shortestSignedDelta(i, currentFloat, count);
+        const absOffset = Math.abs(offset);
 
-        const tx = Math.sin(rad) * radius * 0.78;
-        const tz = (Math.cos(rad) - 1) * radius * 0.65;
-        const rotY = -rel * (count >= 4 ? 23 : 20);
-        const scale = Math.max(0.76, 1 - absRel * 0.11);
-        const opacity = absRel > 2.05 ? 0 : Math.max(0.24, 1 - absRel * 0.34);
+        // Smooth curved spread pushes flanking cards cleanly outside the front card width
+        const x = Math.tanh(offset * 0.78) * cardSpread * 1.48;
+        const z = -absOffset * 140;
+        const scale = Math.max(0.76, 1 - absOffset * 0.14);
+        const rotY = clampValue(-offset * 24, -36, 36);
+        const opacity =
+          absOffset > 1.65 ? 0 : Math.max(0.32, 1 - absOffset * 0.42);
+        const zIndex = 50 - Math.round(absOffset * 10);
 
-        el.style.transform = `translate3d(${tx.toFixed(1)}px, 0px, ${tz.toFixed(1)}px) rotateY(${rotY.toFixed(2)}deg) scale(${scale.toFixed(3)})`;
+        el.style.transform = `perspective(1200px) translate3d(${x.toFixed(1)}px, 0px, ${z.toFixed(1)}px) rotateY(${rotY.toFixed(2)}deg) scale(${scale.toFixed(3)})`;
         el.style.opacity = opacity.toFixed(3);
-        el.style.zIndex = String(Math.round(50 - absRel * 10));
-        el.style.pointerEvents = absRel > 1.75 ? 'none' : 'auto';
+        el.style.zIndex = String(zIndex);
+        el.style.pointerEvents = absOffset > 1.45 ? 'none' : 'auto';
+        el.style.visibility = absOffset > 1.75 ? 'hidden' : 'visible';
       }
     },
-    [count],
+    [count, isLargeDesktop],
   );
 
   const stopPhysics = useCallback(() => {
@@ -196,7 +210,7 @@ export const SpatialProjectsRing: React.FC<SpatialProjectsRingProps> = ({
       const snapped =
         count >= 3
           ? wrapIndex(Math.round(floatVal), count)
-          : Math.max(0, Math.min(count - 1, Math.round(floatVal)));
+          : clampValue(Math.round(floatVal), 0, count - 1);
       setActiveIdx((prev) => (prev === snapped ? prev : snapped));
     },
     [count],
@@ -249,7 +263,7 @@ export const SpatialProjectsRing: React.FC<SpatialProjectsRingProps> = ({
             const nearest =
               count >= 3
                 ? Math.round(floatIndexRef.current)
-                : Math.max(0, Math.min(count - 1, Math.round(floatIndexRef.current)));
+                : clampValue(Math.round(floatIndexRef.current), 0, count - 1);
             targetIndexRef.current = nearest;
             velocityRef.current = 0;
           }
@@ -275,7 +289,7 @@ export const SpatialProjectsRing: React.FC<SpatialProjectsRingProps> = ({
     (nextIdx: number, dirHint?: 1 | -1) => {
       if (count <= 0) return;
       const clamped =
-        count >= 3 ? wrapIndex(nextIdx, count) : Math.max(0, Math.min(count - 1, nextIdx));
+        count >= 3 ? wrapIndex(nextIdx, count) : clampValue(nextIdx, 0, count - 1);
       if (dirHint) {
         setMobileDirection(dirHint);
       } else {
@@ -314,8 +328,7 @@ export const SpatialProjectsRing: React.FC<SpatialProjectsRingProps> = ({
     (delta: 1 | -1) => {
       if (count <= 1) return;
       if (count === 2) {
-        const next = safeActiveIdx === 0 ? 1 : 0;
-        navigateToIndex(next, delta);
+        navigateToIndex(safeActiveIdx === 0 ? 1 : 0, delta);
         return;
       }
       navigateToIndex(wrapIndex(safeActiveIdx + delta, count), delta);
@@ -323,7 +336,7 @@ export const SpatialProjectsRing: React.FC<SpatialProjectsRingProps> = ({
     [count, navigateToIndex, safeActiveIdx],
   );
 
-  // Sync card layout when project list changes (e.g. category/search filter applied)
+  // Re-sync deterministic rest layout on list filter/breakpoint change
   useEffect(() => {
     stopPhysics();
     const clamped = count > 0 ? Math.min(safeActiveIdx, count - 1) : 0;
@@ -363,10 +376,10 @@ export const SpatialProjectsRing: React.FC<SpatialProjectsRingProps> = ({
       dragMovedRef.current = true;
     }
 
-    const indexShift = -dx / 260;
+    const indexShift = -dx / 280;
     floatIndexRef.current += indexShift;
     if (count === 2) {
-      floatIndexRef.current = Math.max(-0.2, Math.min(1.2, floatIndexRef.current));
+      floatIndexRef.current = clampValue(floatIndexRef.current, -0.2, 1.2);
     }
 
     velocityRef.current = (indexShift / dtMs) * 16.67;
@@ -390,7 +403,7 @@ export const SpatialProjectsRing: React.FC<SpatialProjectsRingProps> = ({
       const nearest =
         count >= 3
           ? Math.round(floatIndexRef.current)
-          : Math.max(0, Math.min(count - 1, Math.round(floatIndexRef.current)));
+          : clampValue(Math.round(floatIndexRef.current), 0, count - 1);
       targetIndexRef.current = nearest;
       velocityRef.current = 0;
     }
@@ -440,7 +453,7 @@ export const SpatialProjectsRing: React.FC<SpatialProjectsRingProps> = ({
       <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[10px] tracking-[0.18em] uppercase text-[#B9A38A]">
         <span className="inline-flex items-center gap-2 text-[#E5D0AE]">
           <Rotate3d className="size-3.5 shrink-0" aria-hidden="true" />
-          <span>MODE SPASIAL · CSS 3D</span>
+          <span>MODE SPASIAL · KURVA 3D</span>
         </span>
         <span className="hidden md:inline">
           {count > 1
@@ -452,31 +465,26 @@ export const SpatialProjectsRing: React.FC<SpatialProjectsRingProps> = ({
         </span>
       </div>
 
-      {/* DESKTOP (`>= 768px`): Pure CSS 3D Curved Exhibition Ring */}
+      {/* DESKTOP (`>= 768px`): Zero-Collision Depth-Sorted Curved 3D Exhibition Arc */}
       {isTabletOrDesktop ? (
         <div
           onPointerDown={handleStagePointerDown}
           onPointerMove={handleStagePointerMove}
           onPointerUp={finishDesktopDrag}
           onPointerCancel={finishDesktopDrag}
-          style={{
-            perspective: '1200px',
-            touchAction: 'pan-y',
-          }}
-          className={`relative w-full h-[380px] lg:h-[420px] overflow-x-clip flex items-center justify-center rounded-2xl border border-[#E5D0AE]/14 bg-linear-to-b from-[#241914] via-[#1E1410] to-[#241914] select-none ${
+          style={{ touchAction: 'pan-y' }}
+          className={`relative w-full min-h-[430px] lg:min-h-[470px] overflow-x-clip flex items-center justify-center rounded-2xl border border-[#E5D0AE]/14 bg-linear-to-b from-[#241914] via-[#1C120E] to-[#241914] select-none ${
             count > 1 ? (isDragging ? 'cursor-grabbing' : 'cursor-grab') : 'cursor-default'
           }`}
         >
-          {/* Subtle Architectural Floor Hairline Arc */}
+          {/* Subtle Architectural Stage Hairline */}
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-10 bottom-6 h-px bg-linear-to-r from-transparent via-[#E5D0AE]/20 to-transparent"
+            className="pointer-events-none absolute inset-x-10 bottom-7 h-px bg-linear-to-r from-transparent via-[#E5D0AE]/20 to-transparent"
           />
 
-          <div
-            style={{ transformStyle: 'preserve-3d' }}
-            className="relative w-[360px] lg:w-[440px] h-[300px] lg:h-[340px]"
-          >
+          {/* Flat Stacking Stage Ensures Strict `zIndex` Depth Sorting (Zero Z-Plane Intersection) */}
+          <div className="relative w-[340px] lg:w-[410px] h-[320px] lg:h-[360px]">
             {projects.map((project, idx) => {
               const isFront = idx === safeActiveIdx;
               return (
@@ -500,8 +508,8 @@ export const SpatialProjectsRing: React.FC<SpatialProjectsRingProps> = ({
                   data-cursor-label={isFront ? 'closer' : 'Fokus'}
                   className={`absolute inset-0 rounded-2xl border bg-[#241914] overflow-hidden flex flex-col will-change-[transform,opacity] transition-[border-color,box-shadow] duration-250 cursor-pointer ${
                     isFront
-                      ? 'border-[#E5D0AE]/55 shadow-[0_22px_46px_-18px_rgba(8,4,2,0.82)]'
-                      : 'border-[#E5D0AE]/18 hover:border-[#E5D0AE]/40'
+                      ? 'border-[#E5D0AE]/60 shadow-[0_24px_48px_-18px_rgba(8,4,2,0.86)]'
+                      : 'border-[#E5D0AE]/16 hover:border-[#E5D0AE]/42'
                   }`}
                 >
                   <div className="bezel-window-bar shrink-0">
@@ -513,11 +521,16 @@ export const SpatialProjectsRing: React.FC<SpatialProjectsRingProps> = ({
                     </span>
                   </div>
 
-                  <div className="flex-1 min-h-0 p-2.5 sm:p-3 bg-[#1B120E]">
+                  <div className="flex-1 min-h-0 p-3 bg-[#1B120E]">
                     <SpatialMediaPlate project={project} eager={idx === 0} />
                   </div>
 
-                  <div className="px-4 py-2.5 bg-[#241914] border-t border-[#E5D0AE]/12 flex items-center justify-between gap-3">
+                  {/* Crisp Metadata Emphasized Strictly on Front Card (Subdued on Flanks) */}
+                  <div
+                    className={`px-4 py-3 bg-[#241914] border-t border-[#E5D0AE]/12 flex items-center justify-between gap-3 transition-opacity duration-250 ${
+                      isFront ? 'opacity-100' : 'opacity-45'
+                    }`}
+                  >
                     <div className="min-w-0">
                       <p className="font-serif text-base lg:text-lg font-light text-[#FAF6F0] truncate">
                         {project.title}
@@ -536,7 +549,7 @@ export const SpatialProjectsRing: React.FC<SpatialProjectsRingProps> = ({
           </div>
         </div>
       ) : (
-        /* MOBILE (`< 768px`): Ergonomic 3D Perspective Swipe Carousel (0 Overflow at 360px) */
+        /* MOBILE (`< 768px`): Ergonomic 3D Perspective Swipe Stage (0 Overflow at 360px) */
         <div
           style={{ perspective: '1000px', touchAction: 'pan-y' }}
           onTouchStart={(e) => {

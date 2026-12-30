@@ -8,65 +8,75 @@ import { ScrollScrubStage } from '@/components/motion/ScrollScrubStage';
 import { EASE_LUXURY } from '@/utils/motion';
 import { prefetchRoute } from '@/utils/routePrefetch';
 
-interface SiteGuideItem {
+interface PrimaryDoorway {
   index: string;
   label: string;
-  shortNote: string;
+  routeNote: string;
+  description: string;
+  proofHighlight: string;
+  to: string;
+}
+
+interface SecondaryLedgerItem {
+  index: string;
+  label: string;
+  routeNote: string;
   description: string;
   to: string;
 }
 
-const SITE_GUIDE_ITEMS: readonly SiteGuideItem[] = [
+const PRIMARY_DOORWAYS: readonly PrimaryDoorway[] = [
   {
     index: '01',
     label: 'Karya & Studi Kasus',
-    shortNote: '/projects',
+    routeNote: '/projects',
     description:
-      'Proyek web, aplikasi mobile, studio tim, dan catatan jujur proses pembuatannya.',
+      'Pilihan produk web, aplikasi mobile, studio tim, dan catatan jujur proses pembuatannya.',
+    proofHighlight: 'ASIS Builder · Kompresor Media · Satu Ruang · SOMASII',
     to: '/projects',
   },
   {
     index: '02',
     label: 'Perjalanan & Tim',
-    shortNote: '/journey',
+    routeNote: '/journey',
     description:
-      'Kuliah Amikom, magang PT Puskomedia, Kaderisasi HMPSTI, dan tim Satu Ruang.',
+      'Urutan kuliah Amikom TI24A, magang PT Puskomedia, Kaderisasi HMPSTI, hingga tim studio.',
+    proofHighlight: 'PT Puskomedia · 3 Proker HMPSTI · 5 Peran Satu Ruang',
     to: '/journey',
   },
+] as const;
+
+const SECONDARY_LEDGERS: readonly SecondaryLedgerItem[] = [
   {
     index: '03',
     label: 'Keahlian & Arsip',
-    shortNote: '/skills · /honors',
+    routeNote: '/skills · /honors',
     description:
-      'Alat harian yang dipakai langsung beserta sertifikat CCNA, magang, dan PDF jurnal.',
+      'Alat harian yang dipakai langsung beserta sertifikat CCNA, magang, dan PDF jurnal JPMBA.',
     to: '/skills',
   },
   {
     index: '04',
     label: 'Creative Lab',
-    shortNote: '/lab',
+    routeNote: '/lab',
     description:
-      'Ruang bedah fitur, tipografi, kursor, transisi, dan kanvas 120 FPS di web ini.',
+      'Ruang uji langsung transisi rute, kursor reticle, sistem warna, efek scroll, dan kanvas 120 FPS.',
     to: '/lab',
   },
   {
     index: '05',
     label: 'Selingan Games',
-    shortNote: '/games',
+    routeNote: '/games',
     description:
       'Lima mini-game browser ringan sebagai latihan logika interaksi dan kanvas 2D.',
     to: '/games',
   },
 ] as const;
 
-const FAN_ROTATIONS = [-2.4, -1.2, 0, 1.2, 2.4] as const;
-const FAN_OFFSETS_X = [14, 7, 0, -7, -14] as const;
-
 /**
- * Mid-Home Editorial Orientation Band ("Tentang Web Ini & Apa Saja di Dalamnya"):
- * - Tight asymmetric header with hand-drawn SVG ink-pen underline beneath a key phrase.
- * - Balanced 5-column `Cards Fan Out` editorial index strip (`grid-cols-1 sm:grid-cols-2 lg:grid-cols-5`)
- *   with uniform internal rhythm, zero awkward row-2 vertical voids, and stationary hover hitboxes.
+ * Mid-Home Asymmetric 2-Tier Editorial Bento ("Tentang Web Ini & Apa Saja di Dalamnya"):
+ * - Breaks uniform 5-box monotony into 2 spacious primary recruiter doorways above a sleek
+ *   3-column hairline ledger strip, preserving the hand-drawn SVG ink underline on the heading.
  */
 export const PinnedCapabilitiesTrack: React.FC = () => {
   const prefersReducedMotion = useReducedMotion();
@@ -172,83 +182,100 @@ export const PinnedCapabilitiesTrack: React.FC = () => {
           </div>
         </div>
 
-        {/* Balanced 5-Column Cards Fan Out Strip ("Apa Saja yang Ada di Sini?") */}
+        {/* Varied 2-Tier Asymmetric Editorial Bento ("Apa Saja yang Ada di Sini?") */}
         <div className="space-y-4">
           <div className="flex items-center justify-between gap-3">
             <p className="font-mono text-[11px] tracking-[0.18em] uppercase text-[#7A5C3E]">
               APA SAJA YANG ADA DI SINI?
             </p>
             <span className="hidden sm:inline font-mono text-[10px] tracking-[0.14em] uppercase text-[#8A6D4B]">
-              PILIH HALAMAN UNTUK MULAI
+              2 PINTU UTAMA · 3 RUANG EKSPLORASI
             </span>
           </div>
 
           <ScrollScrubStage mode="tilt-flatten">
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 border-y border-[#7A5C3E]/24 divide-y sm:divide-y-0 lg:divide-x divide-[#7A5C3E]/16 items-stretch">
-              {SITE_GUIDE_ITEMS.map((item, idx) => {
-                const isLastOddSm = idx === SITE_GUIDE_ITEMS.length - 1;
-                return (
-                  <motion.div
-                    key={item.index}
-                    initial={
-                      prefersReducedMotion
-                        ? false
-                        : {
-                            opacity: 0,
-                            y: 16,
-                            x: FAN_OFFSETS_X[idx],
-                            rotate: FAN_ROTATIONS[idx],
-                          }
-                    }
-                    whileInView={{ opacity: 1, y: 0, x: 0, rotate: 0 }}
-                    viewport={{ once: true, amount: 'some' }}
-                    transition={{
-                      duration: prefersReducedMotion ? 0 : 0.46,
-                      delay: prefersReducedMotion ? 0 : idx * 0.055,
-                      ease: EASE_LUXURY,
-                    }}
-                    className={`min-w-0 flex will-change-transform ${
-                      isLastOddSm ? 'sm:col-span-2 lg:col-span-1' : ''
-                    } sm:border-b sm:border-[#7A5C3E]/16 lg:border-b-0 ${
-                      idx % 2 === 1 ? 'sm:border-l sm:border-[#7A5C3E]/16 lg:border-l-0' : ''
-                    }`}
-                  >
+            <div className="space-y-5">
+              {/* TOP TIER: 2 Spacious Primary Recruiter Doorways (`01` & `02`) */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
+                {PRIMARY_DOORWAYS.map((item, idx) => (
+                  <Reveal key={item.index} variant="up" delay={idx * 0.06} className="flex">
                     <Link
                       to={item.to}
                       data-cursor-label="Buka ↗"
                       onMouseEnter={() => prefetchRoute(item.to)}
                       onFocus={() => prefetchRoute(item.to)}
                       onTouchStart={() => prefetchRoute(item.to)}
-                      className="group relative flex-1 flex flex-col justify-between gap-5 p-5 sm:p-6 min-h-[188px] lg:min-h-[228px] hover:bg-[#EFE6D8]/70 transition-colors duration-200 min-w-0"
+                      className="group flex-1 rounded-2xl border border-[#7A5C3E]/24 bg-[#EFE6D8]/55 hover:bg-[#EFE6D8] hover:border-[#7A5C3E]/50 p-6 sm:p-8 flex flex-col justify-between gap-6 transition-[background-color,border-color] duration-250 min-w-0"
                     >
-                      <div className="space-y-3 min-w-0 transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] md:group-hover:-translate-y-0.5 motion-reduce:transform-none">
-                        <div className="flex items-center justify-between gap-2 font-mono text-[10.5px] tracking-[0.15em] uppercase text-[#7A5C3E] tabular-nums">
-                          <span>{item.index}</span>
-                          <span className="text-[9.5px] text-[#8A6D4B] truncate">
-                            {item.shortNote}
-                          </span>
+                      <div className="space-y-3.5 min-w-0 transition-transform duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] md:group-hover:-translate-y-0.5 motion-reduce:transform-none">
+                        <div className="flex items-center justify-between gap-3 font-mono text-[10.5px] tracking-[0.18em] uppercase text-[#7A5C3E] tabular-nums">
+                          <span>{item.index} · PINTU UTAMA</span>
+                          <span className="text-[#8A6D4B]">{item.routeNote}</span>
                         </div>
 
-                        <h3 className="font-serif text-xl sm:text-[1.35rem] font-normal text-[#241914] leading-snug">
+                        <h3 className="font-serif text-2xl sm:text-[1.85rem] font-light text-[#241914] leading-[1.15]">
                           {item.label}
                         </h3>
 
-                        <p className="font-sans text-[13.5px] text-[#302119]/80 leading-[1.6]">
+                        <p className="font-sans text-sm sm:text-[15px] text-[#302119]/82 leading-[1.68] max-w-[48ch]">
                           {item.description}
                         </p>
                       </div>
 
-                      <div className="pt-3 border-t border-[#7A5C3E]/14 flex items-center justify-between gap-2 font-mono text-[10.5px] tracking-[0.15em] uppercase text-[#7A5C3E] group-hover:text-[#241914] transition-colors">
-                        <span>Buka</span>
-                        <ArrowRight
-                          className="size-3.5 transition-transform duration-200 group-hover:translate-x-1"
-                          aria-hidden="true"
-                        />
+                      <div className="pt-4 border-t border-[#7A5C3E]/18 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <span className="font-mono text-[10px] tracking-[0.13em] uppercase text-[#7A5C3E] truncate">
+                          {item.proofHighlight}
+                        </span>
+                        <span className="shrink-0 inline-flex items-center gap-1.5 font-mono text-[10.5px] tracking-[0.16em] uppercase font-medium text-[#241914]">
+                          <span>Jelajahi</span>
+                          <ArrowUpRight
+                            className="size-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                            aria-hidden="true"
+                          />
+                        </span>
                       </div>
                     </Link>
-                  </motion.div>
-                );
-              })}
+                  </Reveal>
+                ))}
+              </div>
+
+              {/* BOTTOM TIER: 3 Sleek Hairline Ledger Strips (`03`, `04`, `05`) */}
+              <div className="grid grid-cols-1 md:grid-cols-3 border-y border-[#7A5C3E]/24 divide-y md:divide-y-0 md:divide-x divide-[#7A5C3E]/18">
+                {SECONDARY_LEDGERS.map((item) => (
+                  <Link
+                    key={item.index}
+                    to={item.to}
+                    data-cursor-label="Buka ↗"
+                    onMouseEnter={() => prefetchRoute(item.to)}
+                    onFocus={() => prefetchRoute(item.to)}
+                    onTouchStart={() => prefetchRoute(item.to)}
+                    className="group flex flex-col justify-between gap-4 py-5 md:py-6 md:px-6 first:md:pl-1 last:md:pr-1 hover:bg-[#EFE6D8]/50 transition-colors duration-200 min-w-0"
+                  >
+                    <div className="space-y-2.5 min-w-0 transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] md:group-hover:translate-x-0.5 motion-reduce:transform-none">
+                      <div className="flex items-center justify-between gap-2 font-mono text-[10px] tracking-[0.16em] uppercase text-[#7A5C3E] tabular-nums">
+                        <span>{item.index}</span>
+                        <span className="text-[#8A6D4B] truncate">{item.routeNote}</span>
+                      </div>
+
+                      <h3 className="font-serif text-xl sm:text-[1.35rem] font-normal text-[#241914] leading-snug">
+                        {item.label}
+                      </h3>
+
+                      <p className="font-sans text-[13.5px] text-[#302119]/80 leading-[1.6]">
+                        {item.description}
+                      </p>
+                    </div>
+
+                    <div className="flex items-center justify-between gap-2 pt-1 font-mono text-[10px] tracking-[0.16em] uppercase text-[#7A5C3E] group-hover:text-[#241914] transition-colors">
+                      <span>Buka Halaman</span>
+                      <ArrowRight
+                        className="size-3.5 transition-transform duration-200 group-hover:translate-x-1"
+                        aria-hidden="true"
+                      />
+                    </div>
+                  </Link>
+                ))}
+              </div>
             </div>
           </ScrollScrubStage>
         </div>

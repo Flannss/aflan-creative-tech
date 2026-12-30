@@ -40,8 +40,8 @@ const ExpandClipStage: React.FC<{ children: React.ReactNode; className?: string 
     [0, 1],
     ['inset(6% 5% 6% 5% round 16px)', 'inset(0% 0% 0% 0% round 14px)'],
   );
-  const scale = useTransform(smooth, [0, 1], [0.94, 1]);
-  const opacity = useTransform(smooth, [0, 0.55], [0.84, 1]);
+  const scale = useTransform(smooth, [0, 1], [0.95, 1]);
+  const opacity = useTransform(smooth, [0, 0.42], [0.88, 1]);
 
   return (
     <div ref={ref} className={className}>
@@ -67,7 +67,7 @@ const TiltFlattenStage: React.FC<{ children: React.ReactNode; className?: string
   const smooth = useSpring(scrollYProgress, SCRUB_SPRING);
   const rotateX = useTransform(smooth, [0, 1], [10, 0]);
   const y = useTransform(smooth, [0, 1], [24, 0]);
-  const opacity = useTransform(smooth, [0, 0.65], [0.74, 1]);
+  const opacity = useTransform(smooth, [0, 0.45], [0.84, 1]);
 
   return (
     <div ref={ref} className={className}>
@@ -100,7 +100,7 @@ const HeadlineSpreadStage: React.FC<{ children: React.ReactNode; className?: str
   const scale = useTransform(smooth, [0, 1], [0.95, 1]);
   const y = useTransform(smooth, [0, 1], [12, 0]);
   const letterSpacing = useTransform(smooth, [0, 1], ['0.03em', '-0.015em']);
-  const opacity = useTransform(smooth, [0, 0.6], [0.72, 1]);
+  const opacity = useTransform(smooth, [0, 0.45], [0.84, 1]);
 
   return (
     <div ref={ref} className={className}>

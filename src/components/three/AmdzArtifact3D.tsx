@@ -4,13 +4,18 @@ import {
   AmbientLight,
   CanvasTexture,
   Color,
+  CylinderGeometry,
   DirectionalLight,
   ExtrudeGeometry,
   Group,
   Mesh,
+  MeshBasicMaterial,
   MeshStandardMaterial,
+  OctahedronGeometry,
   Path,
   PerspectiveCamera,
+  PlaneGeometry,
+  PMREMGenerator,
   PointLight,
   RepeatWrapping,
   Scene,
@@ -18,24 +23,30 @@ import {
   SRGBColorSpace,
   TorusGeometry,
   WebGLRenderer,
+  type WebGLRenderTarget,
 } from 'three';
 
 export type ArtifactPrincipleKey = 'A' | 'M' | 'D' | 'Z';
 
 interface AmdzArtifact3DProps {
   activePrinciple?: ArtifactPrincipleKey;
+  autoSpin?: boolean;
+  resetNonce?: number;
   onContextLost?: () => void;
 }
 
 const PRINCIPLE_YAW_OFFSETS: Record<ArtifactPrincipleKey, number> = {
   A: 0,
-  M: 0.42,
-  D: -0.42,
-  Z: 0.84,
+  M: 0.45,
+  D: -0.45,
+  Z: 0.9,
 };
 
+const REST_YAW = -0.32;
+const REST_PITCH = 0.14;
+
 /**
- * Generates a 256×256 procedural brushed-grain roughness CanvasTexture (0 external images, crisp fillRect streaks).
+ * Generates a 256×256 procedural brushed-metal / satin-walnut roughness & micro-bump CanvasTexture.
  */
 function createProceduralBrushedTexture(isMetal: boolean): CanvasTexture {
   const size = 256;
@@ -45,25 +56,24 @@ function createProceduralBrushedTexture(isMetal: boolean): CanvasTexture {
   const ctx = canvas.getContext('2d');
 
   if (ctx) {
-    ctx.fillStyle = isMetal ? '#7a7a7a' : '#b8b8b8';
+    ctx.fillStyle = isMetal ? '#727272' : '#b2b2b2';
     ctx.fillRect(0, 0, size, size);
 
-    // Deterministic LCG for crisp repeatable brushed-metal & satin-walnut micro-grain
     let seed = isMetal ? 4219 : 9187;
     const nextRand = () => {
       seed = (seed * 1664525 + 1013904223) >>> 0;
       return seed / 4294967296;
     };
 
-    const streakCount = isMetal ? 420 : 280;
+    const streakCount = isMetal ? 520 : 320;
     for (let i = 0; i < streakCount; i += 1) {
       const y = Math.floor(nextRand() * size);
       const x = Math.floor(nextRand() * size);
-      const w = 18 + Math.floor(nextRand() * (isMetal ? 120 : 72));
+      const w = 22 + Math.floor(nextRand() * (isMetal ? 140 : 76));
       const shade = isMetal
-        ? Math.floor(92 + nextRand() * 78)
-        : Math.floor(150 + nextRand() * 64);
-      const alpha = isMetal ? 0.16 + nextRand() * 0.22 : 0.12 + nextRand() * 0.18;
+        ? Math.floor(86 + nextRand() * 94)
+        : Math.floor(148 + nextRand() * 68);
+      const alpha = isMetal ? 0.18 + nextRand() * 0.24 : 0.12 + nextRand() * 0.18;
       ctx.fillStyle = `rgba(${shade},${shade},${shade},${alpha.toFixed(2)})`;
       ctx.fillRect(x, y, w, 1);
       if (x + w > size) {
@@ -75,15 +85,66 @@ function createProceduralBrushedTexture(isMetal: boolean): CanvasTexture {
   const texture = new CanvasTexture(canvas);
   texture.wrapS = RepeatWrapping;
   texture.wrapT = RepeatWrapping;
-  texture.repeat.set(isMetal ? 2.2 : 1.6, isMetal ? 2.2 : 1.6);
+  texture.repeat.set(isMetal ? 2.4 : 1.7, isMetal ? 2.4 : 1.7);
   texture.needsUpdate = true;
   return texture;
 }
 
 /**
- * Chamfered architectural plinth shape centered at (0, 0).
+ * Bakes a lightweight procedural Warm Atelier Studio Softbox Environment Map via `PMREMGenerator`.
+ * Gives brushed Champagne & Warm Bronze metals realistic moving highlights with zero external HDRIs.
  */
-function createArchitecturalPlinthShape(halfSize: number, chamfer: number): Shape {
+function bakeWarmStudioEnvironment(renderer: WebGLRenderer): WebGLRenderTarget {
+  const pmrem = new PMREMGenerator(renderer);
+  pmrem.compileEquirectangularShader();
+
+  const envScene = new Scene();
+  envScene.background = new Color('#1B120E');
+
+  const panelGeo = new PlaneGeometry(1, 1);
+
+  const panels: Array<{
+    color: string;
+    scale: [number, number];
+    pos: [number, number, number];
+    lookAt: [number, number, number];
+  }> = [
+    // 1. Overhead Warm Ivory Softbox Key
+    { color: '#FAF6F0', scale: [7.5, 4.8], pos: [0, 5.2, 2.2], lookAt: [0, 0, 0] },
+    // 2. Right Brushed Champagne Rim Strip
+    { color: '#E5D0AE', scale: [4.2, 6.8], pos: [5.4, 1.2, 2.6], lookAt: [0, 0, 0] },
+    // 3. Left Warm Bronze Fill Strip
+    { color: '#C29868', scale: [4.6, 5.8], pos: [-5.6, -0.4, 2.0], lookAt: [0, 0, 0] },
+    // 4. Floor Espresso Warm Bounce Card
+    { color: '#302119', scale: [9.0, 9.0], pos: [0, -5.2, 0], lookAt: [0, 0, 0] },
+    // 5. Rear Champagne Accent Kick
+    { color: '#EFE6D8', scale: [5.2, 2.8], pos: [0.5, 2.2, -5.6], lookAt: [0, 0, 0] },
+  ];
+
+  const createdMats: MeshBasicMaterial[] = [];
+  panels.forEach((p) => {
+    const mat = new MeshBasicMaterial({ color: p.color });
+    createdMats.push(mat);
+    const mesh = new Mesh(panelGeo, mat);
+    mesh.scale.set(p.scale[0], p.scale[1], 1);
+    mesh.position.set(p.pos[0], p.pos[1], p.pos[2]);
+    mesh.lookAt(p.lookAt[0], p.lookAt[1], p.lookAt[2]);
+    envScene.add(mesh);
+  });
+
+  const envRT = pmrem.fromScene(envScene, 0.035);
+
+  panelGeo.dispose();
+  createdMats.forEach((m) => m.dispose());
+  pmrem.dispose();
+
+  return envRT;
+}
+
+/**
+ * Chamfered octagonal architectural bezel plinth shape centered at (0, 0).
+ */
+function createOctagonalPlinthShape(halfSize: number, chamfer: number): Shape {
   const s = new Shape();
   const h = halfSize;
   const c = chamfer;
@@ -100,26 +161,24 @@ function createArchitecturalPlinthShape(halfSize: number, chamfer: number): Shap
 }
 
 /**
- * Extruded geometric `A` Monogram shape echoing `MonogramMark.tsx` (with triangular upper cutout).
+ * Deeply sculpted geometric `A` Monogram silhouette with triangular upper apex negative space.
  */
 function createMonogramAShape(): Shape {
   const s = new Shape();
-  // Outer silhouette of the architectural A
   s.moveTo(-0.62, -0.66);
-  s.lineTo(-0.09, 0.72);
-  s.lineTo(0.09, 0.72);
+  s.lineTo(-0.095, 0.72);
+  s.lineTo(0.095, 0.72);
   s.lineTo(0.62, -0.66);
-  s.lineTo(0.39, -0.66);
-  s.lineTo(0.24, -0.24);
-  s.lineTo(-0.24, -0.24);
-  s.lineTo(-0.39, -0.66);
+  s.lineTo(0.38, -0.66);
+  s.lineTo(0.23, -0.24);
+  s.lineTo(-0.23, -0.24);
+  s.lineTo(-0.38, -0.66);
   s.closePath();
 
-  // Upper triangular negative-space cutout
   const hole = new Path();
-  hole.moveTo(-0.16, -0.04);
-  hole.lineTo(0.16, -0.04);
-  hole.lineTo(0, 0.42);
+  hole.moveTo(-0.165, -0.02);
+  hole.lineTo(0.165, -0.02);
+  hole.lineTo(0, 0.43);
   hole.closePath();
   s.holes.push(hole);
 
@@ -127,38 +186,39 @@ function createMonogramAShape(): Shape {
 }
 
 /**
- * Small registration diamond seated beneath the `A` crossbar.
- */
-function createDiamondShape(radius: number): Shape {
-  const s = new Shape();
-  s.moveTo(0, radius);
-  s.lineTo(radius, 0);
-  s.lineTo(0, -radius);
-  s.lineTo(-radius, 0);
-  s.closePath();
-  return s;
-}
-
-/**
- * Isolated Lazy Procedural WebGL 3D `AMDZ` Architectural Crest:
- * - Strictly 1 WebGL context across the entire SPA, 0 `.glb` files, tree-shaken `three` imports.
- * - Beveled Dark-Walnut plinth + Brushed-Champagne extruded `A` monogram + Warm-Bronze orbital ring.
- * - `Rime` damped-inertia 360° turntable (`0.93` decay, `2.6s` auto-drift resume), `touch-action: pan-y`.
- * - Auto-pauses RAF offscreen (`IntersectionObserver`), on tab hide (`document.hidden`), and during active scroll.
- * - Full `webglcontextlost` recovery hook & strict `.dispose()` unmount lifecycle.
+ * Museum-Grade Procedural WebGL 3D `AMDZ` Atelier Astrolabe Sculpture:
+ * - Procedural warm studio softbox environment baked via `PMREMGenerator` for authentic PBR metallic gleam.
+ * - Multi-tier beveled Brushed Champagne `A` crest + satin Dark Walnut octagonal plinth + metallic trim ring
+ *   + dual counter-rotating Bronze/Champagne gimbal rings (12 degree-tick pegs) + hovering octahedral diamond core.
+ * - `Rime` damped-inertia 360° turntable (`0.93` decay, `2.6s` auto-resume), `touch-action: pan-y`,
+ *   `setPixelRatio(Math.min(dpr, 1.5))`, auto-pause offscreen/hidden/scrolling, `webglcontextlost`, & full `.dispose()`.
  */
 const AmdzArtifact3D: React.FC<AmdzArtifact3DProps> = ({
   activePrinciple = 'A',
+  autoSpin = true,
+  resetNonce = 0,
   onContextLost,
 }) => {
   const hostRef = useRef<HTMLDivElement | null>(null);
   const principleYawRef = useRef<number>(PRINCIPLE_YAW_OFFSETS[activePrinciple]);
+  const autoSpinRef = useRef<boolean>(autoSpin);
   const nudgePendingRef = useRef<boolean>(false);
+  const resetTargetRef = useRef<boolean>(false);
 
   useEffect(() => {
     principleYawRef.current = PRINCIPLE_YAW_OFFSETS[activePrinciple];
     nudgePendingRef.current = true;
   }, [activePrinciple]);
+
+  useEffect(() => {
+    autoSpinRef.current = autoSpin;
+  }, [autoSpin]);
+
+  useEffect(() => {
+    if (resetNonce > 0) {
+      resetTargetRef.current = true;
+    }
+  }, [resetNonce]);
 
   useEffect(() => {
     const container = hostRef.current;
@@ -178,7 +238,7 @@ const AmdzArtifact3D: React.FC<AmdzArtifact3DProps> = ({
 
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
     renderer.toneMapping = ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.1;
+    renderer.toneMappingExposure = 1.18;
     renderer.outputColorSpace = SRGBColorSpace;
     renderer.setClearColor(new Color(0x000000), 0);
 
@@ -190,163 +250,187 @@ const AmdzArtifact3D: React.FC<AmdzArtifact3DProps> = ({
     container.appendChild(canvas);
 
     const scene = new Scene();
-    const camera = new PerspectiveCamera(34, 1, 0.1, 30);
-    camera.position.set(0, 0.08, 5.45);
+    const envRT = bakeWarmStudioEnvironment(renderer);
+    scene.environment = envRT.texture;
 
-    // Warm 3-Point Atelier Gallery Lighting
-    const ambientLight = new AmbientLight('#FAF6F0', 0.92);
+    const camera = new PerspectiveCamera(33, 1, 0.1, 30);
+    camera.position.set(0, 0.06, 5.55);
+
+    // Warm 3-Point + Pointer-Reactive Gallery Rim Lighting
+    const ambientLight = new AmbientLight('#FAF6F0', 0.42);
     scene.add(ambientLight);
 
-    const keyLight = new DirectionalLight('#E5D0AE', 2.55);
-    keyLight.position.set(3.2, 4.2, 4.6);
+    const keyLight = new DirectionalLight('#FAF6F0', 1.85);
+    keyLight.position.set(3.4, 4.4, 4.8);
     scene.add(keyLight);
 
-    const fillLight = new DirectionalLight('#C29868', 1.05);
-    fillLight.position.set(-3.6, -2.0, 2.8);
+    const fillLight = new DirectionalLight('#C29868', 0.85);
+    fillLight.position.set(-3.8, -1.8, 2.8);
     scene.add(fillLight);
 
-    const rimPointLight = new PointLight('#E5D0AE', 5.2, 12, 1.5);
-    rimPointLight.position.set(1.8, 1.6, 2.6);
+    const rimPointLight = new PointLight('#E5D0AE', 5.8, 13, 1.4);
+    rimPointLight.position.set(2.0, 1.8, 2.8);
     scene.add(rimPointLight);
 
-    // Procedural Textures
+    // Procedural Brushed & Satin Textures
     const walnutGrainTex = createProceduralBrushedTexture(false);
     const champagneBrushedTex = createProceduralBrushedTexture(true);
 
-    // Materials (Monochrome-Warm Roasted Chocolate × Brushed Champagne × Warm Bronze)
-    const plinthMat = new MeshStandardMaterial({
-      color: '#241914',
-      roughness: 0.72,
-      metalness: 0.18,
+    // PBR Materials Illuminated by Warm PMREM Environment
+    const walnutPlinthMat = new MeshStandardMaterial({
+      color: '#1E1410',
+      roughness: 0.62,
+      metalness: 0.24,
       roughnessMap: walnutGrainTex,
+      bumpMap: walnutGrainTex,
+      bumpScale: 0.008,
+      envMapIntensity: 0.85,
     });
 
-    const inlayFrameMat = new MeshStandardMaterial({
-      color: '#7A5C3E',
-      roughness: 0.44,
-      metalness: 0.74,
-      roughnessMap: champagneBrushedTex,
-    });
-
-    const champagneMat = new MeshStandardMaterial({
+    const trimChampagneMat = new MeshStandardMaterial({
       color: '#E5D0AE',
-      roughness: 0.3,
-      metalness: 0.84,
+      roughness: 0.26,
+      metalness: 0.88,
       roughnessMap: champagneBrushedTex,
-      emissive: new Color('#302119'),
-      emissiveIntensity: 0.18,
+      envMapIntensity: 1.35,
     });
 
-    const bronzeRingMat = new MeshStandardMaterial({
+    const coreChampagneMat = new MeshStandardMaterial({
+      color: '#E5D0AE',
+      roughness: 0.24,
+      metalness: 0.88,
+      roughnessMap: champagneBrushedTex,
+      bumpMap: champagneBrushedTex,
+      bumpScale: 0.012,
+      envMapIntensity: 1.48,
+    });
+
+    const bronzeGimbalMat = new MeshStandardMaterial({
       color: '#C29868',
-      roughness: 0.34,
-      metalness: 0.82,
+      roughness: 0.28,
+      metalness: 0.86,
       roughnessMap: champagneBrushedTex,
+      envMapIntensity: 1.35,
     });
 
-    const fineRingMat = new MeshStandardMaterial({
-      color: '#E5D0AE',
-      roughness: 0.32,
-      metalness: 0.78,
-      transparent: true,
-      opacity: 0.56,
+    const diamondCoreMat = new MeshStandardMaterial({
+      color: '#FAF6F0',
+      roughness: 0.14,
+      metalness: 0.94,
+      envMapIntensity: 1.85,
     });
 
-    // Geometries (100% Procedural)
-    const plinthGeo = new ExtrudeGeometry(createArchitecturalPlinthShape(0.98, 0.24), {
-      depth: 0.22,
+    // Multi-Layer Procedural Sculpture Geometries
+    const plinthGeo = new ExtrudeGeometry(createOctagonalPlinthShape(0.95, 0.28), {
+      depth: 0.24,
       bevelEnabled: true,
-      bevelThickness: 0.055,
-      bevelSize: 0.05,
+      bevelThickness: 0.06,
+      bevelSize: 0.055,
       bevelSegments: 4,
     });
     plinthGeo.center();
 
-    const inlayOuterShape = createArchitecturalPlinthShape(0.84, 0.19);
-    const inlayInnerHole = new Path(
-      createArchitecturalPlinthShape(0.79, 0.17).getPoints(16),
+    const trimOuterShape = createOctagonalPlinthShape(0.84, 0.24);
+    const trimInnerHole = new Path(
+      createOctagonalPlinthShape(0.79, 0.22).getPoints(16),
     );
-    inlayOuterShape.holes.push(inlayInnerHole);
-    const inlayGeo = new ExtrudeGeometry(inlayOuterShape, {
-      depth: 0.04,
+    trimOuterShape.holes.push(trimInnerHole);
+    const trimGeo = new ExtrudeGeometry(trimOuterShape, {
+      depth: 0.045,
       bevelEnabled: true,
-      bevelThickness: 0.012,
-      bevelSize: 0.01,
-      bevelSegments: 2,
+      bevelThickness: 0.014,
+      bevelSize: 0.012,
+      bevelSegments: 3,
     });
-    inlayGeo.center();
+    trimGeo.center();
 
     const monogramGeo = new ExtrudeGeometry(createMonogramAShape(), {
-      depth: 0.18,
+      depth: 0.24,
       bevelEnabled: true,
-      bevelThickness: 0.032,
-      bevelSize: 0.022,
-      bevelSegments: 4,
+      bevelThickness: 0.042,
+      bevelSize: 0.03,
+      bevelSegments: 5,
     });
     monogramGeo.center();
 
-    const diamondGeo = new ExtrudeGeometry(createDiamondShape(0.115), {
-      depth: 0.14,
-      bevelEnabled: true,
-      bevelThickness: 0.02,
-      bevelSize: 0.015,
-      bevelSegments: 3,
-    });
-    diamondGeo.center();
+    const diamondCoreGeo = new OctahedronGeometry(0.135, 0);
+    const outerGimbalGeo = new TorusGeometry(1.54, 0.026, 20, 96);
+    const innerGimbalGeo = new TorusGeometry(1.34, 0.016, 18, 96);
+    const degreeTickGeo = new CylinderGeometry(0.015, 0.015, 0.095, 8);
 
-    const bronzeRingGeo = new TorusGeometry(1.48, 0.024, 18, 96);
-    const fineRingGeo = new TorusGeometry(1.64, 0.01, 14, 96);
-
-    // Assemble Crest Hierarchy
+    // Assemble Atelier Astrolabe Sculpture
     const rootGroup = new Group();
     scene.add(rootGroup);
 
-    const plinthMesh = new Mesh(plinthGeo, plinthMat);
-    plinthMesh.position.set(0, 0, -0.06);
+    const plinthMesh = new Mesh(plinthGeo, walnutPlinthMat);
+    plinthMesh.position.set(0, 0, -0.09);
     rootGroup.add(plinthMesh);
 
-    const frontInlay = new Mesh(inlayGeo, inlayFrameMat);
-    frontInlay.position.set(0, 0, 0.09);
-    rootGroup.add(frontInlay);
+    const frontTrim = new Mesh(trimGeo, trimChampagneMat);
+    frontTrim.position.set(0, 0, 0.095);
+    rootGroup.add(frontTrim);
 
-    const backInlay = new Mesh(inlayGeo, inlayFrameMat);
-    backInlay.position.set(0, 0, -0.21);
-    rootGroup.add(backInlay);
+    const backTrim = new Mesh(trimGeo, bronzeGimbalMat);
+    backTrim.position.set(0, 0, -0.275);
+    rootGroup.add(backTrim);
 
-    const monogramMesh = new Mesh(monogramGeo, champagneMat);
-    monogramMesh.position.set(0, 0.04, 0.14);
-    rootGroup.add(monogramMesh);
+    // Floating slightly proud of the recessed octagonal plinth
+    const frontMonogram = new Mesh(monogramGeo, coreChampagneMat);
+    frontMonogram.position.set(0, 0.04, 0.2);
+    rootGroup.add(frontMonogram);
 
-    const backMonogramMesh = new Mesh(monogramGeo, bronzeRingMat);
-    backMonogramMesh.position.set(0, 0.04, -0.24);
-    backMonogramMesh.rotation.y = Math.PI;
-    rootGroup.add(backMonogramMesh);
+    const backMonogram = new Mesh(monogramGeo, bronzeGimbalMat);
+    backMonogram.position.set(0, 0.04, -0.34);
+    backMonogram.rotation.y = Math.PI;
+    rootGroup.add(backMonogram);
 
-    const diamondMesh = new Mesh(diamondGeo, bronzeRingMat);
-    diamondMesh.position.set(0, -0.46, 0.15);
-    rootGroup.add(diamondMesh);
+    // Tiny faceted octahedral diamond hovering inside the apex of the `A`
+    const diamondCoreMesh = new Mesh(diamondCoreGeo, diamondCoreMat);
+    diamondCoreMesh.position.set(0, 0.16, 0.24);
+    rootGroup.add(diamondCoreMesh);
 
-    const orbitalRingMesh = new Mesh(bronzeRingGeo, bronzeRingMat);
-    orbitalRingMesh.rotation.set(0.42, -0.28, 0.2);
-    rootGroup.add(orbitalRingMesh);
+    // Outer Gimbal Ring (+28° tilt) with 12 Procedural Micro Degree-Tick Pegs
+    const outerGimbalGroup = new Group();
+    outerGimbalGroup.rotation.set(0.49, -0.24, 0.18);
+    rootGroup.add(outerGimbalGroup);
 
-    const outerHaloMesh = new Mesh(fineRingGeo, fineRingMat);
-    outerHaloMesh.rotation.set(-0.56, 0.34, -0.15);
-    rootGroup.add(outerHaloMesh);
+    const outerGimbalRing = new Mesh(outerGimbalGeo, bronzeGimbalMat);
+    outerGimbalGroup.add(outerGimbalRing);
 
-    // Initial sculpted resting angle
-    let rotY = -0.26;
-    let rotX = 0.12;
+    const tickRadius = 1.54;
+    for (let i = 0; i < 12; i += 1) {
+      const angle = (i / 12) * Math.PI * 2;
+      const tick = new Mesh(degreeTickGeo, i % 3 === 0 ? coreChampagneMat : bronzeGimbalMat);
+      tick.position.set(Math.cos(angle) * tickRadius, Math.sin(angle) * tickRadius, 0);
+      tick.rotation.z = angle - Math.PI / 2;
+      if (i % 3 === 0) {
+        tick.scale.set(1.25, 1.35, 1.25);
+      }
+      outerGimbalGroup.add(tick);
+    }
+
+    // Inner Counter-Rotating Champagne Meridian Gimbal Ring (-28° tilt)
+    const innerGimbalGroup = new Group();
+    innerGimbalGroup.rotation.set(-0.49, 0.32, -0.16);
+    rootGroup.add(innerGimbalGroup);
+
+    const innerGimbalRing = new Mesh(innerGimbalGeo, trimChampagneMat);
+    innerGimbalGroup.add(innerGimbalRing);
+
+    // Interactive State & Turntable Inertia
+    let rotY = REST_YAW;
+    let rotX = REST_PITCH;
     let velY = 0;
     let velX = 0;
-    let pointerLightTargetX = 1.8;
-    let pointerLightTargetY = 1.6;
+    let pointerLightTargetX = 2.0;
+    let pointerLightTargetY = 1.8;
 
     let isDragging = false;
     let activePointerId: number | null = null;
     let lastPointerX = 0;
     let lastPointerY = 0;
     let lastReleaseTime = performance.now() - 2600;
+    let elapsedSec = 0;
 
     // Lifecycle & Pause Guards
     let isVisible = true;
@@ -388,41 +472,62 @@ const AmdzArtifact3D: React.FC<AmdzArtifact3DProps> = ({
         lastTickMs > 0 ? (now - lastTickMs) / 1000 : 1 / 60,
       );
       lastTickMs = now;
+      elapsedSec += dt;
       const frames = dt * 60;
 
       if (!isDragging) {
-        // Gentle nudge when principle tab changes
-        if (nudgePendingRef.current) {
-          const targetYaw = -0.26 + principleYawRef.current;
-          velY += (targetYaw - rotY) * 0.018;
-          nudgePendingRef.current = false;
-        }
+        if (resetTargetRef.current) {
+          rotY += (REST_YAW - rotY) * (1 - Math.pow(0.84, frames));
+          rotX += (REST_PITCH - rotX) * (1 - Math.pow(0.84, frames));
+          velY *= Math.pow(0.8, frames);
+          velX *= Math.pow(0.8, frames);
+          if (Math.abs(rotY - REST_YAW) < 0.004 && Math.abs(rotX - REST_PITCH) < 0.004) {
+            rotY = REST_YAW;
+            rotX = REST_PITCH;
+            velY = 0;
+            velX = 0;
+            resetTargetRef.current = false;
+            lastReleaseTime = now;
+          }
+        } else {
+          if (nudgePendingRef.current) {
+            const targetYaw = REST_YAW + principleYawRef.current;
+            velY += (targetYaw - rotY) * 0.018;
+            nudgePendingRef.current = false;
+          }
 
-        // Damped inertia decay (`0.93` per 60fps step)
-        rotY += velY * frames;
-        rotX += velX * frames;
-        const decay = Math.pow(0.93, frames);
-        velY *= decay;
-        velX *= decay;
+          rotY += velY * frames;
+          rotX += velX * frames;
+          const decay = Math.pow(0.93, frames);
+          velY *= decay;
+          velX *= decay;
 
-        // `Rime` turntable behavior: wait 2.6 seconds after release before resuming calm drift
-        const msSinceRelease = now - lastReleaseTime;
-        if (msSinceRelease >= 2600) {
-          const ramp = Math.min(1, (msSinceRelease - 2600) / 1200);
-          rotY += 0.0026 * ramp * frames;
-          rotX += (0.12 - rotX) * 0.025 * frames;
+          // `Rime` turntable behavior: wait 2.6 seconds after release before resuming calm drift
+          const msSinceRelease = now - lastReleaseTime;
+          if (autoSpinRef.current && msSinceRelease >= 2600) {
+            const ramp = Math.min(1, (msSinceRelease - 2600) / 1200);
+            rotY += 0.0028 * ramp * frames;
+            rotX += (REST_PITCH - rotX) * 0.025 * frames;
+          }
         }
       }
 
-      // Clamp vertical pitch (`±0.45 rad`)
-      rotX = Math.max(-0.45, Math.min(0.45, rotX));
+      rotX = Math.max(-0.48, Math.min(0.48, rotX));
 
       rootGroup.rotation.y = rotY;
       rootGroup.rotation.x = rotX;
-      orbitalRingMesh.rotation.z += 0.0018 * frames;
-      outerHaloMesh.rotation.z -= 0.0012 * frames;
 
-      // Smooth pointer-reactive specular rim light
+      // Counter-rotating gimbal rings + octahedral diamond core breath
+      const ringSpeed = autoSpinRef.current || isDragging ? 1 : 0.25;
+      outerGimbalGroup.rotation.z += 0.0024 * ringSpeed * frames;
+      innerGimbalGroup.rotation.z -= 0.0032 * ringSpeed * frames;
+      innerGimbalGroup.rotation.y += 0.0014 * ringSpeed * frames;
+
+      diamondCoreMesh.rotation.y += 0.012 * frames;
+      diamondCoreMesh.rotation.x += 0.005 * frames;
+      diamondCoreMesh.position.y = 0.16 + Math.sin(elapsedSec * 1.6) * 0.022;
+
+      // Smooth pointer-reactive specular rim light across metallic bevels
       rimPointLight.position.x +=
         (pointerLightTargetX - rimPointLight.position.x) * 0.08 * frames;
       rimPointLight.position.y +=
@@ -438,9 +543,9 @@ const AmdzArtifact3D: React.FC<AmdzArtifact3DProps> = ({
       rafId = window.requestAnimationFrame(renderFrame);
     };
 
-    // Pointer Drag & Specular Light Interaction
     const onPointerDown = (e: PointerEvent) => {
       isDragging = true;
+      resetTargetRef.current = false;
       activePointerId = e.pointerId;
       lastPointerX = e.clientX;
       lastPointerY = e.clientY;
@@ -455,8 +560,8 @@ const AmdzArtifact3D: React.FC<AmdzArtifact3DProps> = ({
       if (rect.width > 0 && rect.height > 0) {
         const nx = (e.clientX - rect.left) / rect.width - 0.5;
         const ny = (e.clientY - rect.top) / rect.height - 0.5;
-        pointerLightTargetX = nx * 4.4;
-        pointerLightTargetY = -ny * 3.8;
+        pointerLightTargetX = nx * 4.8;
+        pointerLightTargetY = -ny * 4.2;
       }
 
       if (!isDragging || activePointerId !== e.pointerId) return;
@@ -468,7 +573,7 @@ const AmdzArtifact3D: React.FC<AmdzArtifact3DProps> = ({
       const deltaY = dx * 0.011;
       const deltaX = dy * 0.008;
       rotY += deltaY;
-      rotX = Math.max(-0.45, Math.min(0.45, rotX + deltaX));
+      rotX = Math.max(-0.48, Math.min(0.48, rotX + deltaX));
       velY = deltaY;
       velX = deltaX;
     };
@@ -484,8 +589,8 @@ const AmdzArtifact3D: React.FC<AmdzArtifact3DProps> = ({
     };
 
     const onPointerLeave = () => {
-      pointerLightTargetX = 1.8;
-      pointerLightTargetY = 1.6;
+      pointerLightTargetX = 2.0;
+      pointerLightTargetY = 1.8;
     };
 
     const onContextLostEvent = (e: Event) => {
@@ -543,7 +648,6 @@ const AmdzArtifact3D: React.FC<AmdzArtifact3DProps> = ({
     document.addEventListener('visibilitychange', onVisibilityChange);
     window.addEventListener('scroll', onWindowScroll, { passive: true });
 
-    // Render initial crisp frame immediately, then run loop
     renderer.render(scene, camera);
     startLoop();
 
@@ -562,18 +666,22 @@ const AmdzArtifact3D: React.FC<AmdzArtifact3DProps> = ({
       document.removeEventListener('visibilitychange', onVisibilityChange);
       window.removeEventListener('scroll', onWindowScroll);
 
-      plinthGeo.dispose();
-      inlayGeo.dispose();
-      monogramGeo.dispose();
-      diamondGeo.dispose();
-      bronzeRingGeo.dispose();
-      fineRingGeo.dispose();
+      scene.environment = null;
+      envRT.dispose();
 
-      plinthMat.dispose();
-      inlayFrameMat.dispose();
-      champagneMat.dispose();
-      bronzeRingMat.dispose();
-      fineRingMat.dispose();
+      plinthGeo.dispose();
+      trimGeo.dispose();
+      monogramGeo.dispose();
+      diamondCoreGeo.dispose();
+      outerGimbalGeo.dispose();
+      innerGimbalGeo.dispose();
+      degreeTickGeo.dispose();
+
+      walnutPlinthMat.dispose();
+      trimChampagneMat.dispose();
+      coreChampagneMat.dispose();
+      bronzeGimbalMat.dispose();
+      diamondCoreMat.dispose();
 
       walnutGrainTex.dispose();
       champagneBrushedTex.dispose();
@@ -591,7 +699,7 @@ const AmdzArtifact3D: React.FC<AmdzArtifact3DProps> = ({
       style={{ touchAction: 'pan-y' }}
       data-cursor-label="Putar"
       role="img"
-      aria-label="Monogram arsitektural 3D AMDZ interaktif — geser horizontal untuk memutar 360 derajat"
+      aria-label="Patung astrolabe 3D AMDZ interaktif — geser horizontal untuk memutar 360 derajat"
       className="relative w-full h-full cursor-grab active:cursor-grabbing select-none"
     />
   );

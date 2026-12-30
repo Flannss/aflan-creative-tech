@@ -1,5 +1,6 @@
 import React, { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { Pause, Play, RotateCcw } from 'lucide-react';
 import { HairlineRule, Reveal } from '@/components/motion/Reveal';
 import { TextReveal } from '@/components/motion/TextReveal';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
@@ -125,6 +126,8 @@ export const AmdzBrandPhilosophy: React.FC = () => {
   const isTabletOrDesktop = useMediaQuery('(min-width: 768px)');
 
   const [activeKey, setActiveKey] = useState<PrincipleKey>('A');
+  const [autoSpin, setAutoSpin] = useState<boolean>(true);
+  const [resetNonce, setResetNonce] = useState<number>(0);
   const [nearViewport, setNearViewport] = useState<boolean>(false);
   const [webglReady] = useState<boolean>(() => detectWebGLSupport());
   const [contextLost, setContextLost] = useState<boolean>(false);
@@ -170,15 +173,17 @@ export const AmdzBrandPhilosophy: React.FC = () => {
               <span className="text-[#B9A38A]/75 tabular-nums">AMDZ</span>
             </div>
 
-            {/* Identical Zero-CLS Aspect-Square Stage for Lazy WebGL 3D Crest OR CSS 3D/SVG Fallback */}
+            {/* Identical Zero-CLS Aspect-Square Stage for Lazy WebGL 3D Astrolabe Crest OR CSS 3D/SVG Fallback */}
             <div className="flex flex-col items-center sm:items-start gap-2.5">
-              <div className="relative aspect-square w-full max-w-[270px] sm:max-w-[300px] rounded-2xl border border-[#E5D0AE]/14 bg-linear-to-b from-[#1E1410] via-[#241914] to-[#1B120E] overflow-hidden">
+              <div className="relative aspect-square w-full max-w-[280px] sm:max-w-[310px] rounded-2xl border border-[#E5D0AE]/16 bg-linear-to-b from-[#1C120E] via-[#241914] to-[#1B120E] overflow-hidden shadow-[inset_0_1px_0_rgba(229,208,174,0.12)]">
                 {shouldRenderWebGL ? (
                   <Suspense
                     fallback={<ArchitecturalCrestFallback activeKey={activeKey} />}
                   >
                     <AmdzArtifact3D
                       activePrinciple={activeKey}
+                      autoSpin={autoSpin}
+                      resetNonce={resetNonce}
                       onContextLost={() => setContextLost(true)}
                     />
                   </Suspense>
@@ -186,11 +191,48 @@ export const AmdzBrandPhilosophy: React.FC = () => {
                   <ArchitecturalCrestFallback activeKey={activeKey} />
                 )}
               </div>
-              <p className="font-mono text-[9.5px] tracking-[0.16em] uppercase text-[#B9A38A]/82">
-                {shouldRenderWebGL
-                  ? 'Geser untuk memutar 360° · Prosedural 3D'
-                  : 'Monogram Arsitektural · AMDZ'}
-              </p>
+
+              {shouldRenderWebGL ? (
+                <div className="w-full max-w-[280px] sm:max-w-[310px] flex flex-wrap items-center justify-between gap-2">
+                  <span className="font-mono text-[9.5px] tracking-[0.15em] uppercase text-[#B9A38A]/85">
+                    Geser 360° · Prosedural 3D
+                  </span>
+                  <div className="inline-flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => setResetNonce((n) => n + 1)}
+                      aria-label="Atur ulang sudut patung 3D"
+                      className="inline-flex items-center gap-1 min-h-[32px] px-2.5 py-1 rounded-full border border-[#E5D0AE]/22 bg-[#1B120E] text-[#E5D0AE]/88 hover:border-[#E5D0AE] hover:text-[#FAF6F0] font-mono text-[9px] tracking-[0.12em] uppercase transition-colors cursor-pointer"
+                    >
+                      <RotateCcw className="size-2.5" aria-hidden="true" />
+                      <span>Reset Sudut</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setAutoSpin((prev) => !prev)}
+                      aria-pressed={!autoSpin}
+                      aria-label={autoSpin ? 'Hentikan putaran otomatis' : 'Putar otomatis'}
+                      className="inline-flex items-center gap-1 min-h-[32px] px-2.5 py-1 rounded-full border border-[#E5D0AE]/22 bg-[#1B120E] text-[#E5D0AE]/88 hover:border-[#E5D0AE] hover:text-[#FAF6F0] font-mono text-[9px] tracking-[0.12em] uppercase transition-colors cursor-pointer"
+                    >
+                      {autoSpin ? (
+                        <>
+                          <Pause className="size-2.5" aria-hidden="true" />
+                          <span>Berhenti</span>
+                        </>
+                      ) : (
+                        <>
+                          <Play className="size-2.5" aria-hidden="true" />
+                          <span>Putar</span>
+                        </>
+                      )}
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <p className="font-mono text-[9.5px] tracking-[0.16em] uppercase text-[#B9A38A]/82">
+                  Monogram Arsitektural · AMDZ
+                </p>
+              )}
             </div>
 
             {/* Clean Typographic Display Crest (`A · M · D · Z`) with Organic Ink Underline */}
