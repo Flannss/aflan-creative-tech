@@ -42,13 +42,19 @@ interface RippleSlot {
 export const LabBackdropCanvasExhibit: React.FC = () => {
   const prefersReducedMotion = useReducedMotion();
   const [motif, setMotif] = useState<CanvasMotif>('meridian');
+  const [density, setDensity] = useState<'calm' | 'dynamic'>('calm');
   const containerRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const motifRef = useRef<CanvasMotif>(motif);
+  const densityRef = useRef<'calm' | 'dynamic'>(density);
 
   useEffect(() => {
     motifRef.current = motif;
   }, [motif]);
+
+  useEffect(() => {
+    densityRef.current = density;
+  }, [density]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -100,13 +106,14 @@ export const LabBackdropCanvasExhibit: React.FC = () => {
       const cx = pointerActive ? pointerX : width * 0.52;
       const cy = pointerActive ? pointerY : height * 0.5;
       const activeMotif = motifRef.current;
+      const isDynamic = densityRef.current === 'dynamic';
 
       if (activeMotif === 'meridian') {
-        const ringCount = 6;
+        const ringCount = isDynamic ? 8 : 5;
         for (let i = 0; i < ringCount; i++) {
-          const baseR = 46 + i * 44;
-          const offsetX = (cx - width * 0.5) * (0.04 + i * 0.015);
-          const offsetY = (cy - height * 0.5) * (0.04 + i * 0.015);
+          const baseR = 42 + i * (isDynamic ? 36 : 48);
+          const offsetX = (cx - width * 0.5) * (0.04 + i * (isDynamic ? 0.02 : 0.013));
+          const offsetY = (cy - height * 0.5) * (0.04 + i * (isDynamic ? 0.02 : 0.013));
           ctx.beginPath();
           ctx.strokeStyle = i % 2 === 0 ? 'rgba(229,208,174,0.22)' : 'rgba(194,152,104,0.16)';
           ctx.lineWidth = i === 1 ? 1.2 : 0.85;
@@ -123,18 +130,18 @@ export const LabBackdropCanvasExhibit: React.FC = () => {
         ctx.lineTo(width - 12, cy);
         ctx.stroke();
       } else if (activeMotif === 'silk') {
-        const lines = 7;
+        const lines = isDynamic ? 10 : 6;
         for (let l = 0; l < lines; l++) {
-          const baseY = height * (0.18 + (l / (lines - 1)) * 0.64);
+          const baseY = height * (0.16 + (l / (lines - 1)) * 0.68);
           ctx.beginPath();
-          ctx.strokeStyle = l === 3 ? 'rgba(229,208,174,0.42)' : 'rgba(194,152,104,0.20)';
-          ctx.lineWidth = l === 3 ? 1.35 : 0.9;
+          ctx.strokeStyle = l === Math.floor(lines / 2) ? 'rgba(229,208,174,0.42)' : 'rgba(194,152,104,0.20)';
+          ctx.lineWidth = l === Math.floor(lines / 2) ? 1.35 : 0.9;
           for (let x = 0; x <= width; x += 14) {
             const dx = x - cx;
             const dy = baseY - cy;
             const distSq = dx * dx + dy * dy;
-            const pull = Math.exp(-distSq / 18000) * (cy - baseY) * 0.34;
-            const wave = Math.sin(x * 0.011 + t * 1.1 + l * 0.55) * (10 + l * 1.6);
+            const pull = Math.exp(-distSq / 18000) * (cy - baseY) * (isDynamic ? 0.42 : 0.3);
+            const wave = Math.sin(x * 0.011 + t * 1.1 + l * 0.55) * ((isDynamic ? 13 : 9) + l * 1.4);
             const y = baseY + wave + pull;
             if (x === 0) ctx.moveTo(x, y);
             else ctx.lineTo(x, y);
@@ -142,16 +149,16 @@ export const LabBackdropCanvasExhibit: React.FC = () => {
           ctx.stroke();
         }
       } else if (activeMotif === 'lattice') {
-        const gap = 30;
+        const gap = isDynamic ? 24 : 32;
         for (let x = 18; x < width - 10; x += gap) {
           for (let y = 18; y < height - 10; y += gap) {
             const dx = cx - x;
             const dy = cy - y;
             const dist = Math.hypot(dx, dy);
-            const influence = Math.max(0, 1 - dist / 145);
-            const px = x + dx * influence * 0.22;
-            const py = y + dy * influence * 0.22;
-            const radius = 1.25 + influence * 2.1;
+            const influence = Math.max(0, 1 - dist / (isDynamic ? 165 : 135));
+            const px = x + dx * influence * (isDynamic ? 0.28 : 0.2);
+            const py = y + dy * influence * (isDynamic ? 0.28 : 0.2);
+            const radius = 1.2 + influence * (isDynamic ? 2.4 : 1.9);
             ctx.fillStyle =
               influence > 0.25
                 ? `rgba(229,208,174,${(0.32 + influence * 0.62).toFixed(2)})`
@@ -163,18 +170,18 @@ export const LabBackdropCanvasExhibit: React.FC = () => {
         }
       } else {
         // Topo Illuminator
-        const contours = 9;
+        const contours = isDynamic ? 12 : 8;
         for (let c = 0; c < contours; c++) {
           const yBase = height * (0.1 + (c / (contours - 1)) * 0.8);
           ctx.beginPath();
-          const proximity = Math.max(0, 1 - Math.abs(cy - yBase) / 110);
+          const proximity = Math.max(0, 1 - Math.abs(cy - yBase) / 115);
           ctx.strokeStyle = `rgba(229,208,174,${(0.12 + proximity * 0.44).toFixed(2)})`;
           ctx.lineWidth = 0.8 + proximity * 0.9;
           for (let x = 0; x <= width; x += 12) {
             const ridge =
-              Math.sin(x * 0.014 + c * 0.8 + t * 0.55) * 14 +
+              Math.sin(x * 0.014 + c * 0.8 + t * 0.55) * (isDynamic ? 17 : 12) +
               Math.cos(x * 0.007 - c * 0.4) * 9;
-            const nearCursor = Math.exp(-((x - cx) * (x - cx)) / 14000) * proximity * -14;
+            const nearCursor = Math.exp(-((x - cx) * (x - cx)) / 14000) * proximity * -15;
             const y = yBase + ridge + nearCursor;
             if (x === 0) ctx.moveTo(x, y);
             else ctx.lineTo(x, y);
@@ -212,7 +219,7 @@ export const LabBackdropCanvasExhibit: React.FC = () => {
     const tick = () => {
       rafId = null;
       if (!isInView || document.hidden) return;
-      t += 0.016;
+      t += densityRef.current === 'dynamic' ? 0.024 : 0.013;
       drawFrame();
       if (!prefersReducedMotion) {
         rafId = window.requestAnimationFrame(tick);
@@ -327,10 +334,39 @@ export const LabBackdropCanvasExhibit: React.FC = () => {
           })}
         </div>
 
-        <span className="inline-flex items-center gap-1.5 font-mono text-[9.5px] tracking-[0.15em] uppercase text-[#C4AB90]">
-          <Sparkles className="size-3 text-[#E5D0AE]" aria-hidden="true" />
-          <span>GERAKKAN ATAU KLIK DI KANVAS</span>
-        </span>
+        <div className="flex flex-wrap items-center gap-2.5">
+          <div
+            role="group"
+            aria-label="Kepadatan animasi kanvas"
+            className="inline-flex items-center gap-1 rounded-full bg-[#1B120E] border border-[#E5D0AE]/22 p-0.5"
+          >
+            {(
+              [
+                { id: 'calm', label: 'Hening' },
+                { id: 'dynamic', label: 'Dinamis' },
+              ] as const
+            ).map((opt) => (
+              <button
+                key={opt.id}
+                type="button"
+                onClick={() => setDensity(opt.id)}
+                aria-pressed={density === opt.id}
+                className={`min-h-[34px] px-3 py-1 rounded-full font-mono text-[9.5px] tracking-[0.12em] uppercase transition-colors cursor-pointer ${
+                  density === opt.id
+                    ? 'bg-[#E5D0AE] text-[#241914] font-medium'
+                    : 'text-[#C4AB90] hover:text-[#FAF6F0]'
+                }`}
+              >
+                {opt.label}
+              </button>
+            ))}
+          </div>
+
+          <span className="hidden sm:inline-flex items-center gap-1.5 font-mono text-[9.5px] tracking-[0.15em] uppercase text-[#C4AB90]">
+            <Sparkles className="size-3 text-[#E5D0AE]" aria-hidden="true" />
+            <span>GERAKKAN ATAU KLIK</span>
+          </span>
+        </div>
       </div>
 
       {/* Contained Real HTML5 Canvas Stage */}

@@ -33,6 +33,7 @@ import { NextChapterStrip } from '@/components/layout/NextChapterStrip';
 import { CalmBackdrop } from '@/components/motion/CalmBackdrop';
 import { HairlineRule, Reveal } from '@/components/motion/Reveal';
 import { RollingNumber } from '@/components/motion/RollingNumber';
+import { ScrollScrubStage } from '@/components/motion/ScrollScrubStage';
 import { SectionSeam } from '@/components/motion/SectionSeam';
 import { TextReveal } from '@/components/motion/TextReveal';
 import { SatuRuangStudioModule } from '@/components/projects/SatuRuangStudioModule';
@@ -774,22 +775,27 @@ const JourneyMilestoneCard: React.FC<JourneyMilestoneCardProps> = ({
       </div>
 
       {/* Main Content */}
-      <div className="pt-5 space-y-4">
-        <h2
-          className={`font-serif text-2xl sm:text-[1.75rem] leading-[1.16] font-normal text-balance ${
-            isDark ? 'text-[#FAF6F0]' : 'text-[#241914]'
-          }`}
-        >
-          {item.title}
-        </h2>
+      <ScrollScrubStage mode="tilt-flatten" className="pt-5">
+        <div className="space-y-4">
+          <h2
+            className={`font-serif text-2xl sm:text-[1.75rem] leading-[1.16] font-normal text-balance ${
+              isDark ? 'text-[#FAF6F0]' : 'text-[#241914]'
+            }`}
+          >
+            {item.title}
+          </h2>
 
-        <p
-          className={`font-sans text-sm sm:text-[15px] prose-editorial ${
-            isDark ? 'text-[#EFE6D8]/86' : 'text-[#302119]/90'
-          }`}
-        >
-          {item.summary}
-        </p>
+          <p
+            className={`font-sans text-sm sm:text-[15px] prose-editorial ${
+              isDark ? 'text-[#EFE6D8]/86' : 'text-[#302119]/90'
+            }`}
+          >
+            {item.summary}
+          </p>
+        </div>
+      </ScrollScrubStage>
+
+      <div className="pt-4 space-y-4">
 
         {/* Industri Anchor Card Extras: Builder Track Scope + Direct Internship Certificate PDF Button */}
         {item.id === 'intern-puskomedia' && (

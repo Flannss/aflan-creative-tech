@@ -18,10 +18,11 @@ const HOME_RAIL_SECTIONS: readonly HomeRailSection[] = [
 ] as const;
 
 /**
- * Minimal Desktop Section Index Rail (`xl+` only, hidden on mobile/tablet):
- * - Tracks active Home section strictly via a single lightweight `IntersectionObserver`
- *   (zero scroll-loop `getBoundingClientRect()` calls).
- * - Smoothly jumps via native-compositor `scrollTo()` with hover micro-tooltip labels.
+ * Whisper-Thin Transparent Architectural Margin Rail (`2xl+` only — guaranteed clear outer margin):
+ * - Zero opaque capsule background, zero text collision on 1280px–1440px laptops.
+ * - Vertical 1px bronze hairline + 5 delicate horizontal ticks (active tick elongates to 16px
+ *   with whisper-small mono index; full label glides in softly on hover).
+ * - Driven strictly by `IntersectionObserver` (0 scroll-loop layout queries).
  */
 export const HomeSectionRail: React.FC = () => {
   const { scrollTo } = useSmoothScroll();
@@ -85,15 +86,17 @@ export const HomeSectionRail: React.FC = () => {
     <nav
       aria-label="Navigasi seksi halaman utama"
       data-global-chrome="true"
-      className="hidden xl:flex fixed right-4 2xl:right-6 top-1/2 -translate-y-1/2 z-40 flex-col items-end gap-2.5 pointer-events-none"
+      className="hidden 2xl:flex fixed right-5 top-1/2 -translate-y-1/2 z-30 pointer-events-none select-none"
     >
-      <div
-        className={`pointer-events-auto flex flex-col items-end gap-2 py-2.5 px-2 rounded-full border transition-colors duration-250 ${
-          isOnLight
-            ? 'bg-[#FAF6F0]/90 border-[#7A5C3E]/24'
-            : 'bg-[#241914]/88 border-[#E5D0AE]/18'
-        }`}
-      >
+      <div className="pointer-events-auto relative flex flex-col items-end gap-3.5 py-2 pr-1">
+        {/* Whisper-thin 1px vertical margin hairline */}
+        <span
+          aria-hidden="true"
+          className={`pointer-events-none absolute right-[1px] top-2 bottom-2 w-px transition-colors duration-300 ${
+            isOnLight ? 'bg-[#7A5C3E]/25' : 'bg-[#C29868]/30'
+          }`}
+        />
+
         {HOME_RAIL_SECTIONS.map((section) => {
           const isActive = section.id === activeId;
           return (
@@ -103,30 +106,39 @@ export const HomeSectionRail: React.FC = () => {
               onClick={() => handleJump(section.id)}
               aria-label={`Lompat ke ${section.code} ${section.label}`}
               aria-current={isActive ? 'location' : undefined}
-              className="group relative flex items-center justify-center size-5 cursor-pointer focus-visible:outline-2 focus-visible:outline-[#C29868] rounded-full"
+              className="group relative flex items-center justify-end gap-2 h-5 pl-6 cursor-pointer focus-visible:outline-2 focus-visible:outline-[#C29868] rounded-sm"
             >
-              {/* Hover Micro-Tooltip */}
+              {/* Active whisper-small code OR soft full label on hover */}
               <span
-                aria-hidden="true"
-                className={`pointer-events-none absolute right-7 whitespace-nowrap px-2.5 py-1 rounded-full font-mono text-[9.5px] tracking-[0.16em] uppercase tabular-nums opacity-0 translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 group-focus-visible:opacity-100 group-focus-visible:translate-x-0 transition-all duration-200 border ${
-                  isOnLight
-                    ? 'bg-[#241914] text-[#FAF6F0] border-[#E5D0AE]/24'
-                    : 'bg-[#FAF6F0] text-[#241914] border-[#7A5C3E]/25'
-                }`}
-              >
-                {section.code} · {section.label}
-              </span>
-
-              <span
-                aria-hidden="true"
-                className={`block rounded-full transition-all duration-250 ${
+                className={`font-mono text-[9.5px] tracking-[0.18em] uppercase tabular-nums transition-all duration-200 whitespace-nowrap ${
                   isActive
                     ? isOnLight
-                      ? 'w-2 h-4 bg-[#241914]'
-                      : 'w-2 h-4 bg-[#E5D0AE]'
+                      ? 'opacity-85 text-[#7A5C3E]'
+                      : 'opacity-90 text-[#E5D0AE]'
                     : isOnLight
-                      ? 'size-1.5 bg-[#7A5C3E]/40 group-hover:bg-[#241914]/75'
-                      : 'size-1.5 bg-[#E5D0AE]/35 group-hover:bg-[#E5D0AE]/85'
+                      ? 'opacity-0 translate-x-1 group-hover:opacity-85 group-hover:translate-x-0 group-focus-visible:opacity-85 group-focus-visible:translate-x-0 text-[#7A5C3E]'
+                      : 'opacity-0 translate-x-1 group-hover:opacity-90 group-hover:translate-x-0 group-focus-visible:opacity-90 group-focus-visible:translate-x-0 text-[#E5D0AE]'
+                }`}
+              >
+                <span className="group-hover:hidden group-focus-visible:hidden">
+                  {section.code}
+                </span>
+                <span className="hidden group-hover:inline group-focus-visible:inline">
+                  {section.code} · {section.label}
+                </span>
+              </span>
+
+              {/* Delicate horizontal architectural micro-tick (`5px` resting -> `16px` active) */}
+              <span
+                aria-hidden="true"
+                className={`block h-px transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                  isActive
+                    ? isOnLight
+                      ? 'w-4 bg-[#241914]'
+                      : 'w-4 bg-[#E5D0AE]'
+                    : isOnLight
+                      ? 'w-[6px] bg-[#7A5C3E]/45 group-hover:w-3 group-hover:bg-[#241914]'
+                      : 'w-[6px] bg-[#C29868]/45 group-hover:w-3 group-hover:bg-[#E5D0AE]'
                 }`}
               />
             </button>

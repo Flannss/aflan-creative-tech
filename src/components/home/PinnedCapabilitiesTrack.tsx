@@ -4,6 +4,7 @@ import { motion, useReducedMotion } from 'framer-motion';
 import { ArrowRight, ArrowUpRight, FileText } from 'lucide-react';
 import { openCvModal } from '@/data/cv';
 import { HairlineRule, Reveal } from '@/components/motion/Reveal';
+import { ScrollScrubStage } from '@/components/motion/ScrollScrubStage';
 import { EASE_LUXURY } from '@/utils/motion';
 import { prefetchRoute } from '@/utils/routePrefetch';
 
@@ -91,7 +92,7 @@ export const PinnedCapabilitiesTrack: React.FC = () => {
           <HairlineRule tone="espresso" />
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-12 pt-2 items-end">
-            <Reveal variant="clip-up" className="lg:col-span-6">
+            <ScrollScrubStage mode="headline-spread" className="lg:col-span-6">
               <h2 className="font-serif text-3xl sm:text-4xl lg:text-[2.65rem] font-light leading-[1.14] tracking-tight text-[#241914]">
                 Ruang catatan untuk karya, proses belajar, dan{' '}
                 <span className="relative inline-block italic text-metallic-bronze pb-1">
@@ -117,7 +118,7 @@ export const PinnedCapabilitiesTrack: React.FC = () => {
                   </svg>
                 </span>
               </h2>
-            </Reveal>
+            </ScrollScrubStage>
 
             <Reveal variant="up" delay={0.08} className="lg:col-span-6 space-y-4">
               <p className="font-sans text-[15px] sm:text-base text-[#302119]/86 leading-[1.7] max-w-[58ch]">
@@ -182,72 +183,74 @@ export const PinnedCapabilitiesTrack: React.FC = () => {
             </span>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 border-y border-[#7A5C3E]/24 divide-y sm:divide-y-0 lg:divide-x divide-[#7A5C3E]/16 items-stretch">
-            {SITE_GUIDE_ITEMS.map((item, idx) => {
-              const isLastOddSm = idx === SITE_GUIDE_ITEMS.length - 1;
-              return (
-                <motion.div
-                  key={item.index}
-                  initial={
-                    prefersReducedMotion
-                      ? false
-                      : {
-                          opacity: 0,
-                          y: 16,
-                          x: FAN_OFFSETS_X[idx],
-                          rotate: FAN_ROTATIONS[idx],
-                        }
-                  }
-                  whileInView={{ opacity: 1, y: 0, x: 0, rotate: 0 }}
-                  viewport={{ once: true, amount: 'some' }}
-                  transition={{
-                    duration: prefersReducedMotion ? 0 : 0.46,
-                    delay: prefersReducedMotion ? 0 : idx * 0.055,
-                    ease: EASE_LUXURY,
-                  }}
-                  className={`min-w-0 flex will-change-transform ${
-                    isLastOddSm ? 'sm:col-span-2 lg:col-span-1' : ''
-                  } sm:border-b sm:border-[#7A5C3E]/16 lg:border-b-0 ${
-                    idx % 2 === 1 ? 'sm:border-l sm:border-[#7A5C3E]/16 lg:border-l-0' : ''
-                  }`}
-                >
-                  <Link
-                    to={item.to}
-                    data-cursor-label="Buka ↗"
-                    onMouseEnter={() => prefetchRoute(item.to)}
-                    onFocus={() => prefetchRoute(item.to)}
-                    onTouchStart={() => prefetchRoute(item.to)}
-                    className="group relative flex-1 flex flex-col justify-between gap-5 p-5 sm:p-6 min-h-[188px] lg:min-h-[228px] hover:bg-[#EFE6D8]/70 transition-colors duration-200 min-w-0"
+          <ScrollScrubStage mode="tilt-flatten">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 border-y border-[#7A5C3E]/24 divide-y sm:divide-y-0 lg:divide-x divide-[#7A5C3E]/16 items-stretch">
+              {SITE_GUIDE_ITEMS.map((item, idx) => {
+                const isLastOddSm = idx === SITE_GUIDE_ITEMS.length - 1;
+                return (
+                  <motion.div
+                    key={item.index}
+                    initial={
+                      prefersReducedMotion
+                        ? false
+                        : {
+                            opacity: 0,
+                            y: 16,
+                            x: FAN_OFFSETS_X[idx],
+                            rotate: FAN_ROTATIONS[idx],
+                          }
+                    }
+                    whileInView={{ opacity: 1, y: 0, x: 0, rotate: 0 }}
+                    viewport={{ once: true, amount: 'some' }}
+                    transition={{
+                      duration: prefersReducedMotion ? 0 : 0.46,
+                      delay: prefersReducedMotion ? 0 : idx * 0.055,
+                      ease: EASE_LUXURY,
+                    }}
+                    className={`min-w-0 flex will-change-transform ${
+                      isLastOddSm ? 'sm:col-span-2 lg:col-span-1' : ''
+                    } sm:border-b sm:border-[#7A5C3E]/16 lg:border-b-0 ${
+                      idx % 2 === 1 ? 'sm:border-l sm:border-[#7A5C3E]/16 lg:border-l-0' : ''
+                    }`}
                   >
-                    <div className="space-y-3 min-w-0">
-                      <div className="flex items-center justify-between gap-2 font-mono text-[10.5px] tracking-[0.15em] uppercase text-[#7A5C3E] tabular-nums">
-                        <span>{item.index}</span>
-                        <span className="text-[9.5px] text-[#8A6D4B] truncate">
-                          {item.shortNote}
-                        </span>
+                    <Link
+                      to={item.to}
+                      data-cursor-label="Buka ↗"
+                      onMouseEnter={() => prefetchRoute(item.to)}
+                      onFocus={() => prefetchRoute(item.to)}
+                      onTouchStart={() => prefetchRoute(item.to)}
+                      className="group relative flex-1 flex flex-col justify-between gap-5 p-5 sm:p-6 min-h-[188px] lg:min-h-[228px] hover:bg-[#EFE6D8]/70 transition-colors duration-200 min-w-0"
+                    >
+                      <div className="space-y-3 min-w-0 transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] md:group-hover:-translate-y-0.5 motion-reduce:transform-none">
+                        <div className="flex items-center justify-between gap-2 font-mono text-[10.5px] tracking-[0.15em] uppercase text-[#7A5C3E] tabular-nums">
+                          <span>{item.index}</span>
+                          <span className="text-[9.5px] text-[#8A6D4B] truncate">
+                            {item.shortNote}
+                          </span>
+                        </div>
+
+                        <h3 className="font-serif text-xl sm:text-[1.35rem] font-normal text-[#241914] leading-snug">
+                          {item.label}
+                        </h3>
+
+                        <p className="font-sans text-[13.5px] text-[#302119]/80 leading-[1.6]">
+                          {item.description}
+                        </p>
                       </div>
 
-                      <h3 className="font-serif text-xl sm:text-[1.35rem] font-normal text-[#241914] leading-snug">
-                        {item.label}
-                      </h3>
-
-                      <p className="font-sans text-[13.5px] text-[#302119]/80 leading-[1.6]">
-                        {item.description}
-                      </p>
-                    </div>
-
-                    <div className="pt-3 border-t border-[#7A5C3E]/14 flex items-center justify-between gap-2 font-mono text-[10.5px] tracking-[0.15em] uppercase text-[#7A5C3E] group-hover:text-[#241914] transition-colors">
-                      <span>Buka</span>
-                      <ArrowRight
-                        className="size-3.5 transition-transform duration-200 group-hover:translate-x-1"
-                        aria-hidden="true"
-                      />
-                    </div>
-                  </Link>
-                </motion.div>
-              );
-            })}
-          </div>
+                      <div className="pt-3 border-t border-[#7A5C3E]/14 flex items-center justify-between gap-2 font-mono text-[10.5px] tracking-[0.15em] uppercase text-[#7A5C3E] group-hover:text-[#241914] transition-colors">
+                        <span>Buka</span>
+                        <ArrowRight
+                          className="size-3.5 transition-transform duration-200 group-hover:translate-x-1"
+                          aria-hidden="true"
+                        />
+                      </div>
+                    </Link>
+                  </motion.div>
+                );
+              })}
+            </div>
+          </ScrollScrubStage>
         </div>
       </div>
     </section>

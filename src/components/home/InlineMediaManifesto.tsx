@@ -9,6 +9,7 @@ import {
 import { ArrowRight } from 'lucide-react';
 import { MarkerHighlight } from '@/components/motion/EditorialText';
 import { MagneticButton } from '@/components/motion/MagneticButton';
+import { ScrollScrubStage } from '@/components/motion/ScrollScrubStage';
 import { personalData } from '@/data/personal';
 import { prefetchRoute } from '@/utils/routePrefetch';
 
@@ -116,8 +117,9 @@ export const InlineMediaManifesto: React.FC = () => {
           </motion.span>
         </h2>
 
-        {/* Verbatim Personal Philosophy Notebook Excerpt with Hand-Drawn SVG Ink Bracket */}
-        <div className="relative pl-5 sm:pl-7 py-2 flex flex-col lg:flex-row lg:items-end justify-between gap-6 border-t border-[#7A5C3E]/18 pt-6 sm:pt-7">
+        {/* Verbatim Personal Philosophy Notebook Excerpt with Scroll-Linked Headline Spread + Hand-Drawn SVG Ink Bracket */}
+        <ScrollScrubStage mode="headline-spread">
+          <div className="relative pl-5 sm:pl-7 py-2 flex flex-col lg:flex-row lg:items-end justify-between gap-6 border-t border-[#7A5C3E]/18 pt-6 sm:pt-7">
           {/* Hand-Drawn SVG Ink Left Bracket (`pathLength: 0 -> 1`) */}
           <svg
             aria-hidden="true"
@@ -172,7 +174,8 @@ export const InlineMediaManifesto: React.FC = () => {
               />
             </Link>
           </MagneticButton>
-        </div>
+          </div>
+        </ScrollScrubStage>
       </div>
     </section>
   );

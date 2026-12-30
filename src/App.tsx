@@ -70,18 +70,21 @@ function getRouteOrderIndex(pathname: string): number {
 }
 
 function getRouteKind(pathname: string): RouteTransitionKind {
+  if (pathname === '/' || pathname === '/about') {
+    return 'logo-cover';
+  }
+  if (pathname === '/projects' || pathname.startsWith('/projects/')) {
+    return 'diagonal-clip';
+  }
   if (
     pathname === '/lab' ||
     pathname === '/creative-lab' ||
     pathname === '/games' ||
     pathname === '/gallery'
   ) {
-    return 'shutter';
+    return 'box-clip';
   }
-  if (pathname === '/about' || pathname === '/skills' || pathname === '/contact') {
-    return 'veil';
-  }
-  return 'strips';
+  return 'stack-sweep';
 }
 
 function getProjectSlugIndex(pathname: string): number {

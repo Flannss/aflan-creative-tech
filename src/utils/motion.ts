@@ -46,7 +46,11 @@ export const SPRING_TACTILE = {
  */
 export const MOTION_DURATION = 0.42;
 
-export type RouteTransitionKind = 'strips' | 'shutter' | 'veil';
+export type RouteTransitionKind =
+  | 'logo-cover'
+  | 'diagonal-clip'
+  | 'box-clip'
+  | 'stack-sweep';
 
 export interface PageTransitionCustom {
   direction: 1 | -1;
@@ -54,19 +58,42 @@ export interface PageTransitionCustom {
 }
 
 export const biDirectionalPageVariants: Variants = {
-  initial: (custom?: PageTransitionCustom) => ({
-    opacity: 0,
-    y: custom?.direction === -1 ? -10 : 12,
-  }),
-  animate: {
+  initial: (custom?: PageTransitionCustom) => {
+    const isBack = custom?.direction === -1;
+    switch (custom?.kind) {
+      case 'box-clip':
+        return {
+          opacity: 0.55,
+          scale: 0.96,
+          y: 0,
+        };
+      case 'stack-sweep':
+        return {
+          opacity: 0,
+          y: isBack ? -22 : 26,
+        };
+      case 'diagonal-clip':
+        return {
+          opacity: 0,
+          y: isBack ? -12 : 14,
+        };
+      default:
+        return {
+          opacity: 0,
+          y: isBack ? -14 : 16,
+        };
+    }
+  },
+  animate: (custom?: PageTransitionCustom) => ({
     opacity: 1,
     y: 0,
+    scale: 1,
     transition: {
-      duration: 0.34,
-      delay: 0.09,
+      duration: custom?.kind === 'box-clip' ? 0.42 : 0.36,
+      delay: custom?.kind === 'box-clip' ? 0.04 : 0.08,
       ease: [0.22, 1, 0.36, 1],
     },
-  },
+  }),
   exit: {
     opacity: 0,
     transition: {

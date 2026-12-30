@@ -1,6 +1,6 @@
 import React, { useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { Copy, Layers, Palette, Type } from 'lucide-react';
+import { Copy, Grid2X2, Layers, Palette, Type } from 'lucide-react';
 import { useToast } from '@/hooks/useToast';
 import { copyTextSafely } from '@/utils/clipboard';
 import { EASE_LUXURY } from '@/utils/motion';
@@ -80,6 +80,7 @@ export const LabDesignSystemExhibit: React.FC = () => {
     'bevel',
   );
   const [typeScale, setTypeScale] = useState<'compact' | 'editorial' | 'display'>('editorial');
+  const [showSpacingGrid, setShowSpacingGrid] = useState<boolean>(false);
   const timerRef = useRef<number | null>(null);
 
   const activeSurface =
@@ -276,54 +277,102 @@ export const LabDesignSystemExhibit: React.FC = () => {
               <span>SPESIMEN TRIO TIPOGRAFI</span>
             </span>
 
-            <div className="inline-flex items-center gap-1 rounded-full bg-[#241914] border border-[#E5D0AE]/20 p-0.5">
-              {(
-                [
-                  { id: 'compact', label: 'S' },
-                  { id: 'editorial', label: 'M' },
-                  { id: 'display', label: 'L' },
-                ] as const
-              ).map((sz) => (
-                <button
-                  key={sz.id}
-                  type="button"
-                  onClick={() => setTypeScale(sz.id)}
-                  aria-pressed={typeScale === sz.id}
-                  className={`size-7 rounded-full font-mono text-[10px] transition-colors cursor-pointer ${
-                    typeScale === sz.id
-                      ? 'bg-[#E5D0AE] text-[#241914] font-semibold'
-                      : 'text-[#C4AB90] hover:text-[#FAF6F0]'
-                  }`}
-                >
-                  {sz.label}
-                </button>
-              ))}
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setShowSpacingGrid((v) => !v)}
+                aria-pressed={showSpacingGrid}
+                className={`inline-flex items-center gap-1.5 min-h-[32px] px-2.5 py-1 rounded-full border font-mono text-[9px] tracking-[0.12em] uppercase transition-colors cursor-pointer ${
+                  showSpacingGrid
+                    ? 'bg-[#E5D0AE] text-[#241914] border-[#E5D0AE] font-medium'
+                    : 'bg-[#241914] text-[#C4AB90] border-[#E5D0AE]/20 hover:border-[#E5D0AE]/45 hover:text-[#FAF6F0]'
+                }`}
+              >
+                <Grid2X2 className="size-3" aria-hidden="true" />
+                <span>Grid 8px</span>
+              </button>
+
+              <div className="inline-flex items-center gap-1 rounded-full bg-[#241914] border border-[#E5D0AE]/20 p-0.5">
+                {(
+                  [
+                    { id: 'compact', label: 'S' },
+                    { id: 'editorial', label: 'M' },
+                    { id: 'display', label: 'L' },
+                  ] as const
+                ).map((sz) => (
+                  <button
+                    key={sz.id}
+                    type="button"
+                    onClick={() => setTypeScale(sz.id)}
+                    aria-pressed={typeScale === sz.id}
+                    className={`size-7 rounded-full font-mono text-[10px] transition-colors cursor-pointer ${
+                      typeScale === sz.id
+                        ? 'bg-[#E5D0AE] text-[#241914] font-semibold'
+                        : 'text-[#C4AB90] hover:text-[#FAF6F0]'
+                    }`}
+                  >
+                    {sz.label}
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
 
-          <div className="space-y-3">
-            <div className="rounded-xl bg-[#241914] border border-[#E5D0AE]/16 p-3.5 space-y-1">
-              <span className="font-mono text-[9px] tracking-[0.18em] uppercase text-[#C29868]">
-                DISPLAY SERIF · PLAYFAIR DISPLAY
-              </span>
+          <div
+            style={
+              showSpacingGrid
+                ? {
+                    backgroundImage:
+                      'linear-gradient(to right, rgba(229,208,174,0.08) 1px, transparent 1px), linear-gradient(to bottom, rgba(229,208,174,0.08) 1px, transparent 1px)',
+                    backgroundSize: '8px 8px',
+                  }
+                : undefined
+            }
+            className="space-y-3 rounded-xl transition-all"
+          >
+            <div className="rounded-xl bg-[#241914]/92 border border-[#E5D0AE]/16 p-4 space-y-1">
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-mono text-[9px] tracking-[0.18em] uppercase text-[#C29868]">
+                  DISPLAY SERIF · PLAYFAIR DISPLAY
+                </span>
+                {showSpacingGrid && (
+                  <span className="font-mono text-[8.5px] text-[#E5D0AE] tabular-nums">
+                    p: 16px · lh: 1.12
+                  </span>
+                )}
+              </div>
               <p className={`font-masthead leading-[1.12] text-[#FAF6F0] ${scaleSizes.heading}`}>
                 Tenang di mata, <span className="italic text-[#E5D0AE]">rapi di detail.</span>
               </p>
             </div>
 
-            <div className="rounded-xl bg-[#241914] border border-[#E5D0AE]/16 p-3.5 space-y-1">
-              <span className="font-mono text-[9px] tracking-[0.18em] uppercase text-[#C29868]">
-                UI &amp; NARASI · PLUS JAKARTA SANS
-              </span>
+            <div className="rounded-xl bg-[#241914]/92 border border-[#E5D0AE]/16 p-4 space-y-1">
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-mono text-[9px] tracking-[0.18em] uppercase text-[#C29868]">
+                  UI &amp; NARASI · PLUS JAKARTA SANS
+                </span>
+                {showSpacingGrid && (
+                  <span className="font-mono text-[8.5px] text-[#E5D0AE] tabular-nums">
+                    15–16px · 60ch
+                  </span>
+                )}
+              </div>
               <p className={`font-sans text-[#EFE6D8]/88 leading-relaxed ${scaleSizes.body}`}>
                 Hirarki bacaan dibuat lega dengan batas 60–65 karakter per baris supaya nyaman dibaca di layar ponsel maupun monitor lebar.
               </p>
             </div>
 
-            <div className="rounded-xl bg-[#241914] border border-[#E5D0AE]/16 p-3.5 space-y-1">
-              <span className="font-mono text-[9px] tracking-[0.18em] uppercase text-[#C29868]">
-                DATA TABULAR · MONOSPACE (`tabular-nums`)
-              </span>
+            <div className="rounded-xl bg-[#241914]/92 border border-[#E5D0AE]/16 p-4 space-y-1">
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-mono text-[9px] tracking-[0.18em] uppercase text-[#C29868]">
+                  DATA TABULAR · MONOSPACE (`tabular-nums`)
+                </span>
+                {showSpacingGrid && (
+                  <span className="font-mono text-[8.5px] text-[#E5D0AE] tabular-nums">
+                    ≥11px · gap: 8px
+                  </span>
+                )}
+              </div>
               <p className={`font-mono text-[#E5D0AE] tracking-[0.12em] uppercase tabular-nums ${scaleSizes.mono}`}>
                 01 / 05 · AFLAN DOSSIER · 60–120 FPS
               </p>

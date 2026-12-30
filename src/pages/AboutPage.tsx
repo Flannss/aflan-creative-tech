@@ -24,6 +24,7 @@ import { MarkerHighlight } from '@/components/motion/EditorialText';
 import { CalmBackdrop } from '@/components/motion/CalmBackdrop';
 import { KineticLabel } from '@/components/motion/KineticLabel';
 import { HairlineRule, Reveal } from '@/components/motion/Reveal';
+import { ScrollScrubStage } from '@/components/motion/ScrollScrubStage';
 import { SectionSeam } from '@/components/motion/SectionSeam';
 import { SpotlightCard } from '@/components/motion/SpotlightCard';
 import { TextReveal } from '@/components/motion/TextReveal';
@@ -434,8 +435,8 @@ export const AboutPage: React.FC = () => {
                 </div>
               </div>
 
-              {/* Verified 3-Stat Snapshot Strip (surface-atelier-bevel) Linking Cleanly to /journey */}
-              <Reveal variant="scale-settle" delay={0.1}>
+              {/* Verified 3-Stat Snapshot Strip with Continuous Scroll-Scrubbed 3D Tilt Flatten */}
+              <ScrollScrubStage mode="tilt-flatten">
                 <div className="surface-atelier-bevel rounded-2xl text-[#F6F1E9] p-5 sm:p-6 space-y-5">
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-5 divide-y sm:divide-y-0 sm:divide-x divide-[#DFC8A6]/15">
                     <div className="pt-0 sm:pr-4 space-y-1">
@@ -494,7 +495,7 @@ export const AboutPage: React.FC = () => {
                     </Link>
                   </div>
                 </div>
-              </Reveal>
+              </ScrollScrubStage>
             </div>
           </div>
         </div>

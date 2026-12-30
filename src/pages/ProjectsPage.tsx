@@ -26,6 +26,7 @@ import { CalmBackdrop } from '@/components/motion/CalmBackdrop';
 import { KineticLabel } from '@/components/motion/KineticLabel';
 import { HairlineRule, Reveal } from '@/components/motion/Reveal';
 import { RollingNumber } from '@/components/motion/RollingNumber';
+import { ScrollScrubStage } from '@/components/motion/ScrollScrubStage';
 import { SectionSeam } from '@/components/motion/SectionSeam';
 import { TextReveal } from '@/components/motion/TextReveal';
 import { ProjectPreviewModal } from '@/components/projects/ProjectPreviewModal';
@@ -478,7 +479,7 @@ export const ProjectsPage: React.FC = () => {
                 >
                   {/* 1. FEATURED SPOTLIGHT CARD — Wide Editorial 2-Column Split */}
                   {spotlightProject && (
-                    <Reveal variant="scale-settle">
+                    <ScrollScrubStage mode="expand-clip">
                       <article className="group rounded-2xl border border-[#E5D0AE]/24 bg-[#241914] overflow-hidden shadow-[0_18px_42px_-16px_rgba(10,6,4,0.6)]">
                         <div className="grid grid-cols-1 lg:grid-cols-12 items-stretch">
                           {/* Left Media Stage with Subtle 3D Perspective Tilt */}
@@ -502,19 +503,29 @@ export const ProjectsPage: React.FC = () => {
                                 style={{ backgroundColor: spotlightProject.previewBg ?? '#241914' }}
                               >
                                 {spotlightProject.previewImage ? (
-                                  <SmoothImage
-                                    src={spotlightProject.previewImage}
-                                    alt={spotlightProject.previewCaption}
-                                    decoding="async"
-                                    style={{
-                                      objectPosition: spotlightProject.previewObjectPosition ?? 'center',
-                                    }}
-                                    className={`w-full h-full transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.02] motion-reduce:transform-none ${
-                                      spotlightProject.previewImageFit === 'contain'
-                                        ? 'object-contain p-8 sm:p-12'
-                                        : 'object-cover'
-                                    }`}
-                                  />
+                                  spotlightProject.previewImageFit === 'contain' ? (
+                                    <SmoothImage
+                                      src={spotlightProject.previewImage}
+                                      alt={spotlightProject.previewCaption}
+                                      decoding="async"
+                                      style={{
+                                        objectPosition: spotlightProject.previewObjectPosition ?? 'center',
+                                      }}
+                                      className="w-full h-full object-contain p-8 sm:p-12 transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.02] motion-reduce:transform-none"
+                                    />
+                                  ) : (
+                                    <ScrollScrubStage mode="parallax-media" className="w-full h-full">
+                                      <SmoothImage
+                                        src={spotlightProject.previewImage}
+                                        alt={spotlightProject.previewCaption}
+                                        decoding="async"
+                                        style={{
+                                          objectPosition: spotlightProject.previewObjectPosition ?? 'center',
+                                        }}
+                                        className="w-full h-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.02] motion-reduce:transform-none"
+                                      />
+                                    </ScrollScrubStage>
+                                  )
                                 ) : (
                                   <TypographicDossierPlate
                                     project={spotlightProject}
@@ -638,7 +649,7 @@ export const ProjectsPage: React.FC = () => {
                           </div>
                         </div>
                       </article>
-                    </Reveal>
+                    </ScrollScrubStage>
                   )}
 
                   {/* 2. ASYMMETRIC EDITORIAL GRID FOR REMAINING PROJECTS */}
@@ -655,10 +666,9 @@ export const ProjectsPage: React.FC = () => {
                         const isSatuRuang = project.slug === 'satu-ruang-creative';
 
                         return (
-                          <Reveal
+                          <ScrollScrubStage
                             key={project.slug}
-                            variant="scale-settle"
-                            delay={Math.min(idx * 0.05, 0.18)}
+                            mode="expand-clip"
                             className={`${colSpanClass} min-w-0`}
                           >
                             <article className="h-full group rounded-2xl border border-[#E5D0AE]/18 bg-[#241914] hover:border-[#E5D0AE]/42 transition-colors overflow-hidden flex flex-col min-w-0">
@@ -799,7 +809,7 @@ export const ProjectsPage: React.FC = () => {
                                 </div>
                               </div>
                             </article>
-                          </Reveal>
+                          </ScrollScrubStage>
                         );
                       })}
                     </div>

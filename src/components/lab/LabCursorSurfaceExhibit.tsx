@@ -1,42 +1,46 @@
 import React, { useState } from 'react';
-import { Eye, FileText, Gamepad2, MousePointerClick, ShieldCheck, Sparkles, Type } from 'lucide-react';
+import { Copy, Eye, FileText, Gamepad2, MousePointerClick, ShieldCheck, Sparkles } from 'lucide-react';
 import { useSpecularBorder } from '@/hooks/useSpecularBorder';
 
 const CURSOR_ZONES = [
   {
-    id: 'view',
-    label: 'Lihat ↗',
-    cursorLabel: 'Lihat ↗',
-    caption: 'Kartu karya & navigasi studi kasus',
+    id: 'inspect',
+    label: 'Inspeksi ↗',
+    cursorLabel: 'Inspeksi ↗',
+    caption: 'Kartu karya & pratinjau studi kasus',
     icon: Eye,
   },
   {
     id: 'pdf',
     label: 'Buka PDF',
     cursorLabel: 'Buka PDF',
-    caption: 'Pratinjau sertifikat & company profile',
+    caption: 'Sertifikat & company profile resmi',
     icon: FileText,
+  },
+  {
+    id: 'copy',
+    label: 'Salin',
+    cursorLabel: 'Salin',
+    caption: 'Salin email, hex warna & tautan cepat',
+    icon: Copy,
   },
   {
     id: 'play',
     label: 'Main ▸',
     cursorLabel: 'Main ▸',
-    caption: 'Arena game & panggung interaktif',
+    caption: 'Arena game & simulasi interaktif',
     icon: Gamepad2,
-  },
-  {
-    id: 'input',
-    label: 'Input Teks',
-    cursorLabel: '',
-    caption: 'Reticle memudar otomatis agar kursor I-beam asli aktif',
-    icon: Type,
   },
 ] as const;
 
 export const LabCursorSurfaceExhibit: React.FC = () => {
   const [polarity, setPolarity] = useState<'dark' | 'light'>('dark');
-  const [lastTapped, setLastTapped] = useState<string>('Lihat ↗');
+  const [lastTapped, setLastTapped] = useState<string>('Inspeksi ↗');
   const [magneticClicks, setMagneticClicks] = useState<number>(0);
+  const [magneticDelta, setMagneticDelta] = useState<{ dx: number; dy: number }>({
+    dx: 0,
+    dy: 0,
+  });
   const [specularCoords, setSpecularCoords] = useState<{ x: number; y: number }>({
     x: 120,
     y: 48,
@@ -45,14 +49,23 @@ export const LabCursorSurfaceExhibit: React.FC = () => {
 
   const isLight = polarity === 'light';
 
+  const handleMagneticMove = (e: React.PointerEvent<HTMLButtonElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const rx = ((e.clientX - rect.left) / Math.max(1, rect.width) - 0.5) * 2;
+    const ry = ((e.clientY - rect.top) / Math.max(1, rect.height) - 0.5) * 2;
+    const dx = Number(Math.max(-4, Math.min(4, rx * 4)).toFixed(1));
+    const dy = Number(Math.max(-4, Math.min(4, ry * 4)).toFixed(1));
+    setMagneticDelta({ dx, dy });
+  };
+
   return (
     <div className="space-y-6">
-      {/* Row 1: Live Dark/Light Polarity Stage for Adaptive Precision Reticle + Magnetic CTA + Click Ripple */}
+      {/* Row 1: Live Dark/Light Polarity Stage + Real-Time Magnetic Pull dx/dy Pad */}
       <div className="rounded-2xl border border-[#E5D0AE]/20 overflow-hidden">
         <div className="bg-[#241914] px-4 py-3 border-b border-[#E5D0AE]/14 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2 font-mono text-[10px] tracking-[0.16em] uppercase text-[#E5D0AE]">
             <MousePointerClick className="size-3.5" aria-hidden="true" />
-            <span>PRECISION RETICLE · MAGNETIC PULL &amp; CLICK RIPPLE 280MS</span>
+            <span>PRECISION RETICLE · MAGNETIC PULL &amp; CLICK RIPPLE</span>
           </div>
 
           <div
@@ -85,7 +98,7 @@ export const LabCursorSurfaceExhibit: React.FC = () => {
 
         <div
           data-cursor-tone={polarity}
-          className={`p-4 sm:p-6 transition-colors duration-300 ${
+          className={`p-4 sm:p-6 transition-colors duration-300 space-y-4 ${
             isLight ? 'bg-[#FAF6F0] text-[#241914]' : 'bg-[#241914] text-[#FAF6F0]'
           }`}
         >
@@ -97,8 +110,7 @@ export const LabCursorSurfaceExhibit: React.FC = () => {
                 <button
                   key={zone.id}
                   type="button"
-                  data-cursor-label={zone.cursorLabel || undefined}
-                  data-cursor-native={zone.id === 'input' ? 'true' : undefined}
+                  data-cursor-label={zone.cursorLabel}
                   onClick={() => setLastTapped(zone.label)}
                   onMouseEnter={() => setLastTapped(zone.label)}
                   className={`group text-left rounded-xl p-4 border transition-colors cursor-pointer min-h-[112px] flex flex-col justify-between gap-3 ${
@@ -143,32 +155,41 @@ export const LabCursorSurfaceExhibit: React.FC = () => {
             })}
           </div>
 
+          {/* Live Magnetic Pull (4px) + Coordinate Telemetry Strip */}
           <div
-            className={`mt-4 pt-3.5 border-t flex flex-wrap items-center justify-between gap-3 font-mono text-[10px] tracking-[0.14em] uppercase ${
-              isLight ? 'border-[#8A6D4B]/18 text-[#654B39]' : 'border-[#E5D0AE]/14 text-[#C4AB90]'
+            className={`pt-4 border-t flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 ${
+              isLight ? 'border-[#8A6D4B]/18' : 'border-[#E5D0AE]/14'
             }`}
           >
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
-              <span>
-                LABEL RETICLE:{' '}
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 font-mono text-[10px] tracking-[0.14em] uppercase tabular-nums">
+              <span className={isLight ? 'text-[#654B39]' : 'text-[#C4AB90]'}>
+                LABEL:{' '}
                 <strong className={isLight ? 'text-[#241914]' : 'text-[#E5D0AE]'}>
                   {lastTapped}
                 </strong>
               </span>
-              <span>POLARITAS: {isLight ? 'TERANG (ESPRESSO)' : 'GELAP (CHAMPAGNE)'}</span>
+              <span className={isLight ? 'text-[#654B39]' : 'text-[#C4AB90]'}>
+                MAGNETIS:{' '}
+                <strong className={isLight ? 'text-[#241914]' : 'text-[#E5D0AE]'}>
+                  dx {magneticDelta.dx >= 0 ? `+${magneticDelta.dx}` : magneticDelta.dx}px · dy{' '}
+                  {magneticDelta.dy >= 0 ? `+${magneticDelta.dy}` : magneticDelta.dy}px
+                </strong>
+              </span>
             </div>
 
             <button
               type="button"
               data-magnetic="true"
+              onPointerMove={handleMagneticMove}
+              onPointerLeave={() => setMagneticDelta({ dx: 0, dy: 0 })}
               onClick={() => setMagneticClicks((c) => c + 1)}
-              className={`inline-flex items-center gap-2 min-h-[38px] px-4 py-1.5 rounded-full border font-mono text-[9.5px] tracking-[0.14em] uppercase cursor-pointer ${
+              className={`self-start sm:self-auto inline-flex items-center gap-2 min-h-[42px] px-4 py-2 rounded-full border font-mono text-[10px] tracking-[0.14em] uppercase cursor-pointer transition-colors ${
                 isLight
                   ? 'bg-[#241914] text-[#FAF6F0] border-[#241914]'
                   : 'bg-[#E5D0AE] text-[#241914] border-[#E5D0AE] font-medium'
               }`}
             >
-              <span>Uji Tarikan Magnetis &amp; Riak Klik</span>
+              <span>Uji Tarikan 4px &amp; Riak Klik</span>
               <span className="tabular-nums opacity-80">({magneticClicks})</span>
             </button>
           </div>
@@ -187,7 +208,6 @@ export const LabCursorSurfaceExhibit: React.FC = () => {
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-            {/* Naive Card Pattern (Visual Demonstration) */}
             <div className="rounded-xl border border-[#654B39]/55 bg-[#241914] p-4 space-y-2.5">
               <span className="inline-block px-2 py-0.5 rounded-full bg-[#302119] border border-[#C29868]/40 font-mono text-[9px] tracking-[0.12em] uppercase text-[#C4AB90]">
                 Hitbox Bergeser (Getar)
@@ -205,7 +225,6 @@ export const LabCursorSurfaceExhibit: React.FC = () => {
               </p>
             </div>
 
-            {/* Stable Hover-Parent, Move-Child Pattern */}
             <div className="group/stable relative rounded-xl">
               <div className="rounded-xl border border-[#E5D0AE]/30 bg-[#302119] p-4 space-y-2.5 transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/stable:-translate-y-0.5 motion-reduce:transform-none">
                 <span className="inline-block px-2 py-0.5 rounded-full bg-[#E5D0AE]/15 border border-[#E5D0AE]/40 font-mono text-[9px] tracking-[0.12em] uppercase text-[#E5D0AE]">

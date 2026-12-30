@@ -61,46 +61,46 @@ const LAB_EXHIBITS: readonly LabExhibitTab[] = [
   {
     id: 'navigasi',
     code: '01',
-    label: 'Navigasi & Transisi Menu',
-    shortTitle: 'Navigasi & Transisi',
-    purpose: 'Navbar persisten, Bubble Tab & Silk Veil',
-    hint: 'Coba klik tab mini navbar, geser progres gulir, dan putar langsung transisi tirai Silk Veil seperti yang dipakai saat berpindah halaman di situs ini.',
+    label: 'Sinema 5 Transisi Rute & Navbar',
+    shortTitle: '5 Transisi & Nav',
+    purpose: '4 transisi produksi + Coretan Tinta Champagne',
+    hint: 'Putar langsung 4 transisi rute produksi (Sampul Logo, Klip Diagonal, Pengungkapan Klip, Tumpukan & Sapuan) ditambah bonus Coretan Tinta Champagne dengan arah Masuk/Kembali.',
     icon: Compass,
   },
   {
     id: 'kursor',
     code: '02',
-    label: 'Kursor Reticle & Reaksi Kartu',
-    shortTitle: 'Reticle & Kartu',
-    purpose: 'Crosshair 22px, magnetis, riak klik & anti-getar',
-    hint: 'Ubah polaritas kanvas, arahkan kursor Precision Reticle ke 4 zona label, uji tarikan magnetis & riak klik 280ms, lalu lihat kartu anti-getar.',
+    label: 'Reticle, Tarikan Magnetis & Fisika Kartu',
+    shortTitle: 'Reticle & Fisika',
+    purpose: 'Label dinamis, dx/dy magnetis, riak & anti-getar',
+    hint: 'Uji polaritas Gelap ↔ Terang, arahkan kursor ke 4 zona label, pantau koordinat dx/dy tarikan magnetis secara langsung, dan bandingkan kartu anti-getar.',
     icon: MousePointerClick,
   },
   {
     id: 'material',
     code: '03',
-    label: 'Sistem Warna, Tipografi & Material',
-    shortTitle: 'Warna & Material',
-    purpose: 'Palet 1-klik salin, 4 lapisan & trio huruf',
-    hint: 'Salin palet Roasted Chocolate, bandingkan 4 kelas permukaan tanpa backdrop-blur, dan uji skala tipografi editorial situs ini.',
+    label: 'Palet, Tipografi, Spasi 8px & Material',
+    shortTitle: 'Warna & Spasi 8px',
+    purpose: 'Salin hex, panduan grid 8px & 4 lapisan CSS',
+    hint: 'Salin warna Roasted Chocolate, aktifkan panduan grid spasi 8px pada trio huruf editorial, dan bandingkan 4 kelas permukaan tanpa blur berat.',
     icon: Palette,
   },
   {
     id: 'gerak',
     code: '04',
-    label: 'Animasi Mikro, Odometer & Seam',
-    shortTitle: 'Mikro & Odometer',
-    purpose: 'RollingNumber CSS, tekan 0.97 & SectionSeam',
-    hint: 'Mainkan odometer angka murni CSS, rasakan beda pop modal scale 0.95 vs 0, dan coba 3 varian sambungan antar seksi.',
+    label: 'Scrubber Efek Scroll 60–120 FPS & Odometer',
+    shortTitle: 'Scroll Scrubber',
+    purpose: 'Expanding Clip, 3D Tilt, Spread, Parallax & CSS',
+    hint: 'Geser scrubber 0%–100% atau tekan Putar Otomatis untuk melihat 4 efek scroll kontinu frame demi frame, lalu mainkan odometer CSS RollingNumber.',
     icon: Sparkles,
   },
   {
     id: 'kanvas',
     code: '05',
-    label: 'Kanvas Latar Interaktif 120 FPS',
+    label: 'Kanvas Generatif Interaktif 120 FPS',
     shortTitle: 'Kanvas 120 FPS',
-    purpose: '4 motif HTML5 2D, DPR ≤ 1,25 & pause offscreen',
-    hint: 'Ganti 4 motif arsitektur kanvas, lalu gerakkan kursor atau klik langsung di dalamnya untuk melihat tarikan magnetis dan riak Champagne.',
+    purpose: '4 motif HTML5 2D, Hening/Dinamis & riak klik',
+    hint: 'Ganti 4 motif arsitektur kanvas, ubah kepadatan Hening vs Dinamis, lalu gerakkan atau klik langsung di panggung untuk memicu tarikan dan riak Champagne.',
     icon: Waves,
   },
 ] as const;
@@ -310,13 +310,19 @@ export const CreativeLabPage: React.FC = () => {
       >
         <CalmBackdrop variant="drafting-nodes" tone="dark" opacity={0.42} />
         <div className="relative z-10 max-w-[1280px] 2xl:max-w-[1400px] mx-auto space-y-5">
-          {/* Active Exhibit Context Bar + Reset */}
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="space-y-0.5 max-w-3xl min-w-0">
-              <p className="font-mono text-[10px] tracking-[0.18em] uppercase text-[#E5D0AE] tabular-nums">
-                ARSITEKTUR {activeExhibit.code} · {activeExhibit.label}
-              </p>
-              <p className="font-sans text-xs sm:text-sm text-[#EFE6D8]/84 leading-relaxed">
+          {/* Active Exhibit Architectural Context Header + Reset */}
+          <div className="flex flex-wrap items-center justify-between gap-3 pb-1 border-b border-[#E5D0AE]/14">
+            <div className="space-y-1 max-w-3xl min-w-0">
+              <div className="flex flex-wrap items-center gap-2.5 font-mono text-[10px] tracking-[0.18em] uppercase">
+                <span className="text-[#E5D0AE] tabular-nums font-medium">
+                  STUDIO {activeExhibit.code} / 05
+                </span>
+                <span aria-hidden="true" className="text-[#7A5C3E]">·</span>
+                <span className="text-[#C29868]">AKTIF · INTERAKTIF</span>
+                <span aria-hidden="true" className="text-[#7A5C3E]">·</span>
+                <span className="text-[#EFE6D8]/85">{activeExhibit.label}</span>
+              </div>
+              <p className="font-sans text-xs sm:text-sm text-[#EFE6D8]/80 leading-relaxed">
                 {activeExhibit.hint}
               </p>
             </div>
