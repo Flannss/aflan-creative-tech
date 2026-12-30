@@ -270,7 +270,15 @@ const ProjectCaseStudyContent: React.FC<ProjectCaseStudyContentProps> = ({
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 pt-10 lg:pt-12 items-end">
             <div className="lg:col-span-7 space-y-5">
-              <span className="inline-block rounded-full text-[10px] md:text-xs font-mono uppercase tracking-[0.15em] font-medium px-3.5 py-1 border border-champagne/30 text-champagne">
+              <span
+                className={`inline-block rounded-full text-[10px] md:text-xs font-mono uppercase tracking-[0.15em] font-medium px-3.5 py-1 border ${
+                  project.verificationState.includes('NDA')
+                    ? 'border-[var(--semantic-nda)]/50 text-[var(--semantic-nda)]'
+                    : project.verificationState === 'Verified Live Work'
+                      ? 'border-[var(--semantic-live)]/45 text-[var(--semantic-live)]'
+                      : 'border-champagne/30 text-champagne'
+                }`}
+              >
                 {project.verificationState}
               </span>
               <TextReveal
@@ -492,12 +500,6 @@ const ProjectCaseStudyContent: React.FC<ProjectCaseStudyContentProps> = ({
                           }`}
                         >
                           <span className="inline-flex items-center gap-2.5">
-                            <span
-                              aria-hidden="true"
-                              className={`size-1.5 rounded-full transition-colors ${
-                                isActive ? 'bg-[#C29868]' : 'bg-bronze/30 group-hover:bg-bronze/65'
-                              }`}
-                            />
                             <span className="tabular-nums text-[10px] text-bronze">
                               {section.num}
                             </span>

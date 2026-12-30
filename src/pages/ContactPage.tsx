@@ -455,7 +455,7 @@ export const ContactPage: React.FC = () => {
                 <span className="inline-flex items-center gap-2 text-[10px] md:text-xs font-mono uppercase tracking-[0.15em] whitespace-nowrap text-champagne">
                   <span
                     aria-hidden="true"
-                    className="size-2 rounded-full bg-champagne shadow-[0_0_10px_rgba(216,195,165,0.8)] animate-pulse motion-reduce:animate-none"
+                    className="size-1.5 rounded-full bg-[var(--semantic-live)] shrink-0"
                   />
                   KETERSEDIAAN
                 </span>
@@ -773,12 +773,6 @@ export const ContactPage: React.FC = () => {
                             className="absolute inset-0 z-0 rounded-xl bg-[#241914] shadow-[inset_0_1px_0_rgba(229,208,174,0.22)]"
                           />
                         )}
-                        <span
-                          aria-hidden="true"
-                          className={`relative z-10 size-1.5 rounded-full shrink-0 transition-colors ${
-                            active ? 'bg-[#E5D0AE]' : 'bg-[#8A6D4B]/40'
-                          }`}
-                        />
                         <span className="relative z-10 truncate">{topic.label}</span>
                       </button>
                     );
@@ -824,14 +818,14 @@ export const ContactPage: React.FC = () => {
                       aria-describedby={errors.name ? 'contact-name-error' : undefined}
                       placeholder="Nama lengkapmu"
                       className={`w-full px-4 py-3 rounded-lg bg-[#FDFBF7] border-b-2 border-x border-t text-espresso text-sm md:text-base placeholder:text-espresso/42 focus:border-[#8A6D4B] focus:bg-[#FFFDF9] focus:outline-hidden transition-colors ${
-                        errors.name ? 'border-mocha' : 'border-espresso/15 border-b-[#8A6D4B]/45'
+                        errors.name ? 'border-[var(--semantic-nda-ink)]' : 'border-espresso/15 border-b-[#8A6D4B]/45'
                       }`}
                     />
                     {errors.name && (
                       <p
                         id="contact-name-error"
                         role="alert"
-                        className="mt-1.5 font-sans text-xs font-medium text-mocha border-l-2 border-mocha pl-2.5"
+                        className="mt-1.5 font-sans text-xs font-medium text-[var(--semantic-nda-ink)] border-l-2 border-[var(--semantic-nda-ink)] pl-2.5"
                       >
                         {errors.name}
                       </p>
@@ -862,14 +856,14 @@ export const ContactPage: React.FC = () => {
                       aria-describedby={errors.email ? 'contact-email-error' : undefined}
                       placeholder="nama@domain.com"
                       className={`w-full px-4 py-3 rounded-lg bg-[#FDFBF7] border-b-2 border-x border-t text-espresso text-sm md:text-base placeholder:text-espresso/42 focus:border-[#8A6D4B] focus:bg-[#FFFDF9] focus:outline-hidden transition-colors ${
-                        errors.email ? 'border-mocha' : 'border-espresso/15 border-b-[#8A6D4B]/45'
+                        errors.email ? 'border-[var(--semantic-nda-ink)]' : 'border-espresso/15 border-b-[#8A6D4B]/45'
                       }`}
                     />
                     {errors.email && (
                       <p
                         id="contact-email-error"
                         role="alert"
-                        className="mt-1.5 font-sans text-xs font-medium text-mocha border-l-2 border-mocha pl-2.5"
+                        className="mt-1.5 font-sans text-xs font-medium text-[var(--semantic-nda-ink)] border-l-2 border-[var(--semantic-nda-ink)] pl-2.5"
                       >
                         {errors.email}
                       </p>
@@ -902,14 +896,14 @@ export const ContactPage: React.FC = () => {
                     aria-describedby={errors.subject ? 'contact-subject-error' : undefined}
                     placeholder="Tulis subjek atau pilih topik cepat di atas"
                     className={`w-full px-4 py-3 rounded-lg bg-[#FDFBF7] border-b-2 border-x border-t text-espresso text-sm md:text-base placeholder:text-espresso/42 focus:border-[#8A6D4B] focus:bg-[#FFFDF9] focus:outline-hidden transition-colors ${
-                      errors.subject ? 'border-mocha' : 'border-espresso/15 border-b-[#8A6D4B]/45'
+                      errors.subject ? 'border-[var(--semantic-nda-ink)]' : 'border-espresso/15 border-b-[#8A6D4B]/45'
                     }`}
                   />
                   {errors.subject && (
                     <p
                       id="contact-subject-error"
                       role="alert"
-                      className="font-sans text-xs font-medium text-mocha border-l-2 border-mocha pl-2.5"
+                      className="font-sans text-xs font-medium text-[var(--semantic-nda-ink)] border-l-2 border-[var(--semantic-nda-ink)] pl-2.5"
                     >
                       {errors.subject}
                     </p>
@@ -943,14 +937,14 @@ export const ContactPage: React.FC = () => {
                     }
                     placeholder="Ceritakan singkat kebutuhan proyek, QA, magang, atau hal yang ingin didiskusikan..."
                     className={`w-full px-4 py-3 rounded-lg bg-[#FDFBF7] border-b-2 border-x border-t text-espresso text-sm md:text-base placeholder:text-espresso/42 focus:border-[#8A6D4B] focus:bg-[#FFFDF9] focus:outline-hidden resize-y transition-colors ${
-                      errors.message ? 'border-mocha' : 'border-espresso/15 border-b-[#8A6D4B]/45'
+                      errors.message ? 'border-[var(--semantic-nda-ink)]' : 'border-espresso/15 border-b-[#8A6D4B]/45'
                     }`}
                   />
                   {errors.message && (
                     <p
                       id="contact-message-error"
                       role="alert"
-                      className="mt-1.5 font-sans text-xs font-medium text-mocha border-l-2 border-mocha pl-2.5"
+                      className="mt-1.5 font-sans text-xs font-medium text-[var(--semantic-nda-ink)] border-l-2 border-[var(--semantic-nda-ink)] pl-2.5"
                     >
                       {errors.message}
                     </p>
@@ -1057,23 +1051,15 @@ export const ContactPage: React.FC = () => {
                       ATAU LANJUTKAN LEWAT JALUR CEPAT
                     </p>
                     <span
-                      className={`inline-flex items-center gap-1.5 font-mono text-[9.5px] tracking-[0.14em] uppercase ${
+                      className={`font-mono text-[10px] tracking-[0.14em] uppercase ${
                         values.message.trim().length >= 5
-                          ? 'text-espresso font-medium'
+                          ? 'text-[var(--semantic-live-ink)] font-medium'
                           : 'text-bronze/80'
                       }`}
                     >
-                      <span
-                        aria-hidden="true"
-                        className={`size-1.5 rounded-full ${
-                          values.message.trim().length >= 5 ? 'bg-[#8A6D4B]' : 'bg-[#C4AB90]'
-                        }`}
-                      />
-                      <span>
-                        {values.message.trim().length >= 5
-                          ? 'Siap dikirim via WA / Email'
-                          : 'Isi pesan singkat terlebih dulu'}
-                      </span>
+                      {values.message.trim().length >= 5
+                        ? 'Siap dikirim via WA / Email'
+                        : 'Isi pesan singkat terlebih dulu'}
                     </span>
                   </div>
                   <div className="flex flex-wrap items-center gap-2.5">

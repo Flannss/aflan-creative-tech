@@ -349,7 +349,11 @@ export const SatuRuangStudioModule: React.FC<SatuRuangStudioModuleProps> = ({
               className={`${wIdx > 0 ? 'md:pl-5' : ''} flex flex-col justify-between gap-2.5 min-w-0`}
             >
               <div className="space-y-1.5 min-w-0">
-                <span className="font-mono text-[9px] tracking-[0.14em] uppercase text-[#8A6D4B]">
+                <span
+                  className={`font-mono text-[10px] tracking-[0.14em] uppercase ${
+                    work.disclaimer ? 'text-[var(--semantic-wip-ink)] font-medium' : 'text-[#8A6D4B]'
+                  }`}
+                >
                   {work.badge}
                 </span>
                 <h4 className="font-serif text-base sm:text-lg font-medium text-[#241914] leading-snug">
@@ -359,7 +363,7 @@ export const SatuRuangStudioModule: React.FC<SatuRuangStudioModuleProps> = ({
                   {work.description}
                 </p>
                 {work.disclaimer && (
-                  <p className="font-mono text-[9.5px] tracking-[0.06em] text-[#654B39] pt-0.5">
+                  <p className="font-mono text-[10px] tracking-[0.06em] text-[var(--semantic-wip-ink)] pt-0.5">
                     Catatan: {work.disclaimer}
                   </p>
                 )}

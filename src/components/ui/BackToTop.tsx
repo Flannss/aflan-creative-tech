@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   AnimatePresence,
   motion,
@@ -11,8 +11,8 @@ import { EASE_LUXURY } from '@/utils/motion';
 
 /**
  * Architectural Back-to-Top button with live SVG Champagne progress ring.
- * Modest `40x40px` footprint with `.hit-expand-44` tap target, zero `useSpring`
- * double-smoothing, and clear safe-area spacing above the Mobile Pill Dock.
+ * Modest `40x40px` footprint with `.hit-expand-44` tap target, rAF-throttled
+ * visibility ref guard (0 extra state checks per scroll tick), and safe thumb-zone spacing.
  */
 export const BackToTop: React.FC = () => {
   const { scrollTo } = useSmoothScroll();
@@ -20,15 +20,31 @@ export const BackToTop: React.FC = () => {
   const prefersReducedMotion = useReducedMotion();
 
   const [visible, setVisible] = useState(false);
+  const visibleRef = useRef(false);
 
   useEffect(() => {
-    const onScroll = () => {
-      setVisible(window.scrollY > 360);
+    let rafId: number | null = null;
+
+    const evaluate = () => {
+      rafId = null;
+      const next = window.scrollY > 360;
+      if (next !== visibleRef.current) {
+        visibleRef.current = next;
+        setVisible(next);
+      }
     };
 
-    onScroll();
+    const onScroll = () => {
+      if (rafId !== null) return;
+      rafId = window.requestAnimationFrame(evaluate);
+    };
+
+    evaluate();
     window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
+    return () => {
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
+      window.removeEventListener('scroll', onScroll);
+    };
   }, []);
 
   const handleClick = () => {

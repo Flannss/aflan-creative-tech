@@ -36,6 +36,14 @@
   --tone-champagne: #E5D0AE;
   --tone-almond: #EFE6D8;
   --tone-ivory: #FAF6F0;
+
+  /* Disciplined Semantic Color Tokens (Communicate Status, Never Random Decoration) */
+  --semantic-live: #7FB08E;
+  --semantic-live-ink: #3E6B4B;
+  --semantic-wip: #D9A86C;
+  --semantic-wip-ink: #9A6B2F;
+  --semantic-nda: #C4515E;
+  --semantic-nda-ink: #8C2430;
 }
 
 @layer base {

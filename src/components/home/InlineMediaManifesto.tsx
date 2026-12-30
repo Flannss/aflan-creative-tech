@@ -131,7 +131,7 @@ export const InlineMediaManifesto: React.FC = () => {
             <p className="font-sans text-xs sm:text-sm text-[#33241C]/84 prose-editorial">
               Mahasiswa TI24A Semester 5 Universitas Amikom Purwokerto · Magang di{' '}
               <MarkerHighlight tone="light">PT Puskomedia Indonesia Kreatif</MarkerHighlight>{' '}
-              &amp; membangun SatuRuang Creative bersama tim.
+              &amp; membangun Satu Ruang Creative bersama tim.
             </p>
           </div>
 

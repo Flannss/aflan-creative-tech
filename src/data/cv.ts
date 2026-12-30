@@ -165,7 +165,7 @@ export const cvData = {
       id: 'exp-saturuang',
       role: 'Developer · Tim 5 Peran',
       organization: 'Satu Ruang Creative · Purwokerto',
-      period: 'Studio Aktif',
+      period: 'Studio Aktif · 2026',
       highlights: [
         'Membangun situs studio (saturuangcreative.framer.website) dan prototipe konsep RuangHijau Nusantara (SR-001, prototype01.netlify.app) bersama tim 5 peran.',
         'Ikut menggarap identitas visual TECH4FEST 2026 ("TECH IN MOTION") serta publikasi cetak lokal Desa Jompo Kulon dan UMKM lewat alur 4 tahap.',
@@ -194,7 +194,7 @@ export const cvData = {
     {
       slug: 'somasii-lost-and-found',
       title: 'SOMASII (Lost & Found Kampus)',
-      meta: 'Proyek Akademik',
+      meta: 'Proyek Akademik · 2025',
       summary:
         'Aplikasi mobile Flutter & Firebase (Auth, Cloud Firestore real-time, Storage) dengan kontak WhatsApp dan verifikasi admin.',
       stack: 'Flutter · Dart · Firebase Auth · Cloud Firestore · Storage',

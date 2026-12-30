@@ -163,18 +163,41 @@ const NavbarComponent: React.FC<NavbarProps> = ({ onOpenCommandPalette, onOpenCv
     setMenuOpenPath(null);
   };
 
-  // Zero-setState passive rAF scroll evaluator: 1:1 lockstep progress hairline + tone/scrolled DOM attributes
+  // Zero-setState, zero-layout-thrash passive rAF scroll evaluator:
+  // Caches dark-section vertical bounds via ResizeObserver so scroll ticks run 0 getBoundingClientRect() calls.
   useEffect(() => {
     let rafId: number | null = null;
+    let cachedMaxScroll = 1;
+    let cachedDarkBounds: Array<{ top: number; bottom: number }> = [];
+
+    const measureLayout = () => {
+      cachedMaxScroll = Math.max(
+        1,
+        document.documentElement.scrollHeight - window.innerHeight,
+      );
+      if (!isLightRouteBase) {
+        cachedDarkBounds = [];
+        return;
+      }
+      const scrollY = window.scrollY;
+      const darkSections = document.querySelectorAll<HTMLElement>(
+        '[data-nav-surface="dark"]',
+      );
+      const nextBounds: Array<{ top: number; bottom: number }> = [];
+      darkSections.forEach((section) => {
+        const rect = section.getBoundingClientRect();
+        nextBounds.push({
+          top: rect.top + scrollY,
+          bottom: rect.bottom + scrollY,
+        });
+      });
+      cachedDarkBounds = nextBounds;
+    };
 
     const evaluate = () => {
       rafId = null;
       const currentY = window.scrollY;
-      const maxScroll = Math.max(
-        1,
-        document.documentElement.scrollHeight - window.innerHeight,
-      );
-      const ratio = Math.max(0, Math.min(1, currentY / maxScroll));
+      const ratio = Math.max(0, Math.min(1, currentY / cachedMaxScroll));
 
       if (progressFillRef.current) {
         progressFillRef.current.style.transform = `scaleX(${ratio.toFixed(4)})`;
@@ -186,17 +209,15 @@ const NavbarComponent: React.FC<NavbarProps> = ({ onOpenCommandPalette, onOpenCv
         overDark = true;
       } else if (forcedTheme === 'light') {
         overDark = false;
-      } else if (isLightRouteBase) {
-        const darkSections = document.querySelectorAll<HTMLElement>(
-          '[data-nav-surface="dark"]',
-        );
-        const probeY = 56;
-        darkSections.forEach((section) => {
-          const rect = section.getBoundingClientRect();
-          if (rect.top <= probeY && rect.bottom > probeY) {
+      } else if (isLightRouteBase && cachedDarkBounds.length > 0) {
+        const probeY = currentY + 56;
+        for (let i = 0; i < cachedDarkBounds.length; i += 1) {
+          const bound = cachedDarkBounds[i];
+          if (bound.top <= probeY && bound.bottom > probeY) {
             overDark = true;
+            break;
           }
-        });
+        }
       }
 
       const nextTone: 'light' | 'dark' =
@@ -227,16 +248,30 @@ const NavbarComponent: React.FC<NavbarProps> = ({ onOpenCommandPalette, onOpenCv
       rafId = window.requestAnimationFrame(evaluate);
     };
 
+    const handleRelayout = () => {
+      measureLayout();
+      scheduleEvaluate();
+    };
+
+    measureLayout();
     evaluate();
+
+    const resizeObserver =
+      typeof ResizeObserver !== 'undefined'
+        ? new ResizeObserver(handleRelayout)
+        : null;
+    resizeObserver?.observe(document.body);
+
     window.addEventListener('scroll', scheduleEvaluate, { passive: true });
-    window.addEventListener('resize', scheduleEvaluate, { passive: true });
-    window.addEventListener('aflan-nav-theme-sync', scheduleEvaluate);
+    window.addEventListener('resize', handleRelayout, { passive: true });
+    window.addEventListener('aflan-nav-theme-sync', handleRelayout);
 
     return () => {
       if (rafId !== null) window.cancelAnimationFrame(rafId);
+      resizeObserver?.disconnect();
       window.removeEventListener('scroll', scheduleEvaluate);
-      window.removeEventListener('resize', scheduleEvaluate);
-      window.removeEventListener('aflan-nav-theme-sync', scheduleEvaluate);
+      window.removeEventListener('resize', handleRelayout);
+      window.removeEventListener('aflan-nav-theme-sync', handleRelayout);
     };
   }, [isLightRouteBase, location.pathname, menuOpen]);
 
@@ -306,7 +341,7 @@ const NavbarComponent: React.FC<NavbarProps> = ({ onOpenCommandPalette, onOpenCv
               e.currentTarget.style.setProperty('--gy', `${y.toFixed(1)}px`);
             }}
             onMouseLeave={() => setNavHoverPath(null)}
-            className="group/pill relative isolate overflow-hidden hidden xl:flex items-center gap-0.5 2xl:gap-1 px-2 2xl:px-2.5 py-1.5 rounded-full glass-liquid-lens group-data-[tone=light]/hdr:bg-[#FAF6F0]/97 group-data-[tone=light]/hdr:border-[#8A6D4B]/24 group-data-[tone=light]/hdr:shadow-[inset_0_1px_0_rgba(255,255,255,0.95),0_10px_22px_-10px_rgba(36,25,20,0.14)]"
+            className="group/pill relative isolate overflow-hidden hidden xl:flex items-center gap-0.5 2xl:gap-1 px-1.5 2xl:px-2 py-1 rounded-full border border-[#E5D0AE]/14 bg-[#2A1E18]/92 shadow-[inset_0_1px_0_rgba(229,208,174,0.08)] group-data-[tone=light]/hdr:bg-[#FAF6F0]/96 group-data-[tone=light]/hdr:border-[#8A6D4B]/20 group-data-[tone=light]/hdr:shadow-[inset_0_1px_0_rgba(255,255,255,0.94),0_8px_18px_-10px_rgba(36,25,20,0.12)]"
           >
             {enableSheenFx && (
               <motion.span

@@ -561,12 +561,8 @@ const FooterComponent: React.FC<FooterProps> = ({
           <p>
             {`© ${currentYear} ${personalData.fullName} (${personalData.monogram}). Dibangun dan terus disempurnakan dari Purwokerto.`}
           </p>
-          <p className="inline-flex items-center gap-2 text-champagne/85 tabular-nums">
-            <span
-              aria-hidden="true"
-              className="size-1.5 rounded-full bg-champagne animate-pulse motion-reduce:animate-none"
-            />
-            <span>PURWOKERTO, ID · {wibTime} WIB</span>
+          <p className="text-champagne/85 tabular-nums">
+            PURWOKERTO, ID · {wibTime} WIB
           </p>
         </div>
       </div>

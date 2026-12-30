@@ -51,7 +51,7 @@ export const personalData = {
     role: 'Programmer Intern',
     company: 'PT Puskomedia Indonesia Kreatif',
     program: 'Magang Kampus Berdampak · Purwokerto',
-    period: 'Magang Kampus Berdampak · Purwokerto',
+    period: 'Magang Kampus Berdampak',
     isActive: true,
     focus:
       'Ikut mengembangkan ASIS Builder agar sekolah dan yayasan punya website rapi tanpa menulis kode. Fokus pada alur templat, pengisian otomatis data lembaga, dan audit 1.950 komponen QA (769 lolos standar, 1.181 catatan perbaikan bergambar).',
@@ -60,7 +60,7 @@ export const personalData = {
     role: 'Technical Support & Hardware Specialist',
     company: 'GT Computer Purwokerto',
     school: 'SMK Wiworotomo Purwokerto',
-    period: 'PKL SMK · 3 Bulan (Kelas XI)',
+    period: 'PKL SMK · 3 Bulan',
     focus:
       'Menangani cek kerusakan hardware/software PC & laptop, pencatatan suku cadang, serta konsultasi spesifikasi unit pelanggan.',
   },

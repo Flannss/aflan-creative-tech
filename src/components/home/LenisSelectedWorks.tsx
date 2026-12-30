@@ -43,7 +43,7 @@ const CARD_SPECS: Record<string, CardVisualSpec> = {
   'satu-ruang-creative': {
     surfaceClass: 'bg-[#34241B] border-[#E5D0AE]/26 shadow-[inset_0_1px_0_rgba(229,208,174,0.24)]',
     facts: ['Web Showcase', 'Desain & Pra-Cetak End-to-End', 'Co-Founder Studio'],
-    chromeSlug: 'SatuRuang Creative',
+    chromeSlug: 'Satu Ruang Creative',
     layout: 'brand-reverse',
   },
   'somasii-lost-and-found': {
@@ -256,7 +256,7 @@ const ProjectCardInterior: React.FC<CardContentProps> = ({
     );
   }
 
-  // ARCHETYPE 03: Reversed Brand Identity Split (SatuRuang Creative)
+  // ARCHETYPE 03: Reversed Brand Identity Split (Satu Ruang Creative)
   if (spec.layout === 'brand-reverse') {
     return (
       <div className="grid grid-cols-1 lg:grid-cols-12 h-full">

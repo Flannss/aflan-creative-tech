@@ -41,7 +41,20 @@ export const HeroOrbitField: React.FC<HeroOrbitFieldProps> = ({
 
   useEffect(() => {
     if (!enableInteractive) return;
+    let scrolling = false;
+    let scrollTimer: number | null = null;
+
+    const handleScroll = () => {
+      scrolling = true;
+      if (scrollTimer !== null) window.clearTimeout(scrollTimer);
+      scrollTimer = window.setTimeout(() => {
+        scrolling = false;
+        scrollTimer = null;
+      }, 120);
+    };
+
     const handleMove = (e: PointerEvent) => {
+      if (scrolling) return;
       if (e.pointerType && e.pointerType !== 'mouse') return;
       if (window.scrollY > window.innerHeight) return;
       const nx = e.clientX / Math.max(1, window.innerWidth) - 0.5;
@@ -49,8 +62,14 @@ export const HeroOrbitField: React.FC<HeroOrbitFieldProps> = ({
       rawX.set(nx * -18);
       rawY.set(ny * -14);
     };
+
+    window.addEventListener('scroll', handleScroll, { passive: true });
     window.addEventListener('pointermove', handleMove, { passive: true });
-    return () => window.removeEventListener('pointermove', handleMove);
+    return () => {
+      if (scrollTimer !== null) window.clearTimeout(scrollTimer);
+      window.removeEventListener('scroll', handleScroll);
+      window.removeEventListener('pointermove', handleMove);
+    };
   }, [enableInteractive, rawX, rawY]);
 
   return (
@@ -85,7 +104,7 @@ export const HeroOrbitField: React.FC<HeroOrbitFieldProps> = ({
             strokeDasharray="36 220"
           />
           <circle cx="410" cy="30" r="2.5" fill="rgba(223,200,166,0.45)" />
-          <circle cx="410" cy="790" r="2.2" fill="rgba(150,40,52,0.55)" />
+          <circle cx="410" cy="790" r="2.2" fill="rgba(194,152,104,0.45)" />
         </g>
 
         <g className={active ? 'aflan-ring-ccw origin-center' : 'origin-center'}>

@@ -15,6 +15,27 @@ const PALETTE_DECK = [
   { name: 'Burgundy Micro', hex: '#8C2430', role: 'Aksen Mikro Terbatas', textDark: false },
 ] as const;
 
+const SEMANTIC_TOKENS = [
+  {
+    name: 'Live / Terverifikasi',
+    hex: '#7FB08E',
+    cssVar: '--semantic-live',
+    rule: 'Status ketersediaan aktif & produk live (maks 1 titik 6px tajam per layar).',
+  },
+  {
+    name: 'Prototipe / WIP',
+    hex: '#D9A86C',
+    cssVar: '--semantic-wip',
+    rule: 'Khusus prototipe simulasi konsep (RuangHijau SR-001) & status draf.',
+  },
+  {
+    name: 'NDA / Galat Validasi',
+    hex: '#C4515E',
+    cssVar: '--semantic-nda',
+    rule: 'Hanya untuk badge NDA (ASIS Builder), peringatan, dan galat formulir.',
+  },
+] as const;
+
 const MATERIAL_SURFACES = [
   {
     id: 'bevel',
@@ -22,7 +43,7 @@ const MATERIAL_SURFACES = [
     className: 'surface-atelier-bevel text-[#FAF6F0]',
     stageBg: 'bg-[#241914]',
     cssToken: '.surface-atelier-bevel',
-    layers: ['Gradasi #34241C → #271B15', 'Inset 1px Champagne atas', '0 backdrop-blur'],
+    layers: ['Gradasi #34241C → #271B15', 'Inset 1px Champagne atas', 'Permukaan solid 120 FPS'],
     note: 'Dipakai untuk panggung utama, kartu hero, dan panel interaktif gelap.',
   },
   {
@@ -165,6 +186,31 @@ export const LabDesignSystemExhibit: React.FC = () => {
               </button>
             );
           })}
+        </div>
+
+        {/* Disciplined Semantic Status Strip */}
+        <div className="pt-2 grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          {SEMANTIC_TOKENS.map((token) => (
+            <div
+              key={token.cssVar}
+              className="border-t border-[#E5D0AE]/18 pt-2.5 flex items-start gap-2.5"
+            >
+              <span
+                aria-hidden="true"
+                style={{ backgroundColor: token.hex }}
+                className="mt-1 size-2 rounded-full shrink-0"
+              />
+              <div className="min-w-0 space-y-0.5">
+                <p className="font-mono text-[10px] tracking-[0.14em] uppercase text-[#FAF6F0]">
+                  {token.name}{' '}
+                  <span className="text-[#C4AB90] tabular-nums">({token.hex})</span>
+                </p>
+                <p className="font-sans text-[11px] text-[#EFE6D8]/74 leading-relaxed">
+                  {token.rule}
+                </p>
+              </div>
+            </div>
+          ))}
         </div>
       </div>
 

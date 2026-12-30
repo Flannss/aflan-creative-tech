@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { useReducedMotion } from 'framer-motion';
 
 interface KineticWaveFieldProps {
@@ -7,43 +7,56 @@ interface KineticWaveFieldProps {
 }
 
 /**
- * Pure CSS/SVG Architectural Meridian Arc Overlay (0 JS Frames Per Second):
+ * Pure CSS/SVG Architectural Meridian Arc Overlay (0 JS Frames Per Second, 0 Mid-Scroll Re-Renders):
  * - Crisp vector lines at every Retina/120Hz DPR.
  * - Barely-perceptible CSS GPU rotation (`64s linear infinite`) on outer arc ring,
- *   automatically paused via `IntersectionObserver` when scrolled offscreen or under reduced-motion.
+ *   paused directly on DOM refs via `IntersectionObserver` / tab visibility so scrolling
+ *   never triggers React state re-renders.
  */
 export const KineticWaveField: React.FC<KineticWaveFieldProps> = ({
   active = true,
   className = '',
 }) => {
   const containerRef = useRef<HTMLDivElement | null>(null);
+  const ringCwRef = useRef<SVGGElement | null>(null);
+  const ringCcwRef = useRef<SVGGElement | null>(null);
   const prefersReducedMotion = useReducedMotion();
-  const [inView, setInView] = useState(true);
-  const [tabHidden, setTabHidden] = useState(
-    () => typeof document !== 'undefined' && document.hidden,
-  );
 
   useEffect(() => {
+    let inView = true;
+
+    const syncPlayState = () => {
+      const running =
+        active && inView && !document.hidden && !prefersReducedMotion;
+      const state = running ? 'running' : 'paused';
+      if (ringCwRef.current) ringCwRef.current.style.animationPlayState = state;
+      if (ringCcwRef.current) ringCcwRef.current.style.animationPlayState = state;
+    };
+
     const el = containerRef.current;
     const observer =
       el && typeof IntersectionObserver !== 'undefined'
         ? new IntersectionObserver(
-            ([entry]) => setInView(Boolean(entry?.isIntersecting)),
+            ([entry]) => {
+              inView = Boolean(entry?.isIntersecting);
+              syncPlayState();
+            },
             { threshold: 0.01 },
           )
         : null;
     if (el && observer) observer.observe(el);
 
-    const onVisibility = () => setTabHidden(document.hidden);
-    document.addEventListener('visibilitychange', onVisibility);
+    syncPlayState();
+    document.addEventListener('visibilitychange', syncPlayState);
 
     return () => {
       observer?.disconnect();
-      document.removeEventListener('visibilitychange', onVisibility);
+      document.removeEventListener('visibilitychange', syncPlayState);
     };
-  }, []);
+  }, [active, prefersReducedMotion]);
 
-  const shouldRotate = active && inView && !tabHidden && !prefersReducedMotion;
+  const initialPlayState =
+    active && !prefersReducedMotion ? 'running' : 'paused';
 
   return (
     <div
@@ -70,9 +83,10 @@ export const KineticWaveField: React.FC<KineticWaveFieldProps> = ({
         />
 
         <g
+          ref={ringCwRef}
           style={{
             transformOrigin: '720px 486px',
-            animationPlayState: shouldRotate ? 'running' : 'paused',
+            animationPlayState: initialPlayState,
           }}
           className="aflan-ring-cw"
         >
@@ -91,9 +105,10 @@ export const KineticWaveField: React.FC<KineticWaveFieldProps> = ({
           />
         </g>
         <g
+          ref={ringCcwRef}
           style={{
             transformOrigin: '720px 486px',
-            animationPlayState: shouldRotate ? 'running' : 'paused',
+            animationPlayState: initialPlayState,
           }}
           className="aflan-ring-ccw"
         >

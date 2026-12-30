@@ -69,7 +69,7 @@ export const skillDomains: SkillDomain[] = [
           'Alat utama saya untuk memecah tampilan jadi komponen kecil yang gampang dirawat ulang di situs multi-halaman.',
         proofProjects: [
           { slug: 'aflan-digital-identity', label: 'AFLAN DOSSIER' },
-          { slug: 'satu-ruang-creative', label: 'SatuRuang Creative' },
+          { slug: 'satu-ruang-creative', label: 'Satu Ruang Creative' },
         ],
       },
       {
@@ -231,9 +231,9 @@ export const skillDomains: SkillDomain[] = [
         name: 'Responsive UI/UX Design',
         tier: 'Hands-on Experience',
         context:
-          'Menata hierarki teks, kontras warna, dan alur pengguna di SatuRuang Creative, Kompresor Media, serta situs ini.',
+          'Menata hierarki teks, kontras warna, dan alur pengguna di Satu Ruang Creative, Kompresor Media, serta situs ini.',
         proofProjects: [
-          { slug: 'satu-ruang-creative', label: 'SatuRuang Creative' },
+          { slug: 'satu-ruang-creative', label: 'Satu Ruang Creative' },
           { slug: 'aflan-digital-identity', label: 'AFLAN DOSSIER' },
         ],
       },
@@ -292,9 +292,9 @@ export const skillDomains: SkillDomain[] = [
         name: 'Framer & Microsoft Office',
         tier: 'Hands-on Experience',
         context:
-          'Dipakai untuk merilis showcase SatuRuang Creative di Framer serta menyusun laporan audit QA dan dokumen organisasi HMPSTI.',
+          'Dipakai untuk merilis showcase Satu Ruang Creative di Framer serta menyusun laporan audit QA dan dokumen organisasi HMPSTI.',
         proofProjects: [
-          { slug: 'satu-ruang-creative', label: 'SatuRuang Creative' },
+          { slug: 'satu-ruang-creative', label: 'Satu Ruang Creative' },
         ],
       },
     ],

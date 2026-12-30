@@ -13,7 +13,6 @@ import { personalData } from '@/data/personal';
 import { openCvModal } from '@/data/cv';
 import { EASE_LUXURY } from '@/utils/motion';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
-import { useSpecularBorder } from '@/hooks/useSpecularBorder';
 import { AmdzBrandPhilosophy } from '@/components/home/AmdzBrandPhilosophy';
 import { ClosingExpandPortal } from '@/components/home/ClosingExpandPortal';
 import { HeroOrbitField } from '@/components/home/HeroOrbitField';
@@ -75,7 +74,6 @@ export const HomePage: React.FC<HomePageProps> = ({ introReady = true }) => {
   const prefersReducedMotion = useReducedMotion();
   const isTabletOrDesktop = useMediaQuery('(min-width: 768px)');
   const isDesktopLayout = useMediaQuery('(min-width: 1024px)');
-  const specularProps = useSpecularBorder();
   const disableMotion = Boolean(prefersReducedMotion);
   const enableHeroParallax = isTabletOrDesktop && !disableMotion;
   const [wibClock, setWibClock] = useState<string>(getPurwokertoWibClock);
@@ -228,9 +226,9 @@ export const HomePage: React.FC<HomePageProps> = ({ introReady = true }) => {
                 <div
                   onMouseEnter={() => setCraftPaused(true)}
                   onMouseLeave={() => setCraftPaused(false)}
-                  className="inline-flex items-center gap-2 font-mono text-[10px] sm:text-[11px] tracking-[0.18em] uppercase text-champagne"
+                  className="inline-flex items-center gap-2.5 font-mono text-[11px] tracking-[0.18em] uppercase text-champagne"
                 >
-                  <span aria-hidden="true" className="size-1.5 rounded-full bg-[#B08960]" />
+                  <span aria-hidden="true" className="w-4 h-px bg-[#C29868]/75 shrink-0" />
                   <span className="relative inline-flex h-[1.4em] overflow-hidden items-center min-w-[215px] justify-center sm:justify-start">
                     <AnimatePresence mode="wait" initial={false}>
                       <motion.span
@@ -283,22 +281,19 @@ export const HomePage: React.FC<HomePageProps> = ({ introReady = true }) => {
                 }}
                 className="col-span-1 lg:col-span-1 order-3 lg:order-3 lg:-mt-4 flex flex-col items-center sm:items-end text-center sm:text-right gap-5 will-change-transform"
               >
-                {/* Interactive Quick-Preview Dossier Card (Recessed Index Numerals + Live Purwokerto Status) */}
-                <div
-                  {...specularProps}
-                  className="surface-atelier-bevel specular-card w-full max-w-[340px] 2xl:max-w-[380px] rounded-xl overflow-hidden text-left"
-                >
-                  <div className="px-3.5 py-2 bg-[#1B120E]/85 border-b border-champagne/14 flex items-center justify-between gap-2 font-mono text-[9px] tracking-[0.18em] uppercase">
-                    <span className="inline-flex items-center gap-1.5 text-champagne">
+                {/* Minimalist Architectural Ledger (1px Hairlines, Bare Tabular Numerals, 1 Crisp Semantic Live Cue) */}
+                <div className="w-full max-w-[344px] 2xl:max-w-[380px] text-left">
+                  <div className="pb-2.5 flex items-center justify-between gap-3 font-mono text-[11px] tracking-[0.16em] uppercase">
+                    <span className="inline-flex items-center gap-2 text-ivory/90">
                       <span
                         aria-hidden="true"
-                        className="size-1.5 rounded-full bg-[#E5D0AE] animate-pulse motion-reduce:animate-none"
+                        className="size-1.5 rounded-full bg-[var(--semantic-live)] shrink-0"
                       />
-                      <span>AKTIF · PURWOKERTO</span>
+                      <span>Aktif · Purwokerto</span>
                     </span>
-                    <span className="text-taupe tabular-nums">RINGKASNYA</span>
+                    <span className="text-taupe/80 tabular-nums">01–03</span>
                   </div>
-                  <div className="divide-y divide-champagne/12">
+                  <div className="border-y border-[#E5D0AE]/22 divide-y divide-[#E5D0AE]/12">
                     {HERO_QUICK_LINKS.map((item) => (
                       <Link
                         key={item.label}
@@ -307,23 +302,23 @@ export const HomePage: React.FC<HomePageProps> = ({ introReady = true }) => {
                         onMouseEnter={() => prefetchRoute(item.to)}
                         onFocus={() => prefetchRoute(item.to)}
                         onTouchStart={() => prefetchRoute(item.to)}
-                        className="group/row flex items-center justify-between gap-3 px-3.5 py-2.5 hover:bg-[#33241C]/85 transition-colors"
+                        className="group/row flex items-center justify-between gap-4 py-3 min-h-[52px] transition-colors"
                       >
-                        <div className="min-w-0 flex items-center gap-2.5 font-mono text-[10px] xl:text-[10.5px] tracking-[0.12em] uppercase">
-                          <span className="surface-inset-well inline-flex items-center justify-center size-6 rounded-md text-[9px] text-champagne tabular-nums shrink-0">
+                        <div className="min-w-0 flex items-baseline gap-3.5">
+                          <span className="font-mono text-[11px] tracking-[0.14em] text-[#C29868] tabular-nums shrink-0">
                             {item.index}
                           </span>
-                          <div className="min-w-0">
-                            <span className="block text-[8.5px] tracking-[0.16em] text-taupe leading-none">
+                          <div className="min-w-0 space-y-0.5">
+                            <span className="block font-mono text-[10px] tracking-[0.18em] uppercase text-taupe/85 leading-none">
                               {item.label}
                             </span>
-                            <span className="block text-ivory group-hover/row:text-champagne truncate transition-colors mt-0.5 leading-tight">
+                            <span className="block font-sans text-sm font-medium text-ivory group-hover/row:text-champagne truncate transition-colors leading-snug">
                               {item.value}
                             </span>
                           </div>
                         </div>
                         <ArrowUpRight
-                          className="size-3.5 shrink-0 text-champagne/55 group-hover/row:text-champagne group-hover/row:translate-x-0.5 group-hover/row:-translate-y-0.5 transition-transform"
+                          className="size-4 shrink-0 text-champagne/55 group-hover/row:text-champagne group-hover/row:translate-x-0.5 transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]"
                           aria-hidden="true"
                         />
                       </Link>
@@ -372,13 +367,10 @@ export const HomePage: React.FC<HomePageProps> = ({ introReady = true }) => {
             transition={{ duration: disableMotion ? 0 : 0.48, delay: disableMotion ? 0 : 0.16, ease: EASE_LUXURY }}
             className="relative z-20 max-w-[1280px] 2xl:max-w-[1400px] w-full mx-auto pt-2 flex items-center justify-between gap-4"
           >
-            <span className="inline-flex items-center gap-2 font-mono text-[10px] tracking-[0.2em] uppercase text-taupe/90 tabular-nums">
-              <span aria-hidden="true" className="size-1.5 rounded-full bg-[#B08960]" />
-              <span className="inline-flex items-baseline gap-1">
-                <span>PURWOKERTO ·</span>
-                <RollingNumber value={wibClock} />
-                <span>WIB</span>
-              </span>
+            <span className="inline-flex items-baseline gap-1.5 font-mono text-[11px] tracking-[0.18em] uppercase text-taupe/90 tabular-nums">
+              <span>PURWOKERTO ·</span>
+              <RollingNumber value={wibClock} />
+              <span>WIB</span>
             </span>
             <div className="flex items-center gap-3">
               <span className="font-mono text-[10px] tracking-[0.24em] uppercase text-champagne/90">

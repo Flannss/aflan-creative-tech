@@ -283,7 +283,7 @@ export const AboutPage: React.FC = () => {
               <div className="flex items-start sm:items-center gap-3 min-w-0">
                 <span
                   aria-hidden="true"
-                  className="mt-1.5 sm:mt-0 size-2 rounded-full bg-[#8A6D4B] shrink-0 animate-pulse motion-reduce:animate-none"
+                  className="mt-1.5 sm:mt-0 size-1.5 rounded-full bg-[var(--semantic-live-ink)] shrink-0"
                 />
                 <div className="min-w-0 space-y-0.5">
                   <p className="font-mono text-[9.5px] tracking-[0.18em] uppercase text-bronze">
@@ -708,7 +708,7 @@ export const AboutPage: React.FC = () => {
         to="/journey"
         chapterCode="03 · PERJALANAN"
         label="Perjalanan Lengkap"
-        subtitle="Urutan kuliah, magang PT Puskomedia, PKL SMK, SatuRuang Creative, dan HMPSTI."
+        subtitle="Urutan kuliah, magang PT Puskomedia, PKL SMK, Satu Ruang Creative, dan HMPSTI."
         tone="light"
       />
     </div>

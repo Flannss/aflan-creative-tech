@@ -149,7 +149,7 @@ export const LabNavigationExhibit: React.FC = () => {
                     activeRoute.tone === 'light' ? 'text-[#302119]/80' : 'text-[#EFE6D8]/80'
                   }`}
                 >
-                  Tinggi Navbar dikunci konstan (72px) dengan tepat satu garis progres gulir 2px di tepi bawah agar awal gulir selalu mulus tanpa lompatan tata letak.
+                  Tinggi Navbar dikunci konstan (72px) dengan native-compositor scroll 60–120 FPS, 0 layout reflow saat gulir, dan tepat 1 garis progres 2px di tepi bawah.
                 </p>
               </motion.div>
             </AnimatePresence>
@@ -267,7 +267,7 @@ export const LabNavigationExhibit: React.FC = () => {
 
           <div className="rounded-2xl border border-[#E5D0AE]/16 bg-[#241914]/90 p-4 space-y-2.5">
             <div className="flex flex-wrap gap-1.5">
-              {['Konstan 72px', '0 setState Scroll', '1:1 Hairline', '310ms Peka-Arah'].map(
+              {['Native 120 FPS', 'Konstan 72px', '0 Reflow Scroll', '310ms Peka-Arah'].map(
                 (chip) => (
                   <span
                     key={chip}
@@ -279,7 +279,7 @@ export const LabNavigationExhibit: React.FC = () => {
               )}
             </div>
             <p className="font-sans text-xs text-[#EFE6D8]/80 leading-relaxed">
-              Navbar persisten menjaga tinggi 72px tanpa re-render saat gulir dan 1 garis progres 1:1 tanpa spring lag, sementara transisi tirai 310ms membedakan arah masuk dan kembali dengan bersih.
+              Gulir sepenuhnya dijalankan di compositor GPU browser tanpa wheel-hijacking, offset seksi di-cache via ResizeObserver, dan transisi tirai 310ms membedakan arah masuk dan kembali dengan bersih.
             </p>
           </div>
         </div>

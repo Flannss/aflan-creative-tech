@@ -537,7 +537,15 @@ export const ProjectsPage: React.FC = () => {
                           <div className="lg:col-span-6 p-6 sm:p-8 flex flex-col justify-between gap-6 min-w-0">
                             <div className="space-y-4 min-w-0">
                               <div className="flex flex-wrap items-center justify-between gap-2">
-                                <span className="inline-block px-3 py-1 rounded-full bg-[#302119] border border-[#E5D0AE]/30 font-mono text-[9.5px] tracking-[0.14em] uppercase text-[#E5D0AE]">
+                                <span
+                                  className={`inline-block px-3 py-1 rounded-full bg-[#302119] border font-mono text-[10px] tracking-[0.14em] uppercase ${
+                                    spotlightProject.statusBadge.includes('NDA')
+                                      ? 'border-[var(--semantic-nda)]/45 text-[var(--semantic-nda)]'
+                                      : spotlightProject.statusBadge === 'Produk Live'
+                                        ? 'border-[var(--semantic-live)]/40 text-[var(--semantic-live)]'
+                                        : 'border-[#E5D0AE]/30 text-[#E5D0AE]'
+                                  }`}
+                                >
                                   {spotlightProject.statusBadge}
                                 </span>
                                 <div className="flex items-center gap-2">
@@ -733,8 +741,8 @@ export const ProjectsPage: React.FC = () => {
                                     {project.summary}
                                   </p>
 
-                                  {/* Verified Key Outcome Bullet */}
-                                  <div className="rounded-xl bg-[#1B120E]/85 border border-[#E5D0AE]/12 px-3.5 py-2.5 flex items-start gap-2">
+                                  {/* Verified Key Outcome Hairline Row (Zero Card-in-Card) */}
+                                  <div className="border-t border-[#E5D0AE]/14 pt-3 flex items-start gap-2.5">
                                     <CheckCircle2
                                       className="size-3.5 text-[#E5D0AE] shrink-0 mt-0.5"
                                       aria-hidden="true"
@@ -870,12 +878,12 @@ export const ProjectsPage: React.FC = () => {
                                   {project.showcaseGroup}
                                 </span>
                                 <span className="sm:hidden font-mono text-[10px] text-[#C4AB90] tabular-nums">
-                                  · {project.yearLabel}
+                                  · {project.year}
                                 </span>
                               </div>
 
-                              <span className="hidden sm:block sm:col-span-1 font-mono text-[10.5px] text-[#C4AB90] tabular-nums">
-                                {project.yearLabel.slice(0, 4)}
+                              <span className="hidden sm:block sm:col-span-1 font-mono text-[11px] text-[#C4AB90] tabular-nums">
+                                {project.year}
                               </span>
 
                               <div className="sm:col-span-2 flex items-center sm:justify-end gap-2 pt-1 sm:pt-0">

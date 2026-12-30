@@ -28,7 +28,8 @@ export interface ProjectEntry {
   platform: string;
   category: ProjectCategory;
   showcaseGroup: ProjectShowcaseGroup;
-  statusBadge: string;
+  statusBadge: 'Produk Live' | 'Studio Tim' | 'Riset Akademik' | 'Sistem & QA · NDA';
+  year: string;
   yearLabel: string;
   verificationState: VerificationState;
   verificationNotice?: string;
@@ -77,7 +78,8 @@ export const projectsData: ProjectEntry[] = [
     category: 'Web Development',
     showcaseGroup: 'Produk Web',
     statusBadge: 'Produk Live',
-    yearLabel: 'Live Production',
+    year: '2026',
+    yearLabel: 'Live Production · 2026',
     verificationState: 'Verified Live Work',
     role: 'Creator & Frontend Engineer',
     problemContext:
@@ -167,7 +169,8 @@ export const projectsData: ProjectEntry[] = [
     category: 'Web Development',
     showcaseGroup: 'Studio & Brand',
     statusBadge: 'Studio Tim',
-    yearLabel: 'Studio Aktif',
+    year: '2026',
+    yearLabel: 'Studio Aktif · 2026',
     verificationState: 'Live Studio Initiative',
     role: 'Developer · Tim 5 Peran Satu Ruang Creative',
     problemContext:
@@ -255,7 +258,8 @@ export const projectsData: ProjectEntry[] = [
     category: 'Mobile Application',
     showcaseGroup: 'Sistem & Riset',
     statusBadge: 'Riset Akademik',
-    yearLabel: 'Proyek Akademik',
+    year: '2025',
+    yearLabel: 'Proyek Akademik · 2025',
     verificationState: 'Academic Final Project',
     verificationNotice:
       'Status proyek: Proyek Akhir Akademik (Academic Final Project) — aplikasi mobile kampus yang dibangun dan diuji di lingkungan pengembangan untuk mencatat, mencari, dan memverifikasi klaim barang hilang-temuan mahasiswa.',
@@ -336,7 +340,8 @@ export const projectsData: ProjectEntry[] = [
     category: 'QA & Evaluation',
     showcaseGroup: 'Sistem & Riset',
     statusBadge: 'Sistem & QA · NDA',
-    yearLabel: 'PT Puskomedia · NDA',
+    year: '2026',
+    yearLabel: 'PT Puskomedia · NDA · 2026',
     verificationState: 'Verified Experience · NDA',
     verificationNotice:
       'Kepatuhan NDA: Tangkapan layar di atas memakai halaman demo publik "Yayasan Contoh ASIS" agar data klien dan sistem internal PT Puskomedia tetap aman. Angka 1.950 komponen diperiksa (769 lolos standar, 1.181 catatan perbaikan) adalah catatan kerja aktual selama Magang Kampus Berdampak.',
@@ -432,7 +437,8 @@ export const projectsData: ProjectEntry[] = [
     category: 'Web Development',
     showcaseGroup: 'Produk Web',
     statusBadge: 'Produk Live',
-    yearLabel: 'Live Production',
+    year: '2026',
+    yearLabel: 'Live Production · 2026',
     verificationState: 'Verified Live Work',
     role: 'Web Developer & UI Engineer (Proyek Pribadi)',
     problemContext:

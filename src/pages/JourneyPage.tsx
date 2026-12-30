@@ -1043,17 +1043,33 @@ export const JourneyPage: React.FC = () => {
   };
 
   useEffect(() => {
-    const handleScroll = () => {
-      if (isNavigatingRef.current || filteredMilestones.length === 0) return;
+    if (filteredMilestones.length === 0) return;
 
-      const threshold = isDesktop ? 190 : 140;
-      let nextActive = filteredMilestones[0].id;
+    let rafId: number | null = null;
+    let cachedOffsets: Array<{ id: string; top: number }> = [];
 
-      for (const item of filteredMilestones) {
-        const el = cardRefs.current[item.id] || document.getElementById(`journey-card-${item.id}`);
-        if (!el) continue;
-        if (el.getBoundingClientRect().top <= threshold) {
-          nextActive = item.id;
+    const measureOffsets = () => {
+      const scrollY = window.scrollY;
+      cachedOffsets = filteredMilestones
+        .map((item) => {
+          const el =
+            cardRefs.current[item.id] ||
+            document.getElementById(`journey-card-${item.id}`);
+          return el ? { id: item.id, top: el.getBoundingClientRect().top + scrollY } : null;
+        })
+        .filter((entry): entry is { id: string; top: number } => entry !== null);
+    };
+
+    const evaluate = () => {
+      rafId = null;
+      if (isNavigatingRef.current || cachedOffsets.length === 0) return;
+
+      const probeY = window.scrollY + (isDesktop ? 190 : 140);
+      let nextActive = cachedOffsets[0].id;
+
+      for (let i = 0; i < cachedOffsets.length; i += 1) {
+        if (cachedOffsets[i].top <= probeY) {
+          nextActive = cachedOffsets[i].id;
         } else {
           break;
         }
@@ -1062,9 +1078,30 @@ export const JourneyPage: React.FC = () => {
       setActiveId((prev) => (prev === nextActive ? prev : nextActive));
     };
 
-    window.addEventListener('scroll', handleScroll, { passive: true });
+    const onScroll = () => {
+      if (rafId !== null) return;
+      rafId = window.requestAnimationFrame(evaluate);
+    };
+
+    const onRelayout = () => {
+      measureOffsets();
+      onScroll();
+    };
+
+    measureOffsets();
+    evaluate();
+
+    const ro =
+      typeof ResizeObserver !== 'undefined' ? new ResizeObserver(onRelayout) : null;
+    ro?.observe(document.body);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onRelayout, { passive: true });
+
     return () => {
-      window.removeEventListener('scroll', handleScroll);
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
+      ro?.disconnect();
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onRelayout);
       if (navTimeoutRef.current !== null) {
         window.clearTimeout(navTimeoutRef.current);
       }

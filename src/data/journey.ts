@@ -246,7 +246,7 @@ export const journeyMilestones: JourneyMilestone[] = [
   {
     id: 'satu-ruang-creative',
     chapter: '03',
-    periodLabel: 'Studio Aktif',
+    periodLabel: 'Studio Aktif · 2026',
     category: 'Proyek & Studio',
     title: 'Developer · Satu Ruang Creative',
     location: 'Purwokerto · Studio Kreatif Mahasiswa (Amikom Purwokerto)',
@@ -265,7 +265,7 @@ export const journeyMilestones: JourneyMilestone[] = [
   {
     id: 'somasii-mobile-app',
     chapter: '04',
-    periodLabel: 'Academic Final Project',
+    periodLabel: 'Proyek Akademik · 2025',
     category: 'Proyek & Studio',
     title: 'SOMASII · System Online Mahasiswa Sharing Items Information',
     location: 'Mobile Application · Flutter & Firebase',
@@ -320,7 +320,7 @@ export const journeyMilestones: JourneyMilestone[] = [
   {
     id: 'pkl-gt-computer',
     chapter: '07',
-    periodLabel: 'PKL SMK · 3 Bulan (Kelas XI)',
+    periodLabel: 'PKL SMK · 3 Bulan',
     category: 'Pengalaman Profesional',
     title: 'Technical Support & Hardware Specialist · GT Computer Purwokerto',
     location: 'GT Computer Purwokerto · SMK Wiworotomo Purwokerto',
