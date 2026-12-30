@@ -11,14 +11,8 @@ import {
   Check,
   Clock,
   Copy,
-  Download,
   FileText,
-  Github,
-  Instagram,
-  Linkedin,
   Loader2,
-  Mail,
-  MapPin,
   MessageCircle,
   Send,
 } from 'lucide-react';
@@ -29,7 +23,6 @@ import { NextChapterStrip } from '@/components/layout/NextChapterStrip';
 import { CalmBackdrop } from '@/components/motion/CalmBackdrop';
 import { HairlineRule, Reveal } from '@/components/motion/Reveal';
 import { SectionSeam } from '@/components/motion/SectionSeam';
-import { SpotlightCard } from '@/components/motion/SpotlightCard';
 import { TextReveal } from '@/components/motion/TextReveal';
 import { useToast } from '@/hooks/useToast';
 import { copyTextSafely } from '@/utils/clipboard';
@@ -61,14 +54,14 @@ const QUICK_TOPICS = [
     label: 'Proyek Web',
     subject: 'Kolaborasi Web Development',
     starter:
-      'Halo Aflan, saya ingin berdiskusi soal pengembangan website/antarmuka frontend untuk proyek kami. ',
+      'Halo Aflan, saya ingin berdiskusi soal pengembangan website atau antarmuka frontend untuk proyek kami. ',
   },
   {
     id: 'qa',
     label: 'Software QA',
     subject: 'Software QA & Evaluasi',
     starter:
-      'Halo Aflan, kami membutuhkan bantuan pengujian Software QA dan dokumentasi bug antarmuka. ',
+      'Halo Aflan, kami membutuhkan bantuan pengujian Software QA dan dokumentasi kendala antarmuka. ',
   },
   {
     id: 'studio',
@@ -82,11 +75,32 @@ const QUICK_TOPICS = [
     label: 'Peluang Magang',
     subject: 'Peluang Magang / Proyek',
     starter:
-      'Halo Aflan, kami punya informasi peluang magang/proyek untuk peran Frontend atau QA. ',
+      'Halo Aflan, kami punya informasi peluang magang atau proyek untuk peran Frontend atau QA. ',
   },
 ] as const;
 
-const SUBJECT_PRESETS = QUICK_TOPICS.map((item) => item.subject);
+const EXTERNAL_CHANNELS = [
+  {
+    label: 'WhatsApp',
+    value: contactData.whatsappDisplay,
+    href: contactData.whatsappHref,
+  },
+  {
+    label: 'GitHub',
+    value: contactData.githubHandle,
+    href: contactData.githubHref,
+  },
+  {
+    label: 'LinkedIn',
+    value: contactData.linkedinLabel,
+    href: contactData.linkedinHref,
+  },
+  {
+    label: 'Instagram',
+    value: contactData.instagramHandle,
+    href: contactData.instagramHref,
+  },
+] as const;
 
 const ERROR_SHAKE_KEYFRAMES = [0, -4, 4, -3, 3, 0];
 
@@ -105,6 +119,13 @@ function getPurwokertoTime(): string {
   }
 }
 
+/**
+ * Minimalist Editorial Studio Contact Page (`max-w-6xl`, 2-Column Split, 1px Hairlines):
+ * - Left (`lg:col-span-5`): Calm direct invitation + borderless 1px hairline channel rows
+ *   (Email with 1-click copy, WhatsApp, GitHub, LinkedIn, Instagram, and CV PDF preview).
+ * - Right (`lg:col-span-7`): Single Porcelain Ivory editorial form with bottom-hairline inputs,
+ *   inline topic selector, proper id/name attributes, and one clear primary submit CTA.
+ */
 export const ContactPage: React.FC = () => {
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const copyTimerRef = useRef<number | null>(null);
@@ -117,25 +138,10 @@ export const ContactPage: React.FC = () => {
   const [values, setValues] = useState<FormValues>({
     name: '',
     email: '',
-    subject: SUBJECT_PRESETS[0],
+    subject: QUICK_TOPICS[0].subject,
     message: '',
   });
   const [activeTopicId, setActiveTopicId] = useState<string>(QUICK_TOPICS[0].id);
-
-  const handleSelectQuickTopic = (topic: (typeof QUICK_TOPICS)[number]) => {
-    setActiveTopicId(topic.id);
-    setValues((prev) => {
-      const isStarterOrEmpty =
-        prev.message.trim().length === 0 ||
-        QUICK_TOPICS.some((t) => prev.message.trim() === t.starter.trim());
-      return {
-        ...prev,
-        subject: topic.subject,
-        message: isStarterOrEmpty ? topic.starter : prev.message,
-      };
-    });
-    setErrors((err) => ({ ...err, subject: undefined, message: undefined }));
-  };
   const [honey, setHoney] = useState<string>('');
   const [errors, setErrors] = useState<FormErrors>({});
   const [submitPhase, setSubmitPhase] = useState<SubmitPhase>('idle');
@@ -151,7 +157,7 @@ export const ContactPage: React.FC = () => {
   useEffect(() => {
     const timer = window.setInterval(() => {
       setLocalTime(getPurwokertoTime());
-    }, 30000);
+    }, 30_000);
 
     return () => {
       window.clearInterval(timer);
@@ -161,6 +167,21 @@ export const ContactPage: React.FC = () => {
       }
     };
   }, []);
+
+  const handleSelectQuickTopic = (topic: (typeof QUICK_TOPICS)[number]) => {
+    setActiveTopicId(topic.id);
+    setValues((prev) => {
+      const isStarterOrEmpty =
+        prev.message.trim().length === 0 ||
+        QUICK_TOPICS.some((t) => prev.message.trim() === t.starter.trim());
+      return {
+        ...prev,
+        subject: topic.subject,
+        message: isStarterOrEmpty ? topic.starter : prev.message,
+      };
+    });
+    setErrors((err) => ({ ...err, subject: undefined, message: undefined }));
+  };
 
   const copyValue = async (
     id: string,
@@ -177,7 +198,7 @@ export const ContactPage: React.FC = () => {
       }
       copyTimerRef.current = window.setTimeout(() => {
         setCopiedId((current) => (current === id ? null : current));
-      }, 3000);
+      }, 2400);
     } else {
       showToast('Salin Manual', text);
     }
@@ -278,12 +299,12 @@ export const ContactPage: React.FC = () => {
       setSubmitPhase('success');
       setIsActivationNotice(false);
       setFeedbackMessage(
-        `Terima kasih, ${trimmedName}. Pesanmu sudah terkirim langsung ke inbox Aflan (${contactData.email}) dan akan dibalas ke ${trimmedEmail}.`,
+        `Terima kasih, ${trimmedName}. Pesanmu sudah masuk ke inbox Aflan (${contactData.email}) dan akan dibalas ke ${trimmedEmail}.`,
       );
       setValues({
         name: '',
         email: '',
-        subject: SUBJECT_PRESETS[0],
+        subject: QUICK_TOPICS[0].subject,
         message: '',
       });
       showToast('Pesan Terkirim Langsung', 'Pesanmu sudah masuk ke inbox Aflan.');
@@ -304,8 +325,8 @@ export const ContactPage: React.FC = () => {
       setIsActivationNotice(requiresActivation);
       setFeedbackMessage(
         requiresActivation
-          ? 'Endpoint pengiriman langsung sedang menunggu konfirmasi aktivasi pertama di kotak masuk email tujuan. Sementara aktivasi diselesaikan, silakan salin alamat email Aflan atau hubungi langsung via WhatsApp di bawah ini.'
-          : 'Koneksi pengiriman langsung sedang terkendala. Silakan salin alamat email Aflan dalam 1 klik atau hubungi langsung via WhatsApp di bawah ini.',
+          ? 'Endpoint pengiriman langsung sedang menunggu konfirmasi aktivasi pertama di kotak masuk tujuan. Sementara itu, silakan salin email Aflan atau hubungi lewat WhatsApp.'
+          : 'Koneksi pengiriman langsung sedang terkendala. Silakan salin alamat email Aflan atau hubungi langsung lewat WhatsApp.',
       );
       if (!prefersReducedMotion) {
         void submitShake.start({
@@ -316,114 +337,47 @@ export const ContactPage: React.FC = () => {
     }
   };
 
-  const requireDraftMessage = (): boolean => {
-    if (values.message.trim().length >= 5) return true;
-    setErrors((prev) => ({
-      ...prev,
-      message:
-        'Tulis pesan singkat dulu (minimal 5 karakter) atau pilih salah satu topik cepat di atas.',
-    }));
-    const msgEl = document.getElementById('contact-message');
-    if (msgEl instanceof HTMLTextAreaElement) {
-      msgEl.focus();
-    }
-    if (!prefersReducedMotion) {
-      void messageShake.start({
-        x: ERROR_SHAKE_KEYFRAMES,
-        transition: { duration: 0.24, ease: EASE_LUXURY },
-      });
-    }
-    return false;
-  };
-
-  const buildFormattedDraft = (): { subject: string; body: string } => {
-    const selectedTopic =
-      QUICK_TOPICS.find((t) => t.id === activeTopicId) ?? QUICK_TOPICS[0];
-    const senderName = values.name.trim() || 'Pengunjung Portofolio';
-    const subjectLine = values.subject.trim() || selectedTopic.subject;
-    const messageBody = values.message.trim();
-    const senderEmail = values.email.trim();
-
-    const lines = [
-      `Halo Aflan, saya ${senderName}.`,
-      `Topik: ${subjectLine}`,
-      ...(senderEmail ? [`Email balasan: ${senderEmail}`] : []),
-      '',
-      messageBody,
-    ];
-    return {
-      subject: `[AFLAN DOSSIER] ${subjectLine} — ${senderName}`,
-      body: lines.join('\n'),
-    };
-  };
-
-  const handleOpenWhatsAppDraft = () => {
-    if (!requireDraftMessage()) return;
-    const { body } = buildFormattedDraft();
-    const digits = contactData.whatsappNumber.replace(/\D/g, '');
-    const waUrl = `https://wa.me/${digits}?text=${encodeURIComponent(body)}`;
-    window.open(waUrl, '_blank', 'noopener,noreferrer');
-    showToast('Membuka WhatsApp', 'Draf pesan sudah otomatis terisi.');
-  };
-
-  const handleOpenMailtoDraft = () => {
-    if (!requireDraftMessage()) return;
-    const { subject, body } = buildFormattedDraft();
-    const mailtoUrl = `mailto:${contactData.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-    window.location.href = mailtoUrl;
-  };
-
-  const handleCopyDraft = () => {
-    if (!requireDraftMessage()) return;
-    const { subject, body } = buildFormattedDraft();
-    void copyValue(
-      'draft-message',
-      `${subject}\n\n${body}`,
-      'Draf Pesan Tersalin',
-      'Siap ditempel ke Email atau WhatsApp.',
-    );
-  };
-
   return (
     <div className="w-full overflow-x-clip">
+      {/* Light Editorial Contact Hero */}
       <section
         data-cursor-tone="light"
-        className="relative bg-[#FAF6F0] text-espresso pt-24 sm:pt-28 lg:pt-32 pb-10 sm:pb-14 px-5 sm:px-8 lg:px-10 2xl:px-12 overflow-hidden"
+        className="relative bg-[#FAF6F0] text-[#241914] pt-24 sm:pt-28 lg:pt-32 pb-10 sm:pb-12 px-5 sm:px-8 lg:px-10 2xl:px-12 overflow-hidden"
       >
         <CalmBackdrop variant="silk-caustic" tone="light" />
-        <div className="relative z-10 max-w-[1280px] 2xl:max-w-[1400px] mx-auto">
+        <div className="relative z-10 max-w-6xl mx-auto">
           <Reveal
             variant="up"
             immediate
             className="flex flex-wrap items-center justify-between gap-4"
           >
-            <span className="text-[10px] md:text-xs font-mono uppercase tracking-[0.18em] whitespace-nowrap font-medium text-cognac">
+            <span className="text-[10px] md:text-xs font-mono uppercase tracking-[0.2em] whitespace-nowrap font-medium text-[#7A5C3E]">
               CONTACT
             </span>
-            <span className="hidden sm:inline-flex items-center gap-2 text-[10px] md:text-xs font-mono uppercase tracking-[0.15em] whitespace-nowrap font-medium text-cognac tabular-nums">
+            <span className="inline-flex items-center gap-2 text-[10px] md:text-xs font-mono uppercase tracking-[0.16em] whitespace-nowrap text-[#7A5C3E] tabular-nums">
               <Clock className="size-3.5" aria-hidden="true" />
-              PURWOKERTO · {localTime} WIB
+              <span>PURWOKERTO · {localTime} WIB</span>
             </span>
           </Reveal>
-          <HairlineRule tone="espresso" immediate className="mt-6" />
+          <HairlineRule tone="espresso" immediate className="mt-5" />
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 pt-10 lg:pt-12 items-end">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 pt-8 lg:pt-10 items-end">
             <div className="lg:col-span-7">
               <TextReveal
                 as="h1"
                 immediate
-                className="font-serif text-3xl sm:text-4xl md:text-5xl leading-[1.08] font-light tracking-tight text-espresso/90"
+                className="font-serif text-3xl sm:text-4xl md:text-5xl leading-[1.08] font-light tracking-tight text-[#241914]"
                 lines={[
                   <>Ngobrol langsung</>,
                   <>
-                    <span className="italic text-bronze">soal proyek &amp; kolaborasi</span>.
+                    <span className="italic text-[#7A5C3E]">soal proyek &amp; kolaborasi</span>.
                   </>,
                 ]}
               />
             </div>
 
             <Reveal variant="up" immediate delay={0.08} className="lg:col-span-5">
-              <p className="font-sans text-sm md:text-base text-espresso/80 prose-editorial">
+              <p className="font-sans text-sm md:text-base text-[#302119]/82 prose-editorial">
                 {contactData.availabilityNote}
               </p>
             </Reveal>
@@ -438,315 +392,165 @@ export const ContactPage: React.FC = () => {
         tone="dark"
       />
 
+      {/* Spacious 2-Column Editorial Split (`max-w-6xl`, 1px Hairlines, Zero Card Soup) */}
       <section
         data-nav-surface="dark"
         data-cursor-tone="dark"
-        className="relative bg-[#241914] text-ivory py-12 sm:py-16 lg:py-20 px-5 sm:px-8 lg:px-10 2xl:px-12 overflow-hidden"
+        className="relative bg-[#241914] text-[#FAF6F0] py-12 sm:py-16 lg:py-20 pb-[calc(6rem+env(safe-area-inset-bottom))] lg:pb-20 px-5 sm:px-8 lg:px-10 2xl:px-12 overflow-hidden"
       >
-        <div className="relative z-10 max-w-[1280px] 2xl:max-w-[1400px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 2xl:gap-14 items-start">
-          {/* KOLOM KIRI: KANAL LANGSUNG, KETERSEDIAAN & KONTAK CEPAT */}
-          <Reveal variant="up" className="lg:col-span-5 min-w-0 space-y-6">
-            {/* Availability & Location Header Card (Warm Walnut Desk Surface) */}
-            <SpotlightCard
-              tone="dark"
-              className="w-full max-w-full min-w-0 rounded-2xl bg-[#33241C] border border-[#453227] p-5 sm:p-6 space-y-4"
-            >
-              <div className="relative z-10 flex items-center justify-between gap-3 pb-3 border-b border-champagne/15">
-                <span className="text-[10px] md:text-xs font-mono uppercase tracking-[0.15em] whitespace-nowrap text-champagne">
-                  KETERSEDIAAN
-                </span>
-                <span className="text-[10px] md:text-xs font-mono uppercase tracking-[0.15em] whitespace-nowrap text-taupe tabular-nums">
-                  {localTime} WIB
-                </span>
-              </div>
-
-              <h2 className="relative z-10 font-serif text-2xl sm:text-3xl font-light tracking-tight text-ivory/95 leading-snug">
+        <div className="relative z-10 max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-14 items-start">
+          {/* LEFT COLUMN (5 cols): Direct Invitation + Borderless 1px Hairline Channel Rows */}
+          <Reveal variant="up" className="lg:col-span-5 min-w-0 space-y-8">
+            <div className="space-y-3">
+              <p className="font-mono text-[10.5px] tracking-[0.2em] uppercase text-[#C29868]">
+                KETERSEDIAAN · {localTime} WIB
+              </p>
+              <h2 className="font-serif text-2xl sm:text-[1.85rem] font-light leading-[1.22] text-[#FAF6F0]">
                 {contactData.availabilityStatus}
               </h2>
+              <p className="font-mono text-[10.5px] tracking-[0.14em] uppercase text-[#B9A38A]">
+                Purwokerto, Jawa Tengah · {personalData.studyProgram}
+              </p>
+            </div>
 
-              <div className="relative z-10 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs font-mono uppercase tracking-[0.14em] text-champagne/85">
-                <span className="inline-flex items-center gap-1.5">
-                  <MapPin className="size-3.5 text-champagne" aria-hidden="true" />
-                  Purwokerto, Jawa Tengah
-                </span>
-                <span className="text-taupe">·</span>
-                <span className="text-ivory/80">{personalData.studyProgram}</span>
+            {/* Clean Borderless 1px Hairline Index (Email, WhatsApp, GitHub, LinkedIn, Instagram, CV) */}
+            <div className="border-t border-[#E5D0AE]/18 divide-y divide-[#E5D0AE]/14">
+              {/* Row 1: Email with Inline 1-Click Copy (`Salin -> Tersalin ✓`) */}
+              <div className="py-4 flex items-center justify-between gap-4 min-h-[60px]">
+                <div className="min-w-0 space-y-0.5">
+                  <span className="block font-mono text-[10px] tracking-[0.18em] uppercase text-[#B9A38A]">
+                    Email
+                  </span>
+                  <a
+                    href={`mailto:${contactData.email}`}
+                    className="block font-serif text-base sm:text-lg text-[#FAF6F0] hover:text-[#E5D0AE] transition-colors break-all"
+                  >
+                    {contactData.email}
+                  </a>
+                </div>
+                <button
+                  type="button"
+                  data-cursor="copy"
+                  onClick={() =>
+                    copyValue('email', contactData.email, 'Email Tersalin', contactData.email)
+                  }
+                  aria-label="Salin alamat email resmi Aflan"
+                  className="shrink-0 inline-flex items-center gap-1.5 min-h-[44px] px-3 py-2 font-mono text-[10.5px] tracking-[0.14em] uppercase text-[#E5D0AE] hover:text-[#FAF6F0] transition-colors cursor-pointer"
+                >
+                  <AnimatePresence mode="popLayout" initial={false}>
+                    {copiedId === 'email' ? (
+                      <motion.span
+                        key="contact-email-copied"
+                        initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 3 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -3 }}
+                        transition={{ duration: 0.16, ease: EASE_LUXURY }}
+                        className="inline-flex items-center gap-1.5 text-[#E5D0AE]"
+                      >
+                        <Check className="size-3.5 shrink-0" aria-hidden="true" />
+                        <span>Tersalin</span>
+                      </motion.span>
+                    ) : (
+                      <motion.span
+                        key="contact-email-copy"
+                        initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 3 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -3 }}
+                        transition={{ duration: 0.16, ease: EASE_LUXURY }}
+                        className="inline-flex items-center gap-1.5"
+                      >
+                        <Copy className="size-3.5 shrink-0" aria-hidden="true" />
+                        <span>Salin</span>
+                      </motion.span>
+                    )}
+                  </AnimatePresence>
+                </button>
               </div>
 
-              <div className="relative z-10 flex flex-wrap items-center gap-2.5 pt-2 border-t border-champagne/15">
+              {/* Rows 2–5: WhatsApp, GitHub, LinkedIn, Instagram */}
+              {EXTERNAL_CHANNELS.map((channel) => (
+                <a
+                  key={channel.label}
+                  href={channel.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  data-cursor="open"
+                  className="group py-4 flex items-center justify-between gap-4 min-h-[60px] transition-colors"
+                >
+                  <div className="min-w-0 space-y-0.5">
+                    <span className="block font-mono text-[10px] tracking-[0.18em] uppercase text-[#B9A38A]">
+                      {channel.label}
+                    </span>
+                    <span className="block font-serif text-base sm:text-lg text-[#FAF6F0] group-hover:text-[#E5D0AE] group-hover:translate-x-1 transition-[color,transform] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transform-none truncate">
+                      {channel.value}
+                    </span>
+                  </div>
+                  <ArrowUpRight
+                    className="size-4 shrink-0 text-[#C29868] group-hover:text-[#E5D0AE] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform duration-200"
+                    aria-hidden="true"
+                  />
+                </a>
+              ))}
+
+              {/* Row 6: Pratinjau CV (PDF) */}
+              <div className="py-4 flex items-center justify-between gap-4 min-h-[60px] border-b border-[#E5D0AE]/18">
                 <button
                   type="button"
                   onClick={openCvModal}
                   data-cursor-label="CV"
-                  data-magnetic="true"
-                  className="btn-atelier-ghost inline-flex items-center gap-2 min-h-[44px] px-4 py-2 rounded-full border border-champagne/40 bg-obsidian/70 text-champagne font-mono text-[10px] tracking-[0.16em] uppercase font-medium hover:border-champagne hover:bg-champagne/14 hover:text-ivory transition-all cursor-pointer"
+                  className="group flex-1 min-w-0 text-left flex items-center justify-between gap-4 min-h-[44px] cursor-pointer"
                 >
-                  <FileText className="size-3.5" aria-hidden="true" />
-                  <span>Lihat &amp; Unduh CV</span>
+                  <div className="min-w-0 space-y-0.5">
+                    <span className="block font-mono text-[10px] tracking-[0.18em] uppercase text-[#B9A38A]">
+                      Dokumen Ringkas
+                    </span>
+                    <span className="inline-flex items-center gap-2 font-serif text-base sm:text-lg text-[#E5D0AE] group-hover:text-[#FAF6F0] transition-colors">
+                      <FileText className="size-4 shrink-0 text-[#C29868]" aria-hidden="true" />
+                      <span>Pratinjau CV (PDF)</span>
+                    </span>
+                  </div>
+                  <ArrowUpRight
+                    className="size-4 shrink-0 text-[#C29868] group-hover:text-[#E5D0AE] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform duration-200"
+                    aria-hidden="true"
+                  />
                 </button>
-                <a
-                  href={cvData.pdfPath}
-                  download={cvData.pdfFilename}
-                  data-cursor-label="PDF"
-                  className="btn-atelier-ghost inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-full border border-champagne/25 bg-transparent text-ivory/85 font-mono text-[10px] tracking-[0.15em] uppercase hover:border-champagne hover:text-champagne transition-all"
-                >
-                  <Download className="size-3.5" aria-hidden="true" />
-                  <span>Unduh PDF</span>
-                </a>
-              </div>
-            </SpotlightCard>
-
-            {/* Kontainer Kontak Cepat terpisah secara visual dari Form */}
-            <div className="space-y-4 pt-2">
-              <div aria-hidden="true" className="editorial-rule-ornament editorial-rule-ornament-dark pb-1">
-                <span className="editorial-rule-ornament-diamond" />
-              </div>
-              <p className="text-[10px] md:text-xs font-mono uppercase tracking-[0.25em] whitespace-nowrap font-medium text-champagne">
-                KANAL LANGSUNG
-              </p>
-
-              {/* Primary Email Copy Card */}
-              <SpotlightCard
-                tone="dark"
-                className="w-full max-w-full min-w-0 rounded-2xl bg-[#33241C] border border-[#453227] p-5 sm:p-6 space-y-4"
-              >
-                <div className="relative z-10 flex items-start justify-between gap-3">
-                  <div className="min-w-0 flex-1">
-                    <span className="block text-[10px] md:text-xs font-mono uppercase tracking-[0.15em] text-champagne">
-                      EMAIL RESMI
-                    </span>
-                    <p className="font-serif text-lg sm:text-xl text-ivory mt-1 break-all">
-                      {contactData.email}
-                    </p>
-                  </div>
-                  <span
-                    aria-hidden="true"
-                    className="shrink-0 size-9 rounded-full border border-champagne/25 flex items-center justify-center text-champagne"
-                  >
-                    <Mail className="size-4" />
-                  </span>
-                </div>
-
-                <div className="relative z-10 pt-3 border-t border-champagne/15 flex flex-wrap items-center justify-between gap-3">
-                  <span className="font-sans text-xs text-ivory/70">
-                    Respons utama untuk proyek, magang &amp; kolaborasi
-                  </span>
-                  <button
-                    type="button"
-                    data-cursor="copy"
-                    data-magnetic="true"
-                    onClick={() =>
-                      copyValue(
-                        'email',
-                        contactData.email,
-                        'Email Tersalin',
-                        contactData.email,
-                      )
-                    }
-                    aria-label="Salin alamat email resmi Aflan"
-                    className="btn-atelier-ghost inline-flex items-center justify-center gap-2 min-h-[44px] px-4 py-2 rounded-full border border-champagne/45 bg-obsidian/70 text-champagne text-[10px] md:text-xs font-mono uppercase tracking-[0.15em] whitespace-nowrap font-medium hover:bg-champagne hover:text-obsidian transition-all cursor-pointer"
-                  >
-                    <AnimatePresence mode="popLayout" initial={false}>
-                      {copiedId === 'email' ? (
-                        <motion.span
-                          key="email-copied"
-                          initial={
-                            prefersReducedMotion
-                              ? { opacity: 0 }
-                              : { opacity: 0, filter: 'blur(2px)', y: 3 }
-                          }
-                          animate={{ opacity: 1, filter: 'blur(0px)', y: 0 }}
-                          exit={
-                            prefersReducedMotion
-                              ? { opacity: 0 }
-                              : { opacity: 0, filter: 'blur(2px)', y: -3 }
-                          }
-                          transition={{ duration: 0.18, ease: EASE_LUXURY }}
-                          className="inline-flex items-center gap-2"
-                        >
-                          <svg
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="2.4"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            className="size-3.5 shrink-0"
-                            aria-hidden="true"
-                          >
-                            <motion.path
-                              d="M5 13l4 4L19 7"
-                              initial={prefersReducedMotion ? false : { pathLength: 0 }}
-                              animate={{ pathLength: 1 }}
-                              transition={{ duration: 0.22, ease: 'easeOut' }}
-                            />
-                          </svg>
-                          <span>Tersalin</span>
-                        </motion.span>
-                      ) : (
-                        <motion.span
-                          key="email-copy"
-                          initial={
-                            prefersReducedMotion
-                              ? { opacity: 0 }
-                              : { opacity: 0, filter: 'blur(2px)', y: 3 }
-                          }
-                          animate={{ opacity: 1, filter: 'blur(0px)', y: 0 }}
-                          exit={
-                            prefersReducedMotion
-                              ? { opacity: 0 }
-                              : { opacity: 0, filter: 'blur(2px)', y: -3 }
-                          }
-                          transition={{ duration: 0.18, ease: EASE_LUXURY }}
-                          className="inline-flex items-center gap-2"
-                        >
-                          <Copy className="size-3.5 shrink-0" aria-hidden="true" />
-                          <span>Salin Email</span>
-                        </motion.span>
-                      )}
-                    </AnimatePresence>
-                  </button>
-                </div>
-              </SpotlightCard>
-
-              {/* Quick Channel Cards: LinkedIn, WhatsApp, GitHub, Instagram */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-3.5">
-                <a
-                  href={contactData.linkedinHref}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  data-cursor="open"
-                  className="group rounded-xl bg-[#33241C] border border-[#453227] p-5 hover:border-[#B08960] transition-colors flex items-center justify-between gap-4"
-                >
-                  <div className="relative z-10 flex items-center gap-3.5 min-w-0">
-                    <span className="shrink-0 size-10 rounded-full border border-champagne/25 bg-obsidian/60 flex items-center justify-center text-champagne">
-                      <Linkedin className="size-4" aria-hidden="true" />
-                    </span>
-                    <div className="min-w-0">
-                      <span className="block text-[10px] font-mono uppercase tracking-[0.15em] text-champagne">
-                        LINKEDIN
-                      </span>
-                      <span className="block font-serif text-base sm:text-lg text-ivory group-hover:text-champagne transition-colors truncate">
-                        {contactData.linkedinLabel}
-                      </span>
-                    </div>
-                  </div>
-                  <ArrowUpRight
-                    className="relative z-10 size-4 shrink-0 text-champagne/75 group-hover:text-champagne group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform"
-                    aria-hidden="true"
-                  />
-                </a>
-
-                <a
-                  href={contactData.whatsappHref}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  data-cursor="open"
-                  className="group rounded-xl bg-[#33241C] border border-[#453227] p-5 hover:border-[#B08960] transition-colors flex items-center justify-between gap-4"
-                >
-                  <div className="relative z-10 flex items-center gap-3.5 min-w-0">
-                    <span className="shrink-0 size-10 rounded-full border border-champagne/25 bg-obsidian/60 flex items-center justify-center text-champagne">
-                      <MessageCircle className="size-4" aria-hidden="true" />
-                    </span>
-                    <div className="min-w-0">
-                      <span className="block text-[10px] font-mono uppercase tracking-[0.15em] text-champagne">
-                        WHATSAPP
-                      </span>
-                      <span className="block font-serif text-lg text-ivory group-hover:text-champagne transition-colors truncate tabular-nums">
-                        {contactData.whatsappDisplay}
-                      </span>
-                    </div>
-                  </div>
-                  <ArrowUpRight
-                    className="relative z-10 size-4 shrink-0 text-champagne/75 group-hover:text-champagne group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform"
-                    aria-hidden="true"
-                  />
-                </a>
-
-                <a
-                  href={contactData.instagramHref}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  data-cursor="open"
-                  className="group rounded-xl bg-[#33241C] border border-[#453227] p-5 hover:border-[#B08960] transition-colors flex items-center justify-between gap-4"
-                >
-                  <div className="relative z-10 flex items-center gap-3.5 min-w-0">
-                    <span className="shrink-0 size-10 rounded-full border border-champagne/25 bg-obsidian/60 flex items-center justify-center text-champagne">
-                      <Instagram className="size-4" aria-hidden="true" />
-                    </span>
-                    <div className="min-w-0">
-                      <span className="block text-[10px] font-mono uppercase tracking-[0.15em] text-champagne">
-                        INSTAGRAM
-                      </span>
-                      <span className="block font-serif text-lg text-ivory group-hover:text-champagne transition-colors truncate">
-                        {contactData.instagramHandle}
-                      </span>
-                    </div>
-                  </div>
-                  <ArrowUpRight
-                    className="relative z-10 size-4 shrink-0 text-champagne/75 group-hover:text-champagne group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform"
-                    aria-hidden="true"
-                  />
-                </a>
-
-                <a
-                  href={contactData.githubHref}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  data-cursor="open"
-                  className="group rounded-xl bg-[#33241C] border border-[#453227] p-5 hover:border-[#B08960] transition-colors flex items-center justify-between gap-4"
-                >
-                  <div className="relative z-10 flex items-center gap-3.5 min-w-0">
-                    <span className="shrink-0 size-10 rounded-full border border-champagne/25 bg-obsidian/60 flex items-center justify-center text-champagne">
-                      <Github className="size-4" aria-hidden="true" />
-                    </span>
-                    <div className="min-w-0">
-                      <span className="block text-[10px] font-mono uppercase tracking-[0.15em] text-champagne">
-                        GITHUB
-                      </span>
-                      <span className="block font-serif text-lg text-ivory group-hover:text-champagne transition-colors truncate">
-                        {contactData.githubHandle}
-                      </span>
-                    </div>
-                  </div>
-                  <ArrowUpRight
-                    className="relative z-10 size-4 shrink-0 text-champagne/75 group-hover:text-champagne group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform"
-                    aria-hidden="true"
-                  />
-                </a>
               </div>
             </div>
+
+            <p className="font-sans text-xs text-[#B9A38A] leading-relaxed">
+              Butuh berkas PDF langsung?{' '}
+              <a
+                href={cvData.pdfPath}
+                download={cvData.pdfFilename}
+                className="text-[#E5D0AE] border-b border-[#E5D0AE]/40 pb-0.5 hover:border-[#FAF6F0] hover:text-[#FAF6F0] transition-colors"
+              >
+                Unduh {cvData.pdfFilename}
+              </a>
+              .
+            </p>
           </Reveal>
 
-          {/* KOLOM KANAN: FORM PESAN LANGSUNG KE INBOX (Focal Block 4/4: surface-paper-stack) */}
-          <Reveal variant="up" delay={0.1} className="lg:col-span-7 min-w-0">
+          {/* RIGHT COLUMN (7 cols): Single Calm Porcelain Ivory Editorial Form */}
+          <Reveal variant="up" delay={0.08} className="lg:col-span-7 min-w-0">
             <div
               data-cursor-tone="light"
-              className="surface-warm-stationery surface-paper-stack surface-paper-stack-on-dark w-full max-w-full min-w-0 rounded-2xl text-espresso p-5 sm:p-8 lg:p-10 2xl:p-12"
+              className="w-full min-w-0 rounded-2xl bg-[#FAF6F0] border border-[#E5D0AE]/20 text-[#241914] p-6 sm:p-8 lg:p-10 shadow-[0_18px_42px_-20px_rgba(10,6,4,0.55)]"
             >
-              <div className="pb-6 mb-6 border-b border-espresso/15 space-y-4">
-                <div className="space-y-2">
-                  <div className="flex items-center justify-between gap-3">
-                    <p className="text-[10px] md:text-xs font-mono uppercase tracking-[0.22em] whitespace-nowrap font-medium text-cognac">
-                      KIRIM PESAN
-                    </p>
-                    <span className="font-mono text-[9.5px] tracking-[0.16em] uppercase text-bronze tabular-nums">
-                      PESAN LANGSUNG
-                    </span>
-                  </div>
-                  <h2 className="font-serif text-3xl md:text-4xl font-light tracking-tight text-espresso/95">
-                    Langsung ke Inbox Aflan
-                  </h2>
-                  <p className="font-sans text-sm md:text-base text-espresso/80 prose-editorial">
-                    Pilih topik cepat di bawah kalau bingung mulai dari mana, atau langsung tulis pesanmu seperti biasa.
+              <div className="pb-6 mb-7 border-b border-[#302119]/12 space-y-5">
+                <div className="space-y-1.5">
+                  <p className="font-mono text-[10px] tracking-[0.22em] uppercase text-[#7A5C3E]">
+                    KIRIM PESAN LANGSUNG
                   </p>
+                  <h2 className="font-serif text-2xl sm:text-3xl font-light tracking-tight text-[#241914]">
+                    Tulis langsung ke inbox Aflan
+                  </h2>
                 </div>
 
-                {/* 4 Recessed Tactile Switch Tiles with Active Champagne Indicator Dot */}
+                {/* Compact 1-Row Inline Topic Selector (Zero Nested Well Box) */}
                 <div
                   role="group"
                   aria-label="Pilih topik cepat pesan"
-                  className="surface-inset-well-light grid grid-cols-2 sm:grid-cols-4 gap-1.5 rounded-2xl p-1.5"
+                  className="flex flex-wrap items-center gap-2"
                 >
                   {QUICK_TOPICS.map((topic) => {
                     const active = activeTopicId === topic.id;
@@ -756,20 +560,13 @@ export const ContactPage: React.FC = () => {
                         type="button"
                         onClick={() => handleSelectQuickTopic(topic)}
                         aria-pressed={active}
-                        className={`relative isolate min-h-[42px] px-3 py-2 rounded-xl font-mono text-[10px] tracking-[0.13em] uppercase transition-colors cursor-pointer flex items-center justify-center gap-1.5 ${
+                        className={`min-h-[40px] px-3.5 py-1.5 rounded-full border font-mono text-[10px] tracking-[0.13em] uppercase transition-colors cursor-pointer ${
                           active
-                            ? 'text-[#FAF6F0] font-medium'
-                            : 'text-[#33241C]/82 hover:text-[#241914]'
+                            ? 'bg-[#241914] border-[#241914] text-[#FAF6F0] font-medium'
+                            : 'bg-transparent border-[#302119]/20 text-[#302119]/80 hover:border-[#241914] hover:text-[#241914]'
                         }`}
                       >
-                        {active && (
-                          <motion.span
-                            layoutId="contact-quick-topic"
-                            transition={{ type: 'spring', stiffness: 340, damping: 34, mass: 0.8 }}
-                            className="absolute inset-0 z-0 rounded-xl bg-[#241914] shadow-[inset_0_1px_0_rgba(229,208,174,0.22)]"
-                          />
-                        )}
-                        <span className="relative z-10 truncate">{topic.label}</span>
+                        {topic.label}
                       </button>
                     );
                   })}
@@ -777,10 +574,11 @@ export const ContactPage: React.FC = () => {
               </div>
 
               <form onSubmit={handleSubmit} noValidate className="space-y-6">
-                {/* Hidden Honeypot Anti-Spam Field */}
+                {/* Hidden Honeypot Anti-Spam Field (with id + name) */}
                 <input
-                  type="text"
+                  id="contact-honey"
                   name="_honey"
+                  type="text"
                   value={honey}
                   onChange={(e) => setHoney(e.target.value)}
                   tabIndex={-1}
@@ -789,13 +587,13 @@ export const ContactPage: React.FC = () => {
                   className="hidden"
                 />
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                   <motion.div animate={nameShake} className="min-w-0 will-change-transform">
                     <label
                       htmlFor="contact-name"
-                      className="block text-[10px] md:text-xs font-mono uppercase tracking-[0.15em] font-medium text-cognac mb-2"
+                      className="block font-mono text-[10.5px] uppercase tracking-[0.16em] text-[#7A5C3E] mb-1.5"
                     >
-                      NAMA LENGKAP *
+                      Nama Lengkap *
                     </label>
                     <input
                       id="contact-name"
@@ -813,8 +611,8 @@ export const ContactPage: React.FC = () => {
                       aria-invalid={Boolean(errors.name)}
                       aria-describedby={errors.name ? 'contact-name-error' : undefined}
                       placeholder="Nama lengkapmu"
-                      className={`w-full px-4 py-3 rounded-lg bg-[#FDFBF7] border-b-2 border-x border-t text-espresso text-sm md:text-base placeholder:text-espresso/42 focus:border-[#8A6D4B] focus:bg-[#FFFDF9] focus:outline-hidden transition-colors ${
-                        errors.name ? 'border-[#7A3528]' : 'border-espresso/15 border-b-[#8A6D4B]/45'
+                      className={`w-full min-h-[44px] px-0 py-2.5 bg-transparent border-0 border-b text-[#241914] text-sm sm:text-base placeholder:text-[#302119]/38 focus:border-[#241914] focus:outline-hidden transition-colors ${
+                        errors.name ? 'border-[#7A3528]' : 'border-[#302119]/24'
                       }`}
                     />
                     {errors.name && (
@@ -831,9 +629,9 @@ export const ContactPage: React.FC = () => {
                   <motion.div animate={emailShake} className="min-w-0 will-change-transform">
                     <label
                       htmlFor="contact-email"
-                      className="block text-[10px] md:text-xs font-mono uppercase tracking-[0.15em] font-medium text-cognac mb-2"
+                      className="block font-mono text-[10.5px] uppercase tracking-[0.16em] text-[#7A5C3E] mb-1.5"
                     >
-                      ALAMAT EMAIL *
+                      Alamat Email *
                     </label>
                     <input
                       id="contact-email"
@@ -851,8 +649,8 @@ export const ContactPage: React.FC = () => {
                       aria-invalid={Boolean(errors.email)}
                       aria-describedby={errors.email ? 'contact-email-error' : undefined}
                       placeholder="nama@domain.com"
-                      className={`w-full px-4 py-3 rounded-lg bg-[#FDFBF7] border-b-2 border-x border-t text-espresso text-sm md:text-base placeholder:text-espresso/42 focus:border-[#8A6D4B] focus:bg-[#FFFDF9] focus:outline-hidden transition-colors ${
-                        errors.email ? 'border-[#7A3528]' : 'border-espresso/15 border-b-[#8A6D4B]/45'
+                      className={`w-full min-h-[44px] px-0 py-2.5 bg-transparent border-0 border-b text-[#241914] text-sm sm:text-base placeholder:text-[#302119]/38 focus:border-[#241914] focus:outline-hidden transition-colors ${
+                        errors.email ? 'border-[#7A3528]' : 'border-[#302119]/24'
                       }`}
                     />
                     {errors.email && (
@@ -867,15 +665,12 @@ export const ContactPage: React.FC = () => {
                   </motion.div>
                 </div>
 
-                <motion.div
-                  animate={subjectShake}
-                  className="min-w-0 space-y-3 will-change-transform"
-                >
+                <motion.div animate={subjectShake} className="min-w-0 will-change-transform">
                   <label
                     htmlFor="contact-subject"
-                    className="block text-[10px] md:text-xs font-mono uppercase tracking-[0.15em] font-medium text-cognac"
+                    className="block font-mono text-[10.5px] uppercase tracking-[0.16em] text-[#7A5C3E] mb-1.5"
                   >
-                    SUBJEK / TOPIK *
+                    Subjek / Topik *
                   </label>
                   <input
                     id="contact-subject"
@@ -890,16 +685,16 @@ export const ContactPage: React.FC = () => {
                     }}
                     aria-invalid={Boolean(errors.subject)}
                     aria-describedby={errors.subject ? 'contact-subject-error' : undefined}
-                    placeholder="Tulis subjek atau pilih topik cepat di atas"
-                    className={`w-full px-4 py-3 rounded-lg bg-[#FDFBF7] border-b-2 border-x border-t text-espresso text-sm md:text-base placeholder:text-espresso/42 focus:border-[#8A6D4B] focus:bg-[#FFFDF9] focus:outline-hidden transition-colors ${
-                      errors.subject ? 'border-[#7A3528]' : 'border-espresso/15 border-b-[#8A6D4B]/45'
+                    placeholder="Tulis subjek singkat atau pilih topik di atas"
+                    className={`w-full min-h-[44px] px-0 py-2.5 bg-transparent border-0 border-b text-[#241914] text-sm sm:text-base placeholder:text-[#302119]/38 focus:border-[#241914] focus:outline-hidden transition-colors ${
+                      errors.subject ? 'border-[#7A3528]' : 'border-[#302119]/24'
                     }`}
                   />
                   {errors.subject && (
                     <p
                       id="contact-subject-error"
                       role="alert"
-                      className="font-sans text-xs font-medium text-[#7A3528] border-l-2 border-[#7A3528] pl-2.5"
+                      className="mt-1.5 font-sans text-xs font-medium text-[#7A3528] border-l-2 border-[#7A3528] pl-2.5"
                     >
                       {errors.subject}
                     </p>
@@ -909,14 +704,14 @@ export const ContactPage: React.FC = () => {
                 <motion.div animate={messageShake} className="will-change-transform">
                   <label
                     htmlFor="contact-message"
-                    className="block text-[10px] md:text-xs font-mono uppercase tracking-[0.15em] font-medium text-cognac mb-2"
+                    className="block font-mono text-[10.5px] uppercase tracking-[0.16em] text-[#7A5C3E] mb-1.5"
                   >
-                    PESAN *
+                    Pesan *
                   </label>
                   <textarea
                     id="contact-message"
                     name="message"
-                    rows={5}
+                    rows={4}
                     value={values.message}
                     onChange={(e) => {
                       setValues((v) => ({ ...v, message: e.target.value }));
@@ -931,9 +726,9 @@ export const ContactPage: React.FC = () => {
                     aria-describedby={
                       errors.message ? 'contact-message-error' : undefined
                     }
-                    placeholder="Ceritakan singkat kebutuhan proyek, QA, magang, atau hal yang ingin didiskusikan..."
-                    className={`w-full px-4 py-3 rounded-lg bg-[#FDFBF7] border-b-2 border-x border-t text-espresso text-sm md:text-base placeholder:text-espresso/42 focus:border-[#8A6D4B] focus:bg-[#FFFDF9] focus:outline-hidden resize-y transition-colors ${
-                      errors.message ? 'border-[#7A3528]' : 'border-espresso/15 border-b-[#8A6D4B]/45'
+                    placeholder="Ceritakan singkat kebutuhan proyek, QA, magang, atau hal yang ingin dibahas..."
+                    className={`w-full px-0 py-2.5 bg-transparent border-0 border-b text-[#241914] text-sm sm:text-base placeholder:text-[#302119]/38 focus:border-[#241914] focus:outline-hidden resize-y transition-colors ${
+                      errors.message ? 'border-[#7A3528]' : 'border-[#302119]/24'
                     }`}
                   />
                   {errors.message && (
@@ -947,38 +742,39 @@ export const ContactPage: React.FC = () => {
                   )}
                 </motion.div>
 
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-2">
+                {/* Single Primary Submit CTA + Quiet Inline Note */}
+                <div className="pt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                   <motion.div
                     animate={submitShake}
-                    className="w-full sm:w-auto max-w-full will-change-transform"
+                    className="w-full sm:w-auto will-change-transform"
                   >
                     <button
                       type="submit"
                       disabled={submitPhase === 'loading'}
                       aria-busy={submitPhase === 'loading'}
                       data-magnetic="true"
-                      className={`btn-atelier-primary group inline-flex items-center justify-center text-center gap-2.5 w-full sm:w-auto max-w-full sm:min-w-[240px] min-h-[48px] px-5 sm:px-7 py-3.5 rounded-full text-[10px] md:text-xs font-mono uppercase tracking-[0.15em] font-medium transition-all duration-300 cursor-pointer disabled:opacity-75 disabled:cursor-wait ${
+                      className={`btn-atelier-primary group inline-flex items-center justify-center gap-2.5 w-full sm:w-auto sm:min-w-[232px] min-h-[48px] px-7 py-3 rounded-full font-mono text-[11px] uppercase tracking-[0.15em] font-medium transition-colors duration-250 cursor-pointer disabled:opacity-75 disabled:cursor-wait ${
                         submitPhase === 'success'
-                          ? 'bg-bronze text-ivory'
-                          : 'bg-espresso text-ivory hover:bg-bronze'
+                          ? 'bg-[#7A5C3E] text-[#FAF6F0]'
+                          : 'bg-[#241914] text-[#FAF6F0] hover:bg-[#302119]'
                       }`}
                     >
                       <AnimatePresence mode="wait" initial={false}>
                         {submitPhase === 'loading' && (
                           <motion.span
                             key="loading"
-                            initial={{ opacity: 0, y: 6 }}
+                            initial={{ opacity: 0, y: 5 }}
                             animate={{ opacity: 1, y: 0 }}
-                            exit={{ opacity: 0, y: -6 }}
-                            transition={{ duration: 0.22, ease: EASE_LUXURY }}
+                            exit={{ opacity: 0, y: -5 }}
+                            transition={{ duration: 0.2, ease: EASE_LUXURY }}
                             className="inline-flex items-center gap-2.5"
                           >
                             <Loader2
-                              className="size-4 animate-spin text-champagne"
+                              className="size-4 animate-spin text-[#E5D0AE]"
                               strokeWidth={2}
                               aria-hidden="true"
                             />
-                            Mengirim...
+                            <span>Mengirim...</span>
                           </motion.span>
                         )}
 
@@ -986,185 +782,62 @@ export const ContactPage: React.FC = () => {
                           <motion.span
                             key="success"
                             initial={
-                              prefersReducedMotion
-                                ? { opacity: 0 }
-                                : { opacity: 0, scale: 0.9 }
+                              prefersReducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.92 }
                             }
                             animate={{ opacity: 1, scale: 1 }}
                             exit={{ opacity: 0, scale: 0.96 }}
-                            transition={{ duration: 0.28, ease: EASE_LUXURY }}
-                            className="inline-flex items-center gap-2.5 text-champagne"
+                            transition={{ duration: 0.24, ease: EASE_LUXURY }}
+                            className="inline-flex items-center gap-2 text-[#E5D0AE]"
                           >
-                            <motion.span
-                              initial={
-                                prefersReducedMotion
-                                  ? false
-                                  : { scale: 0.65, rotate: -14 }
-                              }
-                              animate={{ scale: 1, rotate: 0 }}
-                              transition={{ type: 'spring', stiffness: 380, damping: 20 }}
-                              className="inline-flex items-center"
-                            >
-                              <Check className="size-4 stroke-[2.5]" aria-hidden="true" />
-                            </motion.span>
-                            Pesan Terkirim
+                            <Check className="size-4 stroke-[2.5]" aria-hidden="true" />
+                            <span>Pesan Terkirim</span>
                           </motion.span>
                         )}
 
                         {(submitPhase === 'idle' || submitPhase === 'error') && (
                           <motion.span
                             key="idle"
-                            initial={{ opacity: 0, y: 6 }}
+                            initial={{ opacity: 0, y: 5 }}
                             animate={{ opacity: 1, y: 0 }}
-                            exit={
-                              prefersReducedMotion
-                                ? { opacity: 0 }
-                                : { opacity: 0, x: 6, y: -6 }
-                            }
-                            transition={{ duration: 0.22, ease: EASE_LUXURY }}
+                            exit={{ opacity: 0, y: -5 }}
+                            transition={{ duration: 0.2, ease: EASE_LUXURY }}
                             className="inline-flex items-center gap-2.5"
                           >
                             <Send
-                              className="size-4 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 motion-reduce:transform-none"
+                              className="size-3.5 text-[#E5D0AE] transition-transform duration-250 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 motion-reduce:transform-none"
                               aria-hidden="true"
                             />
-                            Kirim Pesan Langsung
+                            <span>Kirim Pesan Langsung</span>
                           </motion.span>
                         )}
                       </AnimatePresence>
                     </button>
                   </motion.div>
 
-                  <span className="text-[10px] font-mono uppercase tracking-[0.15em] text-espresso/60">
-                    MASUK LANGSUNG KE INBOX
-                  </span>
-                </div>
-
-                {/* Dual-Delivery Composer Strip: Live Draft Readiness + WhatsApp, Mailto, & Copy Draft */}
-                <div className="pt-5 border-t border-espresso/14 space-y-3">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <p className="font-mono text-[9.5px] tracking-[0.18em] uppercase text-cognac">
-                      ATAU LANJUTKAN LEWAT JALUR CEPAT
-                    </p>
-                    <span
-                      className={`font-mono text-[10px] tracking-[0.14em] uppercase ${
-                        values.message.trim().length >= 5
-                          ? 'text-espresso font-medium'
-                          : 'text-bronze/80'
-                      }`}
-                    >
-                      {values.message.trim().length >= 5
-                        ? 'Siap dikirim via WA / Email'
-                        : 'Isi pesan singkat terlebih dulu'}
-                    </span>
-                  </div>
-                  <div className="flex flex-wrap items-center gap-2.5">
-                    <button
-                      type="button"
-                      onClick={handleOpenWhatsAppDraft}
-                      data-cursor="open"
-                      className="btn-atelier-ghost inline-flex items-center gap-2 min-h-[40px] px-4 py-2 rounded-full border border-espresso/22 bg-[#FAF6F0] text-espresso font-mono text-[10px] tracking-[0.14em] uppercase font-medium hover:border-espresso hover:bg-espresso hover:text-ivory transition-colors cursor-pointer"
-                    >
-                      <MessageCircle className="size-3.5" aria-hidden="true" />
-                      <span>Kirim via WhatsApp</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={handleOpenMailtoDraft}
-                      data-cursor="open"
-                      className="btn-atelier-ghost inline-flex items-center gap-2 min-h-[40px] px-4 py-2 rounded-full border border-espresso/22 bg-[#FAF6F0] text-espresso font-mono text-[10px] tracking-[0.14em] uppercase font-medium hover:border-espresso hover:bg-espresso hover:text-ivory transition-colors cursor-pointer"
-                    >
-                      <Mail className="size-3.5" aria-hidden="true" />
-                      <span>Kirim via Email</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={handleCopyDraft}
-                      data-cursor="copy"
-                      className="btn-atelier-ghost inline-flex items-center gap-2 min-h-[40px] px-4 py-2 rounded-full border border-bronze/35 bg-[#EFE6D8]/80 text-espresso font-mono text-[10px] tracking-[0.14em] uppercase font-medium hover:border-espresso transition-colors cursor-pointer"
-                    >
-                      <AnimatePresence mode="popLayout" initial={false}>
-                        {copiedId === 'draft-message' ? (
-                          <motion.span
-                            key="draft-copied"
-                            initial={
-                              prefersReducedMotion
-                                ? { opacity: 0 }
-                                : { opacity: 0, filter: 'blur(2px)', y: 3 }
-                            }
-                            animate={{ opacity: 1, filter: 'blur(0px)', y: 0 }}
-                            exit={
-                              prefersReducedMotion
-                                ? { opacity: 0 }
-                                : { opacity: 0, filter: 'blur(2px)', y: -3 }
-                            }
-                            transition={{ duration: 0.18, ease: EASE_LUXURY }}
-                            className="inline-flex items-center gap-2"
-                          >
-                            <svg
-                              viewBox="0 0 24 24"
-                              fill="none"
-                              stroke="currentColor"
-                              strokeWidth="2.4"
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                              className="size-3.5 shrink-0"
-                              aria-hidden="true"
-                            >
-                              <motion.path
-                                d="M5 13l4 4L19 7"
-                                initial={prefersReducedMotion ? false : { pathLength: 0 }}
-                                animate={{ pathLength: 1 }}
-                                transition={{ duration: 0.22, ease: 'easeOut' }}
-                              />
-                            </svg>
-                            <span>Tersalin</span>
-                          </motion.span>
-                        ) : (
-                          <motion.span
-                            key="draft-copy"
-                            initial={
-                              prefersReducedMotion
-                                ? { opacity: 0 }
-                                : { opacity: 0, filter: 'blur(2px)', y: 3 }
-                            }
-                            animate={{ opacity: 1, filter: 'blur(0px)', y: 0 }}
-                            exit={
-                              prefersReducedMotion
-                                ? { opacity: 0 }
-                                : { opacity: 0, filter: 'blur(2px)', y: -3 }
-                            }
-                            transition={{ duration: 0.18, ease: EASE_LUXURY }}
-                            className="inline-flex items-center gap-2"
-                          >
-                            <Copy className="size-3.5 shrink-0" aria-hidden="true" />
-                            <span>Salin Draf</span>
-                          </motion.span>
-                        )}
-                      </AnimatePresence>
-                    </button>
-                  </div>
+                  <p className="font-mono text-[10px] tracking-[0.14em] uppercase text-[#7A5C3E]">
+                    Masuk langsung ke inbox · Balasan via email
+                  </p>
                 </div>
               </form>
 
-              {/* Inline Confirmation / Graceful Fallback Banner */}
+              {/* Inline Confirmation / Graceful Network Fallback */}
               <AnimatePresence>
                 {feedbackMessage && submitPhase === 'success' && (
                   <motion.div
                     key="success-banner"
-                    initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 12 }}
+                    initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 10 }}
                     animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -8 }}
-                    transition={{ duration: 0.4, ease: EASE_LUXURY }}
+                    exit={{ opacity: 0, y: -6 }}
+                    transition={{ duration: 0.3, ease: EASE_LUXURY }}
                     role="status"
                     aria-live="polite"
-                    className="mt-8 w-full max-w-full min-w-0 overflow-hidden rounded-2xl p-5 sm:p-6 bg-espresso text-ivory border border-champagne/25 space-y-2.5"
+                    className="mt-7 pt-5 border-t border-[#302119]/14 space-y-1.5"
                   >
-                    <div className="flex items-center gap-2.5 text-[10px] md:text-xs font-mono uppercase tracking-[0.15em] text-champagne">
-                      <Check className="size-4 shrink-0" aria-hidden="true" />
-                      <span>TERKIRIM LANGSUNG KE INBOX AFLAN</span>
-                    </div>
-                    <p className="font-sans text-sm md:text-base text-ivory/85 leading-relaxed max-w-prose break-words">
+                    <p className="inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.16em] text-[#7A5C3E] font-medium">
+                      <Check className="size-3.5 shrink-0" aria-hidden="true" />
+                      <span>Terkirim ke Inbox Aflan</span>
+                    </p>
+                    <p className="font-sans text-sm text-[#302119]/85 leading-relaxed">
                       {feedbackMessage}
                     </p>
                   </motion.div>
@@ -1173,34 +846,27 @@ export const ContactPage: React.FC = () => {
                 {feedbackMessage && submitPhase === 'error' && (
                   <motion.div
                     key="error-banner"
-                    initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 12 }}
+                    initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 10 }}
                     animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -8 }}
-                    transition={{ duration: 0.4, ease: EASE_LUXURY }}
+                    exit={{ opacity: 0, y: -6 }}
+                    transition={{ duration: 0.3, ease: EASE_LUXURY }}
                     role="alert"
-                    className="mt-8 w-full max-w-full min-w-0 overflow-hidden rounded-2xl p-5 sm:p-6 bg-espresso text-ivory border border-champagne/25 space-y-4"
+                    className="mt-7 pt-5 border-t border-[#7A3528]/30 space-y-3"
                   >
-                    <div className="flex items-start sm:items-center gap-2.5 text-[10px] md:text-xs font-mono uppercase tracking-[0.15em] text-champagne">
-                      <AlertCircle className="size-4 shrink-0 mt-0.5 sm:mt-0" aria-hidden="true" />
+                    <p className="inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.15em] text-[#7A3528] font-medium">
+                      <AlertCircle className="size-3.5 shrink-0" aria-hidden="true" />
                       <span>
                         {isActivationNotice
-                          ? 'MENUNGGU AKTIVASI INBOX · OPSI KONTAK LANGSUNG'
-                          : 'GANGGUAN JARINGAN · OPSI ALTERNATIF CEPAT'}
+                          ? 'Menunggu Aktivasi Inbox · Alternatif Cepat'
+                          : 'Gangguan Koneksi · Alternatif Cepat'}
                       </span>
-                    </div>
-
-                    <p className="font-sans text-sm md:text-base text-ivory/85 leading-relaxed max-w-prose">
+                    </p>
+                    <p className="font-sans text-sm text-[#302119]/85 leading-relaxed">
                       {feedbackMessage}
                     </p>
-
-                    <p className="font-mono text-xs text-champagne break-all opacity-80">
-                      {contactData.email}
-                    </p>
-
-                    <div className="flex flex-col sm:flex-row gap-3 w-full">
+                    <div className="flex flex-wrap items-center gap-2.5 pt-1">
                       <button
                         type="button"
-                        data-cursor="copy"
                         onClick={() =>
                           copyValue(
                             'fallback-email',
@@ -1209,7 +875,7 @@ export const ContactPage: React.FC = () => {
                             contactData.email,
                           )
                         }
-                        className="inline-flex items-center justify-center text-center gap-2 w-full sm:w-auto max-w-full px-4 py-3 rounded-full bg-champagne text-obsidian text-[10px] md:text-xs font-mono uppercase tracking-[0.15em] font-medium hover:bg-ivory active:scale-[0.98] transition-all cursor-pointer"
+                        className="inline-flex items-center gap-1.5 min-h-[44px] px-4 py-2 rounded-full bg-[#241914] text-[#FAF6F0] font-mono text-[10px] uppercase tracking-[0.14em] hover:bg-[#302119] transition-colors cursor-pointer"
                       >
                         {copiedId === 'fallback-email' ? (
                           <>
@@ -1219,7 +885,7 @@ export const ContactPage: React.FC = () => {
                         ) : (
                           <>
                             <Copy className="size-3.5 shrink-0" aria-hidden="true" />
-                            <span>Salin Alamat Email</span>
+                            <span>Salin Email</span>
                           </>
                         )}
                       </button>
@@ -1228,8 +894,7 @@ export const ContactPage: React.FC = () => {
                         href={contactData.whatsappHref}
                         target="_blank"
                         rel="noopener noreferrer"
-                        data-cursor="open"
-                        className="inline-flex items-center justify-center text-center gap-2 w-full sm:w-auto max-w-full px-4 py-3 rounded-full border border-champagne/40 text-ivory text-[10px] md:text-xs font-mono uppercase tracking-[0.15em] hover:border-champagne active:scale-[0.98] transition-all"
+                        className="inline-flex items-center gap-1.5 min-h-[44px] px-4 py-2 rounded-full border border-[#302119]/28 text-[#241914] font-mono text-[10px] uppercase tracking-[0.14em] hover:border-[#241914] transition-colors"
                       >
                         <MessageCircle className="size-3.5 shrink-0" aria-hidden="true" />
                         <span>Hubungi via WhatsApp</span>

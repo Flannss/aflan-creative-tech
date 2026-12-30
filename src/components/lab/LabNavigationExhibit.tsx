@@ -239,11 +239,16 @@ export const LabNavigationExhibit: React.FC = () => {
                 </button>
               </div>
 
-              <label className="inline-flex items-center gap-2.5 font-mono text-[10px] tracking-[0.14em] uppercase">
+              <label
+                htmlFor="lab-navbar-scroll-progress"
+                className="inline-flex items-center gap-2.5 font-mono text-[10px] tracking-[0.14em] uppercase"
+              >
                 <span className={activePreset.tone === 'light' ? 'text-[#7A5C3E]' : 'text-[#C4AB90]'}>
                   Progres
                 </span>
                 <input
+                  id="lab-navbar-scroll-progress"
+                  name="navbarScrollProgress"
                   type="range"
                   min={0}
                   max={100}

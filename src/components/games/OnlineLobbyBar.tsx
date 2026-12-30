@@ -99,11 +99,13 @@ export function OnlineLobbyBar<TPayload>({
           </span>
         </div>
 
-        <label className="block space-y-1">
+        <label htmlFor="online-lobby-player-name" className="block space-y-1">
           <span className="font-mono text-[9px] tracking-[0.16em] uppercase text-taupe">
             Nama Anda
           </span>
           <input
+            id="online-lobby-player-name"
+            name="onlinePlayerName"
             type="text"
             maxLength={18}
             value={localName}
@@ -160,6 +162,8 @@ export function OnlineLobbyBar<TPayload>({
 
             <div className="flex items-stretch gap-2">
               <input
+                id="online-lobby-room-code"
+                name="onlineRoomCode"
                 type="text"
                 value={joinInput}
                 onChange={(e) => handleJoinInputChange(e.target.value)}

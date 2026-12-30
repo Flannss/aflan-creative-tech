@@ -89,7 +89,7 @@ export const projectsData: ProjectEntry[] = [
     notableWork:
       'Mode RealPhoto 2K–8K dengan 9 alat piksel dan 12 filter warna, serta studio Video 1080p HD BT.709 / Vlog HD 8,5 Mbps untuk berkas 4K 60fps berdurasi 30+ menit langsung di perangkat.',
     summary:
-      'Aplikasi web untuk mengecilkan dan menajamkan foto (RealPhoto 2K–8K) serta video (1080p HD) langsung di perangkat—100% lokal tanpa unggah server dan tanpa watermark.',
+      'Alat web gratis untuk mengecilkan ukuran dan menajamkan foto maupun video langsung di browser—menjaga privasi berkas tanpa unggah ke server dan bebas watermark.',
     overview: [
       'Berawal dari rasa kurang nyaman saat harus mengunggah foto atau video pribadi ke situs kompresor daring yang sering lambat dan memberi watermark, saya membangun Kompresor Media · BY AMDZ (kompresor-media.vercel.app) agar semuanya cukup diproses langsung di perangkat sendiri.',
       'Di mode Foto, pengguna bisa mengolah hingga 9 berkas sekaligus (JPG, PNG, WebP, AVIF) memakai preset RealPhoto 2K hingga 8K, 9 alat perbaikan piksel, 12 filter warna, dan geser perbandingan Before/After untuk mengecek ketajaman sebelum disimpan.',
@@ -180,7 +180,7 @@ export const projectsData: ProjectEntry[] = [
     notableWork:
       'RuangHijau Nusantara (SR-001 · Prototipe simulasi konsep), identitas visual TECH4FEST 2026 ("TECH IN MOTION"), dan publikasi cetak masyarakat Desa Jompo Kulon serta UMKM lokal.',
     summary:
-      'Studio kreatif mahasiswa di Purwokerto ("Satu Ruang, Banyak Ide, Satu Cerita" · @saturuang.creative) dengan 5 peran tim nyata, 2 layanan utama, dan alur kerja 4 tahap.',
+      'Studio kreatif mahasiswa Purwokerto (@saturuang.creative) yang membantu UMKM, acara kampus, dan komunitas lewat layanan Web & UI/UX Design serta Visual Branding.',
     overview: [
       'Satu Ruang Creative ("Satu Ruang, Banyak Ide, Satu Cerita") adalah studio kreatif mahasiswa berbasis di Purwokerto (Universitas Amikom Purwokerto · IG @saturuang.creative) yang fokus pada dua layanan utama: Web & UI/UX Design serta Graphic Design & Visual Branding.',
       'Supaya setiap pekerjaan punya pembagian tanggung jawab yang jelas, tim kami terdiri dari 5 peran nyata: Lughri Wijaya Pamungkas (Project Manager), Aurayang Nyata Sahazika (Business Analyst), Antonius Setiawan (Account Manager), saya sendiri sebagai Developer, dan Najmal Fallah (Developer). Setiap proyek dijalankan lewat alur 4 tahap: Diskusi & Brief, Perencanaan, Eksekusi, hingga Evaluasi & Serah Terima.',
@@ -269,7 +269,7 @@ export const projectsData: ProjectEntry[] = [
     contributionScope:
       'Membangun aplikasi mobile Flutter & Dart dengan autentikasi Firebase, Cloud Firestore untuk pencatatan laporan real-time, Firebase Storage untuk foto barang, tautan langsung ke WhatsApp, serta alur verifikasi klaim oleh admin.',
     summary:
-      'Aplikasi mobile kampus untuk mencatat dan mencari barang hilang-temuan secara real-time di Cloud Firestore, lengkap dengan kontak WhatsApp dan cek klaim admin.',
+      'Aplikasi mobile Lost & Found kampus agar laporan barang hilang maupun temuan tidak tenggelam di grup chat dan proses pengembaliannya lebih terverifikasi.',
     overview: [
       'Di lingkungan kampus, kabar barang hilang atau barang temuan biasanya tercecer di grup chat dan cepat tenggelam. SOMASII (System Online Mahasiswa Sharing Items Information) saya bangun sebagai proyek akhir akademik untuk mengumpulkan laporan itu di satu aplikasi mobile yang ringkas.',
       'Menggunakan Flutter dan Dart, alur pencatatan serta pencarian dibuat sesederhana mungkin supaya mahasiswa tidak malas melapor. Di sisi backend, Firebase Authentication menjaga akses akun, Cloud Firestore menyimpan data laporan secara real-time, dan Firebase Storage menampung foto barang. Supaya serah terima lebih aman, pelapor dan pemilik bisa langsung menghubungi lewat WhatsApp dengan tahap verifikasi klaim oleh admin.',
@@ -353,7 +353,7 @@ export const projectsData: ProjectEntry[] = [
     notableWork:
       'Alur penerapan templat halaman tanpa kode, integrasi isi otomatis data identitas lembaga, serta uji responsif dan kestabilan komponen bersama tim pengembang.',
     summary:
-      'Website page generator untuk sekolah & yayasan—tempat saya mendalami pengembangan builder, alur templat, pengisian data otomatis lembaga, dan pengujian kestabilan UI bersama tim developer.',
+      'Platform pembangun halaman website tanpa kode milik PT Puskomedia agar operator sekolah dan yayasan bisa menerbitkan situs profil, kabar, dan kontak lembaga secara cepat.',
     overview: [
       'Saya mengikuti Magang Kampus Berdampak di PT Puskomedia Indonesia Kreatif (Purwokerto) dengan tujuan sederhana: menambah ilmu dan mengukur sejauh mana kemampuan pemrograman saya saat dihadapkan langsung pada sistem nyata. Di sana saya ditempatkan pada jalur pengembangan ASIS Builder—platform pembangun halaman website tanpa kode untuk sekolah dan yayasan berbasis Laravel, PHP, Tailwind CSS, dan Alpine.js.',
       'Di sisi pengembangan fitur, saya ikut menyusun alur penerapan templat (halaman profil, kabar, kontak, dan halaman lembaga lainnya) serta menghubungkan pengisian otomatis data dari akun lembaga supaya nama, kontak, dan informasi penting langsung terpasang rapi di layar desktop, tablet, maupun ponsel.',

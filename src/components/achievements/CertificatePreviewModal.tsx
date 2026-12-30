@@ -25,7 +25,20 @@ export const CertificatePreviewModal: React.FC<CertificatePreviewModalProps> = (
   const closeButtonRef = useRef<HTMLButtonElement | null>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
   const [loadedUrl, setLoadedUrl] = useState<string | null>(null);
+  const [slowLoadUrl, setSlowLoadUrl] = useState<string | null>(null);
   const isPdfReady = Boolean(entry?.certificateUrl && loadedUrl === entry.certificateUrl);
+  const isSlowLoad = Boolean(
+    entry?.certificateUrl && !isPdfReady && slowLoadUrl === entry.certificateUrl,
+  );
+
+  useEffect(() => {
+    if (!entry?.certificateUrl) return;
+    const url = entry.certificateUrl;
+    const slowTimer = window.setTimeout(() => {
+      setSlowLoadUrl(url);
+    }, 2200);
+    return () => window.clearTimeout(slowTimer);
+  }, [entry?.certificateUrl]);
 
   useEffect(() => {
     if (!entry?.certificateUrl) return;
@@ -162,7 +175,7 @@ export const CertificatePreviewModal: React.FC<CertificatePreviewModalProps> = (
               {!isPdfReady && (
                 <div
                   aria-live="polite"
-                  className="pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 bg-[#1B120E] px-6 text-center"
+                  className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3.5 bg-[#1B120E] px-6 text-center"
                 >
                   <Loader2
                     className="size-5 text-[#E5D0AE] animate-spin motion-reduce:animate-none"
@@ -171,6 +184,22 @@ export const CertificatePreviewModal: React.FC<CertificatePreviewModalProps> = (
                   <span className="font-mono text-[10px] tracking-[0.2em] uppercase text-[#E5D0AE]/85">
                     Memuat dokumen PDF...
                   </span>
+                  {isSlowLoad && (
+                    <div className="space-y-2.5 pt-1 max-w-xs">
+                      <p className="font-sans text-xs text-[#B9A38A] leading-relaxed">
+                        Pratinjau dokumen butuh waktu lebih lama di browser ini.
+                      </p>
+                      <a
+                        href={entry.certificateUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 min-h-[40px] px-4 py-1.5 rounded-full border border-[#E5D0AE]/40 bg-[#241914] text-[#E5D0AE] hover:bg-[#E5D0AE] hover:text-[#1B120E] font-mono text-[10px] tracking-[0.14em] uppercase transition-colors"
+                      >
+                        <span>Buka Langsung di Tab Baru</span>
+                        <ExternalLink className="size-3 shrink-0" aria-hidden="true" />
+                      </a>
+                    </div>
+                  )}
                 </div>
               )}
               <iframe

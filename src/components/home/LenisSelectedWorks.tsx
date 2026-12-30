@@ -18,9 +18,10 @@ interface MediaSpec {
   chromeSlug: string;
   tag: string;
   focusTakeaway: string;
+  stageMode: 'screenshot' | 'emblem-plate';
   imageClass: string;
-  frameBg: string;
   useParallaxMedia: boolean;
+  plateNote?: string;
 }
 
 const MEDIA_SPECS: Record<string, MediaSpec> = {
@@ -28,37 +29,38 @@ const MEDIA_SPECS: Record<string, MediaSpec> = {
     chromeSlug: 'NDA · PT Puskomedia',
     tag: 'BUILDER · NDA',
     focusTakeaway:
-      'Alur penerapan templat tanpa kode, isi otomatis data lembaga, dan uji kestabilan UI lintas perangkat.',
+      'Menyusun alur penerapan templat halaman, menghubungkan isi otomatis data akun lembaga, dan menguji kestabilan komponen lintas layar.',
+    stageMode: 'screenshot',
     imageClass: 'object-cover object-top',
-    frameBg: '#1B120E',
     useParallaxMedia: true,
   },
   'kompresor-media': {
     chromeSlug: 'kompresor-media.vercel.app',
     tag: 'LIVE APP',
     focusTakeaway:
-      'Kompresi foto 2K–8K & video 1080p HD 100% lokal di browser tanpa unggah server dan bebas watermark.',
+      'Merancang antarmuka dual mode RealPhoto 2K–8K dan Video 1080p HD, slider cek Before/After, serta menjaga stabilitas memori saat olah batch.',
+    stageMode: 'screenshot',
     imageClass: 'object-cover object-top',
-    frameBg: '#1B120E',
     useParallaxMedia: true,
   },
   'satu-ruang-creative': {
     chromeSlug: 'Satu Ruang Creative',
     tag: 'STUDIO TIM',
     focusTakeaway:
-      'Developer dalam tim 5 peran untuk web showcase, prototipe RuangHijau (SR-001), dan visual TECH4FEST 2026.',
-    imageClass: 'object-contain p-6 sm:p-8',
-    frameBg: '#2A1D16',
+      'Berperan sebagai Developer dalam tim 5 orang—menggarap web showcase studio, prototipe RuangHijau Nusantara (SR-001), dan aset visual TECH4FEST 2026.',
+    stageMode: 'emblem-plate',
+    imageClass: 'object-contain',
     useParallaxMedia: false,
+    plateNote: 'PURWOKERTO · 05 PERAN TIM',
   },
   'somasii-lost-and-found': {
     chromeSlug: 'Flutter · Firebase',
     tag: 'MOBILE',
     focusTakeaway:
-      'Aplikasi mobile kampus dengan laporan real-time Cloud Firestore, kontak WhatsApp, dan cek klaim admin.',
-    imageClass: 'object-contain p-2',
-    frameBg: '#1B120E',
-    useParallaxMedia: false,
+      'Membangun aplikasi Flutter & Dart lengkap dengan login Firebase, sinkronisasi laporan real-time Cloud Firestore, tautan WhatsApp, dan verifikasi klaim admin.',
+    stageMode: 'screenshot',
+    imageClass: 'object-cover object-center',
+    useParallaxMedia: true,
   },
 };
 
@@ -68,8 +70,8 @@ function getMediaSpec(project: ProjectEntry): MediaSpec {
       chromeSlug: 'AFLAN DOSSIER',
       tag: project.statusBadge,
       focusTakeaway: project.notableWork ?? project.outcomes[0] ?? project.role,
+      stageMode: project.previewImageFit === 'contain' ? 'emblem-plate' : 'screenshot',
       imageClass: 'object-cover',
-      frameBg: '#1B120E',
       useParallaxMedia: true,
     }
   );
@@ -129,10 +131,9 @@ const TiltMediaFrame: React.FC<{ children: React.ReactNode; className?: string }
 
 /**
  * Tight Alternating 2-Column Editorial Selected Works Showcase:
- * - Zero dead vertical dark void: `items-center` 7/5 split with compact structured copy,
- *   Peran & Fokus margin-note takeaway, plain-mono stack separated by `·`, and direct actions.
- * - Each media frame uses continuous GPU `ScrollScrubStage` (`expand-clip` + inner `parallax-media`)
- *   paired with subtle desktop `TiltMediaFrame`.
+ * - Warm Editorial Atelier Matte Stage frames bright UI screenshots and studio emblems
+ *   inside recessed `#1B120E` mats with warm inner rims and soft bottom integration tint.
+ * - Distinct separation between project overview (`summary`) and Aflan's concrete work (`focusTakeaway`).
  */
 export const LenisSelectedWorks: React.FC<LenisSelectedWorksProps> = ({
   projects,
@@ -150,7 +151,7 @@ export const LenisSelectedWorks: React.FC<LenisSelectedWorksProps> = ({
             key={project.slug}
             className="py-10 sm:py-12 first:pt-2 last:pb-2 grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-12 items-center"
           >
-            {/* Media Column (7 cols): Continuous Scroll-Scrubbed Expanding Clip + Inner Parallax Depth */}
+            {/* Media Column (7 cols): Warm Editorial Matte Stage + Continuous GPU Scroll-Scrub */}
             <div
               className={`lg:col-span-7 min-w-0 ${
                 isReversed ? 'lg:order-2' : 'lg:order-1'
@@ -167,46 +168,87 @@ export const LenisSelectedWorks: React.FC<LenisSelectedWorksProps> = ({
                     onTouchStart={() => prefetchRoute(detailPath)}
                     className="group block rounded-2xl overflow-hidden border border-[#E5D0AE]/20 bg-[#1B120E] hover:border-[#E5D0AE]/45 transition-colors duration-250 shadow-[0_18px_40px_-20px_rgba(10,6,4,0.65)]"
                   >
+                    {/* Minimal Studio Window Bar */}
                     <div className="bezel-window-bar">
-                      <span className="font-mono text-[10px] tracking-[0.14em] uppercase text-[#E5D0AE]/85 truncate">
-                        {spec.chromeSlug}
-                      </span>
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <span aria-hidden="true" className="inline-flex items-center gap-1 shrink-0">
+                          <span className="size-1.5 rounded-full bg-[#E5D0AE]/28" />
+                          <span className="size-1.5 rounded-full bg-[#E5D0AE]/18" />
+                          <span className="size-1.5 rounded-full bg-[#E5D0AE]/12" />
+                        </span>
+                        <span className="font-mono text-[10px] tracking-[0.14em] uppercase text-[#E5D0AE]/85 truncate">
+                          {spec.chromeSlug}
+                        </span>
+                      </div>
                       <span className="font-mono text-[9.5px] tracking-[0.16em] uppercase text-[#B9A38A] shrink-0">
                         {spec.tag}
                       </span>
                     </div>
 
-                    <div
-                      style={{ backgroundColor: spec.frameBg }}
-                      className="relative aspect-[16/10] w-full overflow-hidden"
-                    >
-                      {project.previewImage &&
-                        (spec.useParallaxMedia ? (
-                          <ScrollScrubStage mode="parallax-media" className="w-full h-full">
-                            <SmoothImage
-                              src={project.previewImage}
-                              alt={project.previewCaption}
-                              loading={idx === 0 ? 'eager' : 'lazy'}
-                              decoding="async"
-                              className={`w-full h-full transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.03] motion-reduce:transform-none ${spec.imageClass}`}
-                            />
-                          </ScrollScrubStage>
-                        ) : (
-                          <SmoothImage
-                            src={project.previewImage}
-                            alt={project.previewCaption}
-                            loading={idx === 0 ? 'eager' : 'lazy'}
-                            decoding="async"
-                            className={`w-full h-full transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.03] motion-reduce:transform-none ${spec.imageClass}`}
+                    {/* Recessed Editorial Matte Stage */}
+                    <div className="relative aspect-[16/10] w-full bg-[#1B120E] p-3 sm:p-4">
+                      {spec.stageMode === 'emblem-plate' ? (
+                        <div className="relative w-full h-full rounded-xl overflow-hidden border border-[#E5D0AE]/35 bg-linear-to-br from-[#FAF6F0] via-[#EFE6D8] to-[#E5D0AE]/70 flex flex-col justify-between p-4 sm:p-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.85)]">
+                          <div className="flex items-center justify-between gap-2 font-mono text-[9px] tracking-[0.18em] uppercase text-[#7A5C3E]">
+                            <span>STUDIO EMBLEM · {indexNum}</span>
+                            <span>{project.year}</span>
+                          </div>
+
+                          <div className="flex-1 min-h-0 flex items-center justify-center py-2">
+                            {project.previewImage && (
+                              <SmoothImage
+                                src={project.previewImage}
+                                alt={project.previewCaption}
+                                loading={idx === 0 ? 'eager' : 'lazy'}
+                                decoding="async"
+                                className="max-h-[126px] sm:max-h-[168px] w-auto object-contain transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.04] motion-reduce:transform-none"
+                              />
+                            )}
+                          </div>
+
+                          <div className="pt-2 border-t border-[#302119]/12 flex items-center justify-between gap-2 font-mono text-[9px] tracking-[0.16em] uppercase text-[#302119]/75">
+                            <span className="truncate">Satu Ruang, Banyak Ide, Satu Cerita</span>
+                            <span className="shrink-0 text-[#7A5C3E]">
+                              {spec.plateNote ?? 'STUDIO TIM'}
+                            </span>
+                          </div>
+                        </div>
+                      ) : (
+                        <div className="relative w-full h-full rounded-xl overflow-hidden border border-[#E5D0AE]/16 bg-[#241914] shadow-[0_10px_24px_-12px_rgba(10,6,4,0.75)]">
+                          {project.previewImage &&
+                            (spec.useParallaxMedia ? (
+                              <ScrollScrubStage mode="parallax-media" className="w-full h-full">
+                                <SmoothImage
+                                  src={project.previewImage}
+                                  alt={project.previewCaption}
+                                  loading={idx === 0 ? 'eager' : 'lazy'}
+                                  decoding="async"
+                                  className={`w-full h-full transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.03] motion-reduce:transform-none ${spec.imageClass}`}
+                                />
+                              </ScrollScrubStage>
+                            ) : (
+                              <SmoothImage
+                                src={project.previewImage}
+                                alt={project.previewCaption}
+                                loading={idx === 0 ? 'eager' : 'lazy'}
+                                decoding="async"
+                                className={`w-full h-full transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.03] motion-reduce:transform-none ${spec.imageClass}`}
+                              />
+                            ))}
+                          {/* Subtle Warm Espresso Edge Veil to Harmonize Bright Screens */}
+                          <span
+                            aria-hidden="true"
+                            className="pointer-events-none absolute inset-0 rounded-xl shadow-[inset_0_0_0_1px_rgba(229,208,174,0.14)] bg-linear-to-t from-[#1B120E]/42 via-transparent to-[#1B120E]/12"
                           />
-                        ))}
+                        </div>
+                      )}
                     </div>
                   </Link>
                 </TiltMediaFrame>
               </ScrollScrubStage>
             </div>
 
-            {/* Tightly Composed Copy Column (5 cols, subtle directional slide entrance) */}
+            {/* Tightly Composed Copy Column (5 cols, Distinct Product Summary vs Concrete Role) */}
             <Reveal
               variant={isReversed ? 'slide-left' : 'slide-right'}
               delay={0.05}
@@ -229,7 +271,7 @@ export const LenisSelectedWorks: React.FC<LenisSelectedWorksProps> = ({
                 {project.summary}
               </p>
 
-              {/* Structured 1-Line Peran & Fokus Margin Note */}
+              {/* Structured Concrete Role Margin Note (Non-Repetitive) */}
               <div className="border-l-2 border-[#C29868]/65 pl-3.5 space-y-1">
                 <p className="font-mono text-[10px] tracking-[0.16em] uppercase text-[#C29868]">
                   PERAN &amp; FOKUS · {project.role}

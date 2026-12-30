@@ -532,6 +532,8 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
               />
               <input
                 ref={inputRef}
+                id="command-palette-search"
+                name="commandSearch"
                 type="text"
                 role="combobox"
                 aria-expanded={true}

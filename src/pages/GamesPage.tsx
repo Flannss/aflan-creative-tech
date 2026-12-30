@@ -8,7 +8,6 @@ import { HairlineRule, Reveal } from '@/components/motion/Reveal';
 import { SectionSeam } from '@/components/motion/SectionSeam';
 import { TextReveal } from '@/components/motion/TextReveal';
 import { useSmoothScroll } from '@/hooks/useSmoothScroll';
-import { useSpecularBorder } from '@/hooks/useSpecularBorder';
 import { useArcadeScore } from '@/lib/games/arcadeScore';
 import { parseArcadeUrlParams } from '@/lib/games/onlineRoom';
 
@@ -181,11 +180,29 @@ function parseLoungeGameParam(raw: string | null): LoungeGameId | null {
   return null;
 }
 
-const GameStageFallback: React.FC = () => (
-  <div className="min-h-[440px] flex flex-col items-center justify-center gap-3 text-taupe">
-    <span className="block w-12 h-px bg-champagne/45 animate-pulse motion-reduce:animate-none" />
-    <span className="font-mono text-[10px] tracking-[0.22em] uppercase text-champagne/80">
-      MEMUAT ARENA · AMDZ
+const GameStageFallback: React.FC<{ gameLabel: string; genre: string }> = ({
+  gameLabel,
+  genre,
+}) => (
+  <div
+    role="status"
+    aria-live="polite"
+    className="min-h-[440px] rounded-2xl border border-[#E5D0AE]/18 bg-[#241914] px-6 py-12 flex flex-col items-center justify-center gap-4 text-center shadow-[inset_0_1px_0_rgba(229,208,174,0.12)]"
+  >
+    <span className="font-mono text-[10px] tracking-[0.22em] uppercase text-[#C29868]">
+      {genre} · ATELIER LOUNGE
+    </span>
+    <p className="font-serif text-2xl sm:text-3xl font-light text-[#FAF6F0]">
+      {gameLabel}
+    </p>
+    <div
+      aria-hidden="true"
+      className="relative w-32 h-[1.5px] rounded-full bg-[#E5D0AE]/18 overflow-hidden"
+    >
+      <span className="absolute inset-0 bg-linear-to-r from-transparent via-[#E5D0AE] to-transparent animate-pulse motion-reduce:animate-none" />
+    </div>
+    <span className="font-mono text-[10.5px] tracking-[0.18em] uppercase text-[#E5D0AE]/82">
+      Memuat arena permainan...
     </span>
   </div>
 );
@@ -194,7 +211,6 @@ export const GamesPage: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const parsedInitial = parseArcadeUrlParams(searchParams.toString());
   const { pauseScroll, resumeScroll } = useSmoothScroll();
-  const specularProps = useSpecularBorder();
   const arcadeScore = useArcadeScore();
 
   const [bests, setBests] = useState<PersonalBests>(readPersonalBests);
@@ -369,10 +385,10 @@ export const GamesPage: React.FC = () => {
             </p>
           </div>
 
-          {/* Desktop 5-Column Atelier Arcade Showcase Strip */}
+          {/* Desktop 5-Column Atelier Arcade Showcase Strip (Shared Stacking Context: Pill z-0 Behind All z-10 Labels) */}
           <nav
             aria-label="Pilih game di Atelier Lounge"
-            className="hidden lg:grid grid-cols-5 gap-2.5 pt-1"
+            className="relative isolate surface-inset-well hidden lg:grid grid-cols-5 gap-1.5 rounded-2xl p-1.5 mt-1"
           >
             {GAME_CATALOG.map((item) => {
               const isSelected = activeGame === item.value;
@@ -381,40 +397,50 @@ export const GamesPage: React.FC = () => {
                   key={item.value}
                   type="button"
                   data-cursor-label="Main"
-                  {...specularProps}
                   onClick={() => handleSelectGame(item.value)}
                   aria-pressed={isSelected}
-                  className={`relative isolate text-left rounded-xl px-3.5 py-3.5 cursor-pointer ${
+                  className={`relative text-left rounded-xl px-3.5 py-3 cursor-pointer transition-colors duration-200 border ${
                     isSelected
-                      ? 'border border-[#E5D0AE] text-[#241914]'
-                      : 'surface-dossier-folio specular-card text-[#EFE6D8]'
+                      ? 'border-transparent text-[#241914]'
+                      : 'border-transparent hover:bg-[#302119]/75 hover:border-[#E5D0AE]/18 text-[#E5D0AE]/80 hover:text-[#FAF6F0]'
                   }`}
                 >
                   {isSelected && (
                     <motion.span
                       layoutId="arcade-lounge-card"
-                      transition={{ type: 'spring', stiffness: 360, damping: 30 }}
-                      className="pointer-events-none absolute inset-0 z-0 rounded-xl bg-[#E5D0AE]"
+                      aria-hidden="true"
+                      transition={{ type: 'spring', stiffness: 480, damping: 38, mass: 0.6 }}
+                      className="pointer-events-none absolute inset-0 z-0 rounded-xl bg-[#E5D0AE] shadow-[inset_0_1px_0_rgba(255,255,255,0.45)]"
                     />
                   )}
-                  <div className="relative z-10 flex items-center justify-between gap-2 mb-2">
-                    <GameMiniGlyph id={item.value} />
+                  <div className="relative z-10 flex items-center justify-between gap-2 mb-1.5">
                     <span
-                      className={`font-mono text-[9px] tracking-[0.14em] uppercase px-2 py-0.5 rounded-full ${
+                      className={`transition-colors duration-200 ${
+                        isSelected ? 'text-[#241914]' : 'text-[#E5D0AE]'
+                      }`}
+                    >
+                      <GameMiniGlyph id={item.value} />
+                    </span>
+                    <span
+                      className={`font-mono text-[9px] tracking-[0.14em] uppercase px-2 py-0.5 rounded-full transition-colors duration-200 ${
                         isSelected
-                          ? 'bg-[#241914]/12 text-[#241914] font-medium'
-                          : 'bg-[#1B120E]/75 text-[#E5D0AE]/85 border border-[#E5D0AE]/18'
+                          ? 'bg-[#241914]/14 text-[#241914] font-semibold'
+                          : 'bg-[#241914]/85 text-[#E5D0AE]/85 border border-[#E5D0AE]/18'
                       }`}
                     >
                       {item.genre}
                     </span>
                   </div>
-                  <span className="relative z-10 block font-serif text-base leading-tight font-medium truncate">
+                  <span
+                    className={`relative z-10 block font-serif text-base leading-tight truncate transition-colors duration-200 ${
+                      isSelected ? 'text-[#241914] font-semibold' : 'text-[#FAF6F0]/90 font-medium'
+                    }`}
+                  >
                     {item.label}
                   </span>
                   <span
-                    className={`relative z-10 block font-mono text-[9px] tracking-[0.12em] uppercase mt-1.5 truncate tabular-nums ${
-                      isSelected ? 'text-[#302119]/82' : 'text-[#C4AB90]/82'
+                    className={`relative z-10 block font-mono text-[9px] tracking-[0.12em] uppercase mt-1 truncate tabular-nums transition-colors duration-200 ${
+                      isSelected ? 'text-[#302119]/88 font-medium' : 'text-[#B9A38A]/85'
                     }`}
                   >
                     {getBestBadgeText(item.value)}
@@ -440,8 +466,8 @@ export const GamesPage: React.FC = () => {
                   aria-pressed={isSelected}
                   className={`${isLastOdd ? 'col-span-2 sm:col-span-1' : ''} inline-flex items-center gap-2 min-h-[44px] px-3.5 py-2 rounded-xl border font-mono text-[10px] tracking-[0.11em] uppercase transition-colors cursor-pointer min-w-0 ${
                     isSelected
-                      ? 'bg-[#E5D0AE] text-[#241914] border-[#E5D0AE] font-medium'
-                      : 'bg-[#302119]/85 text-[#EFE6D8]/85 border-[#4B3529] hover:border-[#E5D0AE]/45'
+                      ? 'bg-[#E5D0AE] text-[#241914] border-[#E5D0AE] font-semibold'
+                      : 'bg-[#302119]/85 text-[#E5D0AE]/85 border-[#4B3529] hover:border-[#E5D0AE]/45 hover:text-[#FAF6F0]'
                   }`}
                 >
                   <GameMiniGlyph id={item.value} />
@@ -465,7 +491,7 @@ export const GamesPage: React.FC = () => {
       {/* Clean Studio Arena Frame + Unified 44px Fullscreen Top Bar */}
       <section
         data-cursor-tone="dark"
-        className="relative bg-[#302119] text-[#FAF6F0] pt-6 sm:pt-8 pb-[calc(6rem+env(safe-area-inset-bottom))] xl:pb-14 px-5 sm:px-8 lg:px-10 2xl:px-12 min-h-[70svh] overflow-hidden"
+        className="relative bg-[#302119] text-[#FAF6F0] pt-6 sm:pt-8 pb-[calc(6rem+env(safe-area-inset-bottom))] lg:pb-14 px-5 sm:px-8 lg:px-10 2xl:px-12 min-h-[70svh] overflow-hidden"
       >
         <div
           ref={stageRef}
@@ -569,7 +595,14 @@ export const GamesPage: React.FC = () => {
                   : 'w-full'
               }
             >
-              <Suspense fallback={<GameStageFallback />}>
+              <Suspense
+                fallback={
+                  <GameStageFallback
+                    gameLabel={activeItem.label}
+                    genre={activeItem.genre}
+                  />
+                }
+              >
                 {activeGame === 'chess' && (
                   <AtelierChessGame
                     key="chess-arena"

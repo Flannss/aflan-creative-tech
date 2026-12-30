@@ -99,9 +99,11 @@ export const LabMotionScrollExhibit: React.FC = () => {
         </div>
 
         {/* Continuous Scrubber Slider */}
-        <label className="block space-y-1.5">
+        <label htmlFor="lab-scroll-scrubber" className="block space-y-1.5">
           <span className="sr-only">Posisi scrubber efek scroll dari 0 sampai 100 persen</span>
           <input
+            id="lab-scroll-scrubber"
+            name="scrollScrubber"
             type="range"
             min={0}
             max={100}

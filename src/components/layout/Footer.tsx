@@ -89,18 +89,18 @@ const FooterComponent: React.FC<FooterProps> = ({
     offset: ['start end', 'end end'],
   });
 
-  const stageY = useTransform(scrollYProgress, [0, 1], disableMotion ? [0, 0] : [-28, 0]);
+  const stageY = useTransform(scrollYProgress, [0, 1], disableMotion ? [0, 0] : [-22, 0]);
   const stageOpacity = useTransform(
     scrollYProgress,
     [0, 0.85],
-    disableMotion ? [1, 1] : [0.72, 1],
+    disableMotion ? [1, 1] : [0.76, 1],
   );
   const wordmarkSpacing = useTransform(
     scrollYProgress,
     [0.15, 1],
-    disableMotion ? ['0.14em', '0.14em'] : ['0.04em', '0.18em'],
+    disableMotion ? ['0.14em', '0.14em'] : ['0.04em', '0.16em'],
   );
-  const wordmarkY = useTransform(scrollYProgress, [0.15, 1], disableMotion ? [0, 0] : [18, 0]);
+  const wordmarkY = useTransform(scrollYProgress, [0.15, 1], disableMotion ? [0, 0] : [12, 0]);
 
   useEffect(() => {
     const clockInterval = window.setInterval(() => {
@@ -145,10 +145,10 @@ const FooterComponent: React.FC<FooterProps> = ({
     >
       <motion.div
         style={{ y: stageY, opacity: stageOpacity }}
-        className="relative z-10 max-w-[1280px] 2xl:max-w-[1400px] mx-auto px-5 sm:px-8 lg:px-10 2xl:px-12 pt-14 sm:pt-20 pb-[calc(6.5rem+env(safe-area-inset-bottom))] xl:pb-10 will-change-[transform,opacity]"
+        className="relative z-10 max-w-[1280px] 2xl:max-w-[1400px] mx-auto px-5 sm:px-8 lg:px-10 2xl:px-12 pt-12 sm:pt-14 pb-[calc(6rem+env(safe-area-inset-bottom))] lg:pb-9 will-change-[transform,opacity]"
       >
         {/* UPPER EDITORIAL BAND: Balanced 12-Col Split */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-12 pb-12 sm:pb-16 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 pb-8 sm:pb-10 items-start">
           {/* Left (5 cols): Serene Closing Heading + Soft Actions */}
           <div className="lg:col-span-5 space-y-5">
             <p className="font-mono text-[10.5px] tracking-[0.22em] uppercase text-[#7A5C3E]">
@@ -355,12 +355,12 @@ const FooterComponent: React.FC<FooterProps> = ({
           </div>
         </div>
 
-        {/* LOWER SIGNATURE BAND: Tone-on-Tone Embossed Stretching `AFLAN` Wordmark (Zero Harsh Boxes) */}
+        {/* LOWER SIGNATURE BAND: Tightened Tone-on-Tone Embossed Stretching `AFLAN` Wordmark */}
         <div
           onMouseLeave={() => setHoveredCue(null)}
-          className="relative border-t border-[#E5D0AE]/10 pt-8 pb-6 sm:pt-10 sm:pb-8 text-center select-none overflow-hidden"
+          className="relative border-t border-[#E5D0AE]/10 pt-6 pb-4 sm:pt-7 sm:pb-5 text-center select-none overflow-hidden"
         >
-          <div className="h-5 mb-2 flex items-center justify-center">
+          <div className="h-5 mb-1.5 flex items-center justify-center">
             <AnimatePresence mode="wait">
               <motion.span
                 key={hoveredCue ?? 'default-cue'}
@@ -403,7 +403,7 @@ const FooterComponent: React.FC<FooterProps> = ({
         </div>
 
         {/* SINGLE-ROW BOTTOM COLOPHON */}
-        <div className="pt-5 border-t border-[#E5D0AE]/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4 font-mono text-[11px] tracking-[0.14em] uppercase text-[#B9A38A]/85">
+        <div className="pt-4 border-t border-[#E5D0AE]/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4 font-mono text-[11px] tracking-[0.14em] uppercase text-[#B9A38A]/85">
           <p>{`© ${currentYear} ${personalData.fullName} · Purwokerto`}</p>
 
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2">

@@ -370,6 +370,8 @@ export const ProjectsPage: React.FC = () => {
                   aria-hidden="true"
                 />
                 <input
+                  id="projects-search-input"
+                  name="projectSearch"
                   type="search"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
@@ -485,10 +487,17 @@ export const ProjectsPage: React.FC = () => {
                           {/* Left Media Stage with Subtle 3D Perspective Tilt */}
                           <div className="lg:col-span-6 relative bg-[#1B120E] border-b lg:border-b-0 lg:border-r border-[#E5D0AE]/14 flex flex-col">
                             <div className="bezel-window-bar">
-                              <span className="font-mono text-[9.5px] tracking-[0.16em] uppercase text-[#E5D0AE] tabular-nums">
-                                SOROTAN UTAMA · {spotlightProject.index}
-                              </span>
-                              <span className="font-mono text-[9px] tracking-[0.14em] uppercase text-[#C4AB90]">
+                              <div className="flex items-center gap-2.5 min-w-0">
+                                <span aria-hidden="true" className="inline-flex items-center gap-1 shrink-0">
+                                  <span className="size-1.5 rounded-full bg-[#E5D0AE]/28" />
+                                  <span className="size-1.5 rounded-full bg-[#E5D0AE]/18" />
+                                  <span className="size-1.5 rounded-full bg-[#E5D0AE]/12" />
+                                </span>
+                                <span className="font-mono text-[9.5px] tracking-[0.16em] uppercase text-[#E5D0AE] tabular-nums truncate">
+                                  SOROTAN UTAMA · {spotlightProject.index}
+                                </span>
+                              </div>
+                              <span className="font-mono text-[9px] tracking-[0.14em] uppercase text-[#C4AB90] shrink-0">
                                 {spotlightProject.statusBadge}
                               </span>
                             </div>
@@ -499,22 +508,11 @@ export const ProjectsPage: React.FC = () => {
                                 onClick={() => setPreviewProject(spotlightProject)}
                                 data-cursor-label="closer"
                                 aria-label={`Lihat lebih dekat ${spotlightProject.title}`}
-                                className="relative flex-1 min-h-[230px] aspect-[16/10] w-full overflow-hidden text-left cursor-zoom-in"
-                                style={{ backgroundColor: spotlightProject.previewBg ?? '#241914' }}
+                                className="relative flex-1 min-h-[240px] aspect-[16/10] w-full bg-[#1B120E] p-3 sm:p-4 text-left cursor-zoom-in"
                               >
                                 {spotlightProject.previewImage ? (
                                   spotlightProject.previewImageFit === 'contain' ? (
-                                    <SmoothImage
-                                      src={spotlightProject.previewImage}
-                                      alt={spotlightProject.previewCaption}
-                                      decoding="async"
-                                      style={{
-                                        objectPosition: spotlightProject.previewObjectPosition ?? 'center',
-                                      }}
-                                      className="w-full h-full object-contain p-8 sm:p-12 transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.02] motion-reduce:transform-none"
-                                    />
-                                  ) : (
-                                    <ScrollScrubStage mode="parallax-media" className="w-full h-full">
+                                    <div className="relative w-full h-full rounded-xl overflow-hidden border border-[#E5D0AE]/35 bg-linear-to-br from-[#FAF6F0] via-[#EFE6D8] to-[#E5D0AE]/70 flex items-center justify-center p-6 sm:p-8 shadow-[inset_0_1px_0_rgba(255,255,255,0.85)]">
                                       <SmoothImage
                                         src={spotlightProject.previewImage}
                                         alt={spotlightProject.previewCaption}
@@ -522,20 +520,38 @@ export const ProjectsPage: React.FC = () => {
                                         style={{
                                           objectPosition: spotlightProject.previewObjectPosition ?? 'center',
                                         }}
-                                        className="w-full h-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.02] motion-reduce:transform-none"
+                                        className="max-h-[140px] sm:max-h-[172px] w-auto object-contain transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.03] motion-reduce:transform-none"
                                       />
-                                    </ScrollScrubStage>
+                                    </div>
+                                  ) : (
+                                    <div className="relative w-full h-full rounded-xl overflow-hidden border border-[#E5D0AE]/16 bg-[#241914] shadow-[0_10px_24px_-12px_rgba(10,6,4,0.75)]">
+                                      <ScrollScrubStage mode="parallax-media" className="w-full h-full">
+                                        <SmoothImage
+                                          src={spotlightProject.previewImage}
+                                          alt={spotlightProject.previewCaption}
+                                          decoding="async"
+                                          style={{
+                                            objectPosition: spotlightProject.previewObjectPosition ?? 'center',
+                                          }}
+                                          className="w-full h-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.02] motion-reduce:transform-none"
+                                        />
+                                      </ScrollScrubStage>
+                                      <span
+                                        aria-hidden="true"
+                                        className="pointer-events-none absolute inset-0 rounded-xl shadow-[inset_0_0_0_1px_rgba(229,208,174,0.14)] bg-linear-to-t from-[#1B120E]/42 via-transparent to-[#1B120E]/12"
+                                      />
+                                    </div>
                                   )
                                 ) : (
                                   <TypographicDossierPlate
                                     project={spotlightProject}
                                     compact
-                                    className="w-full h-full border-0"
+                                    className="w-full h-full border-0 rounded-xl overflow-hidden"
                                   />
                                 )}
                                 <span
                                   aria-hidden="true"
-                                  className="pointer-events-none absolute bottom-3 right-3 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#241914]/90 border border-[#E5D0AE]/34 font-mono text-[9.5px] tracking-[0.14em] uppercase text-[#E5D0AE]"
+                                  className="pointer-events-none absolute bottom-5 right-5 sm:bottom-6 sm:right-6 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#241914]/92 border border-[#E5D0AE]/34 font-mono text-[9.5px] tracking-[0.14em] uppercase text-[#E5D0AE]"
                                 >
                                   <Eye className="size-3" />
                                   <span>Lihat Lebih Dekat</span>
@@ -672,46 +688,62 @@ export const ProjectsPage: React.FC = () => {
                             className={`${colSpanClass} min-w-0`}
                           >
                             <article className="h-full group rounded-2xl border border-[#E5D0AE]/18 bg-[#241914] hover:border-[#E5D0AE]/42 transition-colors overflow-hidden flex flex-col min-w-0">
-                              {/* Crisp 16:10 Media Frame with Subtle Desktop 3D Tilt */}
+                              {/* Crisp 16:10 Warm Editorial Matte Stage with Subtle Desktop 3D Tilt */}
                               <ProjectTiltFrame className="w-full">
                                 <button
                                   type="button"
                                   onClick={() => setPreviewProject(project)}
                                   data-cursor-label="closer"
                                   aria-label={`Lihat lebih dekat ${project.title}`}
-                                  className="relative block w-full aspect-[16/10] overflow-hidden border-b border-[#E5D0AE]/14 cursor-zoom-in"
-                                  style={{ backgroundColor: project.previewBg ?? '#1B120E' }}
+                                  className="relative block w-full aspect-[16/10] bg-[#1B120E] p-3 border-b border-[#E5D0AE]/14 cursor-zoom-in"
                                 >
                                   {project.previewImage ? (
-                                    <SmoothImage
-                                      src={project.previewImage}
-                                      alt={project.previewCaption}
-                                      loading="lazy"
-                                      decoding="async"
-                                      style={{
-                                        objectPosition: project.previewObjectPosition ?? 'center',
-                                      }}
-                                      className={`w-full h-full transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.025] motion-reduce:transform-none ${
-                                        project.previewImageFit === 'contain'
-                                          ? 'object-contain p-7 sm:p-10'
-                                          : 'object-cover'
-                                      }`}
-                                    />
+                                    project.previewImageFit === 'contain' ? (
+                                      <div className="relative w-full h-full rounded-xl overflow-hidden border border-[#E5D0AE]/35 bg-linear-to-br from-[#FAF6F0] via-[#EFE6D8] to-[#E5D0AE]/70 flex items-center justify-center p-6 shadow-[inset_0_1px_0_rgba(255,255,255,0.85)]">
+                                        <SmoothImage
+                                          src={project.previewImage}
+                                          alt={project.previewCaption}
+                                          loading="lazy"
+                                          decoding="async"
+                                          style={{
+                                            objectPosition: project.previewObjectPosition ?? 'center',
+                                          }}
+                                          className="max-h-[120px] sm:max-h-[144px] w-auto object-contain transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.03] motion-reduce:transform-none"
+                                        />
+                                      </div>
+                                    ) : (
+                                      <div className="relative w-full h-full rounded-xl overflow-hidden border border-[#E5D0AE]/16 bg-[#241914] shadow-[0_8px_20px_-10px_rgba(10,6,4,0.75)]">
+                                        <SmoothImage
+                                          src={project.previewImage}
+                                          alt={project.previewCaption}
+                                          loading="lazy"
+                                          decoding="async"
+                                          style={{
+                                            objectPosition: project.previewObjectPosition ?? 'center',
+                                          }}
+                                          className="w-full h-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.025] motion-reduce:transform-none"
+                                        />
+                                        <span
+                                          aria-hidden="true"
+                                          className="pointer-events-none absolute inset-0 rounded-xl shadow-[inset_0_0_0_1px_rgba(229,208,174,0.14)] bg-linear-to-t from-[#1B120E]/42 via-transparent to-[#1B120E]/12"
+                                        />
+                                      </div>
+                                    )
                                   ) : (
                                     <TypographicDossierPlate
                                       project={project}
                                       compact
-                                      className="w-full h-full border-0"
+                                      className="w-full h-full border-0 rounded-xl overflow-hidden"
                                     />
                                   )}
 
-                                  <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-[#241914]/90 border border-[#E5D0AE]/28 font-mono text-[9px] tracking-[0.14em] uppercase text-[#E5D0AE]">
+                                  <span className="absolute top-5 left-5 px-2.5 py-1 rounded-full bg-[#241914]/92 border border-[#E5D0AE]/28 font-mono text-[9px] tracking-[0.14em] uppercase text-[#E5D0AE]">
                                     {project.statusBadge}
                                   </span>
 
                                   <span
                                     aria-hidden="true"
-                                    className="pointer-events-none absolute top-3 right-3 px-2.5 py-1 rounded-full bg-[#241914]/86 border border-[#E5D0AE]/24 font-mono text-[9px] tracking-[0.16em] uppercase text-[#C4AB90] tabular-nums"
+                                    className="pointer-events-none absolute top-5 right-5 px-2.5 py-1 rounded-full bg-[#241914]/90 border border-[#E5D0AE]/24 font-mono text-[9px] tracking-[0.16em] uppercase text-[#C4AB90] tabular-nums"
                                   >
                                     {project.index}
                                   </span>
@@ -954,28 +986,43 @@ export const ProjectsPage: React.FC = () => {
                               type="button"
                               onClick={() => setPreviewProject(activeItem)}
                               data-cursor-label="closer"
-                              className="relative block w-full aspect-[16/10] overflow-hidden border-b border-[#E5D0AE]/14 cursor-zoom-in"
-                              style={{ backgroundColor: activeItem.previewBg ?? '#1B120E' }}
+                              className="relative block w-full aspect-[16/10] bg-[#1B120E] p-3 border-b border-[#E5D0AE]/14 cursor-zoom-in"
                             >
                               {activeItem.previewImage ? (
-                                <SmoothImage
-                                  src={activeItem.previewImage}
-                                  alt={activeItem.previewCaption}
-                                  decoding="async"
-                                  style={{
-                                    objectPosition: activeItem.previewObjectPosition ?? 'center',
-                                  }}
-                                  className={`w-full h-full ${
-                                    activeItem.previewImageFit === 'contain'
-                                      ? 'object-contain p-6'
-                                      : 'object-cover'
-                                  }`}
-                                />
+                                activeItem.previewImageFit === 'contain' ? (
+                                  <div className="relative w-full h-full rounded-lg overflow-hidden border border-[#E5D0AE]/35 bg-linear-to-br from-[#FAF6F0] via-[#EFE6D8] to-[#E5D0AE]/70 flex items-center justify-center p-5">
+                                    <SmoothImage
+                                      src={activeItem.previewImage}
+                                      alt={activeItem.previewCaption}
+                                      decoding="async"
+                                      style={{
+                                        objectPosition: activeItem.previewObjectPosition ?? 'center',
+                                      }}
+                                      className="max-h-[112px] w-auto object-contain"
+                                    />
+                                  </div>
+                                ) : (
+                                  <div className="relative w-full h-full rounded-lg overflow-hidden border border-[#E5D0AE]/16 bg-[#241914]">
+                                    <SmoothImage
+                                      src={activeItem.previewImage}
+                                      alt={activeItem.previewCaption}
+                                      decoding="async"
+                                      style={{
+                                        objectPosition: activeItem.previewObjectPosition ?? 'center',
+                                      }}
+                                      className="w-full h-full object-cover"
+                                    />
+                                    <span
+                                      aria-hidden="true"
+                                      className="pointer-events-none absolute inset-0 rounded-lg shadow-[inset_0_0_0_1px_rgba(229,208,174,0.14)] bg-linear-to-t from-[#1B120E]/40 via-transparent to-[#1B120E]/12"
+                                    />
+                                  </div>
+                                )
                               ) : (
                                 <TypographicDossierPlate
                                   project={activeItem}
                                   compact
-                                  className="w-full h-full border-0"
+                                  className="w-full h-full border-0 rounded-lg overflow-hidden"
                                 />
                               )}
                             </button>

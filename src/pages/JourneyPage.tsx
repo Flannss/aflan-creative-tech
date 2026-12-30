@@ -52,43 +52,11 @@ const JOURNEY_BUBBLE_TABS: ReadonlyArray<{ id: JourneyFilterTab; label: string }
   { id: 'akademik', label: 'Akademik' },
 ] as const;
 
-const PHASE_OVERVIEW_PILLS: ReadonlyArray<{
-  tab: JourneyFilterTab;
-  eyebrow: string;
-  title: string;
-  meta: string;
-}> = [
-  {
-    tab: 'industri',
-    eyebrow: 'INDUSTRI',
-    title: 'PT Puskomedia & GT Computer',
-    meta: 'Magang Builder & PKL SMK',
-  },
-  {
-    tab: 'organisasi',
-    eyebrow: 'ORGANISASI',
-    title: 'HMPSTI & TECH4FEST 2026',
-    meta: '3 Proker Kaderisasi · 8 Anggota',
-  },
-  {
-    tab: 'studio',
-    eyebrow: 'STUDIO & PROYEK',
-    title: 'Satu Ruang & SOMASII',
-    meta: 'Tim 5 Peran · Flutter Firebase',
-  },
-  {
-    tab: 'akademik',
-    eyebrow: 'AKADEMIK',
-    title: 'Amikom TI24A · Sem 5',
-    meta: 'CCNA Cisco · Jurnal JPMBA',
-  },
-];
-
 const JOURNEY_BUBBLE_SPRING = {
   type: 'spring' as const,
-  stiffness: 340,
-  damping: 34,
-  mass: 0.8,
+  stiffness: 480,
+  damping: 38,
+  mass: 0.6,
 };
 
 function matchesJourneyTab(item: JourneyMilestone, tab: JourneyFilterTab): boolean {
@@ -1156,41 +1124,12 @@ export const JourneyPage: React.FC = () => {
             </Reveal>
           </div>
 
-          {/* Editorial Overview Strip — Interactive Phase Summary Pills */}
-          <div className="mt-7 grid grid-cols-2 lg:grid-cols-4 gap-2.5">
-            {PHASE_OVERVIEW_PILLS.map((pill) => {
-              const active = selectedTab === pill.tab;
-              return (
-                <button
-                  key={pill.tab}
-                  type="button"
-                  onClick={() => handleSelectTab(active ? 'semua' : pill.tab)}
-                  aria-pressed={active}
-                  className={`text-left rounded-xl px-3.5 py-3 border transition-colors cursor-pointer min-w-0 ${
-                    active
-                      ? 'bg-[#3A281F] border-[#E5D0AE]/65 text-[#FAF6F0]'
-                      : 'bg-[#302119]/75 border-[#E5D0AE]/14 text-[#EFE6D8] hover:border-[#E5D0AE]/40'
-                  }`}
-                >
-                  <span className="block font-mono text-[9px] tracking-[0.18em] uppercase text-[#E5D0AE]">
-                    {pill.eyebrow}
-                  </span>
-                  <span className="block font-serif text-sm sm:text-base font-medium text-[#FAF6F0] truncate mt-0.5">
-                    {pill.title}
-                  </span>
-                  <span className="block font-sans text-[11px] text-[#C4AB90] truncate mt-0.5">
-                    {pill.meta}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-
-          <div className="mt-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5">
+          {/* Single Streamlined 5-Tab Category Filter (Zero Redundant Overview Stack) */}
+          <div className="mt-8 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5">
             <nav
               aria-label="Filter linimasa berdasarkan kategori"
               onMouseLeave={() => setHoveredTab(null)}
-              className="surface-inset-well flex flex-wrap items-center gap-1 rounded-2xl sm:rounded-full p-1.5"
+              className="relative isolate surface-inset-well flex flex-wrap items-center gap-1 rounded-2xl sm:rounded-full p-1.5"
             >
               {JOURNEY_BUBBLE_TABS.map((tab) => {
                 const isActive = selectedTab === tab.id;
@@ -1203,10 +1142,10 @@ export const JourneyPage: React.FC = () => {
                     onMouseEnter={() => setHoveredTab(tab.id)}
                     onFocus={() => setHoveredTab(tab.id)}
                     aria-pressed={isActive}
-                    className={`relative isolate inline-flex items-center gap-1.5 min-h-[40px] px-3.5 sm:px-4 py-1.5 rounded-xl sm:rounded-full font-mono text-[10px] sm:text-[11px] tracking-[0.13em] uppercase transition-colors cursor-pointer ${
+                    className={`relative inline-flex items-center gap-1.5 min-h-[40px] px-3.5 sm:px-4 py-1.5 rounded-xl sm:rounded-full font-mono text-[10px] sm:text-[11px] tracking-[0.13em] uppercase transition-colors cursor-pointer ${
                       isActive
-                        ? 'text-[#241914] font-medium'
-                        : 'text-[#EFE6D8]/82 hover:text-[#E5D0AE]'
+                        ? 'text-[#241914] font-semibold'
+                        : 'text-[#E5D0AE]/82 hover:text-[#FAF6F0]'
                     }`}
                   >
                     {isGhost && (

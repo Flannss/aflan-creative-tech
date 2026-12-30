@@ -15,7 +15,6 @@ import { HairlineRule, Reveal } from '@/components/motion/Reveal';
 import { RollingNumber } from '@/components/motion/RollingNumber';
 import { SectionSeam } from '@/components/motion/SectionSeam';
 import { TextReveal } from '@/components/motion/TextReveal';
-import { useSpecularBorder } from '@/hooks/useSpecularBorder';
 import { EASE_LUXURY } from '@/utils/motion';
 
 // Independently lazy-loaded interactive "Under-the-Hood" architecture exhibits
@@ -52,6 +51,7 @@ interface LabExhibitTab {
   code: string;
   label: string;
   shortTitle: string;
+  mobileLabel: string;
   purpose: string;
   hint: string;
   icon: React.FC<{ className?: string }>;
@@ -63,6 +63,7 @@ const LAB_EXHIBITS: readonly LabExhibitTab[] = [
     code: '01',
     label: 'Sinema 5 Transisi Rute & Navbar',
     shortTitle: '5 Transisi & Nav',
+    mobileLabel: 'Transisi',
     purpose: '4 transisi produksi + Coretan Tinta Champagne',
     hint: 'Putar langsung 4 transisi rute produksi (Sampul Logo, Klip Diagonal, Pengungkapan Klip, Tumpukan & Sapuan) ditambah bonus Coretan Tinta Champagne dengan arah Masuk/Kembali.',
     icon: Compass,
@@ -72,6 +73,7 @@ const LAB_EXHIBITS: readonly LabExhibitTab[] = [
     code: '02',
     label: 'Reticle, Tarikan Magnetis & Fisika Kartu',
     shortTitle: 'Reticle & Fisika',
+    mobileLabel: 'Kursor',
     purpose: 'Label dinamis, dx/dy magnetis, riak & anti-getar',
     hint: 'Uji polaritas Gelap ↔ Terang, arahkan kursor ke 4 zona label, pantau koordinat dx/dy tarikan magnetis secara langsung, dan bandingkan kartu anti-getar.',
     icon: MousePointerClick,
@@ -81,6 +83,7 @@ const LAB_EXHIBITS: readonly LabExhibitTab[] = [
     code: '03',
     label: 'Palet, Tipografi, Spasi 8px & Material',
     shortTitle: 'Warna & Spasi 8px',
+    mobileLabel: 'Sistem',
     purpose: 'Salin hex, panduan grid 8px & 4 lapisan CSS',
     hint: 'Salin warna Roasted Chocolate, aktifkan panduan grid spasi 8px pada trio huruf editorial, dan bandingkan 4 kelas permukaan tanpa blur berat.',
     icon: Palette,
@@ -90,6 +93,7 @@ const LAB_EXHIBITS: readonly LabExhibitTab[] = [
     code: '04',
     label: 'Scrubber Efek Scroll 60–120 FPS & Odometer',
     shortTitle: 'Scroll Scrubber',
+    mobileLabel: 'Scroll',
     purpose: 'Expanding Clip, 3D Tilt, Spread, Parallax & CSS',
     hint: 'Geser scrubber 0%–100% atau tekan Putar Otomatis untuk melihat 4 efek scroll kontinu frame demi frame, lalu mainkan odometer CSS RollingNumber.',
     icon: Sparkles,
@@ -99,6 +103,7 @@ const LAB_EXHIBITS: readonly LabExhibitTab[] = [
     code: '05',
     label: 'Kanvas Generatif Interaktif 120 FPS',
     shortTitle: 'Kanvas 120 FPS',
+    mobileLabel: 'Kanvas',
     purpose: '4 motif HTML5 2D, Hening/Dinamis & riak klik',
     hint: 'Ganti 4 motif arsitektur kanvas, ubah kepadatan Hening vs Dinamis, lalu gerakkan atau klik langsung di panggung untuk memicu tarikan dan riak Champagne.',
     icon: Waves,
@@ -107,9 +112,9 @@ const LAB_EXHIBITS: readonly LabExhibitTab[] = [
 
 const BUBBLE_SPRING = {
   type: 'spring' as const,
-  stiffness: 340,
-  damping: 34,
-  mass: 0.8,
+  stiffness: 480,
+  damping: 38,
+  mass: 0.6,
 };
 
 function isValidLabExhibit(value: string | null): value is LabExhibitId {
@@ -123,7 +128,6 @@ function isValidLabExhibit(value: string | null): value is LabExhibitId {
  */
 export const CreativeLabPage: React.FC = () => {
   const prefersReducedMotion = useReducedMotion();
-  const specularProps = useSpecularBorder();
   const [searchParams, setSearchParams] = useSearchParams();
   const queryTool = searchParams.get('tool');
 
@@ -206,10 +210,10 @@ export const CreativeLabPage: React.FC = () => {
             </Reveal>
           </div>
 
-          {/* Desktop 5-Exhibit Selector Strip */}
+          {/* Desktop 5-Exhibit Selector Strip (Single Shared Stacking Context: Pill Strictly z-0 Behind All z-10 Labels) */}
           <nav
             aria-label="Pilih panggung Creative Lab"
-            className="hidden lg:grid grid-cols-5 gap-2.5 pt-1"
+            className="relative isolate surface-inset-well hidden lg:grid grid-cols-5 gap-1.5 rounded-2xl p-1.5 mt-1"
           >
             {LAB_EXHIBITS.map((tab) => {
               const Icon = tab.icon;
@@ -218,13 +222,12 @@ export const CreativeLabPage: React.FC = () => {
                 <button
                   key={tab.id}
                   type="button"
-                  {...specularProps}
                   onClick={() => handleSelectExhibit(tab.id)}
                   aria-current={isActive ? 'page' : undefined}
-                  className={`relative isolate text-left rounded-xl px-3.5 py-3.5 cursor-pointer transition-colors ${
+                  className={`relative text-left rounded-xl px-3.5 py-3 cursor-pointer transition-colors duration-200 border ${
                     isActive
-                      ? 'border border-[#E5D0AE] text-[#241914]'
-                      : 'surface-dossier-folio specular-card text-[#EFE6D8]'
+                      ? 'border-transparent text-[#241914]'
+                      : 'border-transparent hover:bg-[#302119]/75 hover:border-[#E5D0AE]/18 text-[#E5D0AE]/80 hover:text-[#FAF6F0]'
                   }`}
                 >
                   {isActive && (
@@ -232,29 +235,33 @@ export const CreativeLabPage: React.FC = () => {
                       layoutId="studio-lab-card-pill"
                       aria-hidden="true"
                       transition={prefersReducedMotion ? { duration: 0 } : BUBBLE_SPRING}
-                      className="pointer-events-none absolute inset-0 z-0 rounded-xl bg-[#E5D0AE]"
+                      className="pointer-events-none absolute inset-0 z-0 rounded-xl bg-[#E5D0AE] shadow-[inset_0_1px_0_rgba(255,255,255,0.45)]"
                     />
                   )}
-                  <div className="relative z-10 flex items-center justify-between gap-2 mb-2">
+                  <div className="relative z-10 flex items-center justify-between gap-2 mb-1.5">
                     <Icon
-                      className={`size-4 shrink-0 ${
+                      className={`size-4 shrink-0 transition-colors duration-200 ${
                         isActive ? 'text-[#241914]' : 'text-[#E5D0AE]'
                       }`}
                     />
                     <span
-                      className={`font-mono text-[9.5px] tracking-[0.16em] uppercase tabular-nums ${
-                        isActive ? 'text-[#241914]/75 font-medium' : 'text-[#C4AB90]'
+                      className={`font-mono text-[9.5px] tracking-[0.16em] uppercase tabular-nums transition-colors duration-200 ${
+                        isActive ? 'text-[#241914]/80 font-semibold' : 'text-[#B9A38A]'
                       }`}
                     >
                       {tab.code}
                     </span>
                   </div>
-                  <span className="relative z-10 block font-serif text-[15.5px] leading-snug font-medium truncate">
+                  <span
+                    className={`relative z-10 block font-serif text-[15px] leading-snug truncate transition-colors duration-200 ${
+                      isActive ? 'text-[#241914] font-semibold' : 'text-[#FAF6F0]/90 font-medium'
+                    }`}
+                  >
                     {tab.shortTitle}
                   </span>
                   <span
-                    className={`relative z-10 block font-sans text-[11px] leading-snug mt-1 line-clamp-1 ${
-                      isActive ? 'text-[#302119]/85' : 'text-[#C4AB90]/85'
+                    className={`relative z-10 block font-sans text-[11px] leading-snug mt-0.5 line-clamp-1 transition-colors duration-200 ${
+                      isActive ? 'text-[#302119]/88 font-medium' : 'text-[#B9A38A]/85'
                     }`}
                   >
                     {tab.purpose}
@@ -264,7 +271,7 @@ export const CreativeLabPage: React.FC = () => {
             })}
           </nav>
 
-          {/* Mobile & Tablet Zero-Crop 2-Col Compact Selector Grid (All 5 Exhibits Visible) */}
+          {/* Mobile & Tablet Zero-Crop Selector Grid (Dedicated Short Labels at 360px — 0 Ellipsis Truncation) */}
           <nav
             aria-label="Pilih panggung Creative Lab"
             className="lg:hidden grid grid-cols-2 sm:grid-cols-3 gap-2 pt-1"
@@ -279,14 +286,17 @@ export const CreativeLabPage: React.FC = () => {
                   type="button"
                   onClick={() => handleSelectExhibit(tab.id)}
                   aria-current={isActive ? 'page' : undefined}
-                  className={`${isLastOdd ? 'col-span-2 sm:col-span-1' : ''} inline-flex items-center gap-2 min-h-[46px] px-3.5 py-2 rounded-xl border text-left transition-colors cursor-pointer min-w-0 ${
+                  className={`${isLastOdd ? 'col-span-2 sm:col-span-1' : ''} inline-flex items-center justify-start gap-2 min-h-[46px] px-3 sm:px-3.5 py-2 rounded-xl border text-left transition-colors cursor-pointer min-w-0 ${
                     isActive
-                      ? 'bg-[#E5D0AE] text-[#241914] border-[#E5D0AE] font-medium'
-                      : 'bg-[#302119]/85 text-[#EFE6D8]/88 border-[#4B3529] hover:border-[#E5D0AE]/45'
+                      ? 'bg-[#E5D0AE] text-[#241914] border-[#E5D0AE] font-semibold'
+                      : 'bg-[#302119]/85 text-[#E5D0AE]/85 border-[#4B3529] hover:border-[#E5D0AE]/45 hover:text-[#FAF6F0]'
                   }`}
                 >
                   <Icon className="size-3.5 shrink-0" />
-                  <span className="font-mono text-[10px] tracking-[0.1em] uppercase truncate">
+                  <span className="sm:hidden font-mono text-[10px] tracking-[0.08em] uppercase whitespace-nowrap">
+                    {tab.code} · {tab.mobileLabel}
+                  </span>
+                  <span className="hidden sm:inline font-mono text-[10px] tracking-[0.1em] uppercase whitespace-nowrap">
                     {tab.code} · {tab.shortTitle}
                   </span>
                 </button>
@@ -306,7 +316,7 @@ export const CreativeLabPage: React.FC = () => {
       {/* Active Visual Exhibit Stage */}
       <section
         data-cursor-tone="dark"
-        className="relative bg-[#302119] text-[#FAF6F0] pt-8 sm:pt-12 pb-[calc(6rem+env(safe-area-inset-bottom))] xl:pb-16 px-5 sm:px-8 lg:px-10 2xl:px-12 min-h-[64svh] overflow-hidden"
+        className="relative bg-[#302119] text-[#FAF6F0] pt-8 sm:pt-12 pb-[calc(6rem+env(safe-area-inset-bottom))] lg:pb-16 px-5 sm:px-8 lg:px-10 2xl:px-12 min-h-[64svh] overflow-hidden"
       >
         <CalmBackdrop variant="drafting-nodes" tone="dark" opacity={0.42} />
         <div className="relative z-10 max-w-[1280px] 2xl:max-w-[1400px] mx-auto space-y-5">

@@ -73,7 +73,7 @@ function getPurwokertoWibClock(): string {
 export const HomePage: React.FC<HomePageProps> = ({ introReady = true }) => {
   const prefersReducedMotion = useReducedMotion();
   const isTabletOrDesktop = useMediaQuery('(min-width: 768px)');
-  const isDesktopLayout = useMediaQuery('(min-width: 1024px)');
+  const isDesktopLayout = useMediaQuery('(min-width: 1280px)');
   const disableMotion = Boolean(prefersReducedMotion);
   const enableHeroParallax = isTabletOrDesktop && !disableMotion;
   const [wibClock, setWibClock] = useState<string>(getPurwokertoWibClock);
@@ -199,10 +199,10 @@ export const HomePage: React.FC<HomePageProps> = ({ introReady = true }) => {
               />
             </motion.div>
 
-            {/* 3-Column Center-Stage Grid */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_minmax(270px,310px)_minmax(0,1fr)] xl:grid-cols-[minmax(0,1fr)_minmax(310px,350px)_minmax(0,1fr)] 2xl:grid-cols-[minmax(0,1fr)_minmax(330px,380px)_minmax(0,1fr)] gap-5 sm:gap-6 lg:gap-7 2xl:gap-10 items-center">
+            {/* Mobile 1-Col -> Tablet (768–1279px) 2-Row Composition -> Desktop (1280px+) 3-Col Stage */}
+            <div className="grid grid-cols-1 md:grid-cols-12 xl:grid-cols-[minmax(0,1fr)_minmax(310px,350px)_minmax(0,1fr)] 2xl:grid-cols-[minmax(0,1fr)_minmax(330px,380px)_minmax(0,1fr)] gap-6 md:gap-7 xl:gap-7 2xl:gap-10 items-center">
               {/* CENTER ANCHOR: Sculpted Atelier Double-Contour Portrait */}
-              <div className="col-span-1 sm:col-span-2 lg:col-span-1 order-1 lg:order-2 flex justify-center">
+              <div className="col-span-1 md:col-span-5 xl:col-span-1 order-1 xl:order-2 flex justify-center">
                 <HeroPortrait
                   portraitY={portraitY}
                   portraitScale={portraitScale}
@@ -211,7 +211,7 @@ export const HomePage: React.FC<HomePageProps> = ({ introReady = true }) => {
                 />
               </div>
 
-              {/* LEFT COLUMN */}
+              {/* LEFT COLUMN (Paired with Portrait on Tablet Row 1) */}
               <motion.div
                 style={{ y: leftColumnY, x: leftColumnX }}
                 initial={disableMotion ? false : { opacity: 0, y: 12 }}
@@ -221,16 +221,16 @@ export const HomePage: React.FC<HomePageProps> = ({ introReady = true }) => {
                   delay: disableMotion ? 0 : 0.14,
                   ease: EASE_LUXURY,
                 }}
-                className="col-span-1 lg:col-span-1 order-2 lg:order-1 lg:mt-5 flex flex-col items-center sm:items-start text-center sm:text-left gap-4 sm:gap-5 will-change-transform"
+                className="col-span-1 md:col-span-7 xl:col-span-1 order-2 xl:order-1 xl:mt-5 flex flex-col items-center md:items-start text-center md:text-left gap-4 sm:gap-5 min-w-0 will-change-transform"
               >
                 {/* Interactive Live Rotating Craft Tag (4.5s GPU y-mask crossfade, pausable on hover) */}
                 <div
                   onMouseEnter={() => setCraftPaused(true)}
                   onMouseLeave={() => setCraftPaused(false)}
-                  className="inline-flex items-center gap-2.5 font-mono text-[11px] tracking-[0.18em] uppercase text-champagne"
+                  className="inline-flex items-center gap-2.5 font-mono text-[11px] tracking-[0.18em] uppercase text-champagne max-w-full"
                 >
                   <span aria-hidden="true" className="w-4 h-px bg-[#C29868]/75 shrink-0" />
-                  <span className="relative inline-flex h-[1.4em] overflow-hidden items-center min-w-[215px] justify-center sm:justify-start">
+                  <span className="relative inline-flex h-[1.4em] overflow-hidden items-center min-w-[215px] justify-center md:justify-start">
                     <AnimatePresence mode="wait" initial={false}>
                       <motion.span
                         key={HERO_CRAFT_ROLES[craftIdx]}
@@ -246,7 +246,7 @@ export const HomePage: React.FC<HomePageProps> = ({ introReady = true }) => {
                   </span>
                 </div>
 
-                <p className="font-serif text-lg sm:text-xl lg:text-[1.35rem] italic text-linen leading-snug max-w-sm">
+                <p className="font-serif text-lg sm:text-xl xl:text-[1.35rem] italic text-linen leading-snug max-w-md xl:max-w-sm">
                   Membangun website yang rapi dari ide hingga siap dipakai, lalu mengujinya langsung di perangkat nyata.
                 </p>
 
@@ -270,7 +270,7 @@ export const HomePage: React.FC<HomePageProps> = ({ introReady = true }) => {
                 </div>
               </motion.div>
 
-              {/* RIGHT COLUMN */}
+              {/* RIGHT COLUMN (Full-Width Balanced 2nd Row on Tablet 768–1279px -> Zero Clipped Buttons) */}
               <motion.div
                 style={{ y: rightColumnY, x: rightColumnX }}
                 initial={disableMotion ? false : { opacity: 0, y: 12 }}
@@ -280,10 +280,10 @@ export const HomePage: React.FC<HomePageProps> = ({ introReady = true }) => {
                   delay: disableMotion ? 0 : 0.22,
                   ease: EASE_LUXURY,
                 }}
-                className="col-span-1 lg:col-span-1 order-3 lg:order-3 lg:-mt-4 flex flex-col items-center sm:items-end text-center sm:text-right gap-5 will-change-transform"
+                className="col-span-1 md:col-span-12 xl:col-span-1 order-3 xl:order-3 xl:-mt-4 flex flex-col md:flex-row xl:flex-col items-center md:items-end xl:items-end md:justify-between xl:justify-start text-center md:text-left xl:text-right gap-5 md:gap-8 xl:gap-5 pt-1 md:pt-4 md:border-t md:border-[#E5D0AE]/14 xl:pt-0 xl:border-t-0 min-w-0 will-change-transform"
               >
                 {/* Minimalist Architectural Ledger (1px Hairlines, Bare Tabular Numerals, Unified Warm Palette) */}
-                <div className="w-full max-w-[344px] 2xl:max-w-[380px] text-left">
+                <div className="w-full max-w-[360px] md:max-w-[440px] md:flex-1 xl:flex-none xl:max-w-[344px] 2xl:max-w-[380px] text-left min-w-0">
                   <div className="pb-2.5 flex items-center justify-between gap-3 font-mono text-[11px] tracking-[0.16em] uppercase">
                     <span className="text-[#E5D0AE]">
                       Aktif · Purwokerto
@@ -323,13 +323,13 @@ export const HomePage: React.FC<HomePageProps> = ({ introReady = true }) => {
                   </div>
                 </div>
 
-                <div className="flex flex-wrap items-center justify-center sm:justify-end gap-2.5">
+                <div className="flex flex-wrap items-center justify-center md:justify-end gap-2.5 min-w-0 shrink-0">
                   <MagneticButton maxPull={3}>
                     <button
                       type="button"
                       onClick={openCvModal}
                       data-cursor-label="Buka"
-                      className="btn-atelier-ghost inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-3 rounded-full border border-champagne/32 bg-obsidian/60 text-champagne font-mono text-[11px] leading-none tracking-[0.15em] uppercase hover:border-champagne hover:bg-champagne/12 hover:text-ivory transition-all duration-300 cursor-pointer"
+                      className="btn-atelier-ghost inline-flex items-center justify-center gap-2 min-h-[44px] px-4 sm:px-5 py-3 rounded-full border border-champagne/32 bg-obsidian/60 text-champagne font-mono text-[11px] leading-none tracking-[0.14em] uppercase whitespace-nowrap hover:border-champagne hover:bg-champagne/12 hover:text-ivory transition-all duration-300 cursor-pointer"
                     >
                       <FileText className="size-3.5 shrink-0" aria-hidden="true" />
                       <span>CV / Resume</span>
@@ -342,7 +342,7 @@ export const HomePage: React.FC<HomePageProps> = ({ introReady = true }) => {
                       onMouseEnter={() => prefetchRoute('/about')}
                       onFocus={() => prefetchRoute('/about')}
                       onTouchStart={() => prefetchRoute('/about')}
-                      className="btn-atelier-ghost group inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-3 rounded-full bg-[#33241C]/92 border border-[#E5D0AE]/30 text-ivory font-mono text-[11px] leading-none tracking-[0.15em] uppercase hover:border-[#E5D0AE]/65 hover:text-champagne transition-all duration-300"
+                      className="btn-atelier-ghost group inline-flex items-center justify-center gap-2 min-h-[44px] px-4 sm:px-5 py-3 rounded-full bg-[#33241C]/92 border border-[#E5D0AE]/30 text-ivory font-mono text-[11px] leading-none tracking-[0.14em] uppercase whitespace-nowrap hover:border-[#E5D0AE]/65 hover:text-champagne transition-all duration-300"
                     >
                       <span>Kenal Lebih Dekat</span>
                       <ArrowRight

@@ -310,7 +310,7 @@ const NavbarComponent: React.FC<NavbarProps> = ({ onOpenCommandPalette, onOpenCv
         data-cursor-tone={initialTone}
         className="group/hdr fixed top-0 inset-x-0 z-50 h-[72px] flex items-center transition-[background-color,border-color,box-shadow] duration-200 ease-out bg-[#241914]/94 border-b border-[#E5D0AE]/12 data-[scrolled=true]:bg-[#241914]/98 data-[scrolled=true]:border-[#E5D0AE]/20 data-[scrolled=true]:shadow-[inset_0_1px_0_rgba(229,208,174,0.12),0_10px_24px_-12px_rgba(10,6,4,0.58)] data-[tone=light]:bg-[#FAF6F0]/94 data-[tone=light]:border-[#3A281F]/10 data-[tone=light]:data-[scrolled=true]:bg-[#FAF6F0]/98 data-[tone=light]:data-[scrolled=true]:border-[#3A281F]/16 data-[tone=light]:data-[scrolled=true]:shadow-[inset_0_1px_0_rgba(255,255,255,0.92),0_8px_22px_-12px_rgba(36,25,20,0.16)]"
       >
-        <div className="w-full max-w-[1280px] 2xl:max-w-[1400px] mx-auto px-5 sm:px-8 lg:px-10 2xl:px-12 flex items-center justify-between gap-3 sm:gap-4">
+        <div className="w-full max-w-[1280px] 2xl:max-w-[1400px] mx-auto px-5 sm:px-8 lg:px-6 xl:px-10 2xl:px-12 flex items-center justify-between gap-2.5 sm:gap-3 xl:gap-4">
           <Link
             to="/"
             aria-label="AFLAN Home"
@@ -341,7 +341,7 @@ const NavbarComponent: React.FC<NavbarProps> = ({ onOpenCommandPalette, onOpenCv
               e.currentTarget.style.setProperty('--gy', `${y.toFixed(1)}px`);
             }}
             onMouseLeave={() => setNavHoverPath(null)}
-            className="group/pill relative isolate overflow-hidden hidden xl:flex items-center gap-0.5 2xl:gap-1 px-1.5 2xl:px-2 py-1 rounded-full border border-[#E5D0AE]/14 bg-[#2A1E18]/92 shadow-[inset_0_1px_0_rgba(229,208,174,0.08)] group-data-[tone=light]/hdr:bg-[#FAF6F0]/96 group-data-[tone=light]/hdr:border-[#8A6D4B]/20 group-data-[tone=light]/hdr:shadow-[inset_0_1px_0_rgba(255,255,255,0.94),0_8px_18px_-10px_rgba(36,25,20,0.12)]"
+            className="group/pill relative isolate overflow-hidden hidden lg:flex items-center gap-0.5 2xl:gap-1 px-1.5 2xl:px-2 py-1 rounded-full border border-[#E5D0AE]/14 bg-[#2A1E18]/92 shadow-[inset_0_1px_0_rgba(229,208,174,0.08)] group-data-[tone=light]/hdr:bg-[#FAF6F0]/96 group-data-[tone=light]/hdr:border-[#8A6D4B]/20 group-data-[tone=light]/hdr:shadow-[inset_0_1px_0_rgba(255,255,255,0.94),0_8px_18px_-10px_rgba(36,25,20,0.12)]"
           >
             {enableSheenFx && (
               <motion.span
@@ -370,7 +370,7 @@ const NavbarComponent: React.FC<NavbarProps> = ({ onOpenCommandPalette, onOpenCv
                   onTouchStart={() => prefetchRoute(route.path)}
                   className={({ isActive }) => {
                     const active = isActive || isMatchedPath;
-                    return `group/nav relative z-10 isolate px-2.5 2xl:px-3.5 py-1.5 rounded-full font-mono text-[10px] 2xl:text-[11px] tracking-[0.14em] uppercase whitespace-nowrap transition-colors duration-250 ${
+                    return `group/nav relative z-10 isolate px-2 xl:px-2.5 2xl:px-3.5 py-1.5 rounded-full font-mono text-[9.5px] xl:text-[10px] 2xl:text-[11px] tracking-[0.09em] xl:tracking-[0.14em] uppercase whitespace-nowrap transition-colors duration-250 ${
                       active
                         ? 'text-[#231A15] font-medium group-data-[tone=light]/hdr:text-[#FAF7F1]'
                         : 'text-[#C2AA91] hover:text-[#FAF7F1] group-data-[tone=light]/hdr:text-[#4A3728] group-data-[tone=light]/hdr:hover:text-[#231A15]'
@@ -465,11 +465,11 @@ const NavbarComponent: React.FC<NavbarProps> = ({ onOpenCommandPalette, onOpenCv
         </span>
       </header>
 
-      {/* Mobile & Tablet (<1280px) Sleek Safe-Area Floating Pill Dock (44px Tap Targets) */}
+      {/* Mobile & Tablet (<1024px) Sleek Safe-Area Floating Pill Dock (44px Tap Targets) */}
       <nav
         data-global-chrome="true"
         aria-label="Navigasi cepat bawah"
-        className="xl:hidden fixed inset-x-4 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-70 max-w-[420px] mx-auto flex justify-center pointer-events-none"
+        className="lg:hidden fixed inset-x-4 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-70 max-w-[420px] mx-auto flex justify-center pointer-events-none"
       >
         <div
           ref={dockRef}
@@ -566,7 +566,7 @@ const NavbarComponent: React.FC<NavbarProps> = ({ onOpenCommandPalette, onOpenCv
             exit={{ opacity: 0 }}
             transition={{ duration: prefersReducedMotion ? 0.12 : 0.22, ease: EASE_LUXURY }}
             onClick={closeMenu}
-            className="xl:hidden fixed inset-0 z-65 bg-[#16100D]/86 px-3 sm:px-5 pt-4 pb-[calc(5.75rem+env(safe-area-inset-bottom))] flex items-end justify-center"
+            className="lg:hidden fixed inset-0 z-65 bg-[#16100D]/86 px-3 sm:px-5 pt-4 pb-[calc(5.75rem+env(safe-area-inset-bottom))] flex items-end justify-center"
           >
             <motion.div
               id="aflan-bottom-sheet-menu"
