@@ -29,7 +29,7 @@ const EDITORIAL_SERIF: React.CSSProperties = {
 };
 
 const KEY_METRIC_REGEX =
-  /(1\.950 komponen|769 lolos standar produksi \(39,4%\)|1\.181 catatan perbaikan|tim 5 peran|alur 4 tahap)/g;
+  /(ASIS Builder|tim 5 peran|alur 4 tahap|Laravel, PHP, Tailwind CSS, Alpine\.js)/g;
 
 function renderHighlightedBullet(text: string): React.ReactNode {
   const parts = text.split(KEY_METRIC_REGEX);

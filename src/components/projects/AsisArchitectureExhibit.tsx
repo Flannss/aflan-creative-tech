@@ -3,7 +3,6 @@ import {
   ArrowRight,
   CheckCircle2,
   Database,
-  FileWarning,
   Layers,
   Monitor,
   Smartphone,
@@ -75,19 +74,11 @@ const VIEWPORT_OPTIONS: ReadonlyArray<{
   },
 ];
 
-const QA_STATS = {
-  total: 1950,
-  verified: 769,
-  verifiedPct: '39,4%',
-  documented: 1181,
-  documentedPct: '60,6%',
-} as const;
-
 /**
  * NDA-safe interactive architectural exhibit for ASIS Builder (PT Puskomedia Indonesia Kreatif):
  * 1. Template Page Generator Flow with live Desktop / Tablet / Mobile layout switcher.
  * 2. Institutional Auto-Hydration Pipeline (Akun Lembaga -> Identitas/Kontak/Statistik -> Render).
- * 3. 1.950-Component QA Audit Telemetry (769 verified standard vs 1.181 documented with visual evidence).
+ * 3. Builder Quality & Cross-Device Verification Workflow alongside the engineering team.
  */
 export const AsisArchitectureExhibit: React.FC = () => {
   const [selectedTemplate, setSelectedTemplate] = useState<TemplatePageId>('profil');
@@ -161,7 +152,7 @@ export const AsisArchitectureExhibit: React.FC = () => {
                     aria-pressed={isSelected}
                     className={`min-h-[36px] px-3 py-1 rounded-lg border font-mono text-[10px] tracking-[0.14em] uppercase transition-colors cursor-pointer ${
                       isSelected
-                        ? 'border-champagne bg-[#7A2029]/45 text-ivory'
+                        ? 'border-champagne bg-[#3A281F] text-ivory'
                         : 'border-champagne/20 bg-espresso/55 text-taupe hover:border-champagne/50 hover:text-ivory'
                     }`}
                   >
@@ -186,7 +177,7 @@ export const AsisArchitectureExhibit: React.FC = () => {
                     key={block}
                     className={`rounded-md border border-champagne/18 bg-obsidian/70 px-3 py-2.5 space-y-1 ${
                       idx === 0 && activeViewport.colsClass === 'grid-cols-2'
-                        ? 'col-span-2 border-champagne/30 bg-[#7A2029]/16'
+                        ? 'col-span-2 border-champagne/35 bg-[#302119]/80'
                         : ''
                     }`}
                   >
@@ -225,7 +216,7 @@ export const AsisArchitectureExhibit: React.FC = () => {
               aria-hidden="true"
             />
 
-            <div className="rounded-xl border border-champagne/30 bg-[#7A2029]/24 p-3.5 space-y-1.5">
+            <div className="rounded-xl border border-champagne/35 bg-[#302119] p-3.5 space-y-1.5">
               <p className="font-mono text-[9px] tracking-[0.18em] uppercase text-champagne">
                 AUTO-HYDRATION · {activeTemplate.label}
               </p>
@@ -259,81 +250,57 @@ export const AsisArchitectureExhibit: React.FC = () => {
         </div>
       </div>
 
-      {/* LAYER 3: 1.950-Component QA Audit Telemetry */}
+      {/* LAYER 3: Builder Development & Cross-Device UI Quality Checklist (Monochrome-Warm) */}
       <div className="rounded-2xl border border-bronze/25 bg-offwhite text-espresso p-5 sm:p-6 space-y-5">
         <div className="flex flex-wrap items-baseline justify-between gap-2 pb-3 border-b border-espresso/12">
           <div>
             <p className="font-mono text-[10px] tracking-[0.22em] uppercase text-cognac font-medium">
-              03 · EVIDENCE-BASED QA AUDIT TELEMETRY
+              03 · PENGEMBANGAN &amp; KUALITAS BUILDER
             </p>
             <h3 className="font-serif text-xl sm:text-2xl font-light text-espresso mt-0.5">
-              Evaluasi Sistematis 1.950 Komponen Builder
+              Pengecekan Komponen &amp; Responsivitas Bersama Tim
             </h3>
           </div>
-          <span className="font-mono text-[10px] tracking-[0.16em] uppercase text-bronze tabular-nums">
+          <span className="font-mono text-[10px] tracking-[0.16em] uppercase text-bronze">
             PT PUSKOMEDIA · MAGANG KAMPUS BERDAMPAK
           </span>
         </div>
 
-        {/* Crisp Editorial Proportional Bar */}
-        <div className="space-y-2">
-          <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[10px] tracking-[0.14em] uppercase tabular-nums">
-            <span className="text-espresso font-medium">
-              769 Terverifikasi Standar ({QA_STATS.verifiedPct})
-            </span>
-            <span className="text-[#7A2029] font-medium">
-              1.181 Catatan Perbaikan &amp; Bukti Visual ({QA_STATS.documentedPct})
-            </span>
-          </div>
-          <div
-            role="img"
-            aria-label="Proporsi audit 1.950 komponen ASIS Builder: 769 terverifikasi sesuai standar (39.4 persen) dan 1.181 catatan perbaikan dengan bukti visual (60.6 persen)"
-            className="h-3 w-full rounded-full bg-espresso/12 overflow-hidden flex border border-espresso/15"
-          >
-            <span className="h-full bg-espresso" style={{ width: '39.4%' }} />
-            <span className="h-full bg-[#8D2834]" style={{ width: '60.6%' }} />
-          </div>
-        </div>
-
-        {/* 3-Column Stat Ledger */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
-          <div className="rounded-xl border border-bronze/20 bg-ivory p-4 space-y-1">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-0 sm:divide-x sm:divide-espresso/14 pt-1">
+          <div className="sm:pr-5 space-y-1.5">
             <p className="font-mono text-[10px] tracking-[0.18em] uppercase text-bronze">
-              TOTAL DIEVALUASI
+              01 · ALUR TEMPLAT
             </p>
-            <p className="font-serif text-3xl font-light text-espresso tabular-nums">
-              1.950
+            <p className="font-serif text-lg font-medium text-espresso">
+              Penerapan Tanpa Kode
             </p>
-            <p className="font-sans text-xs text-espresso/75 leading-relaxed">
-              Komponen Builder diperiksa sistematis terhadap standar fungsi &amp; tata letak.
+            <p className="font-sans text-xs text-espresso/78 leading-relaxed">
+              Merapikan alur pemakaian templat halaman profil, kabar, kontak, dan unit lembaga agar langsung siap pakai oleh operator sekolah.
             </p>
           </div>
 
-          <div className="rounded-xl border border-espresso/20 bg-ivory p-4 space-y-1">
+          <div className="pt-4 border-t border-espresso/12 sm:pt-0 sm:border-t-0 sm:px-5 space-y-1.5">
             <p className="inline-flex items-center gap-1.5 font-mono text-[10px] tracking-[0.18em] uppercase text-espresso font-medium">
               <CheckCircle2 className="size-3.5 text-cognac" aria-hidden="true" />
-              TERVERIFIKASI STANDAR
+              02 · DATA LEMBAGA
             </p>
-            <p className="font-serif text-3xl font-light text-espresso tabular-nums">
-              769{' '}
-              <span className="font-mono text-xs text-cognac">({QA_STATS.verifiedPct})</span>
+            <p className="font-serif text-lg font-medium text-espresso">
+              Isi Otomatis Akun
             </p>
-            <p className="font-sans text-xs text-espresso/75 leading-relaxed">
-              Lolos pemeriksaan fungsi, konsistensi templat, dan kerapian responsif.
+            <p className="font-sans text-xs text-espresso/78 leading-relaxed">
+              Menghubungkan identitas, kontak, dan statistik lembaga langsung ke blok halaman supaya data konsisten di seluruh templat.
             </p>
           </div>
 
-          <div className="rounded-xl border border-[#7A2029]/25 bg-ivory p-4 space-y-1">
-            <p className="inline-flex items-center gap-1.5 font-mono text-[10px] tracking-[0.18em] uppercase text-[#7A2029] font-medium">
-              <FileWarning className="size-3.5" aria-hidden="true" />
-              CATATAN PERBAIKAN
+          <div className="pt-4 border-t border-espresso/12 sm:pt-0 sm:border-t-0 sm:pl-5 space-y-1.5">
+            <p className="font-mono text-[10px] tracking-[0.18em] uppercase text-cognac font-medium">
+              03 · UJI &amp; DOKUMENTASI
             </p>
-            <p className="font-serif text-3xl font-light text-[#7A2029] tabular-nums">
-              1.181{' '}
-              <span className="font-mono text-xs text-bronze">({QA_STATS.documentedPct})</span>
+            <p className="font-serif text-lg font-medium text-espresso">
+              Cek Komponen &amp; Bukti Visual
             </p>
-            <p className="font-sans text-xs text-espresso/75 leading-relaxed">
-              Didokumentasikan lengkap dengan bukti visual &amp; rekomendasi tindak lanjut tim developer.
+            <p className="font-sans text-xs text-espresso/78 leading-relaxed">
+              Mengecek perilaku komponen lintas desktop, tablet, dan ponsel serta merapikan catatan perbaikan bergambar untuk tim developer.
             </p>
           </div>
         </div>

@@ -54,7 +54,7 @@ export const personalData = {
     period: 'Magang Kampus Berdampak',
     isActive: true,
     focus:
-      'Ikut mengembangkan ASIS Builder agar sekolah dan yayasan punya website rapi tanpa menulis kode. Fokus pada alur templat, pengisian otomatis data lembaga, dan audit 1.950 komponen QA (769 lolos standar, 1.181 catatan perbaikan bergambar).',
+      'Mengikuti magang di PT Puskomedia untuk mendalami pemrograman pada pengembangan ASIS Builder—ikut merancang alur templat halaman, pengisian otomatis data lembaga, penyesuaian responsif, dan uji kestabilan komponen bersama tim developer.',
   },
   vocationalInternship: {
     role: 'Technical Support & Hardware Specialist',
@@ -96,7 +96,7 @@ export const personalData = {
   headlineDescriptor:
     'Mahasiswa S1 Teknologi Informasi Semester 5 (TI24A) di Universitas Amikom Purwokerto. Sehari-hari fokus bikin tampilan web yang rapi, uji kualitas aplikasi di ASIS Builder (PT Puskomedia), dan mendampingi Kaderisasi HMPSTI.',
   shortBio:
-    'Mahasiswa S1 Teknologi Informasi (TI24A, Semester 5) Universitas Amikom Purwokerto yang terbiasa membangun web, aplikasi Flutter, dan pengujian Software QA. Pernah mengaudit 1.950 komponen ASIS Builder di PT Puskomedia, menjadi Developer di Satu Ruang Creative, dan mengoordinasi Bidang Kaderisasi HMPSTI.',
+    'Mahasiswa S1 Teknologi Informasi (TI24A, Semester 5) Universitas Amikom Purwokerto yang terbiasa membangun web, aplikasi Flutter, dan pengujian kualitas tampilan. Pernah menjalani magang pengembangan ASIS Builder di PT Puskomedia, menjadi Developer di Satu Ruang Creative, dan mengoordinasi Bidang Kaderisasi HMPSTI.',
   extendedStory: [
     "Halo, saya Aflan Mu'afa Dzulfiqar. Saat ini saya sedang menempuh pendidikan di Program Studi Teknologi Informasi, Universitas Amikom Purwokerto. Ketertarikan saya cukup dekat dengan dunia teknologi, khususnya pengembangan website, desain digital, dan proses membangun sesuatu dari ide hingga bisa digunakan.",
     'Saya suka memperhatikan cara kerja sebuah produk sampai ke detail kecilnya. Dari situ saya jadi tertarik ikut menguji, mencari kekurangan, dan merapikan hal-hal yang sering terlewat.',
@@ -117,7 +117,7 @@ export const personalData = {
       title: 'Cek Pakai Bukti Nyata',
       summary: 'Bug ditulis jelas: langkah ulangnya, tangkapan layarnya, dan saran perbaikannya.',
       detail:
-        'Waktu mengaudit 1.950 komponen ASIS Builder di PT Puskomedia, catatan yang rapi bikin kerja tim jauh lebih ringan—769 komponen dinyatakan aman, dan 1.181 temuan langsung punya konteks visual saat diperbaiki developer.',
+        'Saat ikut mengembangkan dan mengecek komponen ASIS Builder di PT Puskomedia, catatan yang rapi beserta tangkapan layar bukti membuat komunikasi perbaikan bersama tim developer jauh lebih cepat dan terarah.',
     },
     {
       number: 'II',

@@ -213,15 +213,15 @@ export const journeyMilestones: JourneyMilestone[] = [
     title: 'Programmer Intern · PT Puskomedia Indonesia Kreatif',
     location: 'Purwokerto, Jawa Tengah',
     summary:
-      'Ikut mendukung pengembangan ASIS Builder agar sekolah dan yayasan bisa punya website yang rapi tanpa menulis kode—mulai dari alur templat, pengisian data otomatis lembaga, sampai audit QA.',
+      'Mengikuti magang di PT Puskomedia Indonesia Kreatif untuk memperdalam pemrograman di sistem nyata, dan ditempatkan di pengembangan ASIS Builder—ikut menyusun alur templat halaman, pengisian otomatis data lembaga, dan pengecekan kestabilan UI lintas perangkat.',
     takeaway:
-      'Belajar langsung menguji produk nyata berbasis bukti visual dan menjaga konsistensi responsif lintas perangkat.',
-    tags: ['Laravel & PHP', 'Tailwind CSS', 'Alpine.js', 'QA Audit 1.950'],
+      'Mengukur dan melatih kemampuan pemrograman di produk builder nyata sambil membiasakan pengujian komponen berbasis bukti visual.',
+    tags: ['Laravel & PHP', 'Tailwind CSS', 'Alpine.js', 'Builder & UI QA'],
     highlights: [
-      'Merancang alur penerapan templat untuk halaman profil, kabar, kontak, dan halaman lembaga',
-      'Mengembangkan pengisian data otomatis dari akun lembaga supaya identitas, kontak, dan statistik langsung tampil rapi di desktop, tablet, dan ponsel',
-      'Mengaudit 1.950 komponen Builder: 769 komponen lolos standar (39,4%) dan 1.181 komponen dicatat sebagai laporan perbaikan lengkap dengan bukti visual & saran tindak lanjut',
-      'Melatih analisis kebutuhan sistem, pengujian berbasis bukti, dan kerja bareng tim produk nyata',
+      'Merancang alur penerapan templat untuk halaman profil, kabar, kontak, dan halaman lembaga tanpa kode',
+      'Mengembangkan integrasi pengisian data otomatis dari akun lembaga supaya identitas, kontak, dan informasi penting tampil rapi di desktop, tablet, dan ponsel',
+      'Membantu mengecek kestabilan komponen builder secara sistematis dan menyusun laporan temuan bergambar untuk tim developer',
+      'Melatih analisis kebutuhan sistem, kerja kolaboratif di lingkungan industri, dan ketelitian tampilan lintas perangkat',
     ],
   },
   {

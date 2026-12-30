@@ -12,27 +12,24 @@ const PALETTE_DECK = [
   { name: 'Warm Almond', hex: '#EFE6D8', role: 'Latar Editorial Hangat', textDark: true },
   { name: 'Brushed Champagne', hex: '#E5D0AE', role: 'Aksen & Sorotan Utama', textDark: true },
   { name: 'Warm Brass', hex: '#C29868', role: 'Garis & Detail Logam', textDark: true },
-  { name: 'Burgundy Micro', hex: '#8C2430', role: 'Aksen Mikro Terbatas', textDark: false },
+  { name: 'Warm Bronze', hex: '#7A5C3E', role: 'Teks Sekunder & Label', textDark: false },
 ] as const;
 
-const SEMANTIC_TOKENS = [
+const PALETTE_PRINCIPLES = [
   {
-    name: 'Live / Terverifikasi',
-    hex: '#7FB08E',
-    cssVar: '--semantic-live',
-    rule: 'Status ketersediaan aktif & produk live (maks 1 titik 6px tajam per layar).',
+    name: 'Kanvas Gelap Hangat',
+    hex: '#241914',
+    rule: 'Dipakai untuk panggung utama, navbar persisten, dan ruang visual kontras tinggi.',
   },
   {
-    name: 'Prototipe / WIP',
-    hex: '#D9A86C',
-    cssVar: '--semantic-wip',
-    rule: 'Khusus prototipe simulasi konsep (RuangHijau SR-001) & status draf.',
+    name: 'Kertas Porselen Terang',
+    hex: '#FAF6F0',
+    rule: 'Dipakai untuk ruang baca panjang, studi kasus, dan dokumen agar mata tetap tenang.',
   },
   {
-    name: 'NDA / Galat Validasi',
-    hex: '#C4515E',
-    cssVar: '--semantic-nda',
-    rule: 'Hanya untuk badge NDA (ASIS Builder), peringatan, dan galat formulir.',
+    name: 'Aksen Champagne & Perunggu',
+    hex: '#E5D0AE',
+    rule: 'Penanda hierarki, border 1px, dan status terukur tanpa warna mencolok tambahan.',
   },
 ] as const;
 
@@ -188,17 +185,17 @@ export const LabDesignSystemExhibit: React.FC = () => {
           })}
         </div>
 
-        {/* Disciplined Semantic Status Strip */}
+        {/* Harmonious Monochrome-Warm Hierarchy Strip */}
         <div className="pt-2 grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-          {SEMANTIC_TOKENS.map((token) => (
+          {PALETTE_PRINCIPLES.map((token) => (
             <div
-              key={token.cssVar}
+              key={token.hex}
               className="border-t border-[#E5D0AE]/18 pt-2.5 flex items-start gap-2.5"
             >
               <span
                 aria-hidden="true"
                 style={{ backgroundColor: token.hex }}
-                className="mt-1 size-2 rounded-full shrink-0"
+                className="mt-1 size-2.5 rounded-sm border border-[#E5D0AE]/30 shrink-0"
               />
               <div className="min-w-0 space-y-0.5">
                 <p className="font-mono text-[10px] tracking-[0.14em] uppercase text-[#FAF6F0]">
@@ -328,7 +325,7 @@ export const LabDesignSystemExhibit: React.FC = () => {
                 DATA TABULAR · MONOSPACE (`tabular-nums`)
               </span>
               <p className={`font-mono text-[#E5D0AE] tracking-[0.12em] uppercase tabular-nums ${scaleSizes.mono}`}>
-                01 / 05 · AUDIT 1.950 KOMPONEN · 60–144 FPS
+                01 / 05 · AFLAN DOSSIER · 60–120 FPS
               </p>
             </div>
           </div>

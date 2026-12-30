@@ -31,9 +31,9 @@ interface DomainProofSpotlight {
 
 const DOMAIN_PROOF_MAP: Record<string, DomainProofSpotlight> = {
   all: {
-    title: 'ASIS Builder (1.950 QA Audit) · Kompresor Media · SOMASII',
+    title: 'ASIS Builder · Pengembangan Builder & UI · Kompresor Media · SOMASII',
     summary:
-      'Terhubung langsung ke magang PT Puskomedia, studio Satu Ruang Creative, dan sertifikasi CCNA Cisco.',
+      'Terhubung langsung ke magang pengembangan di PT Puskomedia, studio Satu Ruang Creative, dan sertifikasi CCNA Cisco.',
     ctaLabel: 'Lihat Proyek',
     to: '/projects',
     image: '/images/asis-builder.jpg',
@@ -56,9 +56,9 @@ const DOMAIN_PROOF_MAP: Record<string, DomainProofSpotlight> = {
     image: '/images/somasii.jpg',
   },
   'software-testing-qa': {
-    title: 'ASIS Builder · Audit 1.950 Komponen di PT Puskomedia',
+    title: 'ASIS Builder · Pengembangan Builder & Uji UI di PT Puskomedia',
     summary:
-      '769 komponen lolos standar (39,4%) dan 1.181 temuan didokumentasikan lengkap dengan bukti visual.',
+      'Pengecekan fungsionalitas alur templat, responsivitas lintas layar, dan catatan perbaikan bergambar bersama tim developer.',
     ctaLabel: 'Buka ASIS Builder',
     to: '/projects/asis-builder-page-generator',
     image: '/images/asis-builder.jpg',

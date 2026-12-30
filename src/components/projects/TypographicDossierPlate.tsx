@@ -194,23 +194,14 @@ export const TypographicDossierPlate: React.FC<TypographicDossierPlateProps> = (
         </div>
 
         {isAsis && (
-          <div className={`max-w-md ${compact ? 'pt-1 space-y-1.5' : 'pt-3 space-y-2'}`}>
-            <div className="flex items-center justify-between font-mono text-[9px] sm:text-[10px] tracking-[0.14em] uppercase tabular-nums">
-              <span className="text-ivory/90">1.950 KOMPONEN DIAUDIT</span>
-              <span className="text-champagne">769 STANDAR · 39,4%</span>
+          <div className={`max-w-md ${compact ? 'pt-1' : 'pt-3 space-y-1.5'}`}>
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[9px] sm:text-[10px] tracking-[0.14em] uppercase text-champagne/90">
+              <span>ALUR TEMPLAT</span>
+              <span aria-hidden="true" className="text-taupe/60">·</span>
+              <span>ISI OTOMATIS LEMBAGA</span>
+              <span aria-hidden="true" className="text-taupe/60">·</span>
+              <span>UI QA (NDA)</span>
             </div>
-            <div
-              aria-hidden="true"
-              className="h-1.5 w-full rounded-full bg-obsidian/80 border border-champagne/20 overflow-hidden flex"
-            >
-              <span className="h-full bg-champagne" style={{ width: '39.4%' }} />
-              <span className="h-full bg-[#8D2834]" style={{ width: '60.6%' }} />
-            </div>
-            {!compact && (
-              <p className="font-mono text-[10px] tracking-[0.12em] uppercase text-taupe tabular-nums">
-                769 TERVERIFIKASI STANDAR · 1.181 CATATAN PERBAIKAN &amp; BUKTI VISUAL
-              </p>
-            )}
           </div>
         )}
       </div>

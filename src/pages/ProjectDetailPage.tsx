@@ -40,7 +40,6 @@ import {
   type EditorialAccordionItem,
 } from '@/components/ui/EditorialAccordion';
 import { SmoothImage } from '@/components/ui/SmoothImage';
-import { AuditRadialChart } from '@/components/viz/AuditRadialChart';
 import { useSmoothScroll } from '@/hooks/useSmoothScroll';
 import { EASE_LUXURY } from '@/utils/motion';
 import { prefetchRoute } from '@/utils/routePrefetch';
@@ -270,15 +269,7 @@ const ProjectCaseStudyContent: React.FC<ProjectCaseStudyContentProps> = ({
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 pt-10 lg:pt-12 items-end">
             <div className="lg:col-span-7 space-y-5">
-              <span
-                className={`inline-block rounded-full text-[10px] md:text-xs font-mono uppercase tracking-[0.15em] font-medium px-3.5 py-1 border ${
-                  project.verificationState.includes('NDA')
-                    ? 'border-[var(--semantic-nda)]/50 text-[var(--semantic-nda)]'
-                    : project.verificationState === 'Verified Live Work'
-                      ? 'border-[var(--semantic-live)]/45 text-[var(--semantic-live)]'
-                      : 'border-champagne/30 text-champagne'
-                }`}
-              >
+              <span className="inline-block rounded-full text-[10px] md:text-xs font-mono uppercase tracking-[0.15em] font-medium px-3.5 py-1 border border-[#E5D0AE]/28 text-[#E5D0AE]">
                 {project.verificationState}
               </span>
               <TextReveal
@@ -617,10 +608,7 @@ const ProjectCaseStudyContent: React.FC<ProjectCaseStudyContentProps> = ({
                   02 · ALUR &amp; PENDEKATAN
                 </p>
                 {project.slug === 'asis-builder-page-generator' && (
-                  <div className="space-y-5">
-                    <AuditRadialChart variant="full" />
-                    <AsisArchitectureExhibit />
-                  </div>
+                  <AsisArchitectureExhibit />
                 )}
                 {project.slug === 'satu-ruang-creative' && (
                   <SatuRuangStudioModule />

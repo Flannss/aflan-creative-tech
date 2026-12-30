@@ -30,7 +30,7 @@ interface CardVisualSpec {
 const CARD_SPECS: Record<string, CardVisualSpec> = {
   'asis-builder-page-generator': {
     surfaceClass: 'bg-[#2E2018] border-[#E5D0AE]/24 shadow-[inset_0_1px_0_rgba(229,208,174,0.22)]',
-    facts: ['1.950 Komponen Diaudit', '769 Lolos Standar', 'NDA PT Puskomedia'],
+    facts: ['Alur Templat Tanpa Kode', 'Isi Otomatis Lembaga', 'NDA · PT Puskomedia'],
     chromeSlug: 'NDA · PT Puskomedia',
     layout: 'browser-split',
   },
@@ -212,7 +212,7 @@ const ProjectCardInterior: React.FC<CardContentProps> = ({
         <div className="lg:col-span-7 bg-[#1F1612] border-b lg:border-b-0 lg:border-r border-[#DFC8A6]/14 p-4 sm:p-5 flex flex-col justify-center">
           <TiltMediaFrame className="w-full">
             <div className="rounded-xl overflow-hidden border border-[#E5D0AE]/22 bg-[#16100D] shadow-md max-h-[340px] flex flex-col">
-              <BezelChromeHeader slug={spec.chromeSlug} tag="QA · 1.950" />
+              <BezelChromeHeader slug={spec.chromeSlug} tag="BUILDER · NDA" />
               <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#1A120E]">
                 <motion.div
                   style={imgY ? { y: imgY, scale: 1.05 } : undefined}

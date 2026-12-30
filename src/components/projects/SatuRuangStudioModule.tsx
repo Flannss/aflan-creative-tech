@@ -351,7 +351,7 @@ export const SatuRuangStudioModule: React.FC<SatuRuangStudioModuleProps> = ({
               <div className="space-y-1.5 min-w-0">
                 <span
                   className={`font-mono text-[10px] tracking-[0.14em] uppercase ${
-                    work.disclaimer ? 'text-[var(--semantic-wip-ink)] font-medium' : 'text-[#8A6D4B]'
+                    work.disclaimer ? 'text-[#7A5C3E] font-medium' : 'text-[#8A6D4B]'
                   }`}
                 >
                   {work.badge}
@@ -363,7 +363,7 @@ export const SatuRuangStudioModule: React.FC<SatuRuangStudioModuleProps> = ({
                   {work.description}
                 </p>
                 {work.disclaimer && (
-                  <p className="font-mono text-[10px] tracking-[0.06em] text-[var(--semantic-wip-ink)] pt-0.5">
+                  <p className="font-mono text-[10px] tracking-[0.06em] text-[#7A5C3E] pt-0.5">
                     Catatan: {work.disclaimer}
                   </p>
                 )}

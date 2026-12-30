@@ -178,13 +178,13 @@ export const skillDomains: SkillDomain[] = [
     title: 'Software Testing & QA Engineering',
     subtitle: 'Audit komponen, analisis alur & catatan bug bergambar',
     description:
-      'Kebiasaan yang paling banyak membentuk ketelitian saya. Berangkat dari magang di PT Puskomedia Indonesia Kreatif saat mengaudit 1.950 komponen ASIS Builder (769 lolos standar, 1.181 dicatat dengan bukti visual).',
+      'Kebiasaan yang paling banyak membentuk ketelitian saya. Berangkat dari magang di PT Puskomedia Indonesia Kreatif saat ikut mengembangkan sekaligus mengecek kestabilan komponen ASIS Builder di berbagai layar.',
     items: [
       {
         name: 'Software Evaluation & Functional Testing',
         tier: 'Hands-on Experience',
         context:
-          'Memeriksa 1.950 komponen ASIS Builder satu per satu supaya fungsi templat berjalan sesuai harapan di semua layar.',
+          'Memeriksa komponen dan alur templat ASIS Builder satu per satu supaya fungsi halaman berjalan sesuai harapan di desktop, tablet, maupun ponsel.',
         proofProjects: [
           { slug: 'asis-builder-page-generator', label: 'ASIS Builder (NDA)' },
         ],
@@ -193,7 +193,7 @@ export const skillDomains: SkillDomain[] = [
         name: 'Evidence-Based QA Documentation',
         tier: 'Hands-on Experience',
         context:
-          'Menulis 1.181 catatan perbaikan lengkap dengan tangkapan layar, langkah ulang bug, dan saran perbaikan untuk tim developer.',
+          'Menulis catatan perbaikan sistematis lengkap dengan tangkapan layar, langkah ulang kendala, dan saran perbaikan untuk tim developer.',
         proofProjects: [
           { slug: 'asis-builder-page-generator', label: 'ASIS Builder (NDA)' },
         ],

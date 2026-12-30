@@ -537,15 +537,7 @@ export const ProjectsPage: React.FC = () => {
                           <div className="lg:col-span-6 p-6 sm:p-8 flex flex-col justify-between gap-6 min-w-0">
                             <div className="space-y-4 min-w-0">
                               <div className="flex flex-wrap items-center justify-between gap-2">
-                                <span
-                                  className={`inline-block px-3 py-1 rounded-full bg-[#302119] border font-mono text-[10px] tracking-[0.14em] uppercase ${
-                                    spotlightProject.statusBadge.includes('NDA')
-                                      ? 'border-[var(--semantic-nda)]/45 text-[var(--semantic-nda)]'
-                                      : spotlightProject.statusBadge === 'Produk Live'
-                                        ? 'border-[var(--semantic-live)]/40 text-[var(--semantic-live)]'
-                                        : 'border-[#E5D0AE]/30 text-[#E5D0AE]'
-                                  }`}
-                                >
+                                <span className="inline-block px-3 py-1 rounded-full bg-[#302119] border border-[#E5D0AE]/25 font-mono text-[10px] tracking-[0.14em] uppercase text-[#E5D0AE]">
                                   {spotlightProject.statusBadge}
                                 </span>
                                 <div className="flex items-center gap-2">

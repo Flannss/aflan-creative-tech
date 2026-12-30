@@ -29,7 +29,7 @@ const COMPACT_ACHIEVEMENT_LABELS: Record<'Semua' | AchievementCategory, string> 
 const ARCHIVAL_SEAL_LABELS: Record<string, { top: string; bottom: string }> = {
   'cisco-ccna-intro-networks': { top: 'CCNA', bottom: 'JUL 2026' },
   'publikasi-pengabdian-garuda': { top: 'JPMBA', bottom: '2026' },
-  'puskomedia-internship': { top: 'PUSKO', bottom: '1.950 QA' },
+  'puskomedia-internship': { top: 'PUSKO', bottom: 'BUILDER' },
   'hmpsti-kaderisasi': { top: 'HMPSTI', bottom: '2026/27' },
   'gt-computer-pkl': { top: 'PKL SMK', bottom: 'GT COMP' },
   'amikom-ti-study': { top: 'AMIKOM', bottom: 'TI24A' },

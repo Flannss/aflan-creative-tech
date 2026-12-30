@@ -61,7 +61,7 @@ const PHASE_OVERVIEW_PILLS: ReadonlyArray<{
     tab: 'industri',
     eyebrow: 'INDUSTRI',
     title: 'PT Puskomedia & GT Computer',
-    meta: 'Magang QA 1.950 & PKL SMK',
+    meta: 'Magang Builder & PKL SMK',
   },
   {
     tab: 'organisasi',
@@ -791,16 +791,13 @@ const JourneyMilestoneCard: React.FC<JourneyMilestoneCardProps> = ({
           {item.summary}
         </p>
 
-        {/* Industri Anchor Card Extras: QA Metrics + Direct Internship Certificate PDF Button */}
+        {/* Industri Anchor Card Extras: Builder Track Scope + Direct Internship Certificate PDF Button */}
         {item.id === 'intern-puskomedia' && (
-          <div className="rounded-xl bg-[#302119] border border-[#E5D0AE]/20 p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5">
-            <div className="flex flex-wrap items-center gap-x-6 gap-y-2 font-mono text-[10.5px] tracking-[0.14em] uppercase">
-              <span className="text-[#EFE6D8]/85">
-                <RollingNumber value="1.950" rollOnView className="text-[#E5D0AE] font-semibold" /> Komponen Diaudit
-              </span>
-              <span className="text-[#EFE6D8]/75">
-                <RollingNumber value="769" rollOnView className="text-[#FAF6F0] font-semibold" /> Lolos Standar
-              </span>
+          <div className="border-t border-[#E5D0AE]/16 pt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5">
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 font-mono text-[10.5px] tracking-[0.13em] uppercase text-[#EFE6D8]/82">
+              <span className="text-[#E5D0AE]">Alur Templat &amp; Isi Otomatis</span>
+              <span aria-hidden="true" className="text-[#C29868]/60">·</span>
+              <span>Uji Responsif Lintas Layar</span>
             </div>
 
             <button

@@ -107,12 +107,12 @@ export const achievementsData: AchievementEntry[] = [
     id: 'puskomedia-internship',
     code: 'EXP-01',
     category: 'Pengalaman Profesional',
-    title: 'Programmer Intern · ASIS Builder & Audit 1.950 Komponen QA',
+    title: 'Programmer Intern · Pengembangan ASIS Builder & UI QA',
     issuer: 'PT Puskomedia Indonesia Kreatif · Purwokerto',
     dateLabel: 'Magang Kampus Berdampak',
     status: 'Kredensial Terverifikasi',
     summary:
-      'Ikut merancang alur templat dan isi otomatis data lembaga di ASIS Builder, lalu mengaudit 1.950 komponen satu per satu (769 lolos standar, 1.181 catatan bergambar).',
+      'Mengikuti magang untuk memperdalam pemrograman nyata di jalur pengembangan ASIS Builder—ikut merancang alur templat halaman, isi otomatis data lembaga, serta pengujian kestabilan komponen bersama tim developer.',
     details:
       'Dari magang ini saya melihat langsung bagaimana produk dipakai operator sekolah dan yayasan sehari-hari—detail kecil seperti jarak elemen, data kosong, atau tampilan di layar HP ternyata sangat menentukan. Sertifikat resmi dari mitra dapat dibuka langsung, sementara data internal proyek tetap dijaga sesuai NDA.',
     certificateUrl: '/docs/sertifikat-magang-puskomedia-aflan.pdf',

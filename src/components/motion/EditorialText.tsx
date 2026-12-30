@@ -49,7 +49,7 @@ interface CountUpNumberProps {
 
 /**
  * Verified-Figure Count-Up (`useInView` once, smooth rAF cubic ease-out, zero React re-renders):
- * Strictly reserved for real verified figures (e.g., 1.950 QA components, 769 passed).
+ * Strictly reserved for real verified figures across the dossier.
  */
 export const CountUpNumber: React.FC<CountUpNumberProps> = ({
   value,

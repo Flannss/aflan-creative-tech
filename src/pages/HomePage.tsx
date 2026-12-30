@@ -44,9 +44,9 @@ const FLAGSHIP_SLUGS = [
 ] as const;
 
 const HERO_CRAFT_ROLES = [
-  'Frontend & UI/UX',
-  'Software QA · 1.950 Audit',
-  'Satu Ruang Creative',
+  'Web Developer · UI & Software Quality',
+  'ASIS Builder · PT Puskomedia',
+  'Satu Ruang Creative · Purwokerto',
 ] as const;
 
 const HERO_QUICK_LINKS = [
@@ -281,15 +281,11 @@ export const HomePage: React.FC<HomePageProps> = ({ introReady = true }) => {
                 }}
                 className="col-span-1 lg:col-span-1 order-3 lg:order-3 lg:-mt-4 flex flex-col items-center sm:items-end text-center sm:text-right gap-5 will-change-transform"
               >
-                {/* Minimalist Architectural Ledger (1px Hairlines, Bare Tabular Numerals, 1 Crisp Semantic Live Cue) */}
+                {/* Minimalist Architectural Ledger (1px Hairlines, Bare Tabular Numerals, Unified Warm Palette) */}
                 <div className="w-full max-w-[344px] 2xl:max-w-[380px] text-left">
                   <div className="pb-2.5 flex items-center justify-between gap-3 font-mono text-[11px] tracking-[0.16em] uppercase">
-                    <span className="inline-flex items-center gap-2 text-ivory/90">
-                      <span
-                        aria-hidden="true"
-                        className="size-1.5 rounded-full bg-[var(--semantic-live)] shrink-0"
-                      />
-                      <span>Aktif · Purwokerto</span>
+                    <span className="text-[#E5D0AE]">
+                      Aktif · Purwokerto
                     </span>
                     <span className="text-taupe/80 tabular-nums">01–03</span>
                   </div>
@@ -397,6 +393,27 @@ export const HomePage: React.FC<HomePageProps> = ({ introReady = true }) => {
       />
       <VelocityMarqueeBridge active={introReady} />
 
+      <SectionSeam
+        variant="editorial-notch"
+        fromColor="#2A1D16"
+        toColor="#FAF6F0"
+        tone="light"
+      />
+
+      {/* =====================================================================
+          SECTION 2 — MID-HOME ORIENTATION & SITE GUIDE (`#FAF6F0`)
+      ====================================================================== */}
+      <div id="home-fokus">
+        <PinnedCapabilitiesTrack />
+      </div>
+
+      <SectionSeam
+        variant="editorial-notch"
+        fromColor="#FAF6F0"
+        toColor="#302119"
+        tone="dark"
+      />
+
       {/* =====================================================================
           SECTION 3 — 2D GPU STICKY FOLDING DECK FOR SELECTED WORKS (`#302119`)
       ====================================================================== */}
@@ -469,29 +486,14 @@ export const HomePage: React.FC<HomePageProps> = ({ introReady = true }) => {
       </div>
 
       <SectionSeam
-        variant="atelier-ribbon"
-        fromColor="#FAF6F0"
-        toColor="#EFE6D8"
-        tone="light"
-        chapterLabel="FOKUS KEAHLIAN"
-      />
-
-      {/* =====================================================================
-          SECTION 5 — INTERACTIVE FOKUS MATRIX (`#EFE6D8`)
-      ====================================================================== */}
-      <div id="home-fokus">
-        <PinnedCapabilitiesTrack />
-      </div>
-
-      <SectionSeam
         variant="editorial-notch"
-        fromColor="#EFE6D8"
+        fromColor="#FAF6F0"
         toColor="#241914"
         tone="dark"
       />
 
       {/* =====================================================================
-          SECTION 6 — INTERACTIVE AMDZ MONOGRAM ATELIER (`#241914`)
+          SECTION 5 — INTERACTIVE AMDZ MONOGRAM ATELIER (`#241914`)
       ====================================================================== */}
       <div id="home-amdz">
         <AmdzBrandPhilosophy />

@@ -24,14 +24,12 @@ import { MarkerHighlight } from '@/components/motion/EditorialText';
 import { CalmBackdrop } from '@/components/motion/CalmBackdrop';
 import { KineticLabel } from '@/components/motion/KineticLabel';
 import { HairlineRule, Reveal } from '@/components/motion/Reveal';
-import { RollingNumber } from '@/components/motion/RollingNumber';
 import { SectionSeam } from '@/components/motion/SectionSeam';
 import { SpotlightCard } from '@/components/motion/SpotlightCard';
 import { TextReveal } from '@/components/motion/TextReveal';
 import { ParallaxFrame } from '@/components/motion/ParallaxFrame';
 import { MonogramMark } from '@/components/brand/Monogram';
 import { SmoothImage } from '@/components/ui/SmoothImage';
-import { AuditRadialChart } from '@/components/viz/AuditRadialChart';
 import { cvData, openCvModal } from '@/data/cv';
 import {
   EditorialAccordion,
@@ -47,7 +45,7 @@ const DAILY_FOCUS_ITEMS = [
   {
     code: '02',
     title: 'Uji Kualitas Aplikasi (QA)',
-    body: 'Terbiasa memeriksa tombol, alur, dan tampilan satu per satu sambil mencatat tangkapan layar bug—berangkat dari pemeriksaan 1.950 komponen ASIS Builder.',
+    body: 'Terbiasa memeriksa tombol, alur, dan tampilan satu per satu sambil mencatat tangkapan layar kendala—diasah saat ikut mengembangkan dan mengecek komponen ASIS Builder.',
   },
   {
     code: '03',
@@ -105,7 +103,7 @@ export const AboutPage: React.FC = () => {
     {
       id: 'about-internship',
       label: 'Magang Industri',
-      value: `PT Puskomedia Indonesia Kreatif — ASIS Builder (1.950 komponen diperiksa)`,
+      value: 'PT Puskomedia Indonesia Kreatif — Pengembangan ASIS Builder & UI QA',
     },
     {
       id: 'about-pkl',
@@ -280,19 +278,13 @@ export const AboutPage: React.FC = () => {
           {/* Live Status & Ketersediaan Indicator Bar paired with Direct Contact Action */}
           <Reveal variant="up" immediate delay={0.12} className="mt-8">
             <div className="surface-warm-stationery rounded-2xl p-5 sm:px-6 sm:py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5">
-              <div className="flex items-start sm:items-center gap-3 min-w-0">
-                <span
-                  aria-hidden="true"
-                  className="mt-1.5 sm:mt-0 size-1.5 rounded-full bg-[var(--semantic-live-ink)] shrink-0"
-                />
-                <div className="min-w-0 space-y-0.5">
-                  <p className="font-mono text-[9.5px] tracking-[0.18em] uppercase text-bronze">
-                    STATUS &amp; KETERSEDIAAN · {personalData.studyPeriod}
-                  </p>
-                  <p className="font-sans text-xs sm:text-sm font-medium text-espresso">
-                    {contactData.availabilityStatus}
-                  </p>
-                </div>
+              <div className="border-l-2 border-[#C29868] pl-3.5 min-w-0 space-y-0.5">
+                <p className="font-mono text-[10px] tracking-[0.18em] uppercase text-[#7A5C3E]">
+                  STATUS &amp; KETERSEDIAAN · {personalData.studyPeriod}
+                </p>
+                <p className="font-sans text-xs sm:text-sm font-medium text-espresso">
+                  {contactData.availabilityStatus}
+                </p>
               </div>
               <Link
                 to="/contact"
@@ -463,10 +455,10 @@ export const AboutPage: React.FC = () => {
                         MAGANG PUSKOMEDIA
                       </p>
                       <p className="font-serif text-xl sm:text-2xl font-light text-[#DFC8A6]">
-                        <RollingNumber value="1.950" rollOnView /> Komponen QA
+                        ASIS Builder
                       </p>
                       <p className="font-sans text-xs text-[#EAE0D0]/74">
-                        <RollingNumber value="769" rollOnView /> lolos · <RollingNumber value="1.181" rollOnView /> catatan
+                        Pengembangan templat &amp; UI QA
                       </p>
                     </div>
 
@@ -482,8 +474,6 @@ export const AboutPage: React.FC = () => {
                       </p>
                     </div>
                   </div>
-
-                  <AuditRadialChart variant="compact" />
 
                   <div className="pt-4 border-t border-[#DFC8A6]/15 flex flex-wrap items-center justify-between gap-3">
                     <span className="font-sans text-xs sm:text-sm text-[#EAE0D0]/78">

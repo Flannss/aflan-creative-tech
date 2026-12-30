@@ -88,7 +88,7 @@ export const cvData = {
     portfolioUrl: personalData.siteUrl,
   },
   profileSummary:
-    'Mahasiswa S1 Teknologi Informasi (TI24A, Semester 5) Universitas Amikom Purwokerto yang terbiasa membangun antarmuka web modern dan menguji kualitas produk secara langsung. Berpengalaman mengaudit 1.950 komponen ASIS Builder di PT Puskomedia, menjadi Developer di Satu Ruang Creative, dan mengoordinasi Bidang Kaderisasi HMPSTI.',
+    'Mahasiswa S1 Teknologi Informasi (TI24A, Semester 5) Universitas Amikom Purwokerto yang terbiasa membangun antarmuka web modern dan menguji kualitas produk secara langsung. Berpengalaman menjalani magang pengembangan ASIS Builder di PT Puskomedia, menjadi Developer di Satu Ruang Creative, dan mengoordinasi Bidang Kaderisasi HMPSTI.',
   education: [
     {
       id: 'edu-amikom',
@@ -153,12 +153,12 @@ export const cvData = {
   experience: [
     {
       id: 'exp-puskomedia',
-      role: 'Programmer Intern · Software QA',
+      role: 'Programmer Intern · Pengembangan Builder & UI QA',
       organization: 'PT Puskomedia Indonesia Kreatif',
       period: 'Magang Kampus Berdampak',
       highlights: [
-        'Merancang alur templat halaman (profil, kabar, kontak, lembaga) dan pengisian otomatis data akun lembaga pada ASIS Builder (Laravel, PHP, Tailwind CSS, Alpine.js).',
-        'Mengaudit 1.950 komponen ASIS Builder: 769 lolos standar produksi (39,4%) dan 1.181 catatan perbaikan terdokumentasi lengkap dengan bukti visual untuk tim pengembang.',
+        'Ikut merancang alur penerapan templat halaman (profil, kabar, kontak, lembaga) dan pengisian otomatis data akun lembaga pada ASIS Builder (Laravel, PHP, Tailwind CSS, Alpine.js).',
+        'Melakukan penyesuaian responsivitas lintas perangkat serta pengecekan kestabilan komponen builder secara sistematis beserta dokumentasi temuan visual untuk tim pengembang.',
       ],
     },
     {
@@ -241,6 +241,6 @@ export function buildCvPlainSummary(): string {
     '',
     profileSummary,
     '',
-    'Sorotan Utama: Magang PT Puskomedia (ASIS Builder · Audit QA 1.950 komponen, 769 lolos standar, 1.181 catatan perbaikan), Developer Satu Ruang Creative, Kepala Bidang Kaderisasi HMPSTI (Periode 2026/2027), Cisco CCNA (Juli 2026), Publikasi JPMBA Vol. 3 No. 11 (2026).',
+    'Sorotan Utama: Magang PT Puskomedia (Pengembangan ASIS Builder & UI QA), Developer Satu Ruang Creative, Kepala Bidang Kaderisasi HMPSTI (Periode 2026/2027), Cisco CCNA (Juli 2026), Publikasi JPMBA Vol. 3 No. 11 (2026).',
   ].join('\n');
 }

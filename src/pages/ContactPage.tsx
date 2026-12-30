@@ -452,11 +452,7 @@ export const ContactPage: React.FC = () => {
               className="w-full max-w-full min-w-0 rounded-2xl bg-[#33241C] border border-[#453227] p-5 sm:p-6 space-y-4"
             >
               <div className="relative z-10 flex items-center justify-between gap-3 pb-3 border-b border-champagne/15">
-                <span className="inline-flex items-center gap-2 text-[10px] md:text-xs font-mono uppercase tracking-[0.15em] whitespace-nowrap text-champagne">
-                  <span
-                    aria-hidden="true"
-                    className="size-1.5 rounded-full bg-[var(--semantic-live)] shrink-0"
-                  />
+                <span className="text-[10px] md:text-xs font-mono uppercase tracking-[0.15em] whitespace-nowrap text-champagne">
                   KETERSEDIAAN
                 </span>
                 <span className="text-[10px] md:text-xs font-mono uppercase tracking-[0.15em] whitespace-nowrap text-taupe tabular-nums">
@@ -818,14 +814,14 @@ export const ContactPage: React.FC = () => {
                       aria-describedby={errors.name ? 'contact-name-error' : undefined}
                       placeholder="Nama lengkapmu"
                       className={`w-full px-4 py-3 rounded-lg bg-[#FDFBF7] border-b-2 border-x border-t text-espresso text-sm md:text-base placeholder:text-espresso/42 focus:border-[#8A6D4B] focus:bg-[#FFFDF9] focus:outline-hidden transition-colors ${
-                        errors.name ? 'border-[var(--semantic-nda-ink)]' : 'border-espresso/15 border-b-[#8A6D4B]/45'
+                        errors.name ? 'border-[#7A3528]' : 'border-espresso/15 border-b-[#8A6D4B]/45'
                       }`}
                     />
                     {errors.name && (
                       <p
                         id="contact-name-error"
                         role="alert"
-                        className="mt-1.5 font-sans text-xs font-medium text-[var(--semantic-nda-ink)] border-l-2 border-[var(--semantic-nda-ink)] pl-2.5"
+                        className="mt-1.5 font-sans text-xs font-medium text-[#7A3528] border-l-2 border-[#7A3528] pl-2.5"
                       >
                         {errors.name}
                       </p>
@@ -856,14 +852,14 @@ export const ContactPage: React.FC = () => {
                       aria-describedby={errors.email ? 'contact-email-error' : undefined}
                       placeholder="nama@domain.com"
                       className={`w-full px-4 py-3 rounded-lg bg-[#FDFBF7] border-b-2 border-x border-t text-espresso text-sm md:text-base placeholder:text-espresso/42 focus:border-[#8A6D4B] focus:bg-[#FFFDF9] focus:outline-hidden transition-colors ${
-                        errors.email ? 'border-[var(--semantic-nda-ink)]' : 'border-espresso/15 border-b-[#8A6D4B]/45'
+                        errors.email ? 'border-[#7A3528]' : 'border-espresso/15 border-b-[#8A6D4B]/45'
                       }`}
                     />
                     {errors.email && (
                       <p
                         id="contact-email-error"
                         role="alert"
-                        className="mt-1.5 font-sans text-xs font-medium text-[var(--semantic-nda-ink)] border-l-2 border-[var(--semantic-nda-ink)] pl-2.5"
+                        className="mt-1.5 font-sans text-xs font-medium text-[#7A3528] border-l-2 border-[#7A3528] pl-2.5"
                       >
                         {errors.email}
                       </p>
@@ -896,14 +892,14 @@ export const ContactPage: React.FC = () => {
                     aria-describedby={errors.subject ? 'contact-subject-error' : undefined}
                     placeholder="Tulis subjek atau pilih topik cepat di atas"
                     className={`w-full px-4 py-3 rounded-lg bg-[#FDFBF7] border-b-2 border-x border-t text-espresso text-sm md:text-base placeholder:text-espresso/42 focus:border-[#8A6D4B] focus:bg-[#FFFDF9] focus:outline-hidden transition-colors ${
-                      errors.subject ? 'border-[var(--semantic-nda-ink)]' : 'border-espresso/15 border-b-[#8A6D4B]/45'
+                      errors.subject ? 'border-[#7A3528]' : 'border-espresso/15 border-b-[#8A6D4B]/45'
                     }`}
                   />
                   {errors.subject && (
                     <p
                       id="contact-subject-error"
                       role="alert"
-                      className="font-sans text-xs font-medium text-[var(--semantic-nda-ink)] border-l-2 border-[var(--semantic-nda-ink)] pl-2.5"
+                      className="font-sans text-xs font-medium text-[#7A3528] border-l-2 border-[#7A3528] pl-2.5"
                     >
                       {errors.subject}
                     </p>
@@ -937,14 +933,14 @@ export const ContactPage: React.FC = () => {
                     }
                     placeholder="Ceritakan singkat kebutuhan proyek, QA, magang, atau hal yang ingin didiskusikan..."
                     className={`w-full px-4 py-3 rounded-lg bg-[#FDFBF7] border-b-2 border-x border-t text-espresso text-sm md:text-base placeholder:text-espresso/42 focus:border-[#8A6D4B] focus:bg-[#FFFDF9] focus:outline-hidden resize-y transition-colors ${
-                      errors.message ? 'border-[var(--semantic-nda-ink)]' : 'border-espresso/15 border-b-[#8A6D4B]/45'
+                      errors.message ? 'border-[#7A3528]' : 'border-espresso/15 border-b-[#8A6D4B]/45'
                     }`}
                   />
                   {errors.message && (
                     <p
                       id="contact-message-error"
                       role="alert"
-                      className="mt-1.5 font-sans text-xs font-medium text-[var(--semantic-nda-ink)] border-l-2 border-[var(--semantic-nda-ink)] pl-2.5"
+                      className="mt-1.5 font-sans text-xs font-medium text-[#7A3528] border-l-2 border-[#7A3528] pl-2.5"
                     >
                       {errors.message}
                     </p>
@@ -1053,7 +1049,7 @@ export const ContactPage: React.FC = () => {
                     <span
                       className={`font-mono text-[10px] tracking-[0.14em] uppercase ${
                         values.message.trim().length >= 5
-                          ? 'text-[var(--semantic-live-ink)] font-medium'
+                          ? 'text-espresso font-medium'
                           : 'text-bronze/80'
                       }`}
                     >
