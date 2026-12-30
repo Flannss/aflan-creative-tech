@@ -4,12 +4,14 @@ import { Command, Play, Search, Sparkles } from 'lucide-react';
 import { EASE_LUXURY } from '@/utils/motion';
 
 const MINI_ROUTES = [
-  { id: 'home', code: '01', label: 'Home', title: 'Beranda Editorial', tone: 'dark' as const },
-  { id: 'journey', code: '03', label: 'Journey', title: 'Linimasa & Proker', tone: 'light' as const },
-  { id: 'projects', code: '05', label: 'Projects', title: 'Karya Pilihan', tone: 'dark' as const },
-  { id: 'lab', code: '06', label: 'Lab', title: 'Arsitektur Interaktif', tone: 'dark' as const },
-  { id: 'honors', code: '08', label: 'Honors', title: 'Sertifikat & Jurnal', tone: 'light' as const },
+  { id: 'home', code: '01', label: 'Home', title: 'Beranda Editorial', tone: 'dark' as const, mode: 'strips' as const, modeLabel: 'Collapsing Strips' },
+  { id: 'about', code: '02', label: 'About', title: 'Profil & Prinsip', tone: 'light' as const, mode: 'veil' as const, modeLabel: 'Editorial Veil' },
+  { id: 'projects', code: '05', label: 'Projects', title: 'Karya Pilihan', tone: 'dark' as const, mode: 'strips' as const, modeLabel: 'Collapsing Strips' },
+  { id: 'lab', code: '06', label: 'Lab', title: 'Arsitektur Interaktif', tone: 'dark' as const, mode: 'shutter' as const, modeLabel: 'Split Shutter' },
+  { id: 'honors', code: '08', label: 'Honors', title: 'Sertifikat & Jurnal', tone: 'light' as const, mode: 'strips' as const, modeLabel: 'Collapsing Strips' },
 ] as const;
+
+const MINI_STRIP_INDICES = [0, 1, 2, 3, 4] as const;
 
 const BUBBLE_SPRING = {
   type: 'spring' as const,
@@ -181,8 +183,55 @@ export const LabNavigationExhibit: React.FC = () => {
               </label>
             </div>
 
-            {/* Simulated Direction-Aware Atelier Silk Veil Inside Mini Viewport */}
-            {!prefersReducedMotion && sweepKey > 0 && (
+            {/* Simulated Route-Matched Architectural Transitions Inside Mini Viewport */}
+            {!prefersReducedMotion && sweepKey > 0 && activeRoute.mode === 'strips' && (
+              <div
+                key={`mini-strips-${sweepKey}`}
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 z-20 grid grid-cols-5 overflow-hidden"
+              >
+                {MINI_STRIP_INDICES.map((i) => {
+                  const order = sweepDir === 1 ? i : MINI_STRIP_INDICES.length - 1 - i;
+                  return (
+                    <motion.span
+                      key={`mini-strip-${sweepKey}-${i}`}
+                      initial={{ y: '0%' }}
+                      animate={{ y: ['0%', '0%', sweepDir === 1 ? '-105%' : '105%'] }}
+                      transition={{
+                        duration: 0.34,
+                        delay: order * 0.028,
+                        times: [0, 0.22, 1],
+                        ease: EASE_LUXURY,
+                      }}
+                      className="block h-full w-full bg-[#241914] border-r border-[#E5D0AE]/18 last:border-r-0"
+                    />
+                  );
+                })}
+              </div>
+            )}
+
+            {!prefersReducedMotion && sweepKey > 0 && activeRoute.mode === 'shutter' && (
+              <div
+                key={`mini-shutter-${sweepKey}`}
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 z-20 overflow-hidden"
+              >
+                <motion.div
+                  initial={{ y: '0%' }}
+                  animate={{ y: ['0%', '0%', '-105%'] }}
+                  transition={{ duration: 0.36, times: [0, 0.24, 1], ease: EASE_LUXURY }}
+                  className="absolute top-0 inset-x-0 h-1/2 bg-[#241914] border-b border-[#E5D0AE]/55"
+                />
+                <motion.div
+                  initial={{ y: '0%' }}
+                  animate={{ y: ['0%', '0%', '105%'] }}
+                  transition={{ duration: 0.36, times: [0, 0.24, 1], ease: EASE_LUXURY }}
+                  className="absolute bottom-0 inset-x-0 h-1/2 bg-[#241914] border-t border-[#E5D0AE]/55"
+                />
+              </div>
+            )}
+
+            {!prefersReducedMotion && sweepKey > 0 && activeRoute.mode === 'veil' && (
               <motion.div
                 key={`mini-veil-${sweepKey}`}
                 aria-hidden="true"
@@ -191,29 +240,14 @@ export const LabNavigationExhibit: React.FC = () => {
                   y: ['0%', '0%', sweepDir === 1 ? '-105%' : '105%'],
                   opacity: [0.98, 0.98, 0.92],
                 }}
-                transition={{ duration: 0.31, times: [0, 0.24, 1], ease: EASE_LUXURY }}
+                transition={{ duration: 0.34, times: [0, 0.24, 1], ease: EASE_LUXURY }}
                 className="pointer-events-none absolute inset-0 z-20 bg-[#241914] overflow-hidden flex flex-col items-center justify-center gap-1.5"
               >
-                <motion.span
-                  initial={{ x: sweepDir === 1 ? '-60%' : '60%', opacity: 0 }}
-                  animate={{ x: sweepDir === 1 ? '65%' : '-65%', opacity: [0, 0.55, 0] }}
-                  transition={{ duration: 0.3, ease: EASE_LUXURY }}
-                  style={{
-                    background:
-                      'linear-gradient(108deg, transparent 0%, rgba(229,208,174,0.14) 50%, transparent 100%)',
-                  }}
-                  className="pointer-events-none absolute inset-y-0 w-2/3 skew-x-[-16deg]"
-                />
                 <span className="relative z-10 font-mono text-[10px] tracking-[0.26em] uppercase text-[#E5D0AE]">
                   {sweepDir === 1 ? '' : '← '}
                   {activeRoute.code} · {activeRoute.label}
                 </span>
                 <span className="relative z-10 w-12 h-px bg-[#C29868]" />
-                <span
-                  className={`absolute inset-x-0 h-[1.5px] bg-[#E5D0AE]/80 ${
-                    sweepDir === 1 ? 'bottom-0' : 'top-0'
-                  }`}
-                />
               </motion.div>
             )}
           </div>
@@ -267,7 +301,7 @@ export const LabNavigationExhibit: React.FC = () => {
 
           <div className="rounded-2xl border border-[#E5D0AE]/16 bg-[#241914]/90 p-4 space-y-2.5">
             <div className="flex flex-wrap gap-1.5">
-              {['Native 120 FPS', 'Konstan 72px', '0 Reflow Scroll', '310ms Peka-Arah'].map(
+              {['Collapsing Strips', 'Split Shutter', 'Editorial Veil', 'Native 120 FPS'].map(
                 (chip) => (
                   <span
                     key={chip}
@@ -279,7 +313,7 @@ export const LabNavigationExhibit: React.FC = () => {
               )}
             </div>
             <p className="font-sans text-xs text-[#EFE6D8]/80 leading-relaxed">
-              Gulir sepenuhnya dijalankan di compositor GPU browser tanpa wheel-hijacking, offset seksi di-cache via ResizeObserver, dan transisi tirai 310ms membedakan arah masuk dan kembali dengan bersih.
+              Setiap rute memakai transisi peka-arah yang serasi—5 strip vertikal bertahap untuk karya/cerita, tirai belah horizontal untuk Lab &amp; Games, serta tirai lembut untuk halaman profil, tetap dengan scroll native 120 FPS.
             </p>
           </div>
         </div>

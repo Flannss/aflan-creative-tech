@@ -238,6 +238,36 @@ export const LabMotionScrollExhibit: React.FC = () => {
             SEKSI BAWAH · #FAF6F0 (PORCELAIN IVORY)
           </div>
         </div>
+
+        {/* Scroll-Reactive Craft Architecture Notes */}
+        <div className="pt-2 grid grid-cols-1 sm:grid-cols-3 gap-3">
+          {[
+            {
+              title: 'VelocitySkewFrame (±1,35°)',
+              detail: 'Kemiringan mikro berbasis kecepatan gulir native yang kembali lembut ke 0° lewat spring GPU.',
+            },
+            {
+              title: 'Cards Fan Out',
+              detail: 'Kartu indeks 5 area di Home meluruskan sudut ±2,4° → 0° secara bertahap saat masuk viewport.',
+            },
+            {
+              title: 'Native Compositor Scroll',
+              detail: 'Bebas wheel-hijacking & layout thrash agar gulir tetap konsisten di layar 60–144Hz maupun sentuh.',
+            },
+          ].map((note) => (
+            <div
+              key={note.title}
+              className="border-t border-[#E5D0AE]/18 pt-2.5 space-y-1"
+            >
+              <p className="font-mono text-[10px] tracking-[0.14em] uppercase text-[#E5D0AE]">
+                {note.title}
+              </p>
+              <p className="font-sans text-[11px] text-[#EFE6D8]/76 leading-relaxed">
+                {note.detail}
+              </p>
+            </div>
+          ))}
+        </div>
       </div>
     </div>
   );

@@ -71,16 +71,17 @@ function getRouteOrderIndex(pathname: string): number {
 
 function getRouteKind(pathname: string): RouteTransitionKind {
   if (
-    pathname === '/projects' ||
-    pathname.startsWith('/projects/') ||
     pathname === '/lab' ||
     pathname === '/creative-lab' ||
     pathname === '/games' ||
     pathname === '/gallery'
   ) {
-    return 'showcase';
+    return 'shutter';
   }
-  return 'editorial';
+  if (pathname === '/about' || pathname === '/skills' || pathname === '/contact') {
+    return 'veil';
+  }
+  return 'strips';
 }
 
 function getProjectSlugIndex(pathname: string): number {
@@ -238,6 +239,7 @@ const AppRoutes: React.FC<{ introReady: boolean }> = ({ introReady }) => {
       <RouteSweepIndicator
         transitionId={navTrack.count}
         direction={navTrack.dir}
+        kind={routeKind}
         targetTone={LIGHT_SWEEP_ROUTES.has(location.pathname) ? 'light' : 'dark'}
         routeCode={routeWhisper.code}
         routeLabel={routeWhisper.label}

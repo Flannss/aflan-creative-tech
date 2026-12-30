@@ -44,9 +44,9 @@ export const SPRING_TACTILE = {
 /**
  * Calibrated editorial reveal duration matching 60-120Hz cadence.
  */
-export const MOTION_DURATION = 0.38;
+export const MOTION_DURATION = 0.42;
 
-export type RouteTransitionKind = 'editorial' | 'showcase';
+export type RouteTransitionKind = 'strips' | 'shutter' | 'veil';
 
 export interface PageTransitionCustom {
   direction: 1 | -1;
@@ -56,14 +56,14 @@ export interface PageTransitionCustom {
 export const biDirectionalPageVariants: Variants = {
   initial: (custom?: PageTransitionCustom) => ({
     opacity: 0,
-    y: custom?.direction === -1 ? -12 : 14,
+    y: custom?.direction === -1 ? -10 : 12,
   }),
   animate: {
     opacity: 1,
     y: 0,
     transition: {
-      duration: 0.32,
-      delay: 0.08,
+      duration: 0.34,
+      delay: 0.09,
       ease: [0.22, 1, 0.36, 1],
     },
   },
@@ -78,6 +78,6 @@ export const biDirectionalPageVariants: Variants = {
 
 export const reducedPageVariants: Variants = {
   initial: { opacity: 0 },
-  animate: { opacity: 1, transition: { duration: 0.1 } },
-  exit: { opacity: 0, transition: { duration: 0.08 } },
+  animate: { opacity: 1, transition: { duration: 0.18 } },
+  exit: { opacity: 0, transition: { duration: 0.12 } },
 };

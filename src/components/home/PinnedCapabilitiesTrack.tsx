@@ -1,75 +1,74 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
+import { motion, useReducedMotion } from 'framer-motion';
 import { ArrowRight, ArrowUpRight, FileText } from 'lucide-react';
 import { openCvModal } from '@/data/cv';
 import { HairlineRule, Reveal } from '@/components/motion/Reveal';
+import { EASE_LUXURY } from '@/utils/motion';
 import { prefetchRoute } from '@/utils/routePrefetch';
 
 interface SiteGuideItem {
   index: string;
   label: string;
-  routeHint: string;
+  shortNote: string;
   description: string;
   to: string;
-  secondaryTo?: string;
-  secondaryLabel?: string;
 }
 
 const SITE_GUIDE_ITEMS: readonly SiteGuideItem[] = [
   {
     index: '01',
     label: 'Karya & Studi Kasus',
-    routeHint: '/projects',
+    shortNote: '/projects',
     description:
-      'Proyek web, aplikasi mobile, kolaborasi studio tim, dan catatan jujur soal proses pembuatannya.',
+      'Proyek web, aplikasi mobile, studio tim, dan catatan jujur proses pembuatannya.',
     to: '/projects',
   },
   {
     index: '02',
     label: 'Perjalanan & Tim',
-    routeHint: '/journey',
+    shortNote: '/journey',
     description:
-      'Urutan kuliah di Amikom, magang di PT Puskomedia, kegiatan Kaderisasi HMPSTI, dan tim Satu Ruang Creative.',
+      'Kuliah Amikom, magang PT Puskomedia, Kaderisasi HMPSTI, dan tim Satu Ruang.',
     to: '/journey',
   },
   {
     index: '03',
     label: 'Keahlian & Arsip',
-    routeHint: '/skills · /achievements',
+    shortNote: '/skills · /honors',
     description:
-      'Alat yang benar-benar dipakai sehari-hari beserta sertifikat CCNA, magang, organisasi, dan publikasi PDF asli.',
+      'Alat harian yang dipakai langsung beserta sertifikat CCNA, magang, dan PDF jurnal.',
     to: '/skills',
-    secondaryTo: '/achievements',
-    secondaryLabel: 'Buka Arsip PDF',
   },
   {
     index: '04',
     label: 'Creative Lab',
-    routeHint: '/lab',
+    shortNote: '/lab',
     description:
-      'Ruang bedah fitur, sistem warna, tipografi, kursor, dan animasi yang berjalan langsung di website ini.',
+      'Ruang bedah fitur, tipografi, kursor, transisi, dan kanvas 120 FPS di web ini.',
     to: '/lab',
   },
   {
     index: '05',
-    label: 'Selingan Ringan',
-    routeHint: '/games',
+    label: 'Selingan Games',
+    shortNote: '/games',
     description:
-      'Lima mini-game browser buatan sendiri sebagai latihan logika interaksi, refleks, dan kanvas 2D ringan.',
+      'Lima mini-game browser ringan sebagai latihan logika interaksi dan kanvas 2D.',
     to: '/games',
   },
 ] as const;
 
+const FAN_ROTATIONS = [-2.4, -1.2, 0, 1.2, 2.4] as const;
+const FAN_OFFSETS_X = [14, 7, 0, -7, -14] as const;
+
 /**
  * Mid-Home Editorial Orientation Band ("Tentang Web Ini & Apa Saja di Dalamnya"):
- * - Positioned directly after Home Hero & Marquee so visitors immediately understand
- *   why AFLAN DOSSIER exists and what 5 sections live inside—zero heavy cards or metric billboards.
- * - Clean 1px Warm Bronze hairlines on Porcelain Ivory (`#FAF6F0`), 4px/8px grid spacing,
- *   and subtle GPU hover feedback with stationary hitboxes (zero hover jitter).
+ * - Tight asymmetric header with hand-drawn SVG ink-pen underline beneath a key phrase.
+ * - Balanced 5-column `Cards Fan Out` editorial index strip (`grid-cols-1 sm:grid-cols-2 lg:grid-cols-5`)
+ *   with uniform internal rhythm, zero awkward row-2 vertical voids, and stationary hover hitboxes.
  */
 export const PinnedCapabilitiesTrack: React.FC = () => {
-  const topRow = SITE_GUIDE_ITEMS.slice(0, 2);
-  const bottomRow = SITE_GUIDE_ITEMS.slice(2);
+  const prefersReducedMotion = useReducedMotion();
 
   return (
     <section
@@ -79,8 +78,8 @@ export const PinnedCapabilitiesTrack: React.FC = () => {
       className="relative bg-[#FAF6F0] text-[#241914] py-16 sm:py-20 lg:py-24 px-5 sm:px-8 lg:px-10 2xl:px-12 overflow-x-clip"
     >
       <div className="relative z-10 max-w-[1280px] 2xl:max-w-[1400px] mx-auto space-y-10 sm:space-y-12">
-        {/* Top Asymmetric Rollwake-Inspired Split Introduction */}
-        <div className="space-y-6">
+        {/* Tight Editorial Header */}
+        <div className="space-y-5">
           <Reveal variant="up" className="flex flex-wrap items-center justify-between gap-3">
             <span className="font-mono text-[11px] tracking-[0.2em] uppercase text-[#7A5C3E] font-medium">
               TENTANG WEB INI · PENGANTAR SINGKAT
@@ -93,31 +92,49 @@ export const PinnedCapabilitiesTrack: React.FC = () => {
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-12 pt-2 items-end">
             <Reveal variant="clip-up" className="lg:col-span-6">
-              <h2 className="font-serif text-3xl sm:text-4xl lg:text-[2.75rem] font-light leading-[1.12] tracking-tight text-[#241914]">
-                Ruang catatan untuk karya,{' '}
-                <span className="italic text-metallic-bronze">
-                  proses belajar, dan eksperimen web.
+              <h2 className="font-serif text-3xl sm:text-4xl lg:text-[2.65rem] font-light leading-[1.14] tracking-tight text-[#241914]">
+                Ruang catatan untuk karya, proses belajar, dan{' '}
+                <span className="relative inline-block italic text-metallic-bronze pb-1">
+                  <span>eksperimen web.</span>
+                  {/* Delicate Hand-Drawn SVG Ink-Pen Underline (`pathLength: 0 -> 1`) */}
+                  <svg
+                    aria-hidden="true"
+                    viewBox="0 0 240 14"
+                    fill="none"
+                    preserveAspectRatio="none"
+                    className="pointer-events-none absolute left-0 right-0 -bottom-0.5 w-full h-3 overflow-visible"
+                  >
+                    <motion.path
+                      d="M 2 9.5 Q 68 3.2, 134 7.8 T 238 5.2"
+                      stroke="#C29868"
+                      strokeWidth="1.65"
+                      strokeLinecap="round"
+                      initial={prefersReducedMotion ? false : { pathLength: 0, opacity: 0 }}
+                      whileInView={{ pathLength: 1, opacity: 0.9 }}
+                      viewport={{ once: true, amount: 'some' }}
+                      transition={{ duration: 0.72, delay: 0.14, ease: EASE_LUXURY }}
+                    />
+                  </svg>
                 </span>
               </h2>
             </Reveal>
 
-            <Reveal variant="up" delay={0.08} className="lg:col-span-6 space-y-5">
-              <p className="font-sans text-[15px] sm:text-base text-[#302119]/86 leading-[1.72] max-w-[60ch]">
-                Situs ini saya susun bukan hanya untuk memajang hasil akhir, tapi sebagai
-                tempat yang rapi untuk merangkum proyek nyata, cerita magang, kerja bareng
-                tim, sampai eksperimen kecil di browser. Jadi siapa pun yang mampir—baik
-                perekrut, calon klien, maupun teman satu bidang—bisa langsung melihat apa
-                yang sedang saya kerjakan tanpa perlu menebak-nebak.
+            <Reveal variant="up" delay={0.08} className="lg:col-span-6 space-y-4">
+              <p className="font-sans text-[15px] sm:text-base text-[#302119]/86 leading-[1.7] max-w-[58ch]">
+                Website ini dibuat untuk merangkum proyek nyata, pengalaman magang, kerja
+                tim, sampai eksperimen kecil antarmuka di satu tempat yang terbuka dan mudah
+                dibaca. Siapa pun yang berkunjung bisa langsung melihat proses dan hasilnya
+                tanpa perlu menebak-nebak.
               </p>
 
-              <div className="flex flex-wrap items-center gap-4 pt-1">
+              <div className="flex flex-wrap items-center gap-x-5 gap-y-2 pt-1">
                 <Link
                   to="/about"
                   data-cursor-label="Lihat"
                   onMouseEnter={() => prefetchRoute('/about')}
                   onFocus={() => prefetchRoute('/about')}
                   onTouchStart={() => prefetchRoute('/about')}
-                  className="group inline-flex items-center gap-2 min-h-[44px] font-mono text-xs tracking-[0.16em] uppercase font-medium text-[#241914] hover:text-[#7A5C3E] transition-colors"
+                  className="group inline-flex items-center gap-1.5 min-h-[44px] font-mono text-[11px] tracking-[0.16em] uppercase font-medium text-[#241914] hover:text-[#7A5C3E] transition-colors"
                 >
                   <span className="border-b border-[#7A5C3E]/55 pb-0.5 group-hover:border-[#241914] transition-colors">
                     Kenal Lebih Dekat
@@ -128,69 +145,71 @@ export const PinnedCapabilitiesTrack: React.FC = () => {
                   />
                 </Link>
 
-                <span aria-hidden="true" className="h-4 w-px bg-[#7A5C3E]/28" />
-
                 <button
                   type="button"
                   onClick={openCvModal}
                   data-cursor-label="CV"
-                  className="inline-flex items-center gap-1.5 min-h-[44px] font-mono text-xs tracking-[0.16em] uppercase text-[#7A5C3E] hover:text-[#241914] transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1.5 min-h-[44px] font-mono text-[11px] tracking-[0.16em] uppercase text-[#7A5C3E] hover:text-[#241914] transition-colors cursor-pointer"
                 >
                   <FileText className="size-3.5" aria-hidden="true" />
-                  <span>Lihat CV (PDF)</span>
+                  <span>Lihat CV PDF</span>
                 </button>
+
+                <Link
+                  to="/achievements"
+                  data-cursor-label="Arsip"
+                  onMouseEnter={() => prefetchRoute('/achievements')}
+                  onFocus={() => prefetchRoute('/achievements')}
+                  onTouchStart={() => prefetchRoute('/achievements')}
+                  className="inline-flex items-center gap-1 min-h-[44px] font-mono text-[11px] tracking-[0.16em] uppercase text-[#7A5C3E] hover:text-[#241914] transition-colors"
+                >
+                  <span>Arsip Sertifikat</span>
+                  <ArrowUpRight className="size-3.5" aria-hidden="true" />
+                </Link>
               </div>
             </Reveal>
           </div>
         </div>
 
-        {/* Structured Interactive Site Map Strip ("Apa Saja yang Ada di Sini?") */}
-        <Reveal variant="scale-settle" className="space-y-4">
-          <p className="font-mono text-[11px] tracking-[0.18em] uppercase text-[#7A5C3E]">
-            APA SAJA YANG ADA DI SINI?
-          </p>
+        {/* Balanced 5-Column Cards Fan Out Strip ("Apa Saja yang Ada di Sini?") */}
+        <div className="space-y-4">
+          <div className="flex items-center justify-between gap-3">
+            <p className="font-mono text-[11px] tracking-[0.18em] uppercase text-[#7A5C3E]">
+              APA SAJA YANG ADA DI SINI?
+            </p>
+            <span className="hidden sm:inline font-mono text-[10px] tracking-[0.14em] uppercase text-[#8A6D4B]">
+              PILIH HALAMAN UNTUK MULAI
+            </span>
+          </div>
 
-          <div className="border-y border-[#7A5C3E]/24 divide-y divide-[#7A5C3E]/18">
-            {/* Top Row: 2 Primary Destinations */}
-            <div className="grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-[#7A5C3E]/18">
-              {topRow.map((item) => (
-                <Link
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 border-y border-[#7A5C3E]/24 divide-y sm:divide-y-0 lg:divide-x divide-[#7A5C3E]/16 items-stretch">
+            {SITE_GUIDE_ITEMS.map((item, idx) => {
+              const isLastOddSm = idx === SITE_GUIDE_ITEMS.length - 1;
+              return (
+                <motion.div
                   key={item.index}
-                  to={item.to}
-                  data-cursor-label="Buka ↗"
-                  onMouseEnter={() => prefetchRoute(item.to)}
-                  onFocus={() => prefetchRoute(item.to)}
-                  onTouchStart={() => prefetchRoute(item.to)}
-                  className="group relative flex flex-col justify-between gap-5 p-6 sm:p-8 hover:bg-[#EFE6D8]/65 transition-colors duration-200 min-w-0"
-                >
-                  <div className="flex items-center justify-between gap-3 font-mono text-[11px] tracking-[0.16em] uppercase">
-                    <span className="text-[#7A5C3E] tabular-nums">
-                      {item.index} · {item.routeHint}
-                    </span>
-                    <ArrowUpRight
-                      className="size-4 shrink-0 text-[#7A5C3E] group-hover:text-[#241914] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform duration-200"
-                      aria-hidden="true"
-                    />
-                  </div>
-
-                  <div className="space-y-2 min-w-0">
-                    <h3 className="font-serif text-2xl sm:text-[1.65rem] font-normal text-[#241914] group-hover:text-[#302119] leading-snug">
-                      {item.label}
-                    </h3>
-                    <p className="font-sans text-sm sm:text-[15px] text-[#302119]/80 leading-[1.65] max-w-[48ch]">
-                      {item.description}
-                    </p>
-                  </div>
-                </Link>
-              ))}
-            </div>
-
-            {/* Bottom Row: 3 Exploration Destinations */}
-            <div className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-[#7A5C3E]/18">
-              {bottomRow.map((item) => (
-                <div
-                  key={item.index}
-                  className="group relative flex flex-col justify-between gap-4 p-6 sm:p-7 hover:bg-[#EFE6D8]/65 transition-colors duration-200 min-w-0"
+                  initial={
+                    prefersReducedMotion
+                      ? false
+                      : {
+                          opacity: 0,
+                          y: 16,
+                          x: FAN_OFFSETS_X[idx],
+                          rotate: FAN_ROTATIONS[idx],
+                        }
+                  }
+                  whileInView={{ opacity: 1, y: 0, x: 0, rotate: 0 }}
+                  viewport={{ once: true, amount: 'some' }}
+                  transition={{
+                    duration: prefersReducedMotion ? 0 : 0.46,
+                    delay: prefersReducedMotion ? 0 : idx * 0.055,
+                    ease: EASE_LUXURY,
+                  }}
+                  className={`min-w-0 flex will-change-transform ${
+                    isLastOddSm ? 'sm:col-span-2 lg:col-span-1' : ''
+                  } sm:border-b sm:border-[#7A5C3E]/16 lg:border-b-0 ${
+                    idx % 2 === 1 ? 'sm:border-l sm:border-[#7A5C3E]/16 lg:border-l-0' : ''
+                  }`}
                 >
                   <Link
                     to={item.to}
@@ -198,50 +217,38 @@ export const PinnedCapabilitiesTrack: React.FC = () => {
                     onMouseEnter={() => prefetchRoute(item.to)}
                     onFocus={() => prefetchRoute(item.to)}
                     onTouchStart={() => prefetchRoute(item.to)}
-                    className="flex-1 flex flex-col justify-between gap-4 min-w-0"
+                    className="group relative flex-1 flex flex-col justify-between gap-5 p-5 sm:p-6 min-h-[188px] lg:min-h-[228px] hover:bg-[#EFE6D8]/70 transition-colors duration-200 min-w-0"
                   >
-                    <div className="flex items-center justify-between gap-2 font-mono text-[11px] tracking-[0.15em] uppercase">
-                      <span className="text-[#7A5C3E] tabular-nums truncate">
-                        {item.index} · {item.routeHint}
-                      </span>
-                      <ArrowUpRight
-                        className="size-4 shrink-0 text-[#7A5C3E] group-hover:text-[#241914] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform duration-200"
-                        aria-hidden="true"
-                      />
-                    </div>
+                    <div className="space-y-3 min-w-0">
+                      <div className="flex items-center justify-between gap-2 font-mono text-[10.5px] tracking-[0.15em] uppercase text-[#7A5C3E] tabular-nums">
+                        <span>{item.index}</span>
+                        <span className="text-[9.5px] text-[#8A6D4B] truncate">
+                          {item.shortNote}
+                        </span>
+                      </div>
 
-                    <div className="space-y-2 min-w-0">
-                      <h3 className="font-serif text-xl sm:text-2xl font-normal text-[#241914] leading-snug">
+                      <h3 className="font-serif text-xl sm:text-[1.35rem] font-normal text-[#241914] leading-snug">
                         {item.label}
                       </h3>
-                      <p className="font-sans text-sm text-[#302119]/80 leading-[1.65]">
+
+                      <p className="font-sans text-[13.5px] text-[#302119]/80 leading-[1.6]">
                         {item.description}
                       </p>
                     </div>
-                  </Link>
 
-                  {item.secondaryTo && item.secondaryLabel && (
-                    <div className="pt-3 border-t border-[#7A5C3E]/16">
-                      <Link
-                        to={item.secondaryTo}
-                        data-cursor-label="Arsip"
-                        onMouseEnter={() => prefetchRoute(item.secondaryTo!)}
-                        onFocus={() => prefetchRoute(item.secondaryTo!)}
-                        onTouchStart={() => prefetchRoute(item.secondaryTo!)}
-                        className="inline-flex items-center gap-1.5 min-h-[36px] font-mono text-[11px] tracking-[0.14em] uppercase text-[#7A5C3E] hover:text-[#241914] transition-colors"
-                      >
-                        <span className="border-b border-[#7A5C3E]/45 pb-0.5">
-                          {item.secondaryLabel}
-                        </span>
-                        <ArrowUpRight className="size-3.5" aria-hidden="true" />
-                      </Link>
+                    <div className="pt-3 border-t border-[#7A5C3E]/14 flex items-center justify-between gap-2 font-mono text-[10.5px] tracking-[0.15em] uppercase text-[#7A5C3E] group-hover:text-[#241914] transition-colors">
+                      <span>Buka</span>
+                      <ArrowRight
+                        className="size-3.5 transition-transform duration-200 group-hover:translate-x-1"
+                        aria-hidden="true"
+                      />
                     </div>
-                  )}
-                </div>
-              ))}
-            </div>
+                  </Link>
+                </motion.div>
+              );
+            })}
           </div>
-        </Reveal>
+        </div>
       </div>
     </section>
   );

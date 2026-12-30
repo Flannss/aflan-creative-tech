@@ -116,19 +116,38 @@ export const InlineMediaManifesto: React.FC = () => {
           </motion.span>
         </h2>
 
-        {/* Verbatim Personal Philosophy Archival Note Card (Focal Block 1/4: surface-paper-stack) */}
-        <div className="surface-warm-stationery surface-paper-stack rounded-2xl p-5 sm:p-8 flex flex-col lg:flex-row lg:items-end justify-between gap-6">
-          <div className="space-y-3 max-w-[68ch]">
-            <div className="flex items-center gap-3 font-mono text-[9.5px] tracking-[0.22em] uppercase text-[#8A6D4B]">
-              <span aria-hidden="true" className="font-serif text-2xl leading-none text-[#B08960] -mb-1">
-                &ldquo;
-              </span>
+        {/* Verbatim Personal Philosophy Notebook Excerpt with Hand-Drawn SVG Ink Bracket */}
+        <div className="relative pl-5 sm:pl-7 py-2 flex flex-col lg:flex-row lg:items-end justify-between gap-6 border-t border-[#7A5C3E]/18 pt-6 sm:pt-7">
+          {/* Hand-Drawn SVG Ink Left Bracket (`pathLength: 0 -> 1`) */}
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 18 140"
+            fill="none"
+            preserveAspectRatio="none"
+            className="pointer-events-none absolute left-0 top-6 bottom-2 w-4 h-[calc(100%-2rem)] overflow-visible"
+          >
+            <motion.path
+              d="M 15 2 C 5 2, 3 8, 3 18 L 3 122 C 3 132, 5 138, 15 138"
+              stroke="#C29868"
+              strokeWidth="1.6"
+              strokeLinecap="round"
+              initial={disableMotion ? false : { pathLength: 0, opacity: 0 }}
+              whileInView={{ pathLength: 1, opacity: 0.88 }}
+              viewport={{ once: true, amount: 'some' }}
+              transition={{ duration: 0.72, ease: [0.22, 1, 0.36, 1] }}
+            />
+          </svg>
+
+          <div className="space-y-3 max-w-[66ch]">
+            <div className="flex items-center gap-3 font-mono text-[10px] tracking-[0.2em] uppercase text-[#7A5C3E]">
               <span>CATATAN PRINSIP BELAJAR</span>
+              <span aria-hidden="true" className="w-8 h-px bg-[#C29868]/65" />
+              <span className="text-[#8A6D4B]">MARGIN NOTE</span>
             </div>
-            <p className="font-serif italic text-xl sm:text-[1.4rem] text-[#211814] leading-[1.48] text-pretty">
+            <p className="font-serif italic text-xl sm:text-[1.45rem] text-[#241914] leading-[1.48] text-pretty">
               &ldquo;{personalData.personalPhilosophy}&rdquo;
             </p>
-            <p className="font-sans text-xs sm:text-sm text-[#33241C]/84 prose-editorial">
+            <p className="font-sans text-xs sm:text-sm text-[#302119]/82 prose-editorial">
               Mahasiswa TI24A Semester 5 Universitas Amikom Purwokerto · Magang di{' '}
               <MarkerHighlight tone="light">PT Puskomedia Indonesia Kreatif</MarkerHighlight>{' '}
               &amp; membangun Satu Ruang Creative bersama tim.
@@ -142,9 +161,9 @@ export const InlineMediaManifesto: React.FC = () => {
               onMouseEnter={() => prefetchRoute('/about')}
               onFocus={() => prefetchRoute('/about')}
               onTouchStart={() => prefetchRoute('/about')}
-              className="group self-start lg:self-auto shrink-0 inline-flex items-center gap-2 min-h-[44px] font-mono text-xs tracking-[0.18em] uppercase font-medium text-[#211814] hover:text-[#654B39] transition-colors"
+              className="group self-start lg:self-auto shrink-0 inline-flex items-center gap-2 min-h-[44px] font-mono text-xs tracking-[0.18em] uppercase font-medium text-[#241914] hover:text-[#7A5C3E] transition-colors"
             >
-              <span className="border-b border-[#8A6D4B]/65 pb-0.5 group-hover:border-[#211814] transition-colors">
+              <span className="border-b border-[#7A5C3E]/55 pb-0.5 group-hover:border-[#241914] transition-colors">
                 Kenal lebih dekat
               </span>
               <ArrowRight

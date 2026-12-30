@@ -1,92 +1,76 @@
 import React, { useRef } from 'react';
 import { Link } from 'react-router-dom';
-import {
-  motion,
-  useReducedMotion,
-  useScroll,
-  useTransform,
-  type MotionValue,
-} from 'framer-motion';
-import { ArrowRight, ExternalLink } from 'lucide-react';
+import { useReducedMotion } from 'framer-motion';
+import { ArrowUpRight, ExternalLink } from 'lucide-react';
 import type { ProjectEntry } from '@/data/projects';
 import { MagneticButton } from '@/components/motion/MagneticButton';
-import { SpotlightCard } from '@/components/motion/SpotlightCard';
+import { Reveal } from '@/components/motion/Reveal';
+import { VelocitySkewFrame } from '@/components/motion/VelocitySkewFrame';
 import { SmoothImage } from '@/components/ui/SmoothImage';
-import { useCanHoverFine, useMediaQuery } from '@/hooks/useMediaQuery';
-import { useSpecularBorder } from '@/hooks/useSpecularBorder';
+import { useCanHoverFine } from '@/hooks/useMediaQuery';
 import { prefetchRoute } from '@/utils/routePrefetch';
 
 interface LenisSelectedWorksProps {
   projects: ProjectEntry[];
 }
 
-interface CardVisualSpec {
-  surfaceClass: string;
-  facts: readonly string[];
+interface MediaSpec {
   chromeSlug: string;
-  layout: 'browser-split' | 'studio-top' | 'brand-reverse' | 'mobile-framed';
+  tag: string;
+  focusTakeaway: string;
+  imageClass: string;
+  frameBg: string;
 }
 
-const CARD_SPECS: Record<string, CardVisualSpec> = {
+const MEDIA_SPECS: Record<string, MediaSpec> = {
   'asis-builder-page-generator': {
-    surfaceClass: 'bg-[#2E2018] border-[#E5D0AE]/24 shadow-[inset_0_1px_0_rgba(229,208,174,0.22)]',
-    facts: ['Alur Templat Tanpa Kode', 'Isi Otomatis Lembaga', 'NDA · PT Puskomedia'],
     chromeSlug: 'NDA · PT Puskomedia',
-    layout: 'browser-split',
+    tag: 'BUILDER · NDA',
+    focusTakeaway:
+      'Alur penerapan templat tanpa kode, isi otomatis data lembaga, dan uji kestabilan UI lintas perangkat.',
+    imageClass: 'object-cover object-top',
+    frameBg: '#1B120E',
   },
   'kompresor-media': {
-    surfaceClass: 'bg-[#261A14] border-[#E5D0AE]/20 shadow-[inset_0_1px_0_rgba(229,208,174,0.20)]',
-    facts: ['Foto 2K–8K', 'Video 1080p', '100% Lokal Browser'],
     chromeSlug: 'kompresor-media.vercel.app',
-    layout: 'studio-top',
+    tag: 'LIVE APP',
+    focusTakeaway:
+      'Kompresi foto 2K–8K & video 1080p HD 100% lokal di browser tanpa unggah server dan bebas watermark.',
+    imageClass: 'object-cover object-top',
+    frameBg: '#1B120E',
   },
   'satu-ruang-creative': {
-    surfaceClass: 'bg-[#34241B] border-[#E5D0AE]/26 shadow-[inset_0_1px_0_rgba(229,208,174,0.24)]',
-    facts: ['Web Showcase', 'Desain & Pra-Cetak End-to-End', 'Co-Founder Studio'],
     chromeSlug: 'Satu Ruang Creative',
-    layout: 'brand-reverse',
+    tag: 'STUDIO TIM',
+    focusTakeaway:
+      'Developer dalam tim 5 peran untuk web showcase, prototipe RuangHijau (SR-001), dan visual TECH4FEST 2026.',
+    imageClass: 'object-contain p-6 sm:p-8',
+    frameBg: '#2A1D16',
   },
   'somasii-lost-and-found': {
-    surfaceClass: 'bg-[#211712] border-[#E5D0AE]/20 shadow-[inset_0_1px_0_rgba(229,208,174,0.20)]',
-    facts: ['Flutter & Dart', 'Cloud Firestore', 'Firebase Storage'],
     chromeSlug: 'Flutter · Firebase',
-    layout: 'mobile-framed',
+    tag: 'MOBILE',
+    focusTakeaway:
+      'Aplikasi mobile kampus dengan laporan real-time Cloud Firestore, kontak WhatsApp, dan cek klaim admin.',
+    imageClass: 'object-contain p-2',
+    frameBg: '#1B120E',
   },
 };
 
-function getCardSpec(slug: string): CardVisualSpec {
+function getMediaSpec(project: ProjectEntry): MediaSpec {
   return (
-    CARD_SPECS[slug] ?? {
-      surfaceClass: 'bg-[#33241C] border-[#453227]',
-      facts: ['Web Architecture', 'Responsive UI'],
+    MEDIA_SPECS[project.slug] ?? {
       chromeSlug: 'AFLAN DOSSIER',
-      layout: 'studio-top',
+      tag: project.statusBadge,
+      focusTakeaway: project.notableWork ?? project.outcomes[0] ?? project.role,
+      imageClass: 'object-cover',
+      frameBg: '#1B120E',
     }
   );
 }
 
-const BezelChromeHeader: React.FC<{ slug: string; tag?: string }> = ({ slug, tag }) => (
-  <div className="bezel-window-bar shrink-0">
-    <div className="flex items-center gap-1.5 shrink-0" aria-hidden="true">
-      <span className="size-2 rounded-full bg-[#E5D0AE]/75" />
-      <span className="size-2 rounded-full bg-[#C29868]/65" />
-      <span className="size-2 rounded-full bg-[#8A6D4B]/60" />
-    </div>
-    <span className="font-mono text-[9.5px] tracking-[0.14em] uppercase text-[#E5D0AE]/85 truncate">
-      {slug}
-    </span>
-    {tag ? (
-      <span className="hidden sm:inline font-mono text-[8.5px] tracking-[0.16em] uppercase text-[#C4AB90]/75 shrink-0">
-        {tag}
-      </span>
-    ) : (
-      <span aria-hidden="true" className="w-6 shrink-0" />
-    )}
-  </div>
-);
-
 /**
- * Subtle Desktop 3D Perspective Tilt Media Frame (`max 3deg`, stationary outer hitbox, zero layout shift).
+ * Subtle Desktop 3D Perspective Tilt Media Frame (`max 3deg`, stationary outer hitbox, zero hover jitter).
  */
 const TiltMediaFrame: React.FC<{ children: React.ReactNode; className?: string }> = ({
   children,
@@ -137,401 +121,147 @@ const TiltMediaFrame: React.FC<{ children: React.ReactNode; className?: string }
   );
 };
 
-interface CardContentProps {
-  project: ProjectEntry;
-  index: number;
-  total: number;
-  imgY?: MotionValue<string>;
-  isDesktopDeck: boolean;
-}
-
-const ProjectCardInterior: React.FC<CardContentProps> = ({
-  project,
-  index,
-  total,
-  imgY,
-  isDesktopDeck,
-}) => {
-  const spec = getCardSpec(project.slug);
-  const indexLabel = `${String(index + 1).padStart(2, '0')} / ${String(total).padStart(2, '0')}`;
-  const detailPath = `/projects/${project.slug}`;
-
-  const renderActions = () => (
-    <div className="relative z-20 flex flex-wrap items-center gap-2.5 pt-2">
-      <MagneticButton maxPull={3}>
-        <Link
-          to={detailPath}
-          data-cursor-label="Lihat ↗"
-          onMouseEnter={() => prefetchRoute(detailPath)}
-          onFocus={() => prefetchRoute(detailPath)}
-          onTouchStart={() => prefetchRoute(detailPath)}
-          className="btn-atelier-primary group/btn inline-flex items-center gap-2 min-h-[44px] px-5 py-2.5 rounded-full bg-[#DFC8A6] text-[#211814] hover:bg-[#F6F1E9] font-mono text-[11px] tracking-[0.15em] uppercase font-medium transition-colors"
-        >
-          <span>Lihat Detail</span>
-          <ArrowRight
-            className="size-3.5 transition-transform duration-250 group-hover/btn:translate-x-[3px]"
-            aria-hidden="true"
-          />
-        </Link>
-      </MagneticButton>
-
-      {project.liveUrl && (
-        <a
-          href={project.liveUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          data-cursor="open"
-          className="btn-atelier-ghost inline-flex items-center gap-1.5 min-h-[44px] px-4 py-2.5 rounded-full border border-[#DFC8A6]/36 text-[#DFC8A6] hover:border-[#DFC8A6] hover:text-[#F6F1E9] font-mono text-[10.5px] tracking-[0.15em] uppercase transition-colors"
-        >
-          <span>Live App</span>
-          <ExternalLink className="size-3.5" aria-hidden="true" />
-        </a>
-      )}
-    </div>
-  );
-
-  const renderFactStrip = () => (
-    <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 font-mono text-[10px] tracking-[0.14em] uppercase text-[#DFC8A6]/90">
-      {spec.facts.map((fact, idx) => (
-        <React.Fragment key={fact}>
-          {idx > 0 && (
-            <span aria-hidden="true" className="text-[#B08960]/55">
-              ·
-            </span>
-          )}
-          <span>{fact}</span>
-        </React.Fragment>
-      ))}
-    </div>
-  );
-
-  // ARCHETYPE 01: Browser-Framed Split Editorial Showcase (ASIS Builder)
-  if (spec.layout === 'browser-split') {
-    return (
-      <div className="grid grid-cols-1 lg:grid-cols-12 h-full">
-        <div className="lg:col-span-7 bg-[#1F1612] border-b lg:border-b-0 lg:border-r border-[#DFC8A6]/14 p-4 sm:p-5 flex flex-col justify-center">
-          <TiltMediaFrame className="w-full">
-            <div className="rounded-xl overflow-hidden border border-[#E5D0AE]/22 bg-[#16100D] shadow-md max-h-[340px] flex flex-col">
-              <BezelChromeHeader slug={spec.chromeSlug} tag="BUILDER · NDA" />
-              <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#1A120E]">
-                <motion.div
-                  style={imgY ? { y: imgY, scale: 1.05 } : undefined}
-                  className="w-full h-full will-change-transform"
-                >
-                  <SmoothImage
-                    src={project.previewImage ?? '/images/asis-builder.jpg'}
-                    alt={project.previewCaption}
-                    loading={index === 0 ? 'eager' : 'lazy'}
-                    decoding="async"
-                    className="w-full h-full object-cover object-top"
-                  />
-                </motion.div>
-              </div>
-            </div>
-          </TiltMediaFrame>
-        </div>
-
-        <SpotlightCard
-          tone="dark"
-          className="lg:col-span-5 p-5 sm:p-6 lg:p-7 flex flex-col justify-between gap-4"
-        >
-          <div className="relative z-10 space-y-3.5">
-            <p className="font-mono text-[10px] sm:text-[11px] tracking-[0.2em] uppercase text-[#DFC8A6] tabular-nums">
-              {indexLabel} · {project.category}
-            </p>
-            <h3 className="font-serif text-2xl sm:text-3xl lg:text-[2rem] font-light leading-[1.14] text-[#F6F1E9]">
-              {project.title}
-            </h3>
-            <p className="font-sans text-sm text-[#EAE0D0]/82 leading-[1.68]">
-              {project.summary}
-            </p>
-          </div>
-
-          <div className="relative z-10 space-y-4 pt-4 border-t border-[#DFC8A6]/16">
-            {renderFactStrip()}
-            {renderActions()}
-          </div>
-        </SpotlightCard>
-      </div>
-    );
-  }
-
-  // ARCHETYPE 03: Reversed Brand Identity Split (Satu Ruang Creative)
-  if (spec.layout === 'brand-reverse') {
-    return (
-      <div className="grid grid-cols-1 lg:grid-cols-12 h-full">
-        <SpotlightCard
-          tone="dark"
-          className="order-2 lg:order-1 lg:col-span-5 p-5 sm:p-6 lg:p-7 flex flex-col justify-between gap-4 border-t lg:border-t-0 lg:border-r border-[#DFC8A6]/14"
-        >
-          <div className="relative z-10 space-y-3">
-            <p className="font-mono text-[10px] sm:text-[11px] tracking-[0.2em] uppercase text-[#DFC8A6] tabular-nums">
-              {indexLabel} · {project.category}
-            </p>
-            <h3 className="font-serif text-2xl sm:text-3xl font-light leading-[1.14] text-[#F6F1E9]">
-              {project.title}
-            </h3>
-            <p className="font-sans text-sm text-[#EAE0D0]/82 leading-[1.66]">
-              {project.summary}
-            </p>
-          </div>
-
-          <div className="relative z-10 space-y-3.5 pt-3.5 border-t border-[#DFC8A6]/16">
-            {renderFactStrip()}
-            {renderActions()}
-          </div>
-        </SpotlightCard>
-
-        <div className="order-1 lg:order-2 lg:col-span-7 relative bg-[#1B120E] p-4 sm:p-6 flex items-center justify-center overflow-hidden">
-          <TiltMediaFrame className="relative z-10 w-full max-w-[420px]">
-            <div className="w-full rounded-xl overflow-hidden border border-[#E5D0AE]/20 bg-[#241914] shadow-md">
-              <BezelChromeHeader slug={spec.chromeSlug} tag="STUDIO" />
-              <motion.div
-                style={imgY ? { y: imgY, scale: 1.04 } : undefined}
-                className="w-full aspect-[16/10] flex items-center justify-center will-change-transform"
-              >
-                <SmoothImage
-                  src={project.previewImage ?? '/images/satu-ruang-creative.png'}
-                  alt={project.previewCaption}
-                  loading="lazy"
-                  decoding="async"
-                  className="w-full h-full object-contain p-5 sm:p-6"
-                />
-              </motion.div>
-            </div>
-          </TiltMediaFrame>
-        </div>
-      </div>
-    );
-  }
-
-  // ARCHETYPE 04: Harmonious Dark-Framed Mobile Showcase (SOMASII — Zero Jarring Neon Blue Billboard)
-  if (spec.layout === 'mobile-framed') {
-    return (
-      <div className="grid grid-cols-1 lg:grid-cols-12 h-full">
-        <div className="lg:col-span-6 bg-[#16100D] border-b lg:border-b-0 lg:border-r border-[#DFC8A6]/14 p-5 sm:p-6 flex items-center justify-center overflow-hidden">
-          <TiltMediaFrame className="relative w-full max-w-[360px]">
-            <div className="w-full rounded-xl overflow-hidden bg-[#241A15] border border-[#E5D0AE]/24 shadow-md">
-              <BezelChromeHeader slug={spec.chromeSlug} tag="MOBILE" />
-              <div className="relative aspect-[16/10] overflow-hidden bg-[#1A120E]">
-                <motion.div
-                  style={imgY ? { y: imgY, scale: 1.04 } : undefined}
-                  className="w-full h-full will-change-transform"
-                >
-                  <SmoothImage
-                    src={project.previewImage ?? '/images/somasii.jpg'}
-                    alt={project.previewCaption}
-                    loading="lazy"
-                    decoding="async"
-                    className="w-full h-full object-contain bg-[#16100D] p-1"
-                  />
-                </motion.div>
-                {/* Subtle Warm Espresso Matte Rim Tint harmonizing bright app screen */}
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 bg-linear-to-t from-[#1A120E]/36 via-transparent to-[#1A120E]/16"
-                />
-              </div>
-            </div>
-          </TiltMediaFrame>
-        </div>
-
-        <SpotlightCard
-          tone="dark"
-          className="lg:col-span-6 p-5 sm:p-6 lg:p-7 flex flex-col justify-between gap-4"
-        >
-          <div className="relative z-10 space-y-3.5">
-            <p className="font-mono text-[10px] sm:text-[11px] tracking-[0.2em] uppercase text-[#DFC8A6] tabular-nums">
-              {indexLabel} · {project.category}
-            </p>
-            <h3 className="font-serif text-2xl sm:text-3xl lg:text-[2rem] font-light leading-[1.14] text-[#F6F1E9]">
-              {project.title}
-            </h3>
-            <p className="font-sans text-sm text-[#EAE0D0]/82 leading-[1.68]">
-              {project.summary}
-            </p>
-          </div>
-
-          <div className="relative z-10 space-y-4 pt-4 border-t border-[#DFC8A6]/16">
-            {renderFactStrip()}
-            {renderActions()}
-          </div>
-        </SpotlightCard>
-      </div>
-    );
-  }
-
-  // ARCHETYPE 02: Studio Widescreen Top Feature (Kompresor Media · BY AMDZ)
-  return (
-    <div className="flex flex-col h-full">
-      <BezelChromeHeader slug={spec.chromeSlug} tag="LIVE APP" />
-      <div
-        className={`relative w-full overflow-hidden border-b border-[#DFC8A6]/14 bg-[#19120E] ${
-          isDesktopDeck ? 'flex-1 min-h-0' : 'aspect-[16/10]'
-        }`}
-      >
-        <motion.div
-          style={imgY ? { y: imgY, scale: 1.05 } : undefined}
-          className="w-full h-full will-change-transform"
-        >
-          <SmoothImage
-            src={project.previewImage ?? '/images/kompresor-media.png'}
-            alt={project.previewCaption}
-            loading="lazy"
-            decoding="async"
-            className="w-full h-full object-cover object-top"
-          />
-        </motion.div>
-      </div>
-
-      <SpotlightCard
-        tone="dark"
-        className="shrink-0 p-5 sm:p-6 lg:px-8 lg:py-6 flex flex-col lg:flex-row lg:items-end justify-between gap-4 lg:gap-8"
-      >
-        <div className="relative z-10 space-y-2 min-w-0 max-w-2xl">
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[10px] sm:text-[11px] tracking-[0.2em] uppercase text-[#DFC8A6] tabular-nums">
-            <span>
-              {indexLabel} · {project.category}
-            </span>
-          </div>
-          <h3 className="font-serif text-2xl sm:text-3xl font-light leading-[1.14] text-[#F6F1E9]">
-            {project.title}
-          </h3>
-          <p className="font-sans text-sm text-[#EAE0D0]/82 leading-relaxed line-clamp-2 lg:line-clamp-1">
-            {project.summary}
-          </p>
-          <div className="pt-1">{renderFactStrip()}</div>
-        </div>
-
-        <div className="relative z-10 shrink-0">{renderActions()}</div>
-      </SpotlightCard>
-    </div>
-  );
-};
-
-interface StickyFoldingSlotProps {
-  project: ProjectEntry;
-  index: number;
-  total: number;
-}
-
 /**
- * Pure 2D GPU Sticky Folding Card Slot (Desktop `>=1024px`):
- * - Zero `rotateX` 3D tilt blur, zero `useSpring` double-smoothing.
- * - Covered cards recede smoothly (`scale: 1 -> 0.935`, `y: 0 -> -12px`) behind a subtle
- *   Warm Espresso veil (`opacity: 0 -> 0.42`) as the next project folds over them.
- */
-const StickyFoldingSlot: React.FC<StickyFoldingSlotProps> = ({
-  project,
-  index,
-  total,
-}) => {
-  const slotRef = useRef<HTMLDivElement | null>(null);
-  const specularProps = useSpecularBorder();
-  const spec = getCardSpec(project.slug);
-  const isLast = index === total - 1;
-
-  const { scrollYProgress } = useScroll({
-    target: slotRef,
-    offset: ['start 12%', 'end start'],
-  });
-
-  const cardScale = useTransform(
-    scrollYProgress,
-    [0, 1],
-    isLast ? [1, 1] : [1, 0.935],
-  );
-  const cardY = useTransform(
-    scrollYProgress,
-    [0, 1],
-    isLast ? [0, 0] : [0, -12],
-  );
-  const veilOpacity = useTransform(
-    scrollYProgress,
-    [0, 0.85],
-    isLast ? [0, 0] : [0, 0.42],
-  );
-  const imgY = useTransform(scrollYProgress, [0, 1], ['-4%', '4%']);
-
-  return (
-    <div
-      ref={slotRef}
-      style={{
-        top: `${84 + index * 16}px`,
-        zIndex: index + 1,
-      }}
-      className="sticky w-full"
-    >
-      <motion.article
-        {...specularProps}
-        style={{ scale: cardScale, y: cardY }}
-        className={`specular-card relative rounded-2xl border overflow-hidden min-h-[400px] lg:h-[min(64vh,490px)] shadow-md origin-top will-change-transform ${spec.surfaceClass}`}
-      >
-        <ProjectCardInterior
-          project={project}
-          index={index}
-          total={total}
-          imgY={imgY}
-          isDesktopDeck={true}
-        />
-
-        {/* Subtle Warm Espresso Folding Veil when covered by incoming card */}
-        {!isLast && (
-          <motion.div
-            aria-hidden="true"
-            style={{ opacity: veilOpacity }}
-            className="pointer-events-none absolute inset-0 z-30 bg-[#1A120E]"
-          />
-        )}
-      </motion.article>
-    </div>
-  );
-};
-
-/**
- * Varied 2D-GPU Sticky Folding Project Deck:
- * - Desktop (`>=1024px`, motion allowed): Sticky folding stack with 4 distinct editorial card
- *   archetypes and pure 2D GPU scale/translate/veil choreography (zero floating overlap bar).
- * - Mobile & Tablet (`<1024px`) / reduced-motion: Clean non-sticky vertical cards (0 useScroll listeners).
+ * Tight Alternating 2-Column Editorial Selected Works Showcase:
+ * - Zero dead vertical dark void: `items-center` 7/5 split with compact structured copy,
+ *   Peran & Fokus margin-note takeaway, plain-mono stack separated by `·`, and direct actions.
+ * - Each media frame rides inside GPU `VelocitySkewFrame` (`±1.35deg` clamped) + desktop `TiltMediaFrame`.
  */
 export const LenisSelectedWorks: React.FC<LenisSelectedWorksProps> = ({
   projects,
 }) => {
-  const prefersReducedMotion = useReducedMotion();
-  const isDesktop = useMediaQuery('(min-width: 1024px)');
-  const enableStickyFolding = isDesktop && !prefersReducedMotion;
-
-  if (enableStickyFolding) {
-    return (
-      <div className="max-w-[1240px] 2xl:max-w-[1360px] mx-auto space-y-10 pb-12">
-        {projects.map((project, idx) => (
-          <StickyFoldingSlot
-            key={project.slug}
-            project={project}
-            index={idx}
-            total={projects.length}
-          />
-        ))}
-      </div>
-    );
-  }
-
   return (
-    <div className="max-w-[1060px] mx-auto space-y-5 sm:space-y-7">
+    <div className="divide-y divide-[#E5D0AE]/14">
       {projects.map((project, idx) => {
-        const spec = getCardSpec(project.slug);
+        const spec = getMediaSpec(project);
+        const isReversed = idx % 2 === 1;
+        const indexNum = String(idx + 1).padStart(2, '0');
+        const detailPath = `/projects/${project.slug}`;
+
         return (
-          <article
+          <Reveal
             key={project.slug}
-            className={`relative rounded-2xl border overflow-hidden shadow-md ${spec.surfaceClass}`}
+            variant="tilt-flatten"
+            delay={Math.min(idx * 0.04, 0.14)}
+            className="py-10 sm:py-12 first:pt-2 last:pb-2"
           >
-            <ProjectCardInterior
-              project={project}
-              index={idx}
-              total={projects.length}
-              isDesktopDeck={false}
-            />
-          </article>
+            <article className="grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-12 items-center">
+              {/* Media Column (7 cols) wrapped in GPU VelocitySkewFrame + 3D Hover Tilt */}
+              <div
+                className={`lg:col-span-7 min-w-0 ${
+                  isReversed ? 'lg:order-2' : 'lg:order-1'
+                }`}
+              >
+                <VelocitySkewFrame maxSkewDeg={1.35}>
+                  <TiltMediaFrame className="w-full">
+                    <Link
+                      to={detailPath}
+                      data-cursor-label="Lihat ↗"
+                      aria-label={`Buka studi kasus ${project.title}`}
+                      onMouseEnter={() => prefetchRoute(detailPath)}
+                      onFocus={() => prefetchRoute(detailPath)}
+                      onTouchStart={() => prefetchRoute(detailPath)}
+                      className="group block rounded-2xl overflow-hidden border border-[#E5D0AE]/20 bg-[#1B120E] hover:border-[#E5D0AE]/45 transition-colors duration-250 shadow-[0_18px_40px_-20px_rgba(10,6,4,0.65)]"
+                    >
+                      <div className="bezel-window-bar">
+                        <span className="font-mono text-[10px] tracking-[0.14em] uppercase text-[#E5D0AE]/85 truncate">
+                          {spec.chromeSlug}
+                        </span>
+                        <span className="font-mono text-[9.5px] tracking-[0.16em] uppercase text-[#B9A38A] shrink-0">
+                          {spec.tag}
+                        </span>
+                      </div>
+
+                      <div
+                        style={{ backgroundColor: spec.frameBg }}
+                        className="relative aspect-[16/10] w-full overflow-hidden"
+                      >
+                        {project.previewImage && (
+                          <SmoothImage
+                            src={project.previewImage}
+                            alt={project.previewCaption}
+                            loading={idx === 0 ? 'eager' : 'lazy'}
+                            decoding="async"
+                            className={`w-full h-full transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.03] motion-reduce:transform-none ${spec.imageClass}`}
+                          />
+                        )}
+                      </div>
+                    </Link>
+                  </TiltMediaFrame>
+                </VelocitySkewFrame>
+              </div>
+
+              {/* Tightly Composed Copy Column (5 cols, vertically centered, zero dead void) */}
+              <div
+                className={`lg:col-span-5 min-w-0 space-y-4 ${
+                  isReversed ? 'lg:order-1' : 'lg:order-2'
+                }`}
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-[#E5D0AE]/16 font-mono text-[10.5px] tracking-[0.18em] uppercase text-[#E5D0AE] tabular-nums">
+                  <span>
+                    {indexNum} · {project.showcaseGroup}
+                  </span>
+                  <span className="text-[#B9A38A]">{project.year}</span>
+                </div>
+
+                <h3 className="font-serif text-2xl sm:text-3xl lg:text-[2.05rem] font-light leading-[1.14] text-[#FAF6F0]">
+                  {project.title}
+                </h3>
+
+                <p className="font-sans text-sm sm:text-[15px] text-[#EFE6D8]/82 leading-[1.68]">
+                  {project.summary}
+                </p>
+
+                {/* Structured 1-Line Peran & Fokus Margin Note */}
+                <div className="border-l-2 border-[#C29868]/65 pl-3.5 space-y-1">
+                  <p className="font-mono text-[10px] tracking-[0.16em] uppercase text-[#C29868]">
+                    PERAN &amp; FOKUS · {project.role}
+                  </p>
+                  <p className="font-sans text-xs sm:text-[13.5px] text-[#EFE6D8]/76 leading-relaxed">
+                    {spec.focusTakeaway}
+                  </p>
+                </div>
+
+                {/* Compact Plain-Mono Tech Stack (Zero Pill Overload) */}
+                <p className="font-mono text-[10.5px] tracking-[0.14em] uppercase text-[#B9A38A] leading-relaxed">
+                  {project.stack.join(' · ')}
+                </p>
+
+                {/* Anchored Direct Actions */}
+                <div className="pt-2 flex flex-wrap items-center gap-3">
+                  <MagneticButton maxPull={3}>
+                    <Link
+                      to={detailPath}
+                      data-cursor-label="Buka ↗"
+                      onMouseEnter={() => prefetchRoute(detailPath)}
+                      onFocus={() => prefetchRoute(detailPath)}
+                      onTouchStart={() => prefetchRoute(detailPath)}
+                      className="btn-atelier-primary group/btn inline-flex items-center gap-2 min-h-[44px] px-5 py-2.5 rounded-full bg-[#E5D0AE] text-[#1B120E] hover:bg-[#FAF6F0] font-mono text-[11px] tracking-[0.15em] uppercase font-medium transition-colors"
+                    >
+                      <span>Buka Studi Kasus</span>
+                      <ArrowUpRight
+                        className="size-3.5 transition-transform duration-200 group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5"
+                        aria-hidden="true"
+                      />
+                    </Link>
+                  </MagneticButton>
+
+                  {project.liveUrl && (
+                    <a
+                      href={project.liveUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      data-cursor="open"
+                      className="btn-atelier-ghost inline-flex items-center gap-1.5 min-h-[44px] px-4 py-2.5 rounded-full border border-[#E5D0AE]/30 text-[#E5D0AE] hover:border-[#E5D0AE] hover:text-[#FAF6F0] font-mono text-[10.5px] tracking-[0.15em] uppercase transition-colors"
+                    >
+                      <span>{project.liveUrlLabel ?? 'Live App'}</span>
+                      <ExternalLink className="size-3.5" aria-hidden="true" />
+                    </a>
+                  )}
+                </div>
+              </div>
+            </article>
+          </Reveal>
         );
       })}
     </div>

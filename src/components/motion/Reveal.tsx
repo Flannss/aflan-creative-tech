@@ -12,7 +12,8 @@ export type RevealVariant =
   | 'scale-settle'
   | 'slide-left'
   | 'slide-right'
-  | 'tilt-flatten';
+  | 'tilt-flatten'
+  | 'fan-out';
 
 interface RevealProps {
   children: React.ReactNode;
@@ -57,6 +58,7 @@ export const Reveal: React.FC<RevealProps> = ({
     'slide-left': { opacity: 0, x: -18 },
     'slide-right': { opacity: 0, x: 18 },
     'tilt-flatten': { opacity: 0, y: 12, rotateX: 5, transformPerspective: 900 },
+    'fan-out': { opacity: 0, y: 14, rotate: -2, scale: 0.97 },
   };
 
   const visibleMap = {
@@ -70,6 +72,7 @@ export const Reveal: React.FC<RevealProps> = ({
     'slide-left': { opacity: 1, x: 0 },
     'slide-right': { opacity: 1, x: 0 },
     'tilt-flatten': { opacity: 1, y: 0, rotateX: 0, transformPerspective: 900 },
+    'fan-out': { opacity: 1, y: 0, rotate: 0, scale: 1 },
   };
 
   return (

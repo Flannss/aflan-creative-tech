@@ -14,9 +14,9 @@ import { openCvModal } from '@/data/cv';
 import { EASE_LUXURY } from '@/utils/motion';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { AmdzBrandPhilosophy } from '@/components/home/AmdzBrandPhilosophy';
-import { ClosingExpandPortal } from '@/components/home/ClosingExpandPortal';
 import { HeroOrbitField } from '@/components/home/HeroOrbitField';
 import { HeroPortrait } from '@/components/home/HeroPortrait';
+import { HomeSectionRail } from '@/components/home/HomeSectionRail';
 import { InlineMediaManifesto } from '@/components/home/InlineMediaManifesto';
 import { KineticDisplayWord } from '@/components/home/KineticDisplayWord';
 import { LenisSelectedWorks } from '@/components/home/LenisSelectedWorks';
@@ -151,6 +151,7 @@ export const HomePage: React.FC<HomePageProps> = ({ introReady = true }) => {
 
   return (
     <div className="w-full overflow-x-clip">
+      <HomeSectionRail />
       {/* =====================================================================
           SECTION 1 — UNCROPPED FLAT-ANCHORED HERO WITH LAYERED GPU PARALLAX
       ====================================================================== */}
@@ -410,17 +411,17 @@ export const HomePage: React.FC<HomePageProps> = ({ introReady = true }) => {
       <SectionSeam
         variant="editorial-notch"
         fromColor="#FAF6F0"
-        toColor="#302119"
+        toColor="#241914"
         tone="dark"
       />
 
       {/* =====================================================================
-          SECTION 3 — 2D GPU STICKY FOLDING DECK FOR SELECTED WORKS (`#302119`)
+          SECTION 3 — ALTERNATING EDITORIAL SELECTED WORKS (`#241914`)
       ====================================================================== */}
       <section
         id="home-works"
         data-cursor-tone="dark"
-        className="relative bg-[#302119] text-[#FAF6F0] py-12 sm:py-16 lg:py-20 px-5 sm:px-8 lg:px-10 2xl:px-12 overflow-x-clip"
+        className="relative bg-[#241914] text-[#FAF6F0] py-16 sm:py-20 lg:py-24 px-5 sm:px-8 lg:px-10 2xl:px-12 overflow-x-clip"
       >
         <div className="relative z-10 max-w-[1280px] 2xl:max-w-[1400px] mx-auto space-y-10 sm:space-y-12">
           <div className="space-y-5">
@@ -473,7 +474,7 @@ export const HomePage: React.FC<HomePageProps> = ({ introReady = true }) => {
 
       <SectionSeam
         variant="editorial-notch"
-        fromColor="#302119"
+        fromColor="#241914"
         toColor="#FAF6F0"
         tone="light"
       />
@@ -493,23 +494,11 @@ export const HomePage: React.FC<HomePageProps> = ({ introReady = true }) => {
       />
 
       {/* =====================================================================
-          SECTION 5 — INTERACTIVE AMDZ MONOGRAM ATELIER (`#241914`)
+          SECTION 5 — INTERACTIVE AMDZ MONOGRAM ATELIER (`#241914`) -> FOOTER
       ====================================================================== */}
       <div id="home-amdz">
         <AmdzBrandPhilosophy />
       </div>
-
-      <SectionSeam
-        variant="horizon-rule"
-        fromColor="#241914"
-        toColor="#241914"
-        tone="dark"
-      />
-
-      {/* =====================================================================
-          SECTION 7 — SCROLL-EXPAND CLOSING FRAME -> SOFT-FOCUS CONTACT PORTAL
-      ====================================================================== */}
-      <ClosingExpandPortal />
     </div>
   );
 };
