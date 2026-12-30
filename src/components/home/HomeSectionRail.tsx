@@ -18,8 +18,8 @@ const HOME_RAIL_SECTIONS: readonly HomeRailSection[] = [
 ] as const;
 
 /**
- * Whisper-Thin Transparent Architectural Margin Rail (`2xl+` only — guaranteed clear outer margin):
- * - Zero opaque capsule background, zero text collision on 1280px–1440px laptops.
+ * Whisper-Thin Transparent Architectural Margin Rail (`min-[1600px]` only — guaranteed clear outer margin):
+ * - Zero opaque capsule background, zero text collision with Hero `01-03` ledger on 1280px–1536px screens.
  * - Vertical 1px bronze hairline + 5 delicate horizontal ticks (active tick elongates to 16px
  *   with whisper-small mono index; full label glides in softly on hover).
  * - Driven strictly by `IntersectionObserver` (0 scroll-loop layout queries).
@@ -86,7 +86,7 @@ export const HomeSectionRail: React.FC = () => {
     <nav
       aria-label="Navigasi seksi halaman utama"
       data-global-chrome="true"
-      className="hidden 2xl:flex fixed right-5 top-1/2 -translate-y-1/2 z-30 pointer-events-none select-none"
+      className="hidden min-[1600px]:flex fixed right-6 top-1/2 -translate-y-1/2 z-30 pointer-events-none select-none"
     >
       <div className="pointer-events-auto relative flex flex-col items-end gap-3.5 py-2 pr-1">
         {/* Whisper-thin 1px vertical margin hairline */}

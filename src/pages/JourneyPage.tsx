@@ -304,6 +304,7 @@ const KaderisasiDossierCard: React.FC<KaderisasiDossierCardProps> = ({
     kaderisasiDossier.prokers[0].id,
   );
   const [focusedPhotoIdx, setFocusedPhotoIdx] = useState<number>(0);
+  const [hoveredPhotoIdx, setHoveredPhotoIdx] = useState<number | null>(null);
   const [teamOpen, setTeamOpen] = useState(false);
 
   const activeProker =
@@ -315,6 +316,7 @@ const KaderisasiDossierCard: React.FC<KaderisasiDossierCardProps> = ({
   const handleSelectProker = (id: KaderisasiProker['id']) => {
     setActiveProkerId(id);
     setFocusedPhotoIdx(0);
+    setHoveredPhotoIdx(null);
   };
 
   return (
@@ -448,8 +450,11 @@ const KaderisasiDossierCard: React.FC<KaderisasiDossierCardProps> = ({
                 <span>ARAHKAN ATAU KLIK UNTUK PERBESAR</span>
               </div>
 
-              {/* Pocket Cavity Where Tilted Photo Sheets Peek Out */}
-              <div className="relative px-4 sm:px-6 pt-5 overflow-hidden">
+              {/* Pocket Cavity Where Tilted Photo Sheets Peek Out (Rollwake Neighbor-Lean Physics) */}
+              <div
+                onMouseLeave={() => setHoveredPhotoIdx(null)}
+                className="relative px-4 sm:px-6 pt-5 overflow-hidden"
+              >
                 <div
                   className={`grid gap-4 items-end ${
                     activeProker.photos.length > 1
@@ -459,15 +464,39 @@ const KaderisasiDossierCard: React.FC<KaderisasiDossierCardProps> = ({
                 >
                   {activeProker.photos.map((photo, pIdx) => {
                     const isFocused = pIdx === safePhotoIdx;
-                    const restTiltClass =
-                      pIdx % 2 === 0 ? '-rotate-[1.5deg]' : 'rotate-[1.5deg]';
+                    const isHovered = hoveredPhotoIdx === pIdx;
+                    const isLeftNeighbor =
+                      hoveredPhotoIdx !== null && pIdx === hoveredPhotoIdx - 1;
+                    const isRightNeighbor =
+                      hoveredPhotoIdx !== null && pIdx === hoveredPhotoIdx + 1;
+
+                    let sheetTransform =
+                      isFocused
+                        ? 'translate3d(0, 4px, 0) rotate(0deg)'
+                        : pIdx % 2 === 0
+                          ? 'translate3d(0, 16px, 0) rotate(-1.5deg)'
+                          : 'translate3d(0, 16px, 0) rotate(1.5deg)';
+
+                    if (!prefersReducedMotion) {
+                      if (isHovered) {
+                        sheetTransform = 'translate3d(0, -10px, 0) rotate(0deg)';
+                      } else if (isLeftNeighbor) {
+                        sheetTransform = 'translate3d(-4px, 14px, 0) rotate(-3.2deg)';
+                      } else if (isRightNeighbor) {
+                        sheetTransform = 'translate3d(4px, 14px, 0) rotate(3.2deg)';
+                      }
+                    }
+
                     return (
-                      /* Stationary Outer Hitbox Wrapper -> Inner Photo Sheet Rises Out of Pocket (Zero Hover Jitter) */
+                      /* Stationary Outer Hitbox Wrapper -> Inner Photo Sheet Rises & Neighbors Lean Away (Zero Hover Jitter) */
                       <button
                         key={photo.src}
                         type="button"
                         data-cursor="ZOOM"
-                        onMouseEnter={() => setFocusedPhotoIdx(pIdx)}
+                        onMouseEnter={() => {
+                          setFocusedPhotoIdx(pIdx);
+                          setHoveredPhotoIdx(pIdx);
+                        }}
                         onFocus={() => setFocusedPhotoIdx(pIdx)}
                         onClick={() =>
                           onOpenPhoto({
@@ -480,11 +509,18 @@ const KaderisasiDossierCard: React.FC<KaderisasiDossierCardProps> = ({
                         className="group/pocket relative block w-full text-left pb-3 cursor-zoom-in focus-visible:outline-2 focus-visible:outline-[#E5D0AE]"
                       >
                         <div
-                          className={`relative aspect-[16/10] w-full rounded-t-xl overflow-hidden border bg-[#1B120E] shadow-[0_-6px_22px_rgba(10,6,4,0.45)] transition-[transform,border-color] duration-[260ms] ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform motion-reduce:transform-none ${
-                            isFocused
-                              ? 'translate-y-1 rotate-0 border-[#E5D0AE]/65'
-                              : `translate-y-4 ${restTiltClass} border-[#E5D0AE]/26`
-                          } md:group-hover/pocket:-translate-y-2 md:group-hover/pocket:rotate-0 md:group-hover/pocket:border-[#E5D0AE]`}
+                          style={
+                            prefersReducedMotion
+                              ? undefined
+                              : { transform: sheetTransform }
+                          }
+                          className={`relative aspect-[16/10] w-full rounded-t-xl overflow-hidden border bg-[#1B120E] shadow-[0_-6px_22px_rgba(10,6,4,0.45)] transition-[transform,border-color] duration-[280ms] ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform motion-reduce:transform-none ${
+                            isHovered
+                              ? 'border-[#E5D0AE]'
+                              : isFocused
+                                ? 'border-[#E5D0AE]/65'
+                                : 'border-[#E5D0AE]/26'
+                          }`}
                         >
                           <SmoothImage
                             src={photo.src}

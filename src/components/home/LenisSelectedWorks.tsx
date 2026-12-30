@@ -1,7 +1,7 @@
-import React, { useRef } from 'react';
+import React, { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useReducedMotion } from 'framer-motion';
-import { ArrowUpRight, ExternalLink } from 'lucide-react';
+import { ArrowUpRight, ExternalLink, RotateCcw, RotateCw } from 'lucide-react';
 import type { ProjectEntry } from '@/data/projects';
 import { MagneticButton } from '@/components/motion/MagneticButton';
 import { Reveal } from '@/components/motion/Reveal';
@@ -78,15 +78,31 @@ function getMediaSpec(project: ProjectEntry): MediaSpec {
 }
 
 /**
- * Subtle Desktop 3D Perspective Tilt Media Frame (`max 3deg`, stationary outer hitbox, zero hover jitter).
+ * 4 Razor-Thin L-Shaped Champagne Viewfinder Corner Brackets (`Lensnotes`, fades in on desktop hover).
  */
-const TiltMediaFrame: React.FC<{ children: React.ReactNode; className?: string }> = ({
-  children,
-  className = '',
-}) => {
+const ViewfinderBrackets: React.FC = () => (
+  <div
+    aria-hidden="true"
+    className="pointer-events-none absolute inset-2.5 z-20 opacity-0 md:group-hover/stage:opacity-100 transition-opacity duration-300 ease-out"
+  >
+    <span className="absolute top-0 left-0 size-2.5 border-t border-l border-[#E5D0AE]/70" />
+    <span className="absolute top-0 right-0 size-2.5 border-t border-r border-[#E5D0AE]/70" />
+    <span className="absolute bottom-0 left-0 size-2.5 border-b border-l border-[#E5D0AE]/70" />
+    <span className="absolute bottom-0 right-0 size-2.5 border-b border-r border-[#E5D0AE]/70" />
+  </div>
+);
+
+/**
+ * Subtle Desktop 3D Perspective Tilt Media Frame (`max 3deg`, stationary outer hitbox, disabled while flipped).
+ */
+const TiltMediaFrame: React.FC<{
+  children: React.ReactNode;
+  disabled?: boolean;
+  className?: string;
+}> = ({ children, disabled = false, className = '' }) => {
   const canHoverFine = useCanHoverFine();
   const prefersReducedMotion = useReducedMotion();
-  const enabled = canHoverFine && !prefersReducedMotion;
+  const enabled = canHoverFine && !prefersReducedMotion && !disabled;
   const innerRef = useRef<HTMLDivElement | null>(null);
   const rectRef = useRef<DOMRect | null>(null);
 
@@ -131,13 +147,19 @@ const TiltMediaFrame: React.FC<{ children: React.ReactNode; className?: string }
 
 /**
  * Tight Alternating 2-Column Editorial Selected Works Showcase:
- * - Warm Editorial Atelier Matte Stage frames bright UI screenshots and studio emblems
- *   inside recessed `#1B120E` mats with warm inner rims and soft bottom integration tint.
- * - Distinct separation between project overview (`summary`) and Aflan's concrete work (`focusTakeaway`).
+ * - Warm Editorial Matte Stage + `Elo` fanned dossier backing sheets + `Lensnotes` viewfinder brackets.
+ * - `Rollwake` CSS `preserve-3d` 180° flip (`Catatan Dapur ↻`) revealing verified Peran, Tantangan & Stack.
  */
 export const LenisSelectedWorks: React.FC<LenisSelectedWorksProps> = ({
   projects,
 }) => {
+  const prefersReducedMotion = useReducedMotion();
+  const [flippedSlugs, setFlippedSlugs] = useState<Record<string, boolean>>({});
+
+  const toggleFlip = (slug: string) => {
+    setFlippedSlugs((prev) => ({ ...prev, [slug]: !prev[slug] }));
+  };
+
   return (
     <div className="divide-y divide-[#E5D0AE]/14">
       {projects.map((project, idx) => {
@@ -145,106 +167,222 @@ export const LenisSelectedWorks: React.FC<LenisSelectedWorksProps> = ({
         const isReversed = idx % 2 === 1;
         const indexNum = String(idx + 1).padStart(2, '0');
         const detailPath = `/projects/${project.slug}`;
+        const isFlipped = Boolean(flippedSlugs[project.slug]);
 
         return (
           <article
             key={project.slug}
             className="py-10 sm:py-12 first:pt-2 last:pb-2 grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-12 items-center"
           >
-            {/* Media Column (7 cols): Warm Editorial Matte Stage + Continuous GPU Scroll-Scrub */}
+            {/* Media Column (7 cols): Fanned Dossier Sheets + 3D Flip Stage */}
             <div
               className={`lg:col-span-7 min-w-0 ${
                 isReversed ? 'lg:order-2' : 'lg:order-1'
               }`}
             >
               <ScrollScrubStage mode="expand-clip">
-                <TiltMediaFrame className="w-full">
-                  <Link
-                    to={detailPath}
-                    data-cursor-label="Lihat ↗"
-                    aria-label={`Buka studi kasus ${project.title}`}
-                    onMouseEnter={() => prefetchRoute(detailPath)}
-                    onFocus={() => prefetchRoute(detailPath)}
-                    onTouchStart={() => prefetchRoute(detailPath)}
-                    className="group block rounded-2xl overflow-hidden border border-[#E5D0AE]/20 bg-[#1B120E] hover:border-[#E5D0AE]/45 transition-colors duration-250 shadow-[0_18px_40px_-20px_rgba(10,6,4,0.65)]"
-                  >
-                    {/* Minimal Studio Window Bar */}
-                    <div className="bezel-window-bar">
-                      <div className="flex items-center gap-2.5 min-w-0">
-                        <span aria-hidden="true" className="inline-flex items-center gap-1 shrink-0">
-                          <span className="size-1.5 rounded-full bg-[#E5D0AE]/28" />
-                          <span className="size-1.5 rounded-full bg-[#E5D0AE]/18" />
-                          <span className="size-1.5 rounded-full bg-[#E5D0AE]/12" />
-                        </span>
-                        <span className="font-mono text-[10px] tracking-[0.14em] uppercase text-[#E5D0AE]/85 truncate">
-                          {spec.chromeSlug}
-                        </span>
+                {/* Stationary Outer Hitbox for Elo Fanned Dossier Sheets (Zero Hover Jitter) */}
+                <div className="group/stage relative pt-2.5 sm:pt-3">
+                  {/* 2 Subtle Fanned Dossier Backing Sheets (`Elo`) */}
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-x-3 sm:inset-x-4 top-0.5 bottom-3 rounded-2xl border border-[#E5D0AE]/14 bg-[#2A1E17] transition-transform duration-350 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transform-none md:group-hover/stage:-rotate-[1.6deg] md:group-hover/stage:-translate-x-1 md:group-hover/stage:-translate-y-0.5"
+                  />
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-x-2 sm:inset-x-3 top-1.5 bottom-2 rounded-2xl border border-[#E5D0AE]/14 bg-[#261B15] transition-transform duration-350 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transform-none md:group-hover/stage:rotate-[1.6deg] md:group-hover/stage:translate-x-1 md:group-hover/stage:-translate-y-0.5"
+                  />
+
+                  <TiltMediaFrame disabled={isFlipped} className="relative z-10 w-full">
+                    <div
+                      style={{ perspective: '1200px' }}
+                      className="relative w-full"
+                    >
+                      <div
+                        style={
+                          prefersReducedMotion
+                            ? undefined
+                            : {
+                                transformStyle: 'preserve-3d',
+                                transform: isFlipped ? 'rotateY(180deg)' : 'rotateY(0deg)',
+                                transition: 'transform 520ms cubic-bezier(0.22, 1, 0.36, 1)',
+                              }
+                        }
+                        className="relative w-full will-change-transform"
+                      >
+                        {/* FRONT FACE: Editorial Matte Stage */}
+                        <div
+                          style={
+                            prefersReducedMotion
+                              ? { display: isFlipped ? 'none' : 'block' }
+                              : { backfaceVisibility: 'hidden' }
+                          }
+                          className={isFlipped ? 'pointer-events-none' : ''}
+                        >
+                          <Link
+                            to={detailPath}
+                            data-cursor-label="Lihat ↗"
+                            aria-label={`Buka studi kasus ${project.title}`}
+                            onMouseEnter={() => prefetchRoute(detailPath)}
+                            onFocus={() => prefetchRoute(detailPath)}
+                            onTouchStart={() => prefetchRoute(detailPath)}
+                            className="group block rounded-2xl overflow-hidden border border-[#E5D0AE]/20 bg-[#1B120E] hover:border-[#E5D0AE]/45 transition-colors duration-250 shadow-[0_18px_40px_-20px_rgba(10,6,4,0.65)]"
+                          >
+                            {/* Minimal Studio Window Bar */}
+                            <div className="bezel-window-bar">
+                              <div className="flex items-center gap-2.5 min-w-0">
+                                <span aria-hidden="true" className="inline-flex items-center gap-1 shrink-0">
+                                  <span className="size-1.5 rounded-full bg-[#E5D0AE]/28" />
+                                  <span className="size-1.5 rounded-full bg-[#E5D0AE]/18" />
+                                  <span className="size-1.5 rounded-full bg-[#E5D0AE]/12" />
+                                </span>
+                                <span className="font-mono text-[10px] tracking-[0.14em] uppercase text-[#E5D0AE]/85 truncate">
+                                  {spec.chromeSlug}
+                                </span>
+                              </div>
+                              <span className="font-mono text-[9.5px] tracking-[0.16em] uppercase text-[#B9A38A] shrink-0">
+                                {spec.tag}
+                              </span>
+                            </div>
+
+                            {/* Recessed Editorial Matte Stage + Viewfinder Brackets */}
+                            <div className="relative aspect-[16/10] w-full bg-[#1B120E] p-3 sm:p-4">
+                              {spec.stageMode === 'emblem-plate' ? (
+                                <div className="relative w-full h-full rounded-xl overflow-hidden border border-[#E5D0AE]/35 bg-linear-to-br from-[#FAF6F0] via-[#EFE6D8] to-[#E5D0AE]/70 flex flex-col justify-between p-4 sm:p-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.85)]">
+                                  <div className="flex items-center justify-between gap-2 font-mono text-[9px] tracking-[0.18em] uppercase text-[#7A5C3E]">
+                                    <span>STUDIO EMBLEM · {indexNum}</span>
+                                    <span>{project.year}</span>
+                                  </div>
+
+                                  <div className="flex-1 min-h-0 flex items-center justify-center py-2">
+                                    {project.previewImage && (
+                                      <SmoothImage
+                                        src={project.previewImage}
+                                        alt={project.previewCaption}
+                                        loading={idx === 0 ? 'eager' : 'lazy'}
+                                        decoding="async"
+                                        className="max-h-[126px] sm:max-h-[168px] w-auto object-contain transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.04] motion-reduce:transform-none"
+                                      />
+                                    )}
+                                  </div>
+
+                                  <div className="pt-2 border-t border-[#302119]/12 flex items-center justify-between gap-2 font-mono text-[9px] tracking-[0.16em] uppercase text-[#302119]/75">
+                                    <span className="truncate">Satu Ruang, Banyak Ide, Satu Cerita</span>
+                                    <span className="shrink-0 text-[#7A5C3E]">
+                                      {spec.plateNote ?? 'STUDIO TIM'}
+                                    </span>
+                                  </div>
+                                </div>
+                              ) : (
+                                <div className="relative w-full h-full rounded-xl overflow-hidden border border-[#E5D0AE]/16 bg-[#241914] shadow-[0_10px_24px_-12px_rgba(10,6,4,0.75)]">
+                                  {project.previewImage &&
+                                    (spec.useParallaxMedia ? (
+                                      <ScrollScrubStage mode="parallax-media" className="w-full h-full">
+                                        <SmoothImage
+                                          src={project.previewImage}
+                                          alt={project.previewCaption}
+                                          loading={idx === 0 ? 'eager' : 'lazy'}
+                                          decoding="async"
+                                          className={`w-full h-full transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.03] motion-reduce:transform-none ${spec.imageClass}`}
+                                        />
+                                      </ScrollScrubStage>
+                                    ) : (
+                                      <SmoothImage
+                                        src={project.previewImage}
+                                        alt={project.previewCaption}
+                                        loading={idx === 0 ? 'eager' : 'lazy'}
+                                        decoding="async"
+                                        className={`w-full h-full transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.03] motion-reduce:transform-none ${spec.imageClass}`}
+                                      />
+                                    ))}
+                                  <span
+                                    aria-hidden="true"
+                                    className="pointer-events-none absolute inset-0 rounded-xl shadow-[inset_0_0_0_1px_rgba(229,208,174,0.14)] bg-linear-to-t from-[#1B120E]/42 via-transparent to-[#1B120E]/12"
+                                  />
+                                  <ViewfinderBrackets />
+                                </div>
+                              )}
+                            </div>
+                          </Link>
+                        </div>
+
+                        {/* BACK FACE: `Catatan Dapur` Verified Maker's Dossier Card (`Rollwake` 3D Flip) */}
+                        <div
+                          aria-hidden={!isFlipped}
+                          style={
+                            prefersReducedMotion
+                              ? { display: isFlipped ? 'flex' : 'none' }
+                              : {
+                                  backfaceVisibility: 'hidden',
+                                  transform: 'rotateY(180deg)',
+                                }
+                          }
+                          className={`${
+                            prefersReducedMotion ? 'relative min-h-[280px]' : 'absolute inset-0'
+                          } rounded-2xl border border-[#E5D0AE]/32 bg-[#1E1410] text-[#FAF6F0] p-5 sm:p-6 flex flex-col justify-between gap-4 overflow-y-auto shadow-[0_18px_40px_-20px_rgba(10,6,4,0.7)] ${
+                            isFlipped ? 'pointer-events-auto' : 'pointer-events-none'
+                          }`}
+                        >
+                          <div className="space-y-4">
+                            <div className="flex items-center justify-between gap-3 pb-3 border-b border-[#E5D0AE]/16">
+                              <span className="font-mono text-[10px] tracking-[0.2em] uppercase text-[#E5D0AE] tabular-nums">
+                                CATATAN DAPUR · {indexNum}
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() => toggleFlip(project.slug)}
+                                data-cursor-label="Balik"
+                                className="inline-flex items-center gap-1.5 min-h-[36px] px-3 py-1 rounded-full border border-[#E5D0AE]/32 bg-[#241914] text-[#E5D0AE] hover:bg-[#E5D0AE] hover:text-[#1B120E] font-mono text-[9.5px] tracking-[0.14em] uppercase transition-colors cursor-pointer"
+                              >
+                                <RotateCcw className="size-3" aria-hidden="true" />
+                                <span>Visual</span>
+                              </button>
+                            </div>
+
+                            <div className="space-y-1">
+                              <span className="block font-mono text-[9.5px] tracking-[0.18em] uppercase text-[#C29868]">
+                                PERAN NYATA
+                              </span>
+                              <p className="font-serif text-lg sm:text-xl font-light text-[#FAF6F0] leading-snug">
+                                {project.role}
+                              </p>
+                            </div>
+
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-2 border-t border-[#E5D0AE]/12">
+                              <div className="space-y-1">
+                                <span className="block font-mono text-[9px] tracking-[0.16em] uppercase text-[#B9A38A]">
+                                  TANTANGAN
+                                </span>
+                                <p className="font-sans text-xs text-[#EFE6D8]/82 leading-relaxed">
+                                  {project.problemContext}
+                                </p>
+                              </div>
+                              <div className="space-y-1">
+                                <span className="block font-mono text-[9px] tracking-[0.16em] uppercase text-[#E5D0AE]">
+                                  FOKUS UTAMA
+                                </span>
+                                <p className="font-sans text-xs text-[#EFE6D8]/84 leading-relaxed">
+                                  {project.notableWork ?? project.outcomes[0]}
+                                </p>
+                              </div>
+                            </div>
+                          </div>
+
+                          <div className="pt-3 border-t border-[#E5D0AE]/14 flex flex-wrap items-center justify-between gap-2 font-mono text-[9.5px] tracking-[0.14em] uppercase text-[#B9A38A]">
+                            <span className="truncate">{project.stack.join(' · ')}</span>
+                            <Link
+                              to={detailPath}
+                              className="inline-flex items-center gap-1 text-[#E5D0AE] hover:text-[#FAF6F0] shrink-0"
+                            >
+                              <span>Studi Kasus</span>
+                              <ArrowUpRight className="size-3" aria-hidden="true" />
+                            </Link>
+                          </div>
+                        </div>
                       </div>
-                      <span className="font-mono text-[9.5px] tracking-[0.16em] uppercase text-[#B9A38A] shrink-0">
-                        {spec.tag}
-                      </span>
                     </div>
-
-                    {/* Recessed Editorial Matte Stage */}
-                    <div className="relative aspect-[16/10] w-full bg-[#1B120E] p-3 sm:p-4">
-                      {spec.stageMode === 'emblem-plate' ? (
-                        <div className="relative w-full h-full rounded-xl overflow-hidden border border-[#E5D0AE]/35 bg-linear-to-br from-[#FAF6F0] via-[#EFE6D8] to-[#E5D0AE]/70 flex flex-col justify-between p-4 sm:p-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.85)]">
-                          <div className="flex items-center justify-between gap-2 font-mono text-[9px] tracking-[0.18em] uppercase text-[#7A5C3E]">
-                            <span>STUDIO EMBLEM · {indexNum}</span>
-                            <span>{project.year}</span>
-                          </div>
-
-                          <div className="flex-1 min-h-0 flex items-center justify-center py-2">
-                            {project.previewImage && (
-                              <SmoothImage
-                                src={project.previewImage}
-                                alt={project.previewCaption}
-                                loading={idx === 0 ? 'eager' : 'lazy'}
-                                decoding="async"
-                                className="max-h-[126px] sm:max-h-[168px] w-auto object-contain transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.04] motion-reduce:transform-none"
-                              />
-                            )}
-                          </div>
-
-                          <div className="pt-2 border-t border-[#302119]/12 flex items-center justify-between gap-2 font-mono text-[9px] tracking-[0.16em] uppercase text-[#302119]/75">
-                            <span className="truncate">Satu Ruang, Banyak Ide, Satu Cerita</span>
-                            <span className="shrink-0 text-[#7A5C3E]">
-                              {spec.plateNote ?? 'STUDIO TIM'}
-                            </span>
-                          </div>
-                        </div>
-                      ) : (
-                        <div className="relative w-full h-full rounded-xl overflow-hidden border border-[#E5D0AE]/16 bg-[#241914] shadow-[0_10px_24px_-12px_rgba(10,6,4,0.75)]">
-                          {project.previewImage &&
-                            (spec.useParallaxMedia ? (
-                              <ScrollScrubStage mode="parallax-media" className="w-full h-full">
-                                <SmoothImage
-                                  src={project.previewImage}
-                                  alt={project.previewCaption}
-                                  loading={idx === 0 ? 'eager' : 'lazy'}
-                                  decoding="async"
-                                  className={`w-full h-full transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.03] motion-reduce:transform-none ${spec.imageClass}`}
-                                />
-                              </ScrollScrubStage>
-                            ) : (
-                              <SmoothImage
-                                src={project.previewImage}
-                                alt={project.previewCaption}
-                                loading={idx === 0 ? 'eager' : 'lazy'}
-                                decoding="async"
-                                className={`w-full h-full transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.03] motion-reduce:transform-none ${spec.imageClass}`}
-                              />
-                            ))}
-                          {/* Subtle Warm Espresso Edge Veil to Harmonize Bright Screens */}
-                          <span
-                            aria-hidden="true"
-                            className="pointer-events-none absolute inset-0 rounded-xl shadow-[inset_0_0_0_1px_rgba(229,208,174,0.14)] bg-linear-to-t from-[#1B120E]/42 via-transparent to-[#1B120E]/12"
-                          />
-                        </div>
-                      )}
-                    </div>
-                  </Link>
-                </TiltMediaFrame>
+                  </TiltMediaFrame>
+                </div>
               </ScrollScrubStage>
             </div>
 
@@ -286,8 +424,8 @@ export const LenisSelectedWorks: React.FC<LenisSelectedWorksProps> = ({
                 {project.stack.join(' · ')}
               </p>
 
-              {/* Anchored Direct Actions */}
-              <div className="pt-2 flex flex-wrap items-center gap-3">
+              {/* Anchored Direct Actions + 3D Flip Catatan Dapur Toggle */}
+              <div className="pt-2 flex flex-wrap items-center gap-2.5">
                 <MagneticButton maxPull={3}>
                   <Link
                     to={detailPath}
@@ -305,13 +443,37 @@ export const LenisSelectedWorks: React.FC<LenisSelectedWorksProps> = ({
                   </Link>
                 </MagneticButton>
 
+                <button
+                  type="button"
+                  onClick={() => toggleFlip(project.slug)}
+                  aria-pressed={isFlipped}
+                  data-cursor-label="Balik"
+                  className={`btn-atelier-ghost inline-flex items-center gap-1.5 min-h-[44px] px-4 py-2.5 rounded-full border font-mono text-[10.5px] tracking-[0.14em] uppercase transition-colors cursor-pointer ${
+                    isFlipped
+                      ? 'border-[#E5D0AE] bg-[#E5D0AE]/14 text-[#FAF6F0]'
+                      : 'border-[#E5D0AE]/28 text-[#E5D0AE] hover:border-[#E5D0AE] hover:text-[#FAF6F0]'
+                  }`}
+                >
+                  {isFlipped ? (
+                    <>
+                      <RotateCcw className="size-3.5" aria-hidden="true" />
+                      <span>Visual</span>
+                    </>
+                  ) : (
+                    <>
+                      <span>Catatan Dapur</span>
+                      <RotateCw className="size-3.5" aria-hidden="true" />
+                    </>
+                  )}
+                </button>
+
                 {project.liveUrl && (
                   <a
                     href={project.liveUrl}
                     target="_blank"
                     rel="noopener noreferrer"
                     data-cursor="open"
-                    className="btn-atelier-ghost inline-flex items-center gap-1.5 min-h-[44px] px-4 py-2.5 rounded-full border border-[#E5D0AE]/30 text-[#E5D0AE] hover:border-[#E5D0AE] hover:text-[#FAF6F0] font-mono text-[10.5px] tracking-[0.15em] uppercase transition-colors"
+                    className="btn-atelier-ghost inline-flex items-center gap-1.5 min-h-[44px] px-4 py-2.5 rounded-full border border-[#E5D0AE]/26 text-[#EFE6D8]/85 hover:border-[#E5D0AE] hover:text-[#E5D0AE] font-mono text-[10.5px] tracking-[0.14em] uppercase transition-colors"
                   >
                     <span>{project.liveUrlLabel ?? 'Live App'}</span>
                     <ExternalLink className="size-3.5" aria-hidden="true" />

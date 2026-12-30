@@ -36,13 +36,7 @@ const DISCOVER_LINKS = [
   { label: 'Honors', to: '/achievements' },
 ] as const;
 
-const EMBOSSED_LETTERS = [
-  { id: 'w-a1', char: 'A', cue: 'Aflan · Purwokerto', to: '/about' },
-  { id: 'w-f', char: 'F', cue: 'ASIS Builder · Magang', to: '/projects/asis-builder-page-generator' },
-  { id: 'w-l', char: 'L', cue: 'Kompresor Media · Live', to: '/projects/kompresor-media' },
-  { id: 'w-a2', char: 'A', cue: 'Satu Ruang Creative', to: '/projects/satu-ruang-creative' },
-  { id: 'w-n', char: 'N', cue: 'Perjalanan & HMPSTI', to: '/journey' },
-] as const;
+const DEFAULT_WORDMARK_VIEWBOX = '0 0 560 128';
 
 function getPurwokertoWibTime(): string {
   try {
@@ -60,26 +54,27 @@ function getPurwokertoWibTime(): string {
 }
 
 /**
- * Serene Low-Contrast Atmospheric Parallax Footer (`#1B120E` / `#241914`):
- * - Scroll-linked parallax reveal (`y: -28 -> 0`, `opacity: 0.72 -> 1`) unfolding cleanly
- *   from beneath the page on scroll (disabled under `prefers-reduced-motion`).
- * - Upper 12-col split: warm `#EFE6D8` closing statement + soft-Champagne actions on left,
- *   3 airy borderless hairline index columns on right (`translate-x-1` hover glide).
- * - Lower tone-on-tone embossed stretching `AFLAN` wordmark (`text-[#E5D0AE]/[0.09]`) with
- *   subtle letter-spacing expansion and poetic low-contrast hover micro-cue (zero harsh boxes).
+ * Serene Low-Contrast Atmospheric Parallax Footer (`#1B120E`):
+ * - Upper 12-col split: warm closing statement + actions on left, 3 borderless hairline columns on right.
+ * - Precision `getBBox()` SVG `AFLAN` wordmark calibrated after `document.fonts.ready`
+ *   (pre-measured default viewBox prevents layout shift), paired with a circular blind-deboss
+ *   `AMDZ · 2026` atelier stamp toggling a concise maker's colophon note.
  */
 const FooterComponent: React.FC<FooterProps> = ({
   onOpenCommandPalette,
   onOpenCv,
 }) => {
   const footerRef = useRef<HTMLElement | null>(null);
+  const wordmarkTextRef = useRef<SVGTextElement | null>(null);
   const prefersReducedMotion = useReducedMotion();
   const disableMotion = Boolean(prefersReducedMotion);
   const { scrollTo } = useSmoothScroll();
   const { showToast } = useToast();
 
   const [copied, setCopied] = useState(false);
-  const [hoveredCue, setHoveredCue] = useState<string | null>(null);
+  const [stampOpen, setStampOpen] = useState(false);
+  const [wordmarkHovered, setWordmarkHovered] = useState(false);
+  const [wordmarkViewBox, setWordmarkViewBox] = useState<string>(DEFAULT_WORDMARK_VIEWBOX);
   const [wibTime, setWibTime] = useState<string>(() => getPurwokertoWibTime());
   const copyTimerRef = useRef<number | null>(null);
   const currentYear = new Date().getFullYear();
@@ -95,11 +90,6 @@ const FooterComponent: React.FC<FooterProps> = ({
     [0, 0.85],
     disableMotion ? [1, 1] : [0.76, 1],
   );
-  const wordmarkSpacing = useTransform(
-    scrollYProgress,
-    [0.15, 1],
-    disableMotion ? ['0.14em', '0.14em'] : ['0.04em', '0.16em'],
-  );
   const wordmarkY = useTransform(scrollYProgress, [0.15, 1], disableMotion ? [0, 0] : [12, 0]);
 
   useEffect(() => {
@@ -112,6 +102,40 @@ const FooterComponent: React.FC<FooterProps> = ({
       if (copyTimerRef.current !== null) {
         window.clearTimeout(copyTimerRef.current);
       }
+    };
+  }, []);
+
+  // Precision edge-to-edge SVG measurement via `getBBox()` after fonts settle
+  useEffect(() => {
+    let cancelled = false;
+
+    const measureWordmark = () => {
+      if (cancelled || !wordmarkTextRef.current) return;
+      try {
+        const bbox = wordmarkTextRef.current.getBBox();
+        if (bbox.width > 10 && bbox.height > 10) {
+          const padX = 4;
+          const padY = 4;
+          setWordmarkViewBox(
+            `${(bbox.x - padX).toFixed(1)} ${(bbox.y - padY).toFixed(1)} ${(bbox.width + padX * 2).toFixed(1)} ${(bbox.height + padY * 2).toFixed(1)}`,
+          );
+        }
+      } catch {
+        // Keep safe pre-measured viewBox fallback
+      }
+    };
+
+    const fontReady = document.fonts?.ready;
+    if (fontReady) {
+      void fontReady.then(() => {
+        window.requestAnimationFrame(measureWordmark);
+      });
+    } else {
+      window.requestAnimationFrame(measureWordmark);
+    }
+
+    return () => {
+      cancelled = true;
     };
   }, []);
 
@@ -355,50 +379,87 @@ const FooterComponent: React.FC<FooterProps> = ({
           </div>
         </div>
 
-        {/* LOWER SIGNATURE BAND: Tightened Tone-on-Tone Embossed Stretching `AFLAN` Wordmark */}
-        <div
-          onMouseLeave={() => setHoveredCue(null)}
-          className="relative border-t border-[#E5D0AE]/10 pt-6 pb-4 sm:pt-7 sm:pb-5 text-center select-none overflow-hidden"
-        >
-          <div className="h-5 mb-1.5 flex items-center justify-center">
-            <AnimatePresence mode="wait">
-              <motion.span
-                key={hoveredCue ?? 'default-cue'}
-                initial={disableMotion ? { opacity: 1 } : { opacity: 0, y: 4 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={disableMotion ? { opacity: 0 } : { opacity: 0, y: -4 }}
-                transition={{ duration: 0.18, ease: EASE_LUXURY }}
-                className="font-mono text-[10px] tracking-[0.22em] uppercase text-[#B9A38A]/70"
-              >
-                {hoveredCue ?? 'AFLAN MU\u2019AFA DZULFIQAR · AMDZ'}
-              </motion.span>
-            </AnimatePresence>
+        {/* LOWER SIGNATURE BAND: Precision `getBBox()` SVG Wordmark + Blind-Deboss `AMDZ · 2026` Stamp */}
+        <div className="relative border-t border-[#E5D0AE]/10 pt-6 pb-5 sm:pt-7 sm:pb-6 select-none overflow-hidden">
+          <div className="flex items-center justify-between gap-4 mb-3">
+            <div className="min-w-0 flex-1">
+              <AnimatePresence mode="wait" initial={false}>
+                {stampOpen ? (
+                  <motion.p
+                    key="stamp-maker-note"
+                    initial={disableMotion ? { opacity: 1 } : { opacity: 0, y: 4 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={disableMotion ? { opacity: 0 } : { opacity: 0, y: -4 }}
+                    transition={{ duration: 0.18, ease: EASE_LUXURY }}
+                    className="font-sans text-xs sm:text-[13px] text-[#E5D0AE]/88 leading-relaxed"
+                  >
+                    Dirancang &amp; dirakit pelan dari Purwokerto — React, TypeScript, CSS 3D &amp; WebGL prosedural.
+                  </motion.p>
+                ) : (
+                  <motion.span
+                    key="stamp-default-label"
+                    initial={disableMotion ? { opacity: 1 } : { opacity: 0, y: 4 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={disableMotion ? { opacity: 0 } : { opacity: 0, y: -4 }}
+                    transition={{ duration: 0.18, ease: EASE_LUXURY }}
+                    className="block font-mono text-[10px] tracking-[0.22em] uppercase text-[#B9A38A]/70 truncate"
+                  >
+                    AFLAN MU&apos;AFA DZULFIQAR · AMDZ
+                  </motion.span>
+                )}
+              </AnimatePresence>
+            </div>
+
+            {/* Circular Blind-Deboss Atelier Stamp (`AMDZ · 2026`, -8deg cant) */}
+            <button
+              type="button"
+              onClick={() => setStampOpen((prev) => !prev)}
+              aria-expanded={stampOpen}
+              aria-label="Buka atau tutup catatan pembuat AMDZ"
+              data-cursor-label="Catatan"
+              className={`shrink-0 size-14 sm:size-16 rounded-full border -rotate-8 flex flex-col items-center justify-center gap-0.5 transition-[border-color,color,transform] duration-250 cursor-pointer bg-[#1F1510] shadow-[inset_0_2px_4px_rgba(0,0,0,0.55),inset_0_-1px_0_rgba(229,208,174,0.14)] ${
+                stampOpen
+                  ? 'border-[#E5D0AE]/55 text-[#E5D0AE] scale-105'
+                  : 'border-[#E5D0AE]/20 text-[#B9A38A]/78 hover:border-[#E5D0AE]/45 hover:text-[#E5D0AE]'
+              }`}
+            >
+              <span className="font-serif italic text-xs sm:text-[13px] tracking-[0.16em] leading-none">
+                AMDZ
+              </span>
+              <span className="w-6 h-px bg-[#E5D0AE]/25" aria-hidden="true" />
+              <span className="font-mono text-[8.5px] tracking-[0.18em] tabular-nums leading-none opacity-85">
+                2026
+              </span>
+            </button>
           </div>
 
           <motion.div
-            style={{ letterSpacing: wordmarkSpacing, y: wordmarkY }}
-            className="inline-flex items-center justify-center will-change-transform pl-[0.14em]"
+            style={{ y: wordmarkY }}
+            onMouseEnter={() => setWordmarkHovered(true)}
+            onMouseLeave={() => setWordmarkHovered(false)}
+            className="w-full will-change-transform"
           >
-            {EMBOSSED_LETTERS.map((item) => (
-              <Link
-                key={item.id}
-                to={item.to}
-                aria-label={`${item.char} — ${item.cue}`}
-                onMouseEnter={() => {
-                  setHoveredCue(item.cue);
-                  prefetchRoute(item.to);
-                }}
-                onFocus={() => {
-                  setHoveredCue(item.cue);
-                  prefetchRoute(item.to);
-                }}
-                onBlur={() => setHoveredCue(null)}
-                style={{ fontSize: 'clamp(3.6rem, 13.5vw, 11.25rem)' }}
-                className="font-masthead font-normal leading-[0.88] text-[#E5D0AE]/[0.09] hover:text-[#E5D0AE]/[0.28] focus-visible:text-[#E5D0AE]/[0.32] transition-colors duration-300 px-0.5 sm:px-1"
+            <svg
+              viewBox={wordmarkViewBox}
+              preserveAspectRatio="xMidYMid meet"
+              role="img"
+              aria-label="AFLAN"
+              className="w-full h-auto max-h-[150px] sm:max-h-[188px] block overflow-visible"
+            >
+              <text
+                ref={wordmarkTextRef}
+                x="0"
+                y="108"
+                fontSize="126"
+                letterSpacing="16"
+                fill={wordmarkHovered ? 'rgba(229,208,174,0.20)' : 'rgba(229,208,174,0.10)'}
+                stroke={wordmarkHovered ? 'rgba(229,208,174,0.32)' : 'rgba(229,208,174,0.18)'}
+                strokeWidth="0.6"
+                className="font-masthead font-normal transition-[fill,stroke] duration-300"
               >
-                {item.char}
-              </Link>
-            ))}
+                AFLAN
+              </text>
+            </svg>
           </motion.div>
         </div>
 
