@@ -1,19 +1,17 @@
-import React, { Suspense, lazy, useEffect, useRef, useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { Pause, Play, RotateCcw } from 'lucide-react';
+import { RotateCcw, RotateCw } from 'lucide-react';
 import { HairlineRule, Reveal } from '@/components/motion/Reveal';
 import { TextReveal } from '@/components/motion/TextReveal';
-import { useMediaQuery } from '@/hooks/useMediaQuery';
+import { useCanHoverFine } from '@/hooks/useMediaQuery';
 import { EASE_LUXURY } from '@/utils/motion';
-
-// Isolated lazy WebGL chunk — 0 kB on initial paint and 0 kB on mobile (<768px)
-const AmdzArtifact3D = lazy(() => import('../three/AmdzArtifact3D'));
 
 type PrincipleKey = 'A' | 'M' | 'D' | 'Z';
 
 interface WorkingPrinciple {
   key: PrincipleKey;
   code: string;
+  angle: number;
   title: string;
   tag: string;
   note: string;
@@ -23,6 +21,7 @@ const WORKING_PRINCIPLES: readonly WorkingPrinciple[] = [
   {
     key: 'A',
     code: '01',
+    angle: 0,
     title: 'Rapi Sebelum Ramai',
     tag: 'STRUKTUR',
     note: 'Struktur komponen, jarak spasi, dan keterbacaan teks selalu dibereskan lebih dulu sebelum menambah efek gerak supaya halaman tetap tenang dan mudah dirawat.',
@@ -30,6 +29,7 @@ const WORKING_PRINCIPLES: readonly WorkingPrinciple[] = [
   {
     key: 'M',
     code: '02',
+    angle: 90,
     title: 'Diuji di Layar Nyata',
     tag: 'LAYAR NYATA',
     note: 'Selesai menulis kode bukan berarti tuntas—tampilan dicek ulang di desktop, tablet, hingga layar ponsel kecil agar tombol mepet atau teks terpotong cepat ketahuan.',
@@ -37,6 +37,7 @@ const WORKING_PRINCIPLES: readonly WorkingPrinciple[] = [
   {
     key: 'D',
     code: '03',
+    angle: 180,
     title: 'Kerja Bareng Tim',
     tag: 'KOLABORASI',
     note: 'Dari magang di PT Puskomedia, studio Satu Ruang Creative, sampai Kaderisasi HMPSTI, catatan yang jelas dan saling menghargai peran membuat proses kerja lebih nyaman.',
@@ -44,120 +45,213 @@ const WORKING_PRINCIPLES: readonly WorkingPrinciple[] = [
   {
     key: 'Z',
     code: '04',
+    angle: 270,
     title: 'Terbuka untuk Diperbaiki',
     tag: 'ITERASI',
     note: 'Tidak ada halaman yang langsung sempurna di versi pertama. Masukan dari pengguna, dosen, atau rekan tim selalu jadi bahan untuk merapikan versi berikutnya.',
   },
 ] as const;
 
-function detectWebGLSupport(): boolean {
-  if (typeof window === 'undefined' || typeof document === 'undefined') return false;
-  try {
-    const testCanvas = document.createElement('canvas');
-    const gl =
-      testCanvas.getContext('webgl2') ||
-      testCanvas.getContext('webgl');
-    if (!gl) return false;
-    const loseCtx = gl.getExtension('WEBGL_lose_context');
-    loseCtx?.loseContext();
-    return true;
-  } catch {
-    return false;
-  }
-}
+const DIAL_TICKS = [0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330] as const;
+const PRINCIPLE_KEYS: readonly PrincipleKey[] = ['A', 'M', 'D', 'Z'];
 
 /**
- * Crisp CSS 3D / SVG Architectural `A` Crest Fallback for `<768px`, Reduced Motion, Suspense, & WebGL Recovery.
- * Occupies the exact identical `aspect-square` slot so zero layout shift ever occurs.
+ * Ultra-Light Interactive Vector Atelier Astrolabe Medallion (0 WebGL, 0 Three.js, Retina-sharp on all devices):
+ * - Replaces the 574 kB WebGL bundle & startup shader bake with crisp layered SVG + GPU 2D rotation
+ *   and zero-rerender pointer specular sheen (`--lx`/`--ly`).
  */
-const ArchitecturalCrestFallback: React.FC<{ activeKey: PrincipleKey }> = ({
-  activeKey,
-}) => (
-  <div
-    style={{ perspective: '900px' }}
-    className="w-full h-full flex items-center justify-center p-4 select-none"
-  >
-    <div
-      style={{
-        transform: 'rotateX(8deg) rotateY(-12deg)',
-        transformStyle: 'preserve-3d',
-      }}
-      className="relative size-[76%] rounded-2xl border border-[#E5D0AE]/30 bg-linear-to-br from-[#302119] via-[#241914] to-[#1B120E] shadow-[0_20px_38px_-18px_rgba(8,4,2,0.85),inset_0_1px_0_rgba(229,208,174,0.28)] flex items-center justify-center"
+const AtelierAstrolabeCrest: React.FC<{
+  activePrinciple: WorkingPrinciple;
+  rotationOffset: number;
+  onStepPrinciple: () => void;
+}> = ({ activePrinciple, rotationOffset, onStepPrinciple }) => {
+  const prefersReducedMotion = useReducedMotion();
+  const canHoverFine = useCanHoverFine();
+  const plateRef = useRef<HTMLButtonElement | null>(null);
+  const sheenRef = useRef<HTMLSpanElement | null>(null);
+
+  const totalAngle = activePrinciple.angle + rotationOffset;
+
+  const handlePointerMove = (e: React.PointerEvent<HTMLButtonElement>) => {
+    if (!canHoverFine || prefersReducedMotion || !plateRef.current || !sheenRef.current) return;
+    const rect = plateRef.current.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return;
+    const px = ((e.clientX - rect.left) / rect.width) * 100;
+    const py = ((e.clientY - rect.top) / rect.height) * 100;
+    sheenRef.current.style.setProperty('--lx', `${px.toFixed(1)}%`);
+    sheenRef.current.style.setProperty('--ly', `${py.toFixed(1)}%`);
+  };
+
+  const handlePointerLeave = () => {
+    if (!sheenRef.current) return;
+    sheenRef.current.style.setProperty('--lx', '32%');
+    sheenRef.current.style.setProperty('--ly', '26%');
+  };
+
+  return (
+    <button
+      ref={plateRef}
+      type="button"
+      onClick={onStepPrinciple}
+      onPointerMove={canHoverFine ? handlePointerMove : undefined}
+      onPointerLeave={canHoverFine ? handlePointerLeave : undefined}
+      data-cursor-label="Putar"
+      aria-label={`Putar medali AMDZ — prinsip aktif ${activePrinciple.code}: ${activePrinciple.title}`}
+      className="group relative aspect-square w-full max-w-[270px] sm:max-w-[300px] rounded-2xl border border-[#E5D0AE]/20 bg-linear-to-b from-[#1E1410] via-[#241914] to-[#1B120E] overflow-hidden shadow-[inset_0_1px_0_rgba(229,208,174,0.16),0_18px_36px_-20px_rgba(8,4,2,0.8)] flex items-center justify-center p-5 cursor-pointer focus-visible:outline-2 focus-visible:outline-[#E5D0AE] select-none"
     >
+      {/* Pointer-Tracked Warm Champagne Studio Sheen (CSS Vars Only, 0 React Re-Renders) */}
+      <span
+        ref={sheenRef}
+        aria-hidden="true"
+        style={{
+          background:
+            'radial-gradient(240px circle at var(--lx, 32%) var(--ly, 26%), rgba(229,208,174,0.22) 0%, rgba(194,152,104,0.08) 42%, transparent 72%)',
+        }}
+        className="pointer-events-none absolute inset-0 transition-opacity duration-300 opacity-75 group-hover:opacity-100"
+      />
+
+      {/* Crisp Corner Registration Metadata */}
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute -inset-4 rounded-full border border-[#C29868]/35 rotate-12"
-      />
+        className="pointer-events-none absolute top-3.5 left-4 font-mono text-[9px] tracking-[0.18em] uppercase text-[#C29868]/85 tabular-nums"
+      >
+        {activePrinciple.code} · {activePrinciple.key}
+      </span>
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute inset-2.5 rounded-xl border border-[#C29868]/24"
-      />
+        className="pointer-events-none absolute bottom-3.5 right-4 font-mono text-[9px] tracking-[0.18em] uppercase text-[#B9A38A]/75 tabular-nums"
+      >
+        {String(((totalAngle % 360) + 360) % 360).padStart(3, '0')}°
+      </span>
+
+      {/* Layered Architectural Astrolabe SVG */}
       <svg
-        viewBox="0 0 120 120"
-        className="relative z-10 w-[56%] h-[56%]"
+        viewBox="0 0 240 240"
+        className="relative z-10 w-full h-full max-w-[228px] max-h-[228px] overflow-visible"
         fill="none"
         aria-hidden="true"
       >
-        <path
-          d="M28 94 L60 22 L92 94 M39 71 H81"
+        <defs>
+          <linearGradient id="amdz-champagne-metal" x1="20%" y1="10%" x2="85%" y2="90%">
+            <stop offset="0%" stopColor="#FAF6F0" />
+            <stop offset="48%" stopColor="#E5D0AE" />
+            <stop offset="100%" stopColor="#C29868" />
+          </linearGradient>
+          <linearGradient id="amdz-walnut-plinth" x1="15%" y1="15%" x2="85%" y2="85%">
+            <stop offset="0%" stopColor="#302119" />
+            <stop offset="55%" stopColor="#241914" />
+            <stop offset="100%" stopColor="#1B120E" />
+          </linearGradient>
+        </defs>
+
+        {/* Outer Rotating Degree Dial (`rotate` GPU transform synced to A/M/D/Z principle) */}
+        <motion.g
+          animate={{ rotate: prefersReducedMotion ? 0 : totalAngle }}
+          transition={{ duration: 0.65, ease: EASE_LUXURY }}
+          style={{ originX: '120px', originY: '120px' }}
+        >
+          <circle
+            cx="120"
+            cy="120"
+            r="104"
+            stroke="#C29868"
+            strokeOpacity="0.45"
+            strokeWidth="1.15"
+          />
+          <circle
+            cx="120"
+            cy="120"
+            r="96"
+            stroke="#E5D0AE"
+            strokeOpacity="0.22"
+            strokeWidth="0.75"
+            strokeDasharray="16 14"
+          />
+          {DIAL_TICKS.map((deg, idx) => (
+            <line
+              key={deg}
+              x1="120"
+              y1={idx % 3 === 0 ? '11' : '15'}
+              x2="120"
+              y2="22"
+              stroke={idx % 3 === 0 ? '#E5D0AE' : '#C29868'}
+              strokeOpacity={idx % 3 === 0 ? '0.88' : '0.45'}
+              strokeWidth={idx % 3 === 0 ? '1.6' : '1'}
+              strokeLinecap="round"
+              transform={`rotate(${deg} 120 120)`}
+            />
+          ))}
+          {/* Active Cardinal Marker Diamond */}
+          <polygon points="120,6 124,11 120,16 116,11" fill="#E5D0AE" />
+        </motion.g>
+
+        {/* Counter-Rotating Inner Champagne Meridian Ring */}
+        <motion.g
+          animate={{ rotate: prefersReducedMotion ? 0 : -totalAngle * 0.65 }}
+          transition={{ duration: 0.72, ease: EASE_LUXURY }}
+          style={{ originX: '120px', originY: '120px' }}
+        >
+          <circle
+            cx="120"
+            cy="120"
+            r="80"
+            stroke="#E5D0AE"
+            strokeOpacity="0.34"
+            strokeWidth="0.95"
+            strokeDasharray="96 28 42 28"
+          />
+        </motion.g>
+
+        {/* Chamfered Octagonal Dark-Walnut Plinth */}
+        <polygon
+          points="84,60 156,60 180,84 180,156 156,180 84,180 60,156 60,84"
+          fill="url(#amdz-walnut-plinth)"
           stroke="#E5D0AE"
+          strokeOpacity="0.36"
+          strokeWidth="1.25"
+        />
+        <polygon
+          points="88,68 152,68 172,88 172,152 152,172 88,172 68,152 68,88"
+          stroke="#C29868"
+          strokeOpacity="0.28"
+          strokeWidth="0.85"
+        />
+
+        {/* Sculpted Brushed-Champagne Geometric `A` Monogram */}
+        <path
+          d="M84 156 L120 80 L156 156 M97 132 H143"
+          stroke="url(#amdz-champagne-metal)"
           strokeWidth="5.5"
           strokeLinecap="square"
           strokeLinejoin="miter"
         />
-        <polygon points="60,79 66,85 60,91 54,85" fill="#C29868" />
+        <polygon points="120,141 126,147 120,153 114,147" fill="#E5D0AE" />
+        <circle cx="120" cy="80" r="2.2" fill="#FAF6F0" />
       </svg>
-      <span className="pointer-events-none absolute bottom-2.5 right-3 font-mono text-[9px] tracking-[0.2em] uppercase text-[#C29868]/80">
-        {activeKey}
-      </span>
-    </div>
-  </div>
-);
+    </button>
+  );
+};
 
 /**
  * Warm Human-Craft "Maker's Note / Cara Kerja" Section on Deep Roasted Chocolate:
- * - Left: Lazy-loaded Procedural WebGL 3D `AMDZ` Architectural Artifact (on `>= 768px` WebGL devices
- *   when near viewport, zero initial-paint overhead) paired with crest tabs (`A · M · D · Z`) & ink swoosh.
- * - Right: 4 borderless hairline-separated working principles (`01`–`04`, zero card-in-card clutter).
+ * - Zero-WebGL Interactive Vector Astrolabe Medallion (`0 kB` Three.js, instant render, Retina-sharp)
+ *   synchronized with the `A · M · D · Z` principles and 4 borderless hairline working principles.
  */
 export const AmdzBrandPhilosophy: React.FC = () => {
-  const sectionRef = useRef<HTMLElement | null>(null);
   const prefersReducedMotion = useReducedMotion();
-  const isTabletOrDesktop = useMediaQuery('(min-width: 768px)');
-
   const [activeKey, setActiveKey] = useState<PrincipleKey>('A');
-  const [autoSpin, setAutoSpin] = useState<boolean>(true);
-  const [resetNonce, setResetNonce] = useState<number>(0);
-  const [nearViewport, setNearViewport] = useState<boolean>(false);
-  const [webglReady] = useState<boolean>(() => detectWebGLSupport());
-  const [contextLost, setContextLost] = useState<boolean>(false);
+  const [rotationOffset, setRotationOffset] = useState<number>(0);
 
-  useEffect(() => {
-    const el = sectionRef.current;
-    if (!el || typeof IntersectionObserver === 'undefined') return;
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries[0]?.isIntersecting) {
-          setNearViewport(true);
-          observer.disconnect();
-        }
-      },
-      { rootMargin: '240px 0px' },
-    );
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, []);
+  const activePrinciple =
+    WORKING_PRINCIPLES.find((item) => item.key === activeKey) ?? WORKING_PRINCIPLES[0];
 
-  const shouldRenderWebGL =
-    nearViewport &&
-    isTabletOrDesktop &&
-    webglReady &&
-    !prefersReducedMotion &&
-    !contextLost;
+  const handleStepPrinciple = () => {
+    const nextIdx = (PRINCIPLE_KEYS.indexOf(activeKey) + 1) % PRINCIPLE_KEYS.length;
+    setActiveKey(PRINCIPLE_KEYS[nextIdx]);
+  };
 
   return (
     <section
-      ref={sectionRef}
       data-cursor-tone="dark"
       aria-label="Catatan Pembuat dan Cara Kerja AMDZ"
       className="cv-section relative bg-[#241914] text-[#FAF6F0] py-14 sm:py-18 lg:py-22 px-5 sm:px-8 lg:px-10 2xl:px-12 overflow-x-clip"
@@ -166,73 +260,47 @@ export const AmdzBrandPhilosophy: React.FC = () => {
         <HairlineRule tone="champagne" />
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
-          {/* LEFT: Sculpted Procedural 3D Artifact Slot + Crest Selector + Honest Maker's Note */}
+          {/* LEFT: Interactive Vector Astrolabe Medallion + Crest Tabs + Honest Maker's Note */}
           <Reveal variant="up" className="lg:col-span-5 space-y-6 lg:pr-4">
             <div className="flex items-center justify-between gap-3 font-mono text-[10.5px] tracking-[0.22em] uppercase">
               <span className="text-[#C29868]">CATATAN PEMBUAT · CARA KERJA</span>
               <span className="text-[#B9A38A]/75 tabular-nums">AMDZ</span>
             </div>
 
-            {/* Identical Zero-CLS Aspect-Square Stage for Lazy WebGL 3D Astrolabe Crest OR CSS 3D/SVG Fallback */}
             <div className="flex flex-col items-center sm:items-start gap-2.5">
-              <div className="relative aspect-square w-full max-w-[280px] sm:max-w-[310px] rounded-2xl border border-[#E5D0AE]/16 bg-linear-to-b from-[#1C120E] via-[#241914] to-[#1B120E] overflow-hidden shadow-[inset_0_1px_0_rgba(229,208,174,0.12)]">
-                {shouldRenderWebGL ? (
-                  <Suspense
-                    fallback={<ArchitecturalCrestFallback activeKey={activeKey} />}
-                  >
-                    <AmdzArtifact3D
-                      activePrinciple={activeKey}
-                      autoSpin={autoSpin}
-                      resetNonce={resetNonce}
-                      onContextLost={() => setContextLost(true)}
-                    />
-                  </Suspense>
-                ) : (
-                  <ArchitecturalCrestFallback activeKey={activeKey} />
-                )}
-              </div>
+              <AtelierAstrolabeCrest
+                activePrinciple={activePrinciple}
+                rotationOffset={rotationOffset}
+                onStepPrinciple={handleStepPrinciple}
+              />
 
-              {shouldRenderWebGL ? (
-                <div className="w-full max-w-[280px] sm:max-w-[310px] flex flex-wrap items-center justify-between gap-2">
-                  <span className="font-mono text-[9.5px] tracking-[0.15em] uppercase text-[#B9A38A]/85">
-                    Geser 360° · Prosedural 3D
-                  </span>
-                  <div className="inline-flex items-center gap-1.5">
+              <div className="w-full max-w-[270px] sm:max-w-[300px] flex flex-wrap items-center justify-between gap-2">
+                <span className="font-mono text-[9.5px] tracking-[0.15em] uppercase text-[#B9A38A]/85">
+                  Klik medali · Vektor interaktif
+                </span>
+                <div className="inline-flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => setRotationOffset((deg) => deg + 90)}
+                    aria-label="Putar dial medali 90 derajat"
+                    className="inline-flex items-center gap-1 min-h-[32px] px-2.5 py-1 rounded-full border border-[#E5D0AE]/22 bg-[#1B120E] text-[#E5D0AE]/88 hover:border-[#E5D0AE] hover:text-[#FAF6F0] font-mono text-[9px] tracking-[0.12em] uppercase transition-colors cursor-pointer"
+                  >
+                    <RotateCw className="size-2.5" aria-hidden="true" />
+                    <span>Putar</span>
+                  </button>
+                  {rotationOffset !== 0 && (
                     <button
                       type="button"
-                      onClick={() => setResetNonce((n) => n + 1)}
-                      aria-label="Atur ulang sudut patung 3D"
+                      onClick={() => setRotationOffset(0)}
+                      aria-label="Atur ulang posisi dial medali"
                       className="inline-flex items-center gap-1 min-h-[32px] px-2.5 py-1 rounded-full border border-[#E5D0AE]/22 bg-[#1B120E] text-[#E5D0AE]/88 hover:border-[#E5D0AE] hover:text-[#FAF6F0] font-mono text-[9px] tracking-[0.12em] uppercase transition-colors cursor-pointer"
                     >
                       <RotateCcw className="size-2.5" aria-hidden="true" />
-                      <span>Reset Sudut</span>
+                      <span>Reset</span>
                     </button>
-                    <button
-                      type="button"
-                      onClick={() => setAutoSpin((prev) => !prev)}
-                      aria-pressed={!autoSpin}
-                      aria-label={autoSpin ? 'Hentikan putaran otomatis' : 'Putar otomatis'}
-                      className="inline-flex items-center gap-1 min-h-[32px] px-2.5 py-1 rounded-full border border-[#E5D0AE]/22 bg-[#1B120E] text-[#E5D0AE]/88 hover:border-[#E5D0AE] hover:text-[#FAF6F0] font-mono text-[9px] tracking-[0.12em] uppercase transition-colors cursor-pointer"
-                    >
-                      {autoSpin ? (
-                        <>
-                          <Pause className="size-2.5" aria-hidden="true" />
-                          <span>Berhenti</span>
-                        </>
-                      ) : (
-                        <>
-                          <Play className="size-2.5" aria-hidden="true" />
-                          <span>Putar</span>
-                        </>
-                      )}
-                    </button>
-                  </div>
+                  )}
                 </div>
-              ) : (
-                <p className="font-mono text-[9.5px] tracking-[0.16em] uppercase text-[#B9A38A]/82">
-                  Monogram Arsitektural · AMDZ
-                </p>
-              )}
+              </div>
             </div>
 
             {/* Clean Typographic Display Crest (`A · M · D · Z`) with Organic Ink Underline */}
@@ -270,7 +338,6 @@ export const AmdzBrandPhilosophy: React.FC = () => {
                 })}
               </div>
 
-              {/* Hand-Drawn SVG Ink Pen Swoosh Accent */}
               <svg
                 viewBox="0 0 240 16"
                 fill="none"

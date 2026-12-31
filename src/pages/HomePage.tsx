@@ -14,7 +14,6 @@ import { openCvModal } from '@/data/cv';
 import { EASE_LUXURY } from '@/utils/motion';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { AmdzBrandPhilosophy } from '@/components/home/AmdzBrandPhilosophy';
-import { HeroOrbitField } from '@/components/home/HeroOrbitField';
 import { HeroPortrait } from '@/components/home/HeroPortrait';
 import { HomeSectionRail } from '@/components/home/HomeSectionRail';
 import { InlineMediaManifesto } from '@/components/home/InlineMediaManifesto';
@@ -167,7 +166,6 @@ export const HomePage: React.FC<HomePageProps> = ({ introReady = true }) => {
         />
         <SunlitAtelierBackdrop heroRef={heroRef} className="z-[1]" />
         <KineticWaveField active={introReady} className="z-[2]" />
-        <HeroOrbitField scrollProgress={scrollYProgress} active={introReady} />
 
         {/* Silky Bottom Melt Seam into VelocityMarqueeBridge */}
         <div

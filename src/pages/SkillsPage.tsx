@@ -280,7 +280,8 @@ export const SkillsPage: React.FC = () => {
                 }`}
               >
               <div className="relative z-10 max-w-[1280px] 2xl:max-w-[1400px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
-                <Reveal variant="clip-up" className="lg:col-span-4 lg:sticky lg:top-28 space-y-3">
+                <div className="lg:col-span-4 lg:sticky lg:top-28">
+                <Reveal variant="up" className="space-y-3">
                   <div className="flex items-center gap-2.5">
                     <span
                       className={`font-mono text-[10px] tracking-[0.2em] uppercase tabular-nums font-medium ${
@@ -320,6 +321,7 @@ export const SkillsPage: React.FC = () => {
                     <span className="editorial-rule-ornament-diamond" />
                   </div>
                 </Reveal>
+                </div>
 
                 <StaggerGroup
                   stagger={0.045}

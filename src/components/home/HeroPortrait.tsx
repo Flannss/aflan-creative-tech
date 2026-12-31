@@ -58,16 +58,6 @@ export const HeroPortrait: React.FC<HeroPortraitProps> = ({
   const smoothPctX = useSpring(pctX, TILT_SPRING);
   const smoothPctY = useSpring(pctY, TILT_SPRING);
 
-  const cardRotateX = useTransform(
-    smoothNormY,
-    [-0.5, 0.5],
-    enablePointerParallax ? [5, -5] : [0, 0],
-  );
-  const cardRotateY = useTransform(
-    smoothNormX,
-    [-0.5, 0.5],
-    enablePointerParallax ? [-5, 5] : [0, 0],
-  );
   const photoParallaxX = useTransform(
     smoothNormX,
     [-0.5, 0.5],
@@ -150,10 +140,7 @@ export const HeroPortrait: React.FC<HeroPortraitProps> = ({
   }, [enablePointerParallax, heroRef, normX, normY, pctX, pctY]);
 
   return (
-    <div
-      style={enablePointerParallax ? { perspective: 1100 } : undefined}
-      className="relative w-full flex items-center justify-center"
-    >
+    <div className="relative w-full flex items-center justify-center">
       {/* Clean Subtle Champagne Rim Halo behind Sculpted Plate */}
       <div
         aria-hidden="true"
@@ -165,11 +152,7 @@ export const HeroPortrait: React.FC<HeroPortraitProps> = ({
       />
 
       <motion.div
-        style={{
-          y: portraitY,
-          rotateX: cardRotateX,
-          rotateY: cardRotateY,
-        }}
+        style={{ y: portraitY }}
         initial={disableMotion ? false : { opacity: 0, y: 14 }}
         animate={introReady ? { opacity: 1, y: 0 } : { opacity: 0, y: 14 }}
         transition={{

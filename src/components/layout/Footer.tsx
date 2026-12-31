@@ -393,7 +393,7 @@ const FooterComponent: React.FC<FooterProps> = ({
                     transition={{ duration: 0.18, ease: EASE_LUXURY }}
                     className="font-sans text-xs sm:text-[13px] text-[#E5D0AE]/88 leading-relaxed"
                   >
-                    Dirancang &amp; dirakit pelan dari Purwokerto — React, TypeScript, CSS 3D &amp; WebGL prosedural.
+                    Dirancang &amp; dirakit pelan dari Purwokerto — React, TypeScript, Tailwind CSS &amp; Framer Motion.
                   </motion.p>
                 ) : (
                   <motion.span

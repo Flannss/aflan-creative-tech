@@ -30,7 +30,7 @@ interface RevealProps {
  * - `clip-up`: Masked editorial headline reveal (`clip-path` + `y: 14 -> 0`)
  * - `scale-settle`: Subtle `scale: 0.96 -> 1` for featured cards & media frames
  * - `slide-left` / `slide-right`: Alternating horizontal zigzag (`x: ±18 -> 0`)
- * - `tilt-flatten`: Subtle perspective `rotateX(5deg) -> 0deg` for structured grid cards
+ * - `tilt-flatten`: Crisp 2D settle (`y: 12 -> 0`, `scale: 0.985 -> 1`, zero 3D perspective overhead)
  */
 export const Reveal: React.FC<RevealProps> = ({
   children,
@@ -57,8 +57,8 @@ export const Reveal: React.FC<RevealProps> = ({
     'scale-settle': { opacity: 0, scale: 0.96, y: 8 },
     'slide-left': { opacity: 0, x: -18 },
     'slide-right': { opacity: 0, x: 18 },
-    'tilt-flatten': { opacity: 0, y: 12, rotateX: 5, transformPerspective: 900 },
-    'fan-out': { opacity: 0, y: 14, rotate: -2, scale: 0.97 },
+    'tilt-flatten': { opacity: 0, y: 12, scale: 0.985 },
+    'fan-out': { opacity: 0, y: 14, scale: 0.97 },
   };
 
   const visibleMap = {
@@ -71,8 +71,8 @@ export const Reveal: React.FC<RevealProps> = ({
     'scale-settle': { opacity: 1, scale: 1, y: 0 },
     'slide-left': { opacity: 1, x: 0 },
     'slide-right': { opacity: 1, x: 0 },
-    'tilt-flatten': { opacity: 1, y: 0, rotateX: 0, transformPerspective: 900 },
-    'fan-out': { opacity: 1, y: 0, rotate: 0, scale: 1 },
+    'tilt-flatten': { opacity: 1, y: 0, scale: 1 },
+    'fan-out': { opacity: 1, y: 0, scale: 1 },
   };
 
   return (
@@ -175,12 +175,11 @@ export const StaggerItem: React.FC<StaggerItemProps> = ({
       },
     },
     'tilt-flatten': {
-      hidden: { opacity: 0, y: 12, rotateX: 5, transformPerspective: 900 },
+      hidden: { opacity: 0, y: 12, scale: 0.985 },
       visible: {
         opacity: 1,
         y: 0,
-        rotateX: 0,
-        transformPerspective: 900,
+        scale: 1,
         transition: { duration: MOTION_DURATION, ease: EASE_LUXURY },
       },
     },

@@ -1,13 +1,13 @@
-import React, { useRef, useState } from 'react';
+import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { useReducedMotion } from 'framer-motion';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { ArrowUpRight, ExternalLink, RotateCcw, RotateCw } from 'lucide-react';
 import type { ProjectEntry } from '@/data/projects';
 import { MagneticButton } from '@/components/motion/MagneticButton';
 import { Reveal } from '@/components/motion/Reveal';
 import { ScrollScrubStage } from '@/components/motion/ScrollScrubStage';
 import { SmoothImage } from '@/components/ui/SmoothImage';
-import { useCanHoverFine } from '@/hooks/useMediaQuery';
+import { EASE_LUXURY } from '@/utils/motion';
 import { prefetchRoute } from '@/utils/routePrefetch';
 
 interface LenisSelectedWorksProps {
@@ -20,7 +20,6 @@ interface MediaSpec {
   focusTakeaway: string;
   stageMode: 'screenshot' | 'emblem-plate';
   imageClass: string;
-  useParallaxMedia: boolean;
   plateNote?: string;
 }
 
@@ -32,7 +31,6 @@ const MEDIA_SPECS: Record<string, MediaSpec> = {
       'Menyusun alur penerapan templat halaman, menghubungkan isi otomatis data akun lembaga, dan menguji kestabilan komponen lintas layar.',
     stageMode: 'screenshot',
     imageClass: 'object-cover object-top',
-    useParallaxMedia: true,
   },
   'kompresor-media': {
     chromeSlug: 'kompresor-media.vercel.app',
@@ -41,7 +39,6 @@ const MEDIA_SPECS: Record<string, MediaSpec> = {
       'Merancang antarmuka dual mode RealPhoto 2K–8K dan Video 1080p HD, slider cek Before/After, serta menjaga stabilitas memori saat olah batch.',
     stageMode: 'screenshot',
     imageClass: 'object-cover object-top',
-    useParallaxMedia: true,
   },
   'satu-ruang-creative': {
     chromeSlug: 'Satu Ruang Creative',
@@ -50,7 +47,6 @@ const MEDIA_SPECS: Record<string, MediaSpec> = {
       'Berperan sebagai Developer dalam tim 5 orang—menggarap web showcase studio, prototipe RuangHijau Nusantara (SR-001), dan aset visual TECH4FEST 2026.',
     stageMode: 'emblem-plate',
     imageClass: 'object-contain',
-    useParallaxMedia: false,
     plateNote: 'PURWOKERTO · 05 PERAN TIM',
   },
   'somasii-lost-and-found': {
@@ -60,7 +56,6 @@ const MEDIA_SPECS: Record<string, MediaSpec> = {
       'Membangun aplikasi Flutter & Dart lengkap dengan login Firebase, sinkronisasi laporan real-time Cloud Firestore, tautan WhatsApp, dan verifikasi klaim admin.',
     stageMode: 'screenshot',
     imageClass: 'object-cover object-center',
-    useParallaxMedia: true,
   },
 };
 
@@ -72,7 +67,6 @@ function getMediaSpec(project: ProjectEntry): MediaSpec {
       focusTakeaway: project.notableWork ?? project.outcomes[0] ?? project.role,
       stageMode: project.previewImageFit === 'contain' ? 'emblem-plate' : 'screenshot',
       imageClass: 'object-cover',
-      useParallaxMedia: true,
     }
   );
 }
@@ -89,246 +83,83 @@ const ViewfinderBrackets: React.FC = () => (
   </div>
 );
 
-const TiltMediaFrame: React.FC<{
-  children: React.ReactNode;
-  disabled?: boolean;
-  className?: string;
-}> = ({ children, disabled = false, className = '' }) => {
-  const canHoverFine = useCanHoverFine();
-  const prefersReducedMotion = useReducedMotion();
-  const enabled = canHoverFine && !prefersReducedMotion && !disabled;
-  const innerRef = useRef<HTMLDivElement | null>(null);
-  const rectRef = useRef<DOMRect | null>(null);
-
-  const handleMouseEnter = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (!enabled) return;
-    rectRef.current = e.currentTarget.getBoundingClientRect();
-  };
-
-  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (!enabled || !innerRef.current) return;
-    const rect = rectRef.current ?? e.currentTarget.getBoundingClientRect();
-    rectRef.current = rect;
-    const rx = ((e.clientX - rect.left) / Math.max(1, rect.width) - 0.5) * 2;
-    const ry = ((e.clientY - rect.top) / Math.max(1, rect.height) - 0.5) * 2;
-    const rotY = Math.max(-3, Math.min(3, rx * 3));
-    const rotX = Math.max(-3, Math.min(3, -ry * 3));
-    innerRef.current.style.transform = `perspective(960px) rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg)`;
-  };
-
-  const handleMouseLeave = () => {
-    rectRef.current = null;
-    if (!innerRef.current) return;
-    innerRef.current.style.transform = 'perspective(960px) rotateX(0deg) rotateY(0deg)';
-  };
-
-  return (
-    <div
-      onMouseEnter={enabled ? handleMouseEnter : undefined}
-      onMouseMove={enabled ? handleMouseMove : undefined}
-      onMouseLeave={enabled ? handleMouseLeave : undefined}
-      className={className}
-    >
-      <div
-        ref={innerRef}
-        className="w-full h-full transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform motion-reduce:transform-none"
-      >
-        {children}
-      </div>
-    </div>
-  );
-};
-
-interface FlippableMediaStageProps {
+interface EditorialMediaStageProps {
   project: ProjectEntry;
   spec: MediaSpec;
   indexNum: string;
   detailPath: string;
   eager: boolean;
-  isFlipped: boolean;
-  onToggleFlip: () => void;
+  showNotes: boolean;
+  onToggleNotes: () => void;
   aspectClass?: string;
 }
 
 /**
- * Reusable Tactile Media Stage combining:
- * - `Elo` Fanned Dossier Backing Sheets (stationary hitbox, zero jitter)
- * - `Lensnotes` 4 Corner Viewfinder Brackets
- * - `Rollwake` CSS `preserve-3d` 180° Flip to Verified `Catatan Dapur`
+ * Clean Single-Layer Editorial Matte Stage (Zero Stacked Backing Boxes, Zero Fragile CSS 3D Flip):
+ * - Smoothly swaps between Visual Preview and Verified `Catatan Dapur` via `AnimatePresence mode="wait"`
+ *   inside the exact same frame—preventing back-face bleed-through or overlapping boxes in every browser.
  */
-const FlippableMediaStage: React.FC<FlippableMediaStageProps> = ({
+const EditorialMediaStage: React.FC<EditorialMediaStageProps> = ({
   project,
   spec,
   indexNum,
   detailPath,
   eager,
-  isFlipped,
-  onToggleFlip,
+  showNotes,
+  onToggleNotes,
   aspectClass = 'aspect-[16/10]',
 }) => {
   const prefersReducedMotion = useReducedMotion();
 
   return (
-    <div className="group/stage relative pt-2.5 sm:pt-3">
-      {/* 2 Subtle Fanned Dossier Backing Sheets (`Elo`) */}
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-3 sm:inset-x-4 top-0.5 bottom-3 rounded-2xl border border-[#E5D0AE]/14 bg-[#2A1E17] transition-transform duration-350 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transform-none md:group-hover/stage:-rotate-[1.4deg] md:group-hover/stage:-translate-x-1 md:group-hover/stage:-translate-y-0.5"
-      />
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-2 sm:inset-x-3 top-1.5 bottom-2 rounded-2xl border border-[#E5D0AE]/14 bg-[#261B15] transition-transform duration-350 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transform-none md:group-hover/stage:rotate-[1.4deg] md:group-hover/stage:translate-x-1 md:group-hover/stage:-translate-y-0.5"
-      />
+    <div className="group/stage rounded-2xl overflow-hidden border border-[#E5D0AE]/20 bg-[#1B120E] hover:border-[#E5D0AE]/42 transition-colors duration-250 shadow-[0_18px_40px_-20px_rgba(10,6,4,0.65)]">
+      {/* Crisp Minimal Studio Window Bar */}
+      <div className="bezel-window-bar">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <span aria-hidden="true" className="inline-flex items-center gap-1 shrink-0">
+            <span className="size-1.5 rounded-full bg-[#E5D0AE]/28" />
+            <span className="size-1.5 rounded-full bg-[#E5D0AE]/18" />
+            <span className="size-1.5 rounded-full bg-[#E5D0AE]/12" />
+          </span>
+          <span className="font-mono text-[10px] tracking-[0.14em] uppercase text-[#E5D0AE]/85 truncate">
+            {showNotes ? `CATATAN DAPUR · ${indexNum}` : spec.chromeSlug}
+          </span>
+        </div>
+        <span className="font-mono text-[9.5px] tracking-[0.16em] uppercase text-[#B9A38A] shrink-0">
+          {showNotes ? project.year : spec.tag}
+        </span>
+      </div>
 
-      <TiltMediaFrame disabled={isFlipped} className="relative z-10 w-full">
-        <div style={{ perspective: '1200px' }} className="relative w-full">
-          <div
-            style={
-              prefersReducedMotion
-                ? undefined
-                : {
-                    transformStyle: 'preserve-3d',
-                    transform: isFlipped ? 'rotateY(180deg)' : 'rotateY(0deg)',
-                    transition: 'transform 520ms cubic-bezier(0.22, 1, 0.36, 1)',
-                  }
-            }
-            className="relative w-full will-change-transform"
-          >
-            {/* FRONT FACE */}
-            <div
-              style={
-                prefersReducedMotion
-                  ? { display: isFlipped ? 'none' : 'block' }
-                  : { backfaceVisibility: 'hidden' }
-              }
-              className={isFlipped ? 'pointer-events-none' : ''}
-            >
-              <Link
-                to={detailPath}
-                data-cursor-label="Lihat ↗"
-                aria-label={`Buka studi kasus ${project.title}`}
-                onMouseEnter={() => prefetchRoute(detailPath)}
-                onFocus={() => prefetchRoute(detailPath)}
-                onTouchStart={() => prefetchRoute(detailPath)}
-                className="group block rounded-2xl overflow-hidden border border-[#E5D0AE]/20 bg-[#1B120E] hover:border-[#E5D0AE]/45 transition-colors duration-250 shadow-[0_18px_40px_-20px_rgba(10,6,4,0.65)]"
-              >
-                <div className="bezel-window-bar">
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    <span aria-hidden="true" className="inline-flex items-center gap-1 shrink-0">
-                      <span className="size-1.5 rounded-full bg-[#E5D0AE]/28" />
-                      <span className="size-1.5 rounded-full bg-[#E5D0AE]/18" />
-                      <span className="size-1.5 rounded-full bg-[#E5D0AE]/12" />
-                    </span>
-                    <span className="font-mono text-[10px] tracking-[0.14em] uppercase text-[#E5D0AE]/85 truncate">
-                      {spec.chromeSlug}
-                    </span>
-                  </div>
-                  <span className="font-mono text-[9.5px] tracking-[0.16em] uppercase text-[#B9A38A] shrink-0">
-                    {spec.tag}
-                  </span>
-                </div>
-
-                <div className={`relative w-full bg-[#1B120E] p-3 sm:p-4 ${aspectClass}`}>
-                  {spec.stageMode === 'emblem-plate' ? (
-                    <div className="relative w-full h-full rounded-xl overflow-hidden border border-[#E5D0AE]/35 bg-linear-to-br from-[#FAF6F0] via-[#EFE6D8] to-[#E5D0AE]/70 flex flex-col justify-between p-4 sm:p-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.85)]">
-                      <div className="flex items-center justify-between gap-2 font-mono text-[9px] tracking-[0.18em] uppercase text-[#7A5C3E]">
-                        <span>STUDIO EMBLEM · {indexNum}</span>
-                        <span>{project.year}</span>
-                      </div>
-
-                      <div className="flex-1 min-h-0 flex items-center justify-center py-2">
-                        {project.previewImage && (
-                          <SmoothImage
-                            src={project.previewImage}
-                            alt={project.previewCaption}
-                            loading={eager ? 'eager' : 'lazy'}
-                            decoding="async"
-                            className="max-h-[126px] sm:max-h-[168px] w-auto object-contain transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.04] motion-reduce:transform-none"
-                          />
-                        )}
-                      </div>
-
-                      <div className="pt-2 border-t border-[#302119]/12 flex items-center justify-between gap-2 font-mono text-[9px] tracking-[0.16em] uppercase text-[#302119]/75">
-                        <span className="truncate">Satu Ruang, Banyak Ide, Satu Cerita</span>
-                        <span className="shrink-0 text-[#7A5C3E]">
-                          {spec.plateNote ?? 'STUDIO TIM'}
-                        </span>
-                      </div>
-                    </div>
-                  ) : (
-                    <div className="relative w-full h-full rounded-xl overflow-hidden border border-[#E5D0AE]/16 bg-[#241914] shadow-[0_10px_24px_-12px_rgba(10,6,4,0.75)]">
-                      {project.previewImage &&
-                        (spec.useParallaxMedia ? (
-                          <ScrollScrubStage mode="parallax-media" className="w-full h-full">
-                            <SmoothImage
-                              src={project.previewImage}
-                              alt={project.previewCaption}
-                              loading={eager ? 'eager' : 'lazy'}
-                              decoding="async"
-                              className={`w-full h-full transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.03] motion-reduce:transform-none ${spec.imageClass}`}
-                            />
-                          </ScrollScrubStage>
-                        ) : (
-                          <SmoothImage
-                            src={project.previewImage}
-                            alt={project.previewCaption}
-                            loading={eager ? 'eager' : 'lazy'}
-                            decoding="async"
-                            className={`w-full h-full transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.03] motion-reduce:transform-none ${spec.imageClass}`}
-                          />
-                        ))}
-                      <span
-                        aria-hidden="true"
-                        className="pointer-events-none absolute inset-0 rounded-xl shadow-[inset_0_0_0_1px_rgba(229,208,174,0.14)] bg-linear-to-t from-[#1B120E]/42 via-transparent to-[#1B120E]/12"
-                      />
-                      <ViewfinderBrackets />
-                    </div>
-                  )}
-                </div>
-              </Link>
-            </div>
-
-            {/* BACK FACE: Verified `Catatan Dapur` */}
-            <div
-              aria-hidden={!isFlipped}
-              style={
-                prefersReducedMotion
-                  ? { display: isFlipped ? 'flex' : 'none' }
-                  : {
-                      backfaceVisibility: 'hidden',
-                      transform: 'rotateY(180deg)',
-                    }
-              }
-              className={`${
-                prefersReducedMotion ? 'relative min-h-[280px]' : 'absolute inset-0'
-              } rounded-2xl border border-[#E5D0AE]/32 bg-[#1E1410] text-[#FAF6F0] p-5 sm:p-6 flex flex-col justify-between gap-4 overflow-y-auto shadow-[0_18px_40px_-20px_rgba(10,6,4,0.7)] ${
-                isFlipped ? 'pointer-events-auto' : 'pointer-events-none'
-              }`}
+      <div className={`relative w-full bg-[#1B120E] ${aspectClass}`}>
+        <AnimatePresence mode="wait" initial={false}>
+          {showNotes ? (
+            <motion.div
+              key="notes-view"
+              initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -6 }}
+              transition={{ duration: 0.2, ease: EASE_LUXURY }}
+              className="w-full h-full bg-[#1E1410] text-[#FAF6F0] p-5 sm:p-6 flex flex-col justify-between gap-4 overflow-y-auto"
             >
               <div className="space-y-4">
                 <div className="flex items-center justify-between gap-3 pb-3 border-b border-[#E5D0AE]/16">
-                  <span className="font-mono text-[10px] tracking-[0.2em] uppercase text-[#E5D0AE] tabular-nums">
-                    CATATAN DAPUR · {indexNum}
+                  <span className="font-mono text-[10px] tracking-[0.18em] uppercase text-[#C29868]">
+                    PERAN NYATA
                   </span>
                   <button
                     type="button"
-                    onClick={onToggleFlip}
-                    data-cursor-label="Balik"
+                    onClick={onToggleNotes}
+                    data-cursor-label="Visual"
                     className="inline-flex items-center gap-1.5 min-h-[36px] px-3 py-1 rounded-full border border-[#E5D0AE]/32 bg-[#241914] text-[#E5D0AE] hover:bg-[#E5D0AE] hover:text-[#1B120E] font-mono text-[9.5px] tracking-[0.14em] uppercase transition-colors cursor-pointer"
                   >
                     <RotateCcw className="size-3" aria-hidden="true" />
-                    <span>Visual</span>
+                    <span>Lihat Visual</span>
                   </button>
                 </div>
 
-                <div className="space-y-1">
-                  <span className="block font-mono text-[9.5px] tracking-[0.18em] uppercase text-[#C29868]">
-                    PERAN NYATA
-                  </span>
-                  <p className="font-serif text-lg sm:text-xl font-light text-[#FAF6F0] leading-snug">
-                    {project.role}
-                  </p>
-                </div>
+                <p className="font-serif text-lg sm:text-xl font-light text-[#FAF6F0] leading-snug">
+                  {project.role}
+                </p>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-2 border-t border-[#E5D0AE]/12">
                   <div className="space-y-1">
@@ -360,10 +191,74 @@ const FlippableMediaStage: React.FC<FlippableMediaStageProps> = ({
                   <ArrowUpRight className="size-3" aria-hidden="true" />
                 </Link>
               </div>
-            </div>
-          </div>
-        </div>
-      </TiltMediaFrame>
+            </motion.div>
+          ) : (
+            <motion.div
+              key="visual-view"
+              initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -6 }}
+              transition={{ duration: 0.2, ease: EASE_LUXURY }}
+              className="w-full h-full p-3 sm:p-4"
+            >
+              <Link
+                to={detailPath}
+                data-cursor-label="Lihat ↗"
+                aria-label={`Buka studi kasus ${project.title}`}
+                onMouseEnter={() => prefetchRoute(detailPath)}
+                onFocus={() => prefetchRoute(detailPath)}
+                onTouchStart={() => prefetchRoute(detailPath)}
+                className="group block w-full h-full"
+              >
+                {spec.stageMode === 'emblem-plate' ? (
+                  <div className="relative w-full h-full rounded-xl overflow-hidden border border-[#E5D0AE]/35 bg-linear-to-br from-[#FAF6F0] via-[#EFE6D8] to-[#E5D0AE]/70 flex flex-col justify-between p-4 sm:p-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.85)]">
+                    <div className="flex items-center justify-between gap-2 font-mono text-[9px] tracking-[0.18em] uppercase text-[#7A5C3E]">
+                      <span>STUDIO EMBLEM · {indexNum}</span>
+                      <span>{project.year}</span>
+                    </div>
+
+                    <div className="flex-1 min-h-0 flex items-center justify-center py-2">
+                      {project.previewImage && (
+                        <SmoothImage
+                          src={project.previewImage}
+                          alt={project.previewCaption}
+                          loading={eager ? 'eager' : 'lazy'}
+                          decoding="async"
+                          className="max-h-[126px] sm:max-h-[168px] w-auto object-contain transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.04] motion-reduce:transform-none"
+                        />
+                      )}
+                    </div>
+
+                    <div className="pt-2 border-t border-[#302119]/12 flex items-center justify-between gap-2 font-mono text-[9px] tracking-[0.16em] uppercase text-[#302119]/75">
+                      <span className="truncate">Satu Ruang, Banyak Ide, Satu Cerita</span>
+                      <span className="shrink-0 text-[#7A5C3E]">
+                        {spec.plateNote ?? 'STUDIO TIM'}
+                      </span>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="relative w-full h-full rounded-xl overflow-hidden border border-[#E5D0AE]/16 bg-[#241914] shadow-[0_10px_24px_-12px_rgba(10,6,4,0.75)]">
+                    {project.previewImage && (
+                      <SmoothImage
+                        src={project.previewImage}
+                        alt={project.previewCaption}
+                        loading={eager ? 'eager' : 'lazy'}
+                        decoding="async"
+                        className={`w-full h-full transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.025] motion-reduce:transform-none ${spec.imageClass}`}
+                      />
+                    )}
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-0 rounded-xl shadow-[inset_0_0_0_1px_rgba(229,208,174,0.14)] bg-linear-to-t from-[#1B120E]/42 via-transparent to-[#1B120E]/12"
+                    />
+                    <ViewfinderBrackets />
+                  </div>
+                )}
+              </Link>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
     </div>
   );
 };
@@ -371,15 +266,15 @@ const FlippableMediaStage: React.FC<FlippableMediaStageProps> = ({
 interface ActionRowProps {
   project: ProjectEntry;
   detailPath: string;
-  isFlipped: boolean;
-  onToggleFlip: () => void;
+  showNotes: boolean;
+  onToggleNotes: () => void;
 }
 
 const ProjectActionRow: React.FC<ActionRowProps> = ({
   project,
   detailPath,
-  isFlipped,
-  onToggleFlip,
+  showNotes,
+  onToggleNotes,
 }) => (
   <div className="pt-1 flex flex-wrap items-center gap-2.5">
     <MagneticButton maxPull={3}>
@@ -401,16 +296,16 @@ const ProjectActionRow: React.FC<ActionRowProps> = ({
 
     <button
       type="button"
-      onClick={onToggleFlip}
-      aria-pressed={isFlipped}
-      data-cursor-label="Balik"
+      onClick={onToggleNotes}
+      aria-pressed={showNotes}
+      data-cursor-label={showNotes ? 'Visual' : 'Catatan'}
       className={`btn-atelier-ghost inline-flex items-center gap-1.5 min-h-[44px] px-4 py-2.5 rounded-full border font-mono text-[10.5px] tracking-[0.14em] uppercase transition-colors cursor-pointer ${
-        isFlipped
+        showNotes
           ? 'border-[#E5D0AE] bg-[#E5D0AE]/14 text-[#FAF6F0]'
           : 'border-[#E5D0AE]/28 text-[#E5D0AE] hover:border-[#E5D0AE] hover:text-[#FAF6F0]'
       }`}
     >
-      {isFlipped ? (
+      {showNotes ? (
         <>
           <RotateCcw className="size-3.5" aria-hidden="true" />
           <span>Visual</span>
@@ -447,10 +342,10 @@ const ProjectActionRow: React.FC<ActionRowProps> = ({
 export const LenisSelectedWorks: React.FC<LenisSelectedWorksProps> = ({
   projects,
 }) => {
-  const [flippedSlugs, setFlippedSlugs] = useState<Record<string, boolean>>({});
+  const [notesSlugs, setNotesSlugs] = useState<Record<string, boolean>>({});
 
-  const toggleFlip = (slug: string) => {
-    setFlippedSlugs((prev) => ({ ...prev, [slug]: !prev[slug] }));
+  const toggleNotes = (slug: string) => {
+    setNotesSlugs((prev) => ({ ...prev, [slug]: !prev[slug] }));
   };
 
   return (
@@ -459,9 +354,8 @@ export const LenisSelectedWorks: React.FC<LenisSelectedWorksProps> = ({
         const spec = getMediaSpec(project);
         const indexNum = String(idx + 1).padStart(2, '0');
         const detailPath = `/projects/${project.slug}`;
-        const isFlipped = Boolean(flippedSlugs[project.slug]);
+        const showNotes = Boolean(notesSlugs[project.slug]);
 
-        // LAYOUT 1 — Work 01: Featured Wide Editorial Spotlight + Asymmetric 2-Col Brief Below
         if (idx === 0) {
           return (
             <article
@@ -469,14 +363,14 @@ export const LenisSelectedWorks: React.FC<LenisSelectedWorksProps> = ({
               className="pb-12 sm:pb-14 border-b border-[#E5D0AE]/14 space-y-7 sm:space-y-8"
             >
               <ScrollScrubStage mode="expand-clip">
-                <FlippableMediaStage
+                <EditorialMediaStage
                   project={project}
                   spec={spec}
                   indexNum={indexNum}
                   detailPath={detailPath}
                   eager
-                  isFlipped={isFlipped}
-                  onToggleFlip={() => toggleFlip(project.slug)}
+                  showNotes={showNotes}
+                  onToggleNotes={() => toggleNotes(project.slug)}
                   aspectClass="aspect-[16/10] lg:aspect-[16/8.6] max-h-[500px]"
                 />
               </ScrollScrubStage>
@@ -500,8 +394,8 @@ export const LenisSelectedWorks: React.FC<LenisSelectedWorksProps> = ({
                   <ProjectActionRow
                     project={project}
                     detailPath={detailPath}
-                    isFlipped={isFlipped}
-                    onToggleFlip={() => toggleFlip(project.slug)}
+                    showNotes={showNotes}
+                    onToggleNotes={() => toggleNotes(project.slug)}
                   />
                 </div>
 
@@ -528,7 +422,6 @@ export const LenisSelectedWorks: React.FC<LenisSelectedWorksProps> = ({
           );
         }
 
-        // LAYOUT 3 — Work 04 (Last Item): Compact Archival Feature Plate
         if (idx === projects.length - 1 && idx >= 3) {
           return (
             <article
@@ -537,14 +430,14 @@ export const LenisSelectedWorks: React.FC<LenisSelectedWorksProps> = ({
             >
               <div className="lg:col-span-5 min-w-0">
                 <ScrollScrubStage mode="expand-clip">
-                  <FlippableMediaStage
+                  <EditorialMediaStage
                     project={project}
                     spec={spec}
                     indexNum={indexNum}
                     detailPath={detailPath}
                     eager={false}
-                    isFlipped={isFlipped}
-                    onToggleFlip={() => toggleFlip(project.slug)}
+                    showNotes={showNotes}
+                    onToggleNotes={() => toggleNotes(project.slug)}
                   />
                 </ScrollScrubStage>
               </div>
@@ -581,15 +474,14 @@ export const LenisSelectedWorks: React.FC<LenisSelectedWorksProps> = ({
                 <ProjectActionRow
                   project={project}
                   detailPath={detailPath}
-                  isFlipped={isFlipped}
-                  onToggleFlip={() => toggleFlip(project.slug)}
+                  showNotes={showNotes}
+                  onToggleNotes={() => toggleNotes(project.slug)}
                 />
               </Reveal>
             </article>
           );
         }
 
-        // LAYOUT 2 — Work 02 & Work 03: Paired Alternating 7/5 & 5/7 Editorial Splits
         const isReversed = idx % 2 === 0;
         return (
           <article
@@ -602,14 +494,14 @@ export const LenisSelectedWorks: React.FC<LenisSelectedWorksProps> = ({
               }`}
             >
               <ScrollScrubStage mode="expand-clip">
-                <FlippableMediaStage
+                <EditorialMediaStage
                   project={project}
                   spec={spec}
                   indexNum={indexNum}
                   detailPath={detailPath}
                   eager={false}
-                  isFlipped={isFlipped}
-                  onToggleFlip={() => toggleFlip(project.slug)}
+                  showNotes={showNotes}
+                  onToggleNotes={() => toggleNotes(project.slug)}
                 />
               </ScrollScrubStage>
             </div>
@@ -652,8 +544,8 @@ export const LenisSelectedWorks: React.FC<LenisSelectedWorksProps> = ({
               <ProjectActionRow
                 project={project}
                 detailPath={detailPath}
-                isFlipped={isFlipped}
-                onToggleFlip={() => toggleFlip(project.slug)}
+                showNotes={showNotes}
+                onToggleNotes={() => toggleNotes(project.slug)}
               />
             </Reveal>
           </article>

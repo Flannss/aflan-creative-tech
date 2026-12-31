@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import {
@@ -8,9 +8,9 @@ import {
   Eye,
   ExternalLink,
   FileText,
+  Layers,
   LayoutGrid,
   List,
-  Rotate3d,
   RotateCcw,
   RotateCw,
   Search,
@@ -59,7 +59,7 @@ const VIEW_MODE_TABS: ReadonlyArray<{
 }> = [
   { id: 'list', label: 'Daftar', icon: List },
   { id: 'gallery', label: 'Galeri', icon: LayoutGrid },
-  { id: 'spatial', label: 'Spasial', icon: Rotate3d },
+  { id: 'spatial', label: 'Etalase', icon: Layers },
 ] as const;
 
 const BUBBLE_SPRING = {
@@ -95,58 +95,6 @@ const SATU_RUANG_PDF_ENTRY: AchievementEntry = {
     'Tersedia untuk pratinjau langsung di browser atau diunduh sebagai PDF.',
   certificateUrl: satuRuangStudioProfile.companyProfilePdfUrl,
   certificateFileName: satuRuangStudioProfile.companyProfileFileName,
-};
-
-/**
- * Subtle Desktop 3D Perspective Tilt Wrapper for Media Frames (`max 3deg`, zero layout shift).
- */
-const ProjectTiltFrame: React.FC<{ children: React.ReactNode; className?: string }> = ({
-  children,
-  className = '',
-}) => {
-  const canHoverFine = useCanHoverFine();
-  const prefersReducedMotion = useReducedMotion();
-  const active = canHoverFine && !prefersReducedMotion;
-  const innerRef = useRef<HTMLDivElement | null>(null);
-  const rectRef = useRef<DOMRect | null>(null);
-
-  const handleEnter = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (!active) return;
-    rectRef.current = e.currentTarget.getBoundingClientRect();
-  };
-
-  const handleMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (!active || !innerRef.current) return;
-    const rect = rectRef.current ?? e.currentTarget.getBoundingClientRect();
-    rectRef.current = rect;
-    const rx = ((e.clientX - rect.left) / Math.max(1, rect.width) - 0.5) * 2;
-    const ry = ((e.clientY - rect.top) / Math.max(1, rect.height) - 0.5) * 2;
-    const rotY = Math.max(-3, Math.min(3, rx * 3));
-    const rotX = Math.max(-3, Math.min(3, -ry * 3));
-    innerRef.current.style.transform = `perspective(960px) rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg)`;
-  };
-
-  const handleLeave = () => {
-    rectRef.current = null;
-    if (!innerRef.current) return;
-    innerRef.current.style.transform = 'perspective(960px) rotateX(0deg) rotateY(0deg)';
-  };
-
-  return (
-    <div
-      onMouseEnter={active ? handleEnter : undefined}
-      onMouseMove={active ? handleMove : undefined}
-      onMouseLeave={active ? handleLeave : undefined}
-      className={className}
-    >
-      <div
-        ref={innerRef}
-        className="w-full h-full transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform motion-reduce:transform-none"
-      >
-        {children}
-      </div>
-    </div>
-  );
 };
 
 export const ProjectsPage: React.FC = () => {
@@ -252,6 +200,7 @@ export const ProjectsPage: React.FC = () => {
     setSelectedGroup('Semua');
     setOnlySaved(false);
     setSearchQuery('');
+    setFlippedGallerySlugs({});
   };
 
   return (
@@ -346,7 +295,7 @@ export const ProjectsPage: React.FC = () => {
                 })}
               </nav>
 
-              {/* DAFTAR / GALERI / SPASIAL 3-Mode View Switcher (Shared Stacking Context: z-0 Pill, z-10 Contrast Labels) */}
+              {/* DAFTAR / GALERI / ETALASE 3-Mode View Switcher */}
               <div
                 role="group"
                 aria-label="Mode tampilan daftar karya"
@@ -361,6 +310,7 @@ export const ProjectsPage: React.FC = () => {
                       onClick={() => {
                         setViewMode(id);
                         setHoveredListProject(null);
+                        setFlippedGallerySlugs({});
                       }}
                       aria-pressed={isActive}
                       className={`relative inline-flex items-center justify-center gap-1.5 min-h-[42px] px-3 sm:px-4 py-1.5 rounded-xl sm:rounded-full font-mono text-[10px] sm:text-[10.5px] tracking-[0.11em] sm:tracking-[0.14em] uppercase transition-colors cursor-pointer ${
@@ -450,10 +400,10 @@ export const ProjectsPage: React.FC = () => {
         tone="dark"
       />
 
-      {/* Modern Quiet-Luxury Editorial Showcase Body (GALERI & DAFTAR Modes) */}
+      {/* Modern Quiet-Luxury Editorial Showcase Body (`overflow-x-clip` preserves `lg:sticky` in DAFTAR mode) */}
       <section
         data-cursor-tone="dark"
-        className="relative bg-[#302119] text-[#FAF6F0] py-12 sm:py-16 lg:py-20 px-5 sm:px-8 lg:px-10 2xl:px-12 min-h-[55svh] overflow-hidden"
+        className="relative bg-[#302119] text-[#FAF6F0] py-12 sm:py-16 lg:py-20 px-5 sm:px-8 lg:px-10 2xl:px-12 min-h-[55svh] overflow-x-clip"
       >
         <div className="relative z-10 max-w-[1280px] 2xl:max-w-[1400px] mx-auto">
           {filteredProjects.length === 0 ? (
@@ -501,159 +451,60 @@ export const ProjectsPage: React.FC = () => {
                   transition={{ duration: 0.24, ease: EASE_LUXURY }}
                   className="space-y-8 lg:space-y-10"
                 >
-                  {/* 1. FEATURED SPOTLIGHT CARD — Wide Editorial 2-Column Split + Tactile Flip & Viewfinder */}
+                  {/* 1. FEATURED SPOTLIGHT CARD — Clean Single-Layer Matte Stage + Zero-Overlap Notes Swap */}
                   {spotlightProject && (() => {
                     const isSpotlightFlipped = Boolean(flippedGallerySlugs[spotlightProject.slug]);
                     return (
                     <ScrollScrubStage mode="expand-clip">
-                      <div className="group/galstage relative pt-2">
-                        {/* Subtle Elo Fanned Dossier Backing Sheets */}
-                        <span
-                          aria-hidden="true"
-                          className="pointer-events-none absolute inset-x-4 top-0 bottom-3 rounded-2xl border border-[#E5D0AE]/14 bg-[#2A1E17] transition-transform duration-350 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transform-none md:group-hover/galstage:-rotate-[0.9deg] md:group-hover/galstage:-translate-y-0.5"
-                        />
-                        <article className="relative z-10 group rounded-2xl border border-[#E5D0AE]/24 bg-[#241914] overflow-hidden shadow-[0_18px_42px_-16px_rgba(10,6,4,0.6)]">
-                          <div className="grid grid-cols-1 lg:grid-cols-12 items-stretch">
-                            {/* Left Media Stage with 3D Flip Catatan Dapur + Viewfinder Brackets */}
-                            <div className="lg:col-span-6 relative bg-[#1B120E] border-b lg:border-b-0 lg:border-r border-[#E5D0AE]/14 flex flex-col">
-                              <div className="bezel-window-bar">
-                                <div className="flex items-center gap-2.5 min-w-0">
-                                  <span aria-hidden="true" className="inline-flex items-center gap-1 shrink-0">
-                                    <span className="size-1.5 rounded-full bg-[#E5D0AE]/28" />
-                                    <span className="size-1.5 rounded-full bg-[#E5D0AE]/18" />
-                                    <span className="size-1.5 rounded-full bg-[#E5D0AE]/12" />
-                                  </span>
-                                  <span className="font-mono text-[9.5px] tracking-[0.16em] uppercase text-[#E5D0AE] tabular-nums truncate">
-                                    SOROTAN UTAMA · {spotlightProject.index}
-                                  </span>
-                                </div>
-                                <span className="font-mono text-[9px] tracking-[0.14em] uppercase text-[#C4AB90] shrink-0">
-                                  {spotlightProject.statusBadge}
+                      <article className="group/galstage group rounded-2xl border border-[#E5D0AE]/24 bg-[#241914] overflow-hidden shadow-[0_18px_42px_-16px_rgba(10,6,4,0.6)]">
+                        <div className="grid grid-cols-1 lg:grid-cols-12 items-stretch">
+                          {/* Left Media Stage (Zero Stacked Backing Boxes, Zero CSS 3D Flip Overlap) */}
+                          <div className="lg:col-span-6 relative bg-[#1B120E] border-b lg:border-b-0 lg:border-r border-[#E5D0AE]/14 flex flex-col">
+                            <div className="bezel-window-bar">
+                              <div className="flex items-center gap-2.5 min-w-0">
+                                <span aria-hidden="true" className="inline-flex items-center gap-1 shrink-0">
+                                  <span className="size-1.5 rounded-full bg-[#E5D0AE]/28" />
+                                  <span className="size-1.5 rounded-full bg-[#E5D0AE]/18" />
+                                  <span className="size-1.5 rounded-full bg-[#E5D0AE]/12" />
+                                </span>
+                                <span className="font-mono text-[9.5px] tracking-[0.16em] uppercase text-[#E5D0AE] tabular-nums truncate">
+                                  {isSpotlightFlipped
+                                    ? `CATATAN DAPUR · ${spotlightProject.index}`
+                                    : `SOROTAN UTAMA · ${spotlightProject.index}`}
                                 </span>
                               </div>
+                              <span className="font-mono text-[9px] tracking-[0.14em] uppercase text-[#C4AB90] shrink-0">
+                                {spotlightProject.statusBadge}
+                              </span>
+                            </div>
 
-                              <div
-                                style={{ perspective: '1200px' }}
-                                className="relative flex-1 min-h-[250px] flex"
-                              >
-                                <div
-                                  style={
-                                    prefersReducedMotion
-                                      ? undefined
-                                      : {
-                                          transformStyle: 'preserve-3d',
-                                          transform: isSpotlightFlipped ? 'rotateY(180deg)' : 'rotateY(0deg)',
-                                          transition: 'transform 520ms cubic-bezier(0.22, 1, 0.36, 1)',
-                                        }
-                                  }
-                                  className="relative flex-1 w-full will-change-transform"
-                                >
-                                  {/* Front Visual */}
-                                  <div
-                                    style={
-                                      prefersReducedMotion
-                                        ? { display: isSpotlightFlipped ? 'none' : 'flex' }
-                                        : { backfaceVisibility: 'hidden' }
-                                    }
-                                    className={`w-full h-full flex ${isSpotlightFlipped ? 'pointer-events-none' : ''}`}
-                                  >
-                                    <ProjectTiltFrame className="flex-1 flex">
-                                      <button
-                                        type="button"
-                                        onClick={() => setPreviewProject(spotlightProject)}
-                                        data-cursor-label="closer"
-                                        aria-label={`Lihat lebih dekat ${spotlightProject.title}`}
-                                        className="relative flex-1 min-h-[240px] aspect-[16/10] w-full bg-[#1B120E] p-3 sm:p-4 text-left cursor-zoom-in"
-                                      >
-                                        {spotlightProject.previewImage ? (
-                                          spotlightProject.previewImageFit === 'contain' ? (
-                                            <div className="relative w-full h-full rounded-xl overflow-hidden border border-[#E5D0AE]/35 bg-linear-to-br from-[#FAF6F0] via-[#EFE6D8] to-[#E5D0AE]/70 flex items-center justify-center p-6 sm:p-8 shadow-[inset_0_1px_0_rgba(255,255,255,0.85)]">
-                                              <SmoothImage
-                                                src={spotlightProject.previewImage}
-                                                alt={spotlightProject.previewCaption}
-                                                decoding="async"
-                                                style={{
-                                                  objectPosition: spotlightProject.previewObjectPosition ?? 'center',
-                                                }}
-                                                className="max-h-[140px] sm:max-h-[172px] w-auto object-contain transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.03] motion-reduce:transform-none"
-                                              />
-                                            </div>
-                                          ) : (
-                                            <div className="relative w-full h-full rounded-xl overflow-hidden border border-[#E5D0AE]/16 bg-[#241914] shadow-[0_10px_24px_-12px_rgba(10,6,4,0.75)]">
-                                              <ScrollScrubStage mode="parallax-media" className="w-full h-full">
-                                                <SmoothImage
-                                                  src={spotlightProject.previewImage}
-                                                  alt={spotlightProject.previewCaption}
-                                                  decoding="async"
-                                                  style={{
-                                                    objectPosition: spotlightProject.previewObjectPosition ?? 'center',
-                                                  }}
-                                                  className="w-full h-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.02] motion-reduce:transform-none"
-                                                />
-                                              </ScrollScrubStage>
-                                              <span
-                                                aria-hidden="true"
-                                                className="pointer-events-none absolute inset-0 rounded-xl shadow-[inset_0_0_0_1px_rgba(229,208,174,0.14)] bg-linear-to-t from-[#1B120E]/42 via-transparent to-[#1B120E]/12"
-                                              />
-                                              <GalleryViewfinderBrackets />
-                                            </div>
-                                          )
-                                        ) : (
-                                          <TypographicDossierPlate
-                                            project={spotlightProject}
-                                            compact
-                                            className="w-full h-full border-0 rounded-xl overflow-hidden"
-                                          />
-                                        )}
-                                        <span
-                                          aria-hidden="true"
-                                          className="pointer-events-none absolute bottom-5 right-5 sm:bottom-6 sm:right-6 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#241914]/92 border border-[#E5D0AE]/34 font-mono text-[9.5px] tracking-[0.14em] uppercase text-[#E5D0AE]"
-                                        >
-                                          <Eye className="size-3" />
-                                          <span>Lihat Lebih Dekat</span>
-                                        </span>
-                                      </button>
-                                    </ProjectTiltFrame>
-                                  </div>
-
-                                  {/* Back Face: Catatan Dapur */}
-                                  <div
-                                    aria-hidden={!isSpotlightFlipped}
-                                    style={
-                                      prefersReducedMotion
-                                        ? { display: isSpotlightFlipped ? 'flex' : 'none' }
-                                        : {
-                                            backfaceVisibility: 'hidden',
-                                            transform: 'rotateY(180deg)',
-                                          }
-                                    }
-                                    className={`${
-                                      prefersReducedMotion ? 'relative min-h-[250px]' : 'absolute inset-0'
-                                    } bg-[#1E1410] p-5 sm:p-6 flex flex-col justify-between gap-4 overflow-y-auto ${
-                                      isSpotlightFlipped ? 'pointer-events-auto' : 'pointer-events-none'
-                                    }`}
+                            <div className="relative flex-1 min-h-[250px] aspect-[16/10] w-full bg-[#1B120E]">
+                              <AnimatePresence mode="wait" initial={false}>
+                                {isSpotlightFlipped ? (
+                                  <motion.div
+                                    key="spotlight-notes"
+                                    initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 6 }}
+                                    animate={{ opacity: 1, y: 0 }}
+                                    exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -6 }}
+                                    transition={{ duration: 0.2, ease: EASE_LUXURY }}
+                                    className="w-full h-full bg-[#1E1410] p-5 sm:p-6 flex flex-col justify-between gap-4 overflow-y-auto"
                                   >
                                     <div className="space-y-3.5">
-                                      <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-[#E5D0AE]/14 font-mono text-[9.5px] tracking-[0.18em] uppercase text-[#E5D0AE]">
-                                        <span>CATATAN DAPUR · {spotlightProject.index}</span>
+                                      <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-[#E5D0AE]/14 font-mono text-[9.5px] tracking-[0.18em] uppercase text-[#C29868]">
+                                        <span>PERAN NYATA</span>
                                         <button
                                           type="button"
                                           onClick={() => toggleGalleryFlip(spotlightProject.slug)}
-                                          data-cursor-label="Balik"
+                                          data-cursor-label="Visual"
                                           className="inline-flex items-center gap-1 min-h-[34px] px-3 py-1 rounded-full border border-[#E5D0AE]/30 bg-[#241914] text-[#E5D0AE] hover:bg-[#E5D0AE] hover:text-[#1B120E] transition-colors cursor-pointer"
                                         >
                                           <RotateCcw className="size-3" aria-hidden="true" />
                                           <span>Visual</span>
                                         </button>
                                       </div>
-                                      <div className="space-y-1">
-                                        <span className="block font-mono text-[9px] tracking-[0.16em] uppercase text-[#C29868]">
-                                          PERAN NYATA
-                                        </span>
-                                        <p className="font-serif text-lg font-light text-[#FAF6F0]">
-                                          {spotlightProject.role}
-                                        </p>
-                                      </div>
+                                      <p className="font-serif text-lg font-light text-[#FAF6F0]">
+                                        {spotlightProject.role}
+                                      </p>
                                       <div className="space-y-1">
                                         <span className="block font-mono text-[9px] tracking-[0.16em] uppercase text-[#B9A38A]">
                                           FOKUS &amp; KONTRIBUSI
@@ -666,142 +517,204 @@ export const ProjectsPage: React.FC = () => {
                                     <p className="pt-2.5 border-t border-[#E5D0AE]/12 font-mono text-[9.5px] tracking-[0.14em] uppercase text-[#B9A38A]">
                                       {spotlightProject.stack.join(' · ')}
                                     </p>
-                                  </div>
-                                </div>
-                              </div>
-                            </div>
-
-                            {/* Right Structured Dossier */}
-                            <div className="lg:col-span-6 p-6 sm:p-8 flex flex-col justify-between gap-6 min-w-0">
-                              <div className="space-y-4 min-w-0">
-                                <div className="flex flex-wrap items-center justify-between gap-2">
-                                  <span className="inline-block px-3 py-1 rounded-full bg-[#302119] border border-[#E5D0AE]/25 font-mono text-[10px] tracking-[0.14em] uppercase text-[#E5D0AE]">
-                                    {spotlightProject.statusBadge}
-                                  </span>
-                                  <div className="flex items-center gap-2">
-                                    <span className="font-mono text-[10px] tracking-[0.14em] uppercase text-[#C4AB90]">
-                                      {spotlightProject.yearLabel}
-                                    </span>
-                                    <BookmarkButton
-                                      slug={spotlightProject.slug}
-                                      projectTitle={spotlightProject.title}
-                                      variant="icon"
-                                      surface="dark"
-                                      noBlur
-                                    />
-                                  </div>
-                                </div>
-
-                                <div className="space-y-2">
-                                  <p className="font-mono text-[10px] tracking-[0.15em] uppercase text-[#C29868]">
-                                    {spotlightProject.role}
-                                  </p>
-                                  <h2 className="font-serif text-2xl sm:text-3xl font-light leading-tight text-[#FAF6F0]">
-                                    {spotlightProject.title}
-                                  </h2>
-                                  <p className="font-sans text-sm text-[#EFE6D8]/84 leading-relaxed line-clamp-2">
-                                    {spotlightProject.summary}
-                                  </p>
-                                </div>
-
-                                {/* Problem Context + Primary Outcome Hairline Split (Zero Card-in-Card) */}
-                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-0 sm:divide-x sm:divide-[#E5D0AE]/14 pt-3 border-t border-[#E5D0AE]/14">
-                                  <div className="sm:pr-4 space-y-1">
-                                    <span className="block font-mono text-[9px] tracking-[0.16em] uppercase text-[#C29868]">
-                                      KONTEKS &amp; MASALAH
-                                    </span>
-                                    <p className="font-sans text-xs text-[#EFE6D8]/82 leading-relaxed">
-                                      {spotlightProject.problemContext}
-                                    </p>
-                                  </div>
-                                  <div className="sm:pl-4 space-y-1">
-                                    <span className="block font-mono text-[9px] tracking-[0.16em] uppercase text-[#E5D0AE]">
-                                      HASIL NYATA
-                                    </span>
-                                    <p className="font-sans text-xs text-[#FAF6F0]/88 leading-relaxed">
-                                      {spotlightProject.notableWork ?? spotlightProject.outcomes[0]}
-                                    </p>
-                                  </div>
-                                </div>
-
-                                <div className="flex flex-wrap gap-1.5 pt-1">
-                                  {spotlightProject.stack.map((tech) => (
-                                    <span
-                                      key={tech}
-                                      className="px-2.5 py-1 rounded-full bg-[#302119] border border-[#E5D0AE]/20 font-mono text-[9.5px] tracking-[0.12em] uppercase text-[#EFE6D8]/90"
+                                  </motion.div>
+                                ) : (
+                                  <motion.div
+                                    key="spotlight-visual"
+                                    initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 6 }}
+                                    animate={{ opacity: 1, y: 0 }}
+                                    exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -6 }}
+                                    transition={{ duration: 0.2, ease: EASE_LUXURY }}
+                                    className="w-full h-full"
+                                  >
+                                    <button
+                                      type="button"
+                                      onClick={() => setPreviewProject(spotlightProject)}
+                                      data-cursor-label="closer"
+                                      aria-label={`Lihat lebih dekat ${spotlightProject.title}`}
+                                      className="relative w-full h-full bg-[#1B120E] p-3 sm:p-4 text-left cursor-zoom-in"
                                     >
-                                      {tech}
-                                    </span>
-                                  ))}
-                                </div>
-                              </div>
-
-                              <div className="pt-4 border-t border-[#E5D0AE]/14 flex flex-wrap items-center gap-2.5">
-                                <Link
-                                  to={`/projects/${spotlightProject.slug}`}
-                                  data-cursor-label="Buka ↗"
-                                  data-magnetic="true"
-                                  onMouseEnter={() => prefetchRoute(`/projects/${spotlightProject.slug}`)}
-                                  className="btn-atelier-primary inline-flex items-center gap-2 min-h-[44px] px-5 py-2.5 rounded-full bg-[#E5D0AE] text-[#241914] hover:bg-[#FAF6F0] font-mono text-[10.5px] tracking-[0.15em] uppercase font-medium transition-colors"
-                                >
-                                  <KineticLabel>Buka Studi Kasus</KineticLabel>
-                                  <ArrowUpRight className="size-3.5 shrink-0" aria-hidden="true" />
-                                </Link>
-
-                                <button
-                                  type="button"
-                                  onClick={() => toggleGalleryFlip(spotlightProject.slug)}
-                                  aria-pressed={isSpotlightFlipped}
-                                  data-cursor-label="Balik"
-                                  className="btn-atelier-ghost inline-flex items-center gap-1.5 min-h-[44px] px-4 py-2.5 rounded-full border border-[#E5D0AE]/30 text-[#E5D0AE] hover:border-[#E5D0AE] hover:text-[#FAF6F0] font-mono text-[10px] tracking-[0.13em] uppercase transition-colors cursor-pointer"
-                                >
-                                  {isSpotlightFlipped ? (
-                                    <>
-                                      <RotateCcw className="size-3.5 shrink-0" aria-hidden="true" />
-                                      <span>Visual</span>
-                                    </>
-                                  ) : (
-                                    <>
-                                      <span>Catatan Dapur</span>
-                                      <RotateCw className="size-3.5 shrink-0" aria-hidden="true" />
-                                    </>
-                                  )}
-                                </button>
-
-                                {spotlightProject.slug === 'satu-ruang-creative' && (
-                                  <button
-                                    type="button"
-                                    onClick={() => setSatuRuangPdfOpen(true)}
-                                    data-cursor-label="Buka PDF"
-                                    className="btn-atelier-ghost inline-flex items-center gap-1.5 min-h-[44px] px-4 py-2.5 rounded-full border border-[#E5D0AE]/35 text-[#E5D0AE] hover:border-[#E5D0AE] hover:text-[#FAF6F0] font-mono text-[10px] tracking-[0.14em] uppercase transition-colors cursor-pointer"
-                                  >
-                                    <FileText className="size-3.5 shrink-0" aria-hidden="true" />
-                                    <span>Company Profile (PDF)</span>
-                                  </button>
+                                      {spotlightProject.previewImage ? (
+                                        spotlightProject.previewImageFit === 'contain' ? (
+                                          <div className="relative w-full h-full rounded-xl overflow-hidden border border-[#E5D0AE]/35 bg-linear-to-br from-[#FAF6F0] via-[#EFE6D8] to-[#E5D0AE]/70 flex items-center justify-center p-6 sm:p-8 shadow-[inset_0_1px_0_rgba(255,255,255,0.85)]">
+                                            <SmoothImage
+                                              src={spotlightProject.previewImage}
+                                              alt={spotlightProject.previewCaption}
+                                              decoding="async"
+                                              style={{
+                                                objectPosition: spotlightProject.previewObjectPosition ?? 'center',
+                                              }}
+                                              className="max-h-[140px] sm:max-h-[172px] w-auto object-contain transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.03] motion-reduce:transform-none"
+                                            />
+                                          </div>
+                                        ) : (
+                                          <div className="relative w-full h-full rounded-xl overflow-hidden border border-[#E5D0AE]/16 bg-[#241914] shadow-[0_10px_24px_-12px_rgba(10,6,4,0.75)]">
+                                            <SmoothImage
+                                              src={spotlightProject.previewImage}
+                                              alt={spotlightProject.previewCaption}
+                                              decoding="async"
+                                              style={{
+                                                objectPosition: spotlightProject.previewObjectPosition ?? 'center',
+                                              }}
+                                              className="w-full h-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.02] motion-reduce:transform-none"
+                                            />
+                                            <span
+                                              aria-hidden="true"
+                                              className="pointer-events-none absolute inset-0 rounded-xl shadow-[inset_0_0_0_1px_rgba(229,208,174,0.14)] bg-linear-to-t from-[#1B120E]/42 via-transparent to-[#1B120E]/12"
+                                            />
+                                            <GalleryViewfinderBrackets />
+                                          </div>
+                                        )
+                                      ) : (
+                                        <TypographicDossierPlate
+                                          project={spotlightProject}
+                                          compact
+                                          className="w-full h-full border-0 rounded-xl overflow-hidden"
+                                        />
+                                      )}
+                                      <span
+                                        aria-hidden="true"
+                                        className="pointer-events-none absolute bottom-5 right-5 sm:bottom-6 sm:right-6 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#241914]/92 border border-[#E5D0AE]/34 font-mono text-[9.5px] tracking-[0.14em] uppercase text-[#E5D0AE]"
+                                      >
+                                        <Eye className="size-3" />
+                                        <span>Lihat Lebih Dekat</span>
+                                      </span>
+                                    </button>
+                                  </motion.div>
                                 )}
-
-                                {spotlightProject.liveUrl && (
-                                  <a
-                                    href={spotlightProject.liveUrl}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    data-cursor="open"
-                                    className="btn-atelier-ghost inline-flex items-center gap-1.5 min-h-[44px] px-4 py-2.5 rounded-full border border-[#E5D0AE]/28 text-[#EFE6D8] hover:border-[#E5D0AE] hover:text-[#E5D0AE] font-mono text-[10px] tracking-[0.14em] uppercase transition-colors"
-                                  >
-                                    <span>{spotlightProject.liveUrlLabel ?? 'Live App'}</span>
-                                    <ExternalLink className="size-3 shrink-0" aria-hidden="true" />
-                                  </a>
-                                )}
-                              </div>
+                              </AnimatePresence>
                             </div>
                           </div>
-                        </article>
-                      </div>
+
+                          {/* Right Structured Dossier */}
+                          <div className="lg:col-span-6 p-6 sm:p-8 flex flex-col justify-between gap-6 min-w-0">
+                            <div className="space-y-4 min-w-0">
+                              <div className="flex flex-wrap items-center justify-between gap-2">
+                                <span className="inline-block px-3 py-1 rounded-full bg-[#302119] border border-[#E5D0AE]/25 font-mono text-[10px] tracking-[0.14em] uppercase text-[#E5D0AE]">
+                                  {spotlightProject.statusBadge}
+                                </span>
+                                <div className="flex items-center gap-2">
+                                  <span className="font-mono text-[10px] tracking-[0.14em] uppercase text-[#C4AB90]">
+                                    {spotlightProject.yearLabel}
+                                  </span>
+                                  <BookmarkButton
+                                    slug={spotlightProject.slug}
+                                    projectTitle={spotlightProject.title}
+                                    variant="icon"
+                                    surface="dark"
+                                    noBlur
+                                  />
+                                </div>
+                              </div>
+
+                              <div className="space-y-2">
+                                <p className="font-mono text-[10px] tracking-[0.15em] uppercase text-[#C29868]">
+                                  {spotlightProject.role}
+                                </p>
+                                <h2 className="font-serif text-2xl sm:text-3xl font-light leading-tight text-[#FAF6F0]">
+                                  {spotlightProject.title}
+                                </h2>
+                                <p className="font-sans text-sm text-[#EFE6D8]/84 leading-relaxed line-clamp-2">
+                                  {spotlightProject.summary}
+                                </p>
+                              </div>
+
+                              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-0 sm:divide-x sm:divide-[#E5D0AE]/14 pt-3 border-t border-[#E5D0AE]/14">
+                                <div className="sm:pr-4 space-y-1">
+                                  <span className="block font-mono text-[9px] tracking-[0.16em] uppercase text-[#C29868]">
+                                    KONTEKS &amp; MASALAH
+                                  </span>
+                                  <p className="font-sans text-xs text-[#EFE6D8]/82 leading-relaxed">
+                                    {spotlightProject.problemContext}
+                                  </p>
+                                </div>
+                                <div className="sm:pl-4 space-y-1">
+                                  <span className="block font-mono text-[9px] tracking-[0.16em] uppercase text-[#E5D0AE]">
+                                    HASIL NYATA
+                                  </span>
+                                  <p className="font-sans text-xs text-[#FAF6F0]/88 leading-relaxed">
+                                    {spotlightProject.notableWork ?? spotlightProject.outcomes[0]}
+                                  </p>
+                                </div>
+                              </div>
+
+                              <div className="flex flex-wrap gap-1.5 pt-1">
+                                {spotlightProject.stack.map((tech) => (
+                                  <span
+                                    key={tech}
+                                    className="px-2.5 py-1 rounded-full bg-[#302119] border border-[#E5D0AE]/20 font-mono text-[9.5px] tracking-[0.12em] uppercase text-[#EFE6D8]/90"
+                                  >
+                                    {tech}
+                                  </span>
+                                ))}
+                              </div>
+                            </div>
+
+                            <div className="pt-4 border-t border-[#E5D0AE]/14 flex flex-wrap items-center gap-2.5">
+                              <Link
+                                to={`/projects/${spotlightProject.slug}`}
+                                data-cursor-label="Buka ↗"
+                                data-magnetic="true"
+                                onMouseEnter={() => prefetchRoute(`/projects/${spotlightProject.slug}`)}
+                                className="btn-atelier-primary inline-flex items-center gap-2 min-h-[44px] px-5 py-2.5 rounded-full bg-[#E5D0AE] text-[#241914] hover:bg-[#FAF6F0] font-mono text-[10.5px] tracking-[0.15em] uppercase font-medium transition-colors"
+                              >
+                                <KineticLabel>Buka Studi Kasus</KineticLabel>
+                                <ArrowUpRight className="size-3.5 shrink-0" aria-hidden="true" />
+                              </Link>
+
+                              <button
+                                type="button"
+                                onClick={() => toggleGalleryFlip(spotlightProject.slug)}
+                                aria-pressed={isSpotlightFlipped}
+                                data-cursor-label={isSpotlightFlipped ? 'Visual' : 'Catatan'}
+                                className="btn-atelier-ghost inline-flex items-center gap-1.5 min-h-[44px] px-4 py-2.5 rounded-full border border-[#E5D0AE]/30 text-[#E5D0AE] hover:border-[#E5D0AE] hover:text-[#FAF6F0] font-mono text-[10px] tracking-[0.13em] uppercase transition-colors cursor-pointer"
+                              >
+                                {isSpotlightFlipped ? (
+                                  <>
+                                    <RotateCcw className="size-3.5 shrink-0" aria-hidden="true" />
+                                    <span>Visual</span>
+                                  </>
+                                ) : (
+                                  <>
+                                    <span>Catatan Dapur</span>
+                                    <RotateCw className="size-3.5 shrink-0" aria-hidden="true" />
+                                  </>
+                                )}
+                              </button>
+
+                              {spotlightProject.slug === 'satu-ruang-creative' && (
+                                <button
+                                  type="button"
+                                  onClick={() => setSatuRuangPdfOpen(true)}
+                                  data-cursor-label="Buka PDF"
+                                  className="btn-atelier-ghost inline-flex items-center gap-1.5 min-h-[44px] px-4 py-2.5 rounded-full border border-[#E5D0AE]/35 text-[#E5D0AE] hover:border-[#E5D0AE] hover:text-[#FAF6F0] font-mono text-[10px] tracking-[0.14em] uppercase transition-colors cursor-pointer"
+                                >
+                                  <FileText className="size-3.5 shrink-0" aria-hidden="true" />
+                                  <span>Company Profile (PDF)</span>
+                                </button>
+                              )}
+
+                              {spotlightProject.liveUrl && (
+                                <a
+                                  href={spotlightProject.liveUrl}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  data-cursor="open"
+                                  className="btn-atelier-ghost inline-flex items-center gap-1.5 min-h-[44px] px-4 py-2.5 rounded-full border border-[#E5D0AE]/28 text-[#EFE6D8] hover:border-[#E5D0AE] hover:text-[#E5D0AE] font-mono text-[10px] tracking-[0.14em] uppercase transition-colors"
+                                >
+                                  <span>{spotlightProject.liveUrlLabel ?? 'Live App'}</span>
+                                  <ExternalLink className="size-3 shrink-0" aria-hidden="true" />
+                                </a>
+                              )}
+                            </div>
+                          </div>
+                        </div>
+                      </article>
                     </ScrollScrubStage>
                     );
                   })()}
 
-                  {/* 2. ASYMMETRIC EDITORIAL GRID FOR REMAINING PROJECTS (+ Fanned Sheets, Viewfinder & 3D Flip) */}
+                  {/* 2. ASYMMETRIC EDITORIAL GRID FOR REMAINING PROJECTS (Zero Stacked Boxes, Zero 3D Flip Overlap) */}
                   {remainingProjects.length > 0 && (
                     <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-stretch">
                       {remainingProjects.map((project, idx) => {
@@ -821,118 +734,18 @@ export const ProjectsPage: React.FC = () => {
                             mode="expand-clip"
                             className={`${colSpanClass} min-w-0`}
                           >
-                            <div className="group/galstage relative h-full pt-2">
-                              <span
-                                aria-hidden="true"
-                                className="pointer-events-none absolute inset-x-3 top-0.5 bottom-3 rounded-2xl border border-[#E5D0AE]/14 bg-[#2A1E17] transition-transform duration-350 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transform-none md:group-hover/galstage:-rotate-[1.5deg] md:group-hover/galstage:-translate-x-1 md:group-hover/galstage:-translate-y-0.5"
-                              />
-                              <span
-                                aria-hidden="true"
-                                className="pointer-events-none absolute inset-x-2 top-1 bottom-2 rounded-2xl border border-[#E5D0AE]/12 bg-[#261B15] transition-transform duration-350 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transform-none md:group-hover/galstage:rotate-[1.5deg] md:group-hover/galstage:translate-x-1 md:group-hover/galstage:-translate-y-0.5"
-                              />
-
-                              <article className="relative z-10 h-full group rounded-2xl border border-[#E5D0AE]/18 bg-[#241914] hover:border-[#E5D0AE]/42 transition-colors overflow-hidden flex flex-col min-w-0">
-                                {/* Crisp 16:10 Media Stage with 3D Flip Catatan Dapur + Viewfinder Brackets */}
-                                <div style={{ perspective: '1200px' }} className="relative w-full border-b border-[#E5D0AE]/14">
-                                  <div
-                                    style={
-                                      prefersReducedMotion
-                                        ? undefined
-                                        : {
-                                            transformStyle: 'preserve-3d',
-                                            transform: isCardFlipped ? 'rotateY(180deg)' : 'rotateY(0deg)',
-                                            transition: 'transform 520ms cubic-bezier(0.22, 1, 0.36, 1)',
-                                          }
-                                    }
-                                    className="relative w-full will-change-transform"
-                                  >
-                                    <div
-                                      style={
-                                        prefersReducedMotion
-                                          ? { display: isCardFlipped ? 'none' : 'block' }
-                                          : { backfaceVisibility: 'hidden' }
-                                      }
-                                      className={isCardFlipped ? 'pointer-events-none' : ''}
-                                    >
-                                      <ProjectTiltFrame className="w-full">
-                                        <button
-                                          type="button"
-                                          onClick={() => setPreviewProject(project)}
-                                          data-cursor-label="closer"
-                                          aria-label={`Lihat lebih dekat ${project.title}`}
-                                          className="relative block w-full aspect-[16/10] bg-[#1B120E] p-3 cursor-zoom-in"
-                                        >
-                                          {project.previewImage ? (
-                                            project.previewImageFit === 'contain' ? (
-                                              <div className="relative w-full h-full rounded-xl overflow-hidden border border-[#E5D0AE]/35 bg-linear-to-br from-[#FAF6F0] via-[#EFE6D8] to-[#E5D0AE]/70 flex items-center justify-center p-6 shadow-[inset_0_1px_0_rgba(255,255,255,0.85)]">
-                                                <SmoothImage
-                                                  src={project.previewImage}
-                                                  alt={project.previewCaption}
-                                                  loading="lazy"
-                                                  decoding="async"
-                                                  style={{
-                                                    objectPosition: project.previewObjectPosition ?? 'center',
-                                                  }}
-                                                  className="max-h-[120px] sm:max-h-[144px] w-auto object-contain transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.03] motion-reduce:transform-none"
-                                                />
-                                              </div>
-                                            ) : (
-                                              <div className="relative w-full h-full rounded-xl overflow-hidden border border-[#E5D0AE]/16 bg-[#241914] shadow-[0_8px_20px_-10px_rgba(10,6,4,0.75)]">
-                                                <SmoothImage
-                                                  src={project.previewImage}
-                                                  alt={project.previewCaption}
-                                                  loading="lazy"
-                                                  decoding="async"
-                                                  style={{
-                                                    objectPosition: project.previewObjectPosition ?? 'center',
-                                                  }}
-                                                  className="w-full h-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.025] motion-reduce:transform-none"
-                                                />
-                                                <span
-                                                  aria-hidden="true"
-                                                  className="pointer-events-none absolute inset-0 rounded-xl shadow-[inset_0_0_0_1px_rgba(229,208,174,0.14)] bg-linear-to-t from-[#1B120E]/42 via-transparent to-[#1B120E]/12"
-                                                />
-                                                <GalleryViewfinderBrackets />
-                                              </div>
-                                            )
-                                          ) : (
-                                            <TypographicDossierPlate
-                                              project={project}
-                                              compact
-                                              className="w-full h-full border-0 rounded-xl overflow-hidden"
-                                            />
-                                          )}
-
-                                          <span className="absolute top-5 left-5 px-2.5 py-1 rounded-full bg-[#241914]/92 border border-[#E5D0AE]/28 font-mono text-[9px] tracking-[0.14em] uppercase text-[#E5D0AE]">
-                                            {project.statusBadge}
-                                          </span>
-
-                                          <span
-                                            aria-hidden="true"
-                                            className="pointer-events-none absolute top-5 right-5 px-2.5 py-1 rounded-full bg-[#241914]/90 border border-[#E5D0AE]/24 font-mono text-[9px] tracking-[0.16em] uppercase text-[#C4AB90] tabular-nums"
-                                          >
-                                            {project.index}
-                                          </span>
-                                        </button>
-                                      </ProjectTiltFrame>
-                                    </div>
-
-                                    {/* Back Face: Catatan Dapur */}
-                                    <div
-                                      aria-hidden={!isCardFlipped}
-                                      style={
-                                        prefersReducedMotion
-                                          ? { display: isCardFlipped ? 'flex' : 'none' }
-                                          : {
-                                              backfaceVisibility: 'hidden',
-                                              transform: 'rotateY(180deg)',
-                                            }
-                                      }
-                                      className={`${
-                                        prefersReducedMotion ? 'relative aspect-[16/10]' : 'absolute inset-0'
-                                      } bg-[#1E1410] p-4 sm:p-5 flex flex-col justify-between gap-3 overflow-y-auto ${
-                                        isCardFlipped ? 'pointer-events-auto' : 'pointer-events-none'
-                                      }`}
+                            <article className="group/galstage h-full group rounded-2xl border border-[#E5D0AE]/18 bg-[#241914] hover:border-[#E5D0AE]/42 transition-colors overflow-hidden flex flex-col min-w-0">
+                              {/* Crisp 16:10 Media Stage with Zero-Overlap Notes Swap */}
+                              <div className="relative w-full aspect-[16/10] bg-[#1B120E] border-b border-[#E5D0AE]/14 overflow-hidden">
+                                <AnimatePresence mode="wait" initial={false}>
+                                  {isCardFlipped ? (
+                                    <motion.div
+                                      key="card-notes"
+                                      initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 6 }}
+                                      animate={{ opacity: 1, y: 0 }}
+                                      exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -6 }}
+                                      transition={{ duration: 0.2, ease: EASE_LUXURY }}
+                                      className="w-full h-full bg-[#1E1410] p-4 sm:p-5 flex flex-col justify-between gap-3 overflow-y-auto"
                                     >
                                       <div className="space-y-2.5">
                                         <div className="flex items-center justify-between gap-2 pb-2 border-b border-[#E5D0AE]/14 font-mono text-[9px] tracking-[0.16em] uppercase text-[#E5D0AE]">
@@ -940,7 +753,7 @@ export const ProjectsPage: React.FC = () => {
                                           <button
                                             type="button"
                                             onClick={() => toggleGalleryFlip(project.slug)}
-                                            data-cursor-label="Balik"
+                                            data-cursor-label="Visual"
                                             className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full border border-[#E5D0AE]/30 bg-[#241914] text-[#E5D0AE] hover:bg-[#E5D0AE] hover:text-[#1B120E] transition-colors cursor-pointer"
                                           >
                                             <RotateCcw className="size-3" aria-hidden="true" />
@@ -957,122 +770,189 @@ export const ProjectsPage: React.FC = () => {
                                       <p className="pt-2 border-t border-[#E5D0AE]/12 font-mono text-[9px] tracking-[0.13em] uppercase text-[#B9A38A] truncate">
                                         {project.stack.join(' · ')}
                                       </p>
-                                    </div>
-                                  </div>
-                                </div>
-
-                                {/* Card Body */}
-                                <div className="p-5 sm:p-6 flex-1 flex flex-col justify-between gap-5 min-w-0">
-                                  <div className="space-y-3 min-w-0">
-                                    <div className="flex items-start justify-between gap-2">
-                                      <div className="min-w-0 space-y-1">
-                                        <p className="font-mono text-[9.5px] tracking-[0.14em] uppercase text-[#C29868] truncate">
-                                          {project.role}
-                                        </p>
-                                        <h3 className="font-serif text-xl sm:text-2xl font-light leading-snug text-[#FAF6F0]">
-                                          {project.title}
-                                        </h3>
-                                      </div>
-                                      <BookmarkButton
-                                        slug={project.slug}
-                                        projectTitle={project.title}
-                                        variant="icon"
-                                        surface="dark"
-                                        noBlur
-                                      />
-                                    </div>
-
-                                    <p className="font-sans text-xs sm:text-sm text-[#EFE6D8]/82 leading-relaxed line-clamp-2">
-                                      {project.summary}
-                                    </p>
-
-                                    {/* Verified Key Outcome Hairline Row (Zero Card-in-Card) */}
-                                    <div className="border-t border-[#E5D0AE]/14 pt-3 flex items-start gap-2.5">
-                                      <CheckCircle2
-                                        className="size-3.5 text-[#E5D0AE] shrink-0 mt-0.5"
-                                        aria-hidden="true"
-                                      />
-                                      <p className="font-sans text-xs text-[#EFE6D8]/84 leading-relaxed line-clamp-2">
-                                        {project.outcomes[0]}
-                                      </p>
-                                    </div>
-
-                                    <div className="flex flex-wrap gap-1.5">
-                                      {project.stack.map((tech) => (
-                                        <span
-                                          key={tech}
-                                          className="px-2.5 py-0.5 rounded-full bg-[#302119] border border-[#E5D0AE]/18 font-mono text-[9px] tracking-[0.12em] uppercase text-[#C4AB90]"
-                                        >
-                                          {tech}
-                                        </span>
-                                      ))}
-                                    </div>
-                                  </div>
-
-                                  {/* Direct Action Row */}
-                                  <div className="pt-3.5 border-t border-[#E5D0AE]/12 flex flex-wrap items-center justify-between gap-2.5">
-                                    <Link
-                                      to={`/projects/${project.slug}`}
-                                      data-cursor-label="Buka ↗"
-                                      onMouseEnter={() => prefetchRoute(`/projects/${project.slug}`)}
-                                      className="inline-flex items-center gap-1.5 min-h-[40px] font-mono text-[10.5px] tracking-[0.15em] uppercase text-[#E5D0AE] hover:text-[#FAF6F0] transition-colors"
+                                    </motion.div>
+                                  ) : (
+                                    <motion.div
+                                      key="card-visual"
+                                      initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 6 }}
+                                      animate={{ opacity: 1, y: 0 }}
+                                      exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -6 }}
+                                      transition={{ duration: 0.2, ease: EASE_LUXURY }}
+                                      className="w-full h-full"
                                     >
-                                      <span className="border-b border-[#E5D0AE]/45 pb-0.5">
-                                        Studi Kasus
-                                      </span>
-                                      <ArrowUpRight className="size-3.5 shrink-0" aria-hidden="true" />
-                                    </Link>
-
-                                    <div className="flex flex-wrap items-center gap-2">
                                       <button
                                         type="button"
-                                        onClick={() => toggleGalleryFlip(project.slug)}
-                                        aria-pressed={isCardFlipped}
-                                        data-cursor-label="Balik"
-                                        className="inline-flex items-center gap-1 min-h-[38px] px-3 py-1 rounded-full border border-[#E5D0AE]/26 text-[#E5D0AE] hover:border-[#E5D0AE] hover:text-[#FAF6F0] font-mono text-[9.5px] tracking-[0.11em] uppercase transition-colors cursor-pointer"
+                                        onClick={() => setPreviewProject(project)}
+                                        data-cursor-label="closer"
+                                        aria-label={`Lihat lebih dekat ${project.title}`}
+                                        className="relative block w-full h-full bg-[#1B120E] p-3 cursor-zoom-in"
                                       >
-                                        {isCardFlipped ? (
-                                          <>
-                                            <RotateCcw className="size-3 shrink-0" aria-hidden="true" />
-                                            <span>Visual</span>
-                                          </>
+                                        {project.previewImage ? (
+                                          project.previewImageFit === 'contain' ? (
+                                            <div className="relative w-full h-full rounded-xl overflow-hidden border border-[#E5D0AE]/35 bg-linear-to-br from-[#FAF6F0] via-[#EFE6D8] to-[#E5D0AE]/70 flex items-center justify-center p-6 shadow-[inset_0_1px_0_rgba(255,255,255,0.85)]">
+                                              <SmoothImage
+                                                src={project.previewImage}
+                                                alt={project.previewCaption}
+                                                loading="lazy"
+                                                decoding="async"
+                                                style={{
+                                                  objectPosition: project.previewObjectPosition ?? 'center',
+                                                }}
+                                                className="max-h-[120px] sm:max-h-[144px] w-auto object-contain transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.03] motion-reduce:transform-none"
+                                              />
+                                            </div>
+                                          ) : (
+                                            <div className="relative w-full h-full rounded-xl overflow-hidden border border-[#E5D0AE]/16 bg-[#241914] shadow-[0_8px_20px_-10px_rgba(10,6,4,0.75)]">
+                                              <SmoothImage
+                                                src={project.previewImage}
+                                                alt={project.previewCaption}
+                                                loading="lazy"
+                                                decoding="async"
+                                                style={{
+                                                  objectPosition: project.previewObjectPosition ?? 'center',
+                                                }}
+                                                className="w-full h-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.025] motion-reduce:transform-none"
+                                              />
+                                              <span
+                                                aria-hidden="true"
+                                                className="pointer-events-none absolute inset-0 rounded-xl shadow-[inset_0_0_0_1px_rgba(229,208,174,0.14)] bg-linear-to-t from-[#1B120E]/42 via-transparent to-[#1B120E]/12"
+                                              />
+                                              <GalleryViewfinderBrackets />
+                                            </div>
+                                          )
                                         ) : (
-                                          <>
-                                            <span>Catatan</span>
-                                            <RotateCw className="size-3 shrink-0" aria-hidden="true" />
-                                          </>
+                                          <TypographicDossierPlate
+                                            project={project}
+                                            compact
+                                            className="w-full h-full border-0 rounded-xl overflow-hidden"
+                                          />
                                         )}
+
+                                        <span className="absolute top-5 left-5 px-2.5 py-1 rounded-full bg-[#241914]/92 border border-[#E5D0AE]/28 font-mono text-[9px] tracking-[0.14em] uppercase text-[#E5D0AE]">
+                                          {project.statusBadge}
+                                        </span>
+
+                                        <span
+                                          aria-hidden="true"
+                                          className="pointer-events-none absolute top-5 right-5 px-2.5 py-1 rounded-full bg-[#241914]/90 border border-[#E5D0AE]/24 font-mono text-[9px] tracking-[0.16em] uppercase text-[#C4AB90] tabular-nums"
+                                        >
+                                          {project.index}
+                                        </span>
                                       </button>
+                                    </motion.div>
+                                  )}
+                                </AnimatePresence>
+                              </div>
 
-                                      {isSatuRuang && (
-                                        <button
-                                          type="button"
-                                          onClick={() => setSatuRuangPdfOpen(true)}
-                                          data-cursor-label="Buka PDF"
-                                          className="inline-flex items-center gap-1.5 min-h-[38px] px-3 py-1 rounded-full border border-[#E5D0AE]/32 bg-[#302119] text-[#E5D0AE] hover:border-[#E5D0AE] hover:text-[#FAF6F0] font-mono text-[9.5px] tracking-[0.12em] uppercase transition-colors cursor-pointer"
-                                        >
-                                          <FileText className="size-3 shrink-0" aria-hidden="true" />
-                                          <span>PDF Compro</span>
-                                        </button>
-                                      )}
-
-                                      {project.liveUrl && (
-                                        <a
-                                          href={project.liveUrl}
-                                          target="_blank"
-                                          rel="noopener noreferrer"
-                                          data-cursor="open"
-                                          className="inline-flex items-center gap-1 min-h-[38px] px-3 py-1 rounded-full border border-[#E5D0AE]/22 text-[#EFE6D8]/85 hover:border-[#E5D0AE] hover:text-[#E5D0AE] font-mono text-[9.5px] tracking-[0.12em] uppercase transition-colors"
-                                        >
-                                          <span>{project.liveUrlLabel ?? 'Live'}</span>
-                                          <ExternalLink className="size-3 shrink-0" aria-hidden="true" />
-                                        </a>
-                                      )}
+                              {/* Card Body */}
+                              <div className="p-5 sm:p-6 flex-1 flex flex-col justify-between gap-5 min-w-0">
+                                <div className="space-y-3 min-w-0">
+                                  <div className="flex items-start justify-between gap-2">
+                                    <div className="min-w-0 space-y-1">
+                                      <p className="font-mono text-[9.5px] tracking-[0.14em] uppercase text-[#C29868] truncate">
+                                        {project.role}
+                                      </p>
+                                      <h3 className="font-serif text-xl sm:text-2xl font-light leading-snug text-[#FAF6F0]">
+                                        {project.title}
+                                      </h3>
                                     </div>
+                                    <BookmarkButton
+                                      slug={project.slug}
+                                      projectTitle={project.title}
+                                      variant="icon"
+                                      surface="dark"
+                                      noBlur
+                                    />
+                                  </div>
+
+                                  <p className="font-sans text-xs sm:text-sm text-[#EFE6D8]/82 leading-relaxed line-clamp-2">
+                                    {project.summary}
+                                  </p>
+
+                                  <div className="border-t border-[#E5D0AE]/14 pt-3 flex items-start gap-2.5">
+                                    <CheckCircle2
+                                      className="size-3.5 text-[#E5D0AE] shrink-0 mt-0.5"
+                                      aria-hidden="true"
+                                    />
+                                    <p className="font-sans text-xs text-[#EFE6D8]/84 leading-relaxed line-clamp-2">
+                                      {project.outcomes[0]}
+                                    </p>
+                                  </div>
+
+                                  <div className="flex flex-wrap gap-1.5">
+                                    {project.stack.map((tech) => (
+                                      <span
+                                        key={tech}
+                                        className="px-2.5 py-0.5 rounded-full bg-[#302119] border border-[#E5D0AE]/18 font-mono text-[9px] tracking-[0.12em] uppercase text-[#C4AB90]"
+                                      >
+                                        {tech}
+                                      </span>
+                                    ))}
                                   </div>
                                 </div>
-                              </article>
-                            </div>
+
+                                <div className="pt-3.5 border-t border-[#E5D0AE]/12 flex flex-wrap items-center justify-between gap-2.5">
+                                  <Link
+                                    to={`/projects/${project.slug}`}
+                                    data-cursor-label="Buka ↗"
+                                    onMouseEnter={() => prefetchRoute(`/projects/${project.slug}`)}
+                                    className="inline-flex items-center gap-1.5 min-h-[40px] font-mono text-[10.5px] tracking-[0.15em] uppercase text-[#E5D0AE] hover:text-[#FAF6F0] transition-colors"
+                                  >
+                                    <span className="border-b border-[#E5D0AE]/45 pb-0.5">
+                                      Studi Kasus
+                                    </span>
+                                    <ArrowUpRight className="size-3.5 shrink-0" aria-hidden="true" />
+                                  </Link>
+
+                                  <div className="flex flex-wrap items-center gap-2">
+                                    <button
+                                      type="button"
+                                      onClick={() => toggleGalleryFlip(project.slug)}
+                                      aria-pressed={isCardFlipped}
+                                      data-cursor-label={isCardFlipped ? 'Visual' : 'Catatan'}
+                                      className="inline-flex items-center gap-1 min-h-[38px] px-3 py-1 rounded-full border border-[#E5D0AE]/26 text-[#E5D0AE] hover:border-[#E5D0AE] hover:text-[#FAF6F0] font-mono text-[9.5px] tracking-[0.11em] uppercase transition-colors cursor-pointer"
+                                    >
+                                      {isCardFlipped ? (
+                                        <>
+                                          <RotateCcw className="size-3 shrink-0" aria-hidden="true" />
+                                          <span>Visual</span>
+                                        </>
+                                      ) : (
+                                        <>
+                                          <span>Catatan</span>
+                                          <RotateCw className="size-3 shrink-0" aria-hidden="true" />
+                                        </>
+                                      )}
+                                    </button>
+
+                                    {isSatuRuang && (
+                                      <button
+                                        type="button"
+                                        onClick={() => setSatuRuangPdfOpen(true)}
+                                        data-cursor-label="Buka PDF"
+                                        className="inline-flex items-center gap-1.5 min-h-[38px] px-3 py-1 rounded-full border border-[#E5D0AE]/32 bg-[#302119] text-[#E5D0AE] hover:border-[#E5D0AE] hover:text-[#FAF6F0] font-mono text-[9.5px] tracking-[0.12em] uppercase transition-colors cursor-pointer"
+                                      >
+                                        <FileText className="size-3 shrink-0" aria-hidden="true" />
+                                        <span>PDF Compro</span>
+                                      </button>
+                                    )}
+
+                                    {project.liveUrl && (
+                                      <a
+                                        href={project.liveUrl}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        data-cursor="open"
+                                        className="inline-flex items-center gap-1 min-h-[38px] px-3 py-1 rounded-full border border-[#E5D0AE]/22 text-[#EFE6D8]/85 hover:border-[#E5D0AE] hover:text-[#E5D0AE] font-mono text-[9.5px] tracking-[0.12em] uppercase transition-colors"
+                                      >
+                                        <span>{project.liveUrlLabel ?? 'Live'}</span>
+                                        <ExternalLink className="size-3 shrink-0" aria-hidden="true" />
+                                      </a>
+                                    )}
+                                  </div>
+                                </div>
+                              </div>
+                            </article>
                           </ScrollScrubStage>
                         );
                       })}
@@ -1080,9 +960,9 @@ export const ProjectsPage: React.FC = () => {
                   )}
                 </motion.div>
               ) : viewMode === 'spatial' ? (
-                /* 3. SPASIAL MODE — Pure CSS 3D Curved Exhibition Ring (Zero WebGL) */
+                /* 3. ETALASE MODE — Zero-Overlap Editorial Showcase Stage + Thumbnail Strip */
                 <motion.div
-                  key={`spatial-${selectedGroup}-${onlySaved}-${normalizedQuery}`}
+                  key={`etalase-${selectedGroup}-${onlySaved}-${normalizedQuery}`}
                   initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -6 }}
